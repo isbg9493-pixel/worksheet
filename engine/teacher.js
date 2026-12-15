@@ -244,7 +244,7 @@ function bigQR(title, text, note) {
 function printCards() {
   const cls = +$('#kCls').value, ros = roster[cls] || {};
   const nums = Object.keys(ros).map(Number).sort((a, b) => a - b);
-  $('#printArea').innerHTML = nums.map(n => `<div class="kcard"><div class="kq">${qrSvg(shelfUrl(ros[n].key))}</div><div class="kt"><small>우리 반 학습지 책꽂이</small><b>${esc(ros[n].name || n + '번')}</b><span>${cls}반 ${n}번</span><span class="kk">${esc(showKey(ros[n].key))}</span><small>아이패드 카메라로 QR을 찍으면<br>내 책장이 열려요</small></div></div>`).join('');
+  $('#printArea').innerHTML = nums.map(n => `<div class="kcard"><div class="kq">${qrSvg(shelfUrl(ros[n].key))}</div><div class="kt"><small>학습지 저장소</small><b>${esc(ros[n].name || n + '번')}</b><span>${cls}반 ${n}번</span><span class="kk">${esc(showKey(ros[n].key))}</span><small>아이패드 카메라로 QR을 찍으면<br>내 책장이 열려요</small></div></div>`).join('');
   document.body.classList.add('pk');
   window.print();
 }

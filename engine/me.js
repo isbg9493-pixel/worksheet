@@ -65,7 +65,7 @@ function draw() {
   const grow = list.filter(b => (b.stars || []).length);
   app().innerHTML = `
     <section class="hero"><div class="who"><span class="av">${me.num}</span><div><h1>${esc(me.name)}의 책장</h1><small>${me.cls}반 ${me.num}번</small></div></div>
-      <div class="acts"><a href="./">학습지 책꽂이</a><button type="button" id="notMe">내가 아니에요</button></div></section>
+      <div class="acts"><a href="./">학습지 저장소</a><button type="button" id="notMe">내가 아니에요</button></div></section>
     <section class="stats">
       <div class="stat"><b>${list.length}</b>꽂은 책</div>
       <div class="stat"><b>${month}</b>이번 달</div>

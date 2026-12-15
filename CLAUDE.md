@@ -18,7 +18,7 @@ GitHub Pages(정적) + Firebase Realtime DB(제출 보관) 구조. 현재는 광
 
 ## 폴더 구조
 ```
-index.html            대문(로그인) → 학습지 책꽂이 (sheets/catalog.json)
+index.html            대문(로그인) → 학습지 저장소(책꽂이 화면) (sheets/catalog.json)
 sheet.html            학생 화면 (?id=학습지id)
 teacher.html          선생님 현황판 (구글 로그인, 실시간 제출, 도장·코멘트, 반 전체 xlsx, 학생 열쇠·카드 인쇄, 파일 합치기)
 me.html               학생 '내 책장' (제출한 학습지 모음, 도장·코멘트, 나의 성장)

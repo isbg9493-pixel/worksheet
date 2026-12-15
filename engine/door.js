@@ -12,7 +12,7 @@ export function closeDoor() {
   document.body.classList.remove('d2-on');
 }
 
-export function showDoor({ mode = 'both', title = '우리 반 학습지 책꽂이', sub = '', msg = '', onKey, onGoogle } = {}) {
+export function showDoor({ mode = 'both', title = '학습지 저장소', sub = '', msg = '', onKey, onGoogle } = {}) {
   closeDoor();
   const d = document.createElement('div');
   d.className = 'door2'; d.id = 'door2';
