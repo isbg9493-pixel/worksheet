@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>배수 판정법 꿰뚫기</title>
+<meta name="claude:search" content="초등 5학년 수학 배수 판정법 웹 학습지. 3초 감 도전, 10=9+1로 원리 꿰뚫기, 수 모형으로 9씩 덜어내기 체험, 판정 표와 빈칸 채우기·스피드 도전 실습, 말로 설명하기와 정리로 이어진다. 파란 공책 느낌의 단계별 탭 화면.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 배수 판정법 꿰뚫기 — 외우지 않고 원리로 만드는 판정법 (5-1 약수와 배수 심화)
+   색: 수학 파랑 #1f4fa3, 주황 #e4572e(남는 것), 노랑 #ffd23f / Jua + Noto Sans KR */
+:root{color-scheme:light dark;--bg:light-dark(#eef3fb,#10151f);--ink:light-dark(#18213a,#e7ecf6);--sub:light-dark(#5a6580,#9aa5bd);--paper:light-dark(#fff,#1a2132);--line:light-dark(#d6e0f2,#2b3550);--soft:light-dark(#f5f8fe,#212a3e);--m:#1f4fa3;--mm:light-dark(#1f4fa3,#7fa6ff);--a:#e4572e;--y:#ffd23f;--ok:#12a150;--no:#e5383b;--rod:#2f9e6b;--cube:#e8a400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,sans-serif;font-weight:400}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--paper);color:inherit;padding:6px 14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+input,textarea{font:inherit;font-size:17px;color:inherit;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+textarea{min-height:96px;resize:vertical}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--m);color:#fff;padding:22px max(4vw,16px) 0}
+header .in{max-width:1100px;margin:0 auto}
+header h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px}
+header p{margin:0 0 14px;opacity:.9}
+.big9{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+.eq{font:clamp(26px,4.5vw,40px)/1 Jua,sans-serif;background:#fff;color:var(--m);border-radius:18px;padding:10px 18px}
+.eq b{color:var(--a);font-weight:400}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+nav button{flex:none;border:0;border-radius:14px 14px 0 0;background:rgba(255,255,255,.18);color:#fff;font:18px Jua,sans-serif;padding:8px 16px}
+nav button.on{background:var(--bg);color:var(--mm)}
+nav button .d{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--y);margin-left:6px;vertical-align:middle;opacity:0}
+nav button.done .d{opacity:1}
+main{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px) 90px}
+section h2{font-size:clamp(26px,4vw,36px);margin:4px 0 4px;color:var(--mm)}
+section .lead{color:var(--sub);margin:0 0 16px}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:18px 20px;margin:0 0 16px}
+.card h3{font-size:24px;margin:0 0 8px}
+.tag{display:inline-block;font:14px Jua,sans-serif;background:var(--y);color:#3a2c00;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.next{display:flex;justify-content:flex-end;margin-top:8px}
+.go{background:var(--m);color:#fff;border-color:var(--m);font:20px Jua,sans-serif;padding:8px 24px}
+.ask{border-left:6px solid var(--a);background:var(--soft);border-radius:0 14px 14px 0;padding:10px 14px;margin:10px 0}
+.ask p{margin:2px 0}
+.ask b{color:var(--a)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.opts button.pick{border-color:var(--m);background:var(--m);color:#fff}
+.opts button.right{border-color:var(--ok);background:var(--ok);color:#fff}
+.opts button.wrong{border-color:var(--no);background:var(--no);color:#fff}
+.fb{min-height:1.6em;margin-top:6px;font-weight:700}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+.mono{font-variant-numeric:tabular-nums}
+.hl{background:var(--y);color:#3a2c00;border-radius:6px;padding:0 4px}
+.gray{color:var(--sub)}
+</style>
+
+<header>
+ <div class="in">
+  <h1>배수 판정법, 외우지 말고 꿰뚫기</h1>
+  <p>나누지 않고도 배수를 알아내는 비밀을 내가 직접 만들어 봐요.</p>
+  <div class="big9"><span class="eq">10 = 9 + <b>1</b></span><span class="eq">100 = 4 × 25</span></div>
+  <nav id="nav"></nav>
+ </div>
+</header>
+
+<main>
+
+<section id="t0">
+ <h2>① 3초 감 도전</h2>
+ <p class="lead">계산하지 말고 감으로! 3초 안에 O, X를 골라 봐.</p>
+ <div class="card">
+  <div id="gStart"><button class="go" id="gGo">3초 도전 시작</button></div>
+  <div id="gBox" class="hidden"></div>
+ </div>
+ <div class="card hidden" id="gAfter">
+  <h3>선생님은 1초 만에 알아요. 어떻게?</h3>
+  <p>5,372를 2로 나눠 보지 않아도, 4,158을 9로 나눠 보지 않아도 알 수 있는 비밀이 있어. 오늘은 그 비밀을 <b>외우는 게 아니라 내가 만들어</b> 볼 거야.</p>
+  <div class="next"><button class="go" data-go="1">원리 꿰뚫기 →</button></div>
+ </div>
+</section>
+
+<style>
+.split{display:flex;align-items:stretch;flex-wrap:wrap;gap:6px;margin:10px 0;font:26px/1 Jua,sans-serif}
+.split span{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.split small{font:13px "Noto Sans KR",sans-serif}
+.split .front{background:var(--soft);color:var(--sub);border:2px dashed var(--line)}
+.split .back{background:var(--y);color:#3a2c00}
+.split .op{background:none;padding:10px 2px}
+.minirods{display:flex;gap:3px;align-items:flex-end;flex-wrap:wrap;margin:8px 0}
+.minirods i{display:block;width:10px;height:50px;border-radius:3px;background:var(--rod)}
+.minirods i.half{height:50px;background:linear-gradient(var(--rod) 0 50%,#5fc596 50%)}
+.minirods u{display:block;width:10px;height:10px;border-radius:3px;background:var(--cube)}
+</style>
+
+<section id="t1" class="hidden">
+ <h2>② 원리 꿰뚫기</h2>
+ <p class="lead">막히면 세 번 묻자: <b>왜 어렵지? → 뭐가 쉽지? → 쉬운 걸로 바꾸자!</b></p>
+
+ <div class="grid2">
+ <div class="card">
+  <span class="tag">2 · 5 · 10</span>
+  <h3>끝자리만 보면 되는 까닭</h3>
+  <div class="split"><span class="front">4,370<small>10짜리 묶음 437개</small></span><span class="op">+</span><span class="back">6<small>낱개</small></span></div>
+  <div class="ask">
+   <p><b>왜 어렵지?</b> 4,376을 2나 5로 직접 나누기는 귀찮아.</p>
+   <p><b>뭐가 쉽지?</b> 10은 2로도(2×5) 5로도(5×2) 딱 나누어떨어져. 10짜리 묶음은 몇 개든 문제없어!</p>
+   <p><b>쉬운 걸로 바꾸자!</b> 묶음은 <b>무시</b>하고 남은 낱개(끝자리)만 보면 끝.</p>
+  </div>
+  <p>확인: 4,376이 5의 배수인지 알려면 진짜로 봐야 하는 수는?</p>
+  <div class="opts" data-c="c1"></div><div class="fb" id="fb-c1"></div>
+ </div>
+
+ <div class="card">
+  <span class="tag">4 · 25 (+ 8)</span>
+  <h3>끝 두 자리만 보면 되는 까닭</h3>
+  <div class="split"><span class="front">7,300<small>100짜리 묶음 73개</small></span><span class="op">+</span><span class="back">16<small>끝 두 자리</small></span></div>
+  <div class="ask">
+   <p><b>뭐가 쉽지?</b> 10은 4로 안 나누어떨어지지만, <b>100 = 4 × 25</b>는 딱 떨어져.</p>
+   <p><b>쉬운 걸로 바꾸자!</b> 100짜리 묶음은 무시하고 끝 두 자리만! (1000 = 8 × 125라서 8은 끝 세 자리)</p>
+  </div>
+  <p>확인: 7,316이 4의 배수인지 알려면?</p>
+  <div class="opts" data-c="c2"></div><div class="fb" id="fb-c2"></div>
+ </div>
+ </div>
+
+ <div class="card">
+  <span class="tag">3 · 9 — 오늘의 핵심</span>
+  <h3>10 = 9 + 1, 그래서 자리 숫자를 더한다</h3>
+  <div class="ask">
+   <p><b>왜 어렵지?</b> 10은 9로도 3으로도 딱 나누어떨어지지 않아. 끝자리만 볼 수가 없어.</p>
+   <p><b>뭐가 쉽지?</b> 10을 9로 나누면 언제나 <b>1</b>이 남아. 10 = 9 + 1, 100 = 99 + 1, 1000 = 999 + 1.</p>
+   <p><b>쉬운 걸로 바꾸자!</b> 372 = 백 3개 + 십 7개 + 일 2개. 백 하나에서 99를 덜면 1, 십 하나에서 9를 덜면 1이 남으니까 남는 건 <span class="hl">3 + 7 + 2 = 12</span>개뿐!</p>
+  </div>
+  <div class="minirods" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><u></u><u></u></div>
+  <p class="gray">덜어낸 99, 999…는 모두 9(그리고 3)로 딱 나누어떨어져. 그러니 <b>남은 것(각 자리 숫자의 합)</b>만 보면 돼. 3은 9의 약수라서 3도 똑같이 통해.</p>
+  <div class="grid2">
+   <div><p>확인: 100을 9로 나누면 나머지는?</p><div class="opts" data-c="c3"></div><div class="fb" id="fb-c3"></div></div>
+   <div><p>확인: 5,421에서 9씩 다 덜어내기 전, 남는 낱개를 모으면 몇 개?</p><div class="opts" data-c="c4"></div><div class="fb" id="fb-c4"></div></div>
+  </div>
+ </div>
+
+ <div class="card">
+  <span class="tag">6</span>
+  <h3>6 = 2 × 3, 두 친구에게 다 통과해야</h3>
+  <p>6의 배수는 2의 배수이면서 3의 배수인 수야. 판정법을 새로 외울 필요 없이 <b>있는 두 개를 합치면</b> 돼.</p>
+  <p>확인: 6의 배수가 되려면?</p>
+  <div class="opts" data-c="c5"></div><div class="fb" id="fb-c5"></div>
+ </div>
+ <div class="next"><button class="go" data-go="2">수 모형으로 체험하기 →</button></div>
+</section>
+
+<style>
+.labin{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.labin input{width:130px;font:26px Jua,sans-serif;text-align:center}
+.blocks{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:16px 0;min-height:90px}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
+.plate{display:grid;grid-template-columns:repeat(10,7px);gap:1px;padding:2px;background:var(--line);border-radius:4px}
+.rod{display:grid;grid-template-rows:repeat(10,7px);gap:1px;padding:2px;background:var(--line);border-radius:4px}
+.plate i,.rod i{display:block;width:7px;height:7px;border-radius:1px;transition:background .4s,opacity .4s}
+.plate i{background:var(--m)}
+.rod i{background:var(--rod)}
+.one{width:16px;height:16px;border-radius:3px;background:var(--cube)}
+.peel .plate i,.peel .rod i{opacity:.22}
+.peel .plate i:last-child,.peel .rod i:last-child{opacity:1;background:var(--a);box-shadow:0 0 0 2px #fff}
+.tray{border:3px dashed var(--a);border-radius:16px;padding:12px;margin-top:6px}
+.tray h3{font-size:20px;margin:0 0 6px;color:var(--a)}
+.tcubes{display:flex;flex-wrap:wrap;gap:10px}
+.tcubes .g{display:flex;gap:3px;padding:4px;border-radius:8px}
+.tcubes .g.full{background:light-dark(#dff3e6,#173a27);outline:2px solid var(--ok)}
+.tcubes .g.rest{background:light-dark(#fde3dc,#40211a);outline:2px solid var(--a)}
+.tcubes b{display:block;width:18px;height:18px;border-radius:4px}
+.tcubes b.f100{background:var(--m)}.tcubes b.f10{background:var(--rod)}.tcubes b.f1{background:var(--cube)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin:6px 0}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.say{font-size:19px;margin:10px 0 0}
+.curt{display:flex;flex-wrap:wrap;gap:4px;font:34px/1 Jua,sans-serif;margin:12px 0}
+.curt span{padding:10px 12px;border-radius:12px}
+.curt .f{background:var(--soft);color:var(--sub);border:2px dashed var(--line)}
+.curt .b{background:var(--y);color:#3a2c00}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button.on{background:var(--m);color:#fff;border-color:var(--m)}
+</style>
+
+<section id="t2" class="hidden">
+ <h2>③ 수 모형 체험실</h2>
+ <p class="lead">세 자리 수를 넣고, 백 판·십 막대에서 9씩 덜어내 봐. 무엇이 남는지 눈으로 확인!</p>
+ <div class="card">
+  <span class="tag">체험 1 · 9씩 덜어내기</span>
+  <div class="labin">
+   <label for="labN">세 자리 수</label><input id="labN" inputmode="numeric" maxlength="3" value="372">
+   <button id="labShow">수 모형 놓기</button>
+   <button id="labPeel" class="go">9씩 덜어내기</button>
+  </div>
+  <div class="legend"><span style="--c:var(--m)">백 판(100)</span><span style="--c:var(--rod)">십 막대(10)</span><span style="--c:var(--cube)">낱개(1)</span><span style="--c:var(--a)">덜어내고 남은 1</span></div>
+  <div class="blocks" id="labBlocks"></div>
+  <div class="tray hidden" id="tray">
+   <h3>남은 낱개 모으기</h3>
+   <div class="tcubes" id="tcubes"></div>
+   <p class="say" id="traySay"></p>
+   <div class="seg" style="margin-top:8px"><button data-grp="3">3개씩 묶기</button><button data-grp="9">9개씩 묶기</button></div>
+   <p class="say" id="grpSay"></p>
+  </div>
+ </div>
+
+ <div class="card">
+  <span class="tag">체험 2 · 묶음 커튼</span>
+  <p>어떤 수로 판정할지 고르면, 신경 쓰지 않아도 되는 묶음 부분은 회색으로 가려져.</p>
+  <div class="labin"><label for="cN">수</label><input id="cN" inputmode="numeric" maxlength="7" value="73516" style="width:170px"></div>
+  <div class="seg" id="cSeg" style="margin-top:10px"></div>
+  <div class="curt" id="curt"></div>
+  <p class="say" id="cSay"></p>
+ </div>
+ <div class="next"><button class="go" data-go="3">실습하러 가기 →</button></div>
+</section>
+
+<style>
+.tbl{width:100%;border-collapse:separate;border-spacing:4px}
+.tbl th{font:18px Jua,sans-serif;color:var(--mm)}
+.tbl td.n{font:22px Jua,sans-serif;text-align:right;padding-right:8px;white-space:nowrap}
+.tbl td button{width:100%;min-width:38px;padding:4px;font:20px Jua,sans-serif}
+.tbl td button.on{background:var(--m);color:#fff;border-color:var(--m)}
+.tbl td button.ok{outline:3px solid var(--ok);outline-offset:-3px}
+.tbl td button.bad{outline:3px solid var(--no);outline-offset:-3px}
+.why{font-size:14px;color:var(--sub)}
+.tblwrap{overflow-x:auto}
+.fill{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0 2px}
+.fill .q{font:26px Jua,sans-serif;min-width:150px}
+.fill .q em{font-style:normal;display:inline-block;min-width:34px;text-align:center;border-bottom:3px solid var(--a);color:var(--a)}
+.digs{display:flex;flex-wrap:wrap;gap:4px}
+.digs button{width:44px;padding:0;font:20px Jua,sans-serif}
+.digs button.on{background:var(--a);color:#fff;border-color:var(--a)}
+.sp{display:grid;place-items:center;text-align:center;gap:10px;padding:10px 0}
+.sp .num{font:clamp(44px,9vw,72px)/1 Jua,sans-serif;color:var(--mm)}
+.sp .bar{width:min(420px,90%);height:12px;border-radius:99px;background:var(--soft);overflow:hidden}
+.sp .bar i{display:block;height:100%;background:var(--a);width:100%}
+.sp .ox{display:flex;gap:14px}
+.sp .ox button{font:30px Jua,sans-serif;width:110px;min-height:64px}
+</style>
+
+<section id="t3" class="hidden">
+ <h2>④ 실습</h2>
+ <p class="lead">이제 내가 만든 판정법으로 척척! 나누기 계산은 쓰지 않기.</p>
+ <div class="card">
+  <span class="tag">실습 1 · 판정 표</span>
+  <p>각 수가 배수인 칸을 모두 눌러 ✓ 표시해. 다 하면 채점!</p>
+  <div class="tblwrap"><table class="tbl" id="tbl"></table></div>
+  <div class="opts"><button class="go" id="tblCheck">채점하기</button></div>
+  <div class="fb" id="tblFb"></div>
+ </div>
+ <div class="card">
+  <span class="tag">실습 2 · □ 안에 들어갈 숫자</span>
+  <p>□ 안에 들어갈 수 있는 숫자를 <b>모두</b> 골라.</p>
+  <div id="fills"></div>
+  <div class="opts"><button class="go" id="fillCheck">확인하기</button></div>
+  <div class="fb" id="fillFb"></div>
+ </div>
+ <div class="card">
+  <span class="tag">실습 3 · 30초 스피드 도전</span>
+  <div class="sp" id="sp">
+   <p id="spInfo">30초 동안 몇 개 맞힐 수 있을까? 나의 최고 기록: <b id="spBest">0</b>개</p>
+   <button class="go" id="spGo">시작!</button>
+  </div>
+ </div>
+ <div class="next"><button class="go" data-go="4">말로 설명하기 →</button></div>
+</section>
+
+<style>
+.qa{margin:0 0 18px}
+.qa label{display:block;font-weight:700;margin-bottom:6px}
+.ex{margin-top:6px;font-size:15px}
+.ex summary{cursor:pointer;color:var(--mm)}
+.chk11{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.chk11 input{width:170px}
+</style>
+
+<section id="t4" class="hidden">
+ <h2>⑤ 말로 설명하기</h2>
+ <p class="lead">답보다 과정! 친구가 알아듣게 내 말로 설명해 봐. (5글자 이상 쓰면 예시를 볼 수 있어)</p>
+ <div class="card">
+  <div class="qa"><label for="s1">1. 친구가 "2,034는 3의 배수야?" 하고 물었어. 나누지 않고 어떻게 알 수 있는지 설명해 줘.</label>
+   <textarea id="s1" placeholder="2,034는 …"></textarea>
+   <details class="ex hidden" id="ex-s1"><summary>예시 보기</summary>2+0+3+4 = 9이고 9는 3으로 나누어떨어지니까 3의 배수야. 1000, 100, 10에서 9씩 덜어내면 1씩 남는데, 그 남는 걸 모은 게 자리 숫자의 합이기 때문이야.</details></div>
+  <div class="qa"><label for="s2">2. 4의 배수는 왜 끝 두 자리만 보면 될까? '100'이라는 말을 넣어 설명해 봐.</label>
+   <textarea id="s2" placeholder="100은 …"></textarea>
+   <details class="ex hidden" id="ex-s2"><summary>예시 보기</summary>100은 4×25라서 4로 딱 나누어떨어져. 그래서 100짜리 묶음이 몇 개 있든 상관없고, 남은 끝 두 자리만 4로 나누어떨어지는지 보면 돼.</details></div>
+ </div>
+ <div class="card">
+  <span class="tag">도전 · 11의 판정법을 내가 만들기</span>
+  <p>힌트: 10 = 11 − <b>1</b>. 10은 11보다 1 <b>모자라</b>. 100 = 99 + 1이고 99는 11 × 9야. 그럼 1000은?</p>
+  <div class="chk11"><label for="n11">실험할 수</label><input id="n11" inputmode="numeric" maxlength="7" value="2541"><span id="r11" class="mono"></span></div>
+  <p class="gray" style="font-size:14px">일의 자리부터 번갈아 더하고 빼 본 값과, 11로 진짜 나누어떨어지는지를 같이 보여 줘. 규칙을 찾아봐!</p>
+  <div class="qa"><label for="s3">내가 찾은 11의 배수 판정법 (선택)</label>
+   <textarea id="s3" placeholder="11의 배수는 …"></textarea>
+   <details class="ex hidden" id="ex-s3"><summary>예시 보기</summary>일의 자리부터 한 자리씩 번갈아 더하고 빼서 나온 값이 0이거나 11의 배수이면 11의 배수야. 2541은 1−4+5−2 = 0이라서 11의 배수.</details></div>
+ </div>
+ <div class="next"><button class="go" data-go="5">정리하기 →</button></div>
+</section>
+
+<style>
+.rules{display:grid;gap:12px}
+.rule{display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:start}
+.rule .k{font:24px Jua,sans-serif;color:#fff;background:var(--m);border-radius:14px;text-align:center;padding:10px 4px}
+.rule textarea{min-height:64px}
+.model{display:none;font-size:15px;background:light-dark(#fff8d6,#2f2a12);border-radius:10px;padding:8px 10px;margin-top:6px}
+.showModel .model{display:block}
+.stars{display:grid;gap:10px}
+.star{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.star .s{display:flex;gap:4px}
+.star .s button{font-size:26px;width:48px;padding:0;color:var(--line)}
+.star .s button.on{color:var(--y);border-color:var(--y)}
+.end{background:var(--m);color:#fff;border-radius:20px;padding:18px 20px}
+.end h3{font-size:24px;margin:0 0 6px}
+</style>
+
+<section id="t5" class="hidden">
+ <h2>⑥ 내가 만든 판정법</h2>
+ <p class="lead">외운 게 아니라 내가 만든 거야. "무엇을 보면 되는지 + 왜"를 짧게 적어 봐.</p>
+ <div class="card" id="ruleCard">
+  <div class="rules" id="rules"></div>
+  <div class="opts"><button id="modelBtn">선생님 정리와 비교하기</button></div>
+ </div>
+ <div class="card">
+  <h3>스스로 돌아보기</h3>
+  <div class="stars" id="stars"></div>
+ </div>
+ <div class="end">
+  <h3>오늘의 한 줄</h3>
+  <p style="margin:0">판정법은 외우는 게 아니라 <b>"쉬운 수로 바꾸기"</b>에서 나와. 10, 100, 1000을 나누는 수와 견줘 보면 어떤 판정법이든 내가 만들 수 있어!</p>
+ </div>
+</section>
+
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('ko-KR');
+const dsum=n=>String(n).split('').reduce((a,b)=>a+ +b,0);
+const KEY='mat-rule-v1';
+let S={tab:0,g:{},c:{},lab:[],tbl:{},tblDone:false,fill:{},fillDone:false,best:0,plays:0,s1:'',s2:'',s3:'',r:{},stars:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object')S=Object.assign(S,o)}catch(e){}
+let ready=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){};if(ready)markNav()};
+
+/* 탭 */
+const TABS=['3초 감','꿰뚫기','체험','실습','말로 설명','정리'];
+$('#nav').innerHTML=TABS.map((t,i)=>`<button data-t="${i}">${i+1}. ${t}<span class="d"></span></button>`).join('');
+function show(i){S.tab=i;$$('main section').forEach((s,k)=>s.classList.toggle('hidden',k!==i));$$('#nav button').forEach((b,k)=>b.classList.toggle('on',k===i));save();window.scrollTo({top:0,behavior:'smooth'})}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.t)});
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>show(+b.dataset.go)));
+
+/* ① 3초 감 */
+const G=[{id:'g1',n:5372,d:2},{id:'g2',n:4158,d:9},{id:'g3',n:2026,d:4}];
+let gi=0,gT=0;
+function gDraw(){
+ const box=$('#gBox');box.classList.remove('hidden');$('#gStart').classList.add('hidden');
+ if(gi>=G.length){
+  box.innerHTML=G.map(g=>{const a=g.n%g.d===0,m=S.g[g.id];return `<p class="jua" style="font-size:22px;margin:4px 0">${fmt(g.n)}는 ${g.d}의 배수? → 정답 <b style="color:var(--a)">${a?'O':'X'}</b> <span class="${m===(a?'O':'X')?'gray':''}">(나: ${m||'시간 초과'})</span></p>`}).join('')+`<p class="gray">맞힌 개수: ${gScore()}개 / 3개</p><button id="gRe">다시 도전</button>`;
+  $('#gRe').onclick=()=>{gi=0;G.forEach(g=>delete S.g[g.id]);gDraw()};
+  $('#gAfter').classList.remove('hidden');save();return;
+ }
+ const g=G[gi];
+ box.innerHTML=`<div class="sp"><p class="gray">${gi+1} / 3</p><div class="num">${fmt(g.n)}</div><p class="jua" style="font-size:24px;margin:0">${g.d}의 배수일까?</p><div class="bar"><i id="gBar"></i></div><div class="ox"><button data-ox="O">O</button><button data-ox="X">X</button></div></div>`;
+ const bar=$('#gBar');bar.style.transition='none';bar.style.width='100%';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition='width 3s linear';bar.style.width='0%'}));
+ clearTimeout(gT);gT=setTimeout(()=>{gi++;gDraw()},3000);
+ box.querySelectorAll('[data-ox]').forEach(b=>b.onclick=()=>{clearTimeout(gT);S.g[g.id]=b.dataset.ox;gi++;gDraw()});
+}
+const gScore=()=>G.filter(g=>S.g[g.id]===(g.n%g.d===0?'O':'X')).length;
+$('#gGo').onclick=()=>{gi=0;gDraw()};
+if(G.every(g=>S.g[g.id])){gi=G.length;gDraw()}
+
+/* ② 원리 확인 */
+const C={c1:{o:['4,376 전체','437','끝자리 6'],a:2,ok:'맞아! 4,370은 10짜리 묶음이라 무시. 6은 5로 안 나누어떨어지니 5의 배수가 아니야.',no:'10짜리 묶음은 5로 언제나 딱 떨어져. 남는 건 뭐지?'},
+ c2:{o:['끝자리 6','끝 두 자리 16','각 자리 숫자의 합 17'],a:1,ok:'정답! 7,300은 100짜리 묶음. 16 = 4×4라서 7,316은 4의 배수야.',no:'10은 4로 안 떨어지지만 100은 떨어져. 그럼 몇 자리를 봐야 할까?'},
+ c3:{o:['0','1','9'],a:1,ok:'그렇지! 100 = 99 + 1, 99는 9×11이니까 1이 남아.',no:'100 = 99 + 1 을 떠올려 봐.'},
+ c4:{o:['5,421개','12개','1개'],a:1,ok:'맞아! 천에서 1, 백에서 1, 십에서 1씩 남으니 5+4+2+1 = 12. 12는 9로 안 떨어지니 9의 배수 아님!',no:'천 5개·백 4개·십 2개·일 1개에서 하나씩 남는 걸 모아 봐.'},
+ c5:{o:['끝자리가 짝수이고, 자리 숫자의 합이 3의 배수','끝자리가 6','자리 숫자의 합이 6의 배수'],a:0,ok:'완벽! 2의 판정법 + 3의 판정법을 합치면 6의 판정법.',no:'6 = 2 × 3. 두 판정을 모두 통과해야 해.'}};
+function cDraw(){
+ $$('[data-c]').forEach(box=>{const id=box.dataset.c,q=C[id],m=S.c[id];
+  box.innerHTML=q.o.map((t,i)=>`<button data-i="${i}" class="${m==null?'':i===q.a&&m===i?'right':i===m?'wrong':''}">${t}</button>`).join('');
+  const fb=$('#fb-'+id);fb.textContent=m==null?'':m===q.a?q.ok:q.no;fb.className='fb '+(m==null?'':m===q.a?'ok':'no');
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.c[id]=+b.dataset.i;cDraw();save()});
+ });
+}
+cDraw();
+const cScore=()=>Object.keys(C).filter(k=>S.c[k]===C[k].a).length;
+
+/* ③ 체험 1: 9씩 덜어내기 */
+let labNum=372,peeled=false;
+function labRender(){
+ const s=String(labNum),h=+s[0],t=+s[1],o=+s[2];
+ const plate='<div class="plate">'+'<i></i>'.repeat(100)+'</div>',rod='<div class="rod">'+'<i></i>'.repeat(10)+'</div>';
+ $('#labBlocks').innerHTML=`<div class="grp">${plate.repeat(h)}</div><div class="grp">${rod.repeat(t)}</div><div class="grp">${'<div class="one"></div>'.repeat(o)}</div>`;
+ $('#labBlocks').classList.toggle('peel',peeled);
+ $('#tray').classList.toggle('hidden',!peeled);
+ if(peeled)trayRender(0);
+}
+function trayRender(k){
+ const s=String(labNum),h=+s[0],t=+s[1],o=+s[2],sum=h+t+o;
+ const cubes=[...Array(h).fill('f100'),...Array(t).fill('f10'),...Array(o).fill('f1')];
+ let html='';
+ if(!k){html=`<div class="g">${cubes.map(c=>`<b class="${c}"></b>`).join('')}</div>`;$('#grpSay').textContent='';}
+ else{for(let i=0;i<cubes.length;i+=k){const part=cubes.slice(i,i+k);html+=`<div class="g ${part.length===k?'full':'rest'}">${part.map(c=>`<b class="${c}"></b>`).join('')}</div>`}
+  const r=sum%k,rr=labNum%k;
+  $('#grpSay').innerHTML=`남은 ${sum}개를 ${k}개씩 묶으면 ${r===0?'<b style="color:var(--ok)">딱 떨어져!</b>':`<b style="color:var(--a)">${r}개가 남아.</b>`} → ${fmt(labNum)}은 ${k}의 배수${r===0?'가 맞아 ✓':'가 아니야'}. <span class="gray">(진짜로 ${fmt(labNum)} ÷ ${k}를 하면 나머지 ${rr} — 나머지까지 똑같지?)</span>`;}
+ $('#tcubes').innerHTML=html;
+ $('#traySay').innerHTML=`백 판 ${h}개에서 1씩 → <b>${h}</b>, 십 막대 ${t}개에서 1씩 → <b>${t}</b>, 낱개 <b>${o}</b><br>남은 것 = ${h} + ${t} + ${o} = <span class="hl">${sum}</span> = 각 자리 숫자의 합!`;
+}
+function labRead(){const v=$('#labN').value.replace(/\D/g,'');if(v.length!==3||v[0]==='0'){$('#labN').value=labNum;return false}labNum=+v;return true}
+$('#labShow').onclick=()=>{if(labRead()){peeled=false;labRender()}};
+$('#labPeel').onclick=()=>{if(!labRead())return;peeled=true;labRender();if(!S.lab.includes(labNum)){S.lab.push(labNum);if(S.lab.length>12)S.lab.shift();save()}};
+$('#labN').addEventListener('keydown',e=>{if(e.key==='Enter')$('#labPeel').click()});
+$('#tray').addEventListener('click',e=>{const b=e.target.closest('[data-grp]');if(b)trayRender(+b.dataset.grp)});
+labRender();
+
+/* ③ 체험 2: 묶음 커튼 */
+const CD=[{d:2,k:1,u:'10'},{d:5,k:1,u:'10'},{d:10,k:1,u:'10'},{d:4,k:2,u:'100'},{d:25,k:2,u:'100'},{d:8,k:3,u:'1000'}];
+let cSel=0;
+$('#cSeg').innerHTML=CD.map((c,i)=>`<button data-i="${i}">${c.d}의 배수?</button>`).join('');
+function curt(){
+ const v=$('#cN').value.replace(/\D/g,'').replace(/^0+(?=\d)/,'')||'0',c=CD[cSel];
+ $$('#cSeg button').forEach((b,i)=>b.classList.toggle('on',i===cSel));
+ const f=v.length>c.k?v.slice(0,v.length-c.k):'',bk=v.slice(-c.k),n=+v,last=+bk;
+ $('#curt').innerHTML=(f?`<span class="f">${f}${'0'.repeat(c.k)}</span><span style="padding:10px 0">+</span>`:'')+`<span class="b">${bk}</span>`;
+ $('#cSay').innerHTML=(f?`회색 부분은 ${c.u}짜리 묶음이라 ${c.d}로 언제나 딱 떨어져(${c.u} = ${c.d} × ${+c.u/c.d}). `:'')+`노란 부분 <b>${last}</b>만 보면 → ${last%c.d===0?`<b style="color:var(--ok)">${c.d}의 배수 ✓</b>`:`<b style="color:var(--a)">${c.d}의 배수 아님</b>`}`;
+}
+$('#cSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cSel=+b.dataset.i;curt()}});
+$('#cN').addEventListener('input',curt);curt();
+
+/* ④ 실습 1: 판정 표 */
+const DV=[2,3,4,5,6,9,10],NS=[132,405,1236,7290,2548,3015];
+const isM=(n,d)=>n%d===0;
+function why(n){const s=String(n);return `끝자리 ${s.slice(-1)} · 끝 두 자리 ${+s.slice(-2)} · 자리 숫자 합 ${dsum(n)}`}
+function tblDraw(){
+ $('#tbl').innerHTML='<tr><th></th>'+DV.map(d=>`<th>${d}</th>`).join('')+'<th></th></tr>'+NS.map((n,r)=>{const sel=S.tbl['t'+(r+1)]||[];
+  return `<tr><td class="n">${fmt(n)}</td>`+DV.map(d=>{const on=sel.includes(d);const cl=on?'on':'';return `<td><button data-r="${r}" data-d="${d}" class="${cl}" aria-label="${n}은 ${d}의 배수">${on?'✓':''}</button></td>`}).join('')+`<td class="n">${S.tblDone?(tblRowOK(r)?'<b style="color:var(--ok)">○</b>':'<b style="color:var(--no)">✗</b>'):''}</td></tr>`+(S.tblDone?(tblRowOK(r)?'':`<tr><td></td><td colspan="8" class="why">힌트: ${why(n)}</td></tr>`):'')}).join('');
+}
+$('#tbl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k='t'+(+b.dataset.r+1),d=+b.dataset.d,a=S.tbl[k]||[];S.tbl[k]=a.includes(d)?a.filter(x=>x!==d):[...a,d].sort((x,y)=>x-y);if(S.tblDone){S.tblDone=false;$('#tblFb').textContent=''}tblDraw();save()});
+const tblRowOK=r=>{const sel=S.tbl['t'+(r+1)]||[];return DV.every(d=>sel.includes(d)===isM(NS[r],d))};
+const tblScore=()=>NS.filter((n,r)=>tblRowOK(r)).length;
+function tblFb(){const sc=tblScore();$('#tblFb').className='fb '+(sc===NS.length?'ok':'no');$('#tblFb').textContent=sc===NS.length?'6줄 모두 정답! 판정법 장인 인정.':`${sc}줄 정답. ✗ 줄을 힌트로 다시 판정하고 한 번 더 채점!`}
+$('#tblCheck').onclick=()=>{S.tblDone=true;tblDraw();tblFb();save()};
+tblDraw();if(S.tblDone)tblFb();
+
+/* ④ 실습 2: 빈칸 */
+const FL=[{id:'f1',t:'4□7',d:3},{id:'f2',t:'52□',d:6},{id:'f3',t:'13□6',d:9},{id:'f4',t:'73□',d:4}];
+const fAns=f=>[...Array(10).keys()].filter(x=>+f.t.replace('□',x)%f.d===0);
+function fillDraw(){
+ $('#fills').innerHTML=FL.map(f=>{const sel=S.fill[f.id]||[];let mk='';if(S.fillDone){const ok=JSON.stringify(sel)===JSON.stringify(fAns(f));mk=ok?'<b style="color:var(--ok)">✓</b>':'<b style="color:var(--no)">✗ 다시!</b>'}
+  return `<div class="fill"><div class="q">${f.t.replace('□','<em>'+(sel.length?sel.join(','):'□')+'</em>')} <small class="gray" style="font:15px 'Noto Sans KR'">${f.d}의 배수</small></div><div class="digs">${[...Array(10).keys()].map(x=>`<button data-f="${f.id}" data-x="${x}" class="${sel.includes(x)?'on':''}">${x}</button>`).join('')}</div>${mk}</div>`}).join('');
+}
+$('#fills').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.f,x=+b.dataset.x,a=S.fill[k]||[];S.fill[k]=a.includes(x)?a.filter(y=>y!==x):[...a,x].sort((p,q)=>p-q);if(S.fillDone){S.fillDone=false;$('#fillFb').textContent=''}fillDraw();save()});
+const fillScore=()=>FL.filter(f=>JSON.stringify(S.fill[f.id]||[])===JSON.stringify(fAns(f))).length;
+function fillFb(){const sc=fillScore();$('#fillFb').className='fb '+(sc===FL.length?'ok':'no');$('#fillFb').textContent=sc===FL.length?'4문제 모두 정답!':`${sc}문제 정답. ✗ 문제를 다시 골라 봐. 힌트: 6은 두 판정법을 모두, 4는 끝 두 자리, 0도 숫자야!`}
+$('#fillCheck').onclick=()=>{S.fillDone=true;fillDraw();fillFb();save()};
+fillDraw();if(S.fillDone)fillFb();
+
+/* ④ 실습 3: 스피드 */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+let spT=0,spEnd=0,spN=0,spQ=null,spRun=false;
+$('#spBest').textContent=S.best;
+function spNew(){const d=DV[rnd(0,DV.length-1)];let n;if(Math.random()<.5){n=d*rnd(Math.ceil(100/d),Math.floor(9999/d))}else{do{n=rnd(100,9999)}while(n%d===0)}spQ={n,d}}
+function spDraw(msg){
+ const left=Math.max(0,spEnd-Date.now());
+ $('#sp').innerHTML=`<p class="gray">맞힌 개수 <b style="color:var(--a)">${spN}</b> · 남은 시간 ${Math.ceil(left/1000)}초</p><div class="num">${fmt(spQ.n)}</div><p class="jua" style="font-size:24px;margin:0">${spQ.d}의 배수일까?</p><div class="ox"><button data-ox="1">O</button><button data-ox="0">X</button></div><p class="fb" id="spMsg">${msg||''}</p>`;
+}
+function spFinish(){spRun=false;clearInterval(spT);S.plays++;if(spN>S.best)S.best=spN;save();
+ $('#sp').innerHTML=`<p class="jua" style="font-size:28px;margin:0">끝! ${spN}개 맞혔어</p><p>나의 최고 기록: <b>${S.best}</b>개</p><button class="go" id="spGo">한 번 더</button>`;$('#spGo').onclick=spStart}
+function spStart(){spN=0;spEnd=Date.now()+30000;spRun=true;spNew();spDraw();clearInterval(spT);spT=setInterval(()=>{if(Date.now()>=spEnd)spFinish();else{const p=$('#sp .gray');if(p)p.innerHTML=`맞힌 개수 <b style="color:var(--a)">${spN}</b> · 남은 시간 ${Math.ceil((spEnd-Date.now())/1000)}초`}},250)}
+$('#sp').addEventListener('click',e=>{const b=e.target.closest('[data-ox]');if(!b||!spRun)return;const yes=b.dataset.ox==='1',a=spQ.n%spQ.d===0,q=spQ;
+ const s=String(q.n);const hint={2:'끝자리 '+s.slice(-1),5:'끝자리 '+s.slice(-1),10:'끝자리 '+s.slice(-1),4:'끝 두 자리 '+(+s.slice(-2)),3:'자리 합 '+dsum(q.n),9:'자리 합 '+dsum(q.n),6:'끝자리 '+s.slice(-1)+', 자리 합 '+dsum(q.n)}[q.d];
+ if(yes===a)spN++;spNew();spDraw(yes===a?'<span style="color:var(--ok)">정답!</span>':`<span style="color:var(--no)">앗! ${fmt(q.n)}: ${hint}</span>`)});
+$('#spGo').onclick=spStart;
+
+/* ⑤ 말로 설명 */
+['s1','s2','s3'].forEach(k=>{const el=$('#'+k);el.value=S[k]||'';const ex=()=>$('#ex-'+k).classList.toggle('hidden',el.value.trim().length<5);ex();el.addEventListener('input',()=>{S[k]=el.value.slice(0,1500);ex();save()})});
+function r11(){const v=$('#n11').value.replace(/\D/g,'');if(!v){$('#r11').textContent='';return}const ds=v.split('').reverse().map(Number);let alt=0;const parts=ds.map((d,i)=>{alt+=i%2?-d:d;return (i? (i%2?'−':'+') :'')+d});
+ const real=+v%11===0;$('#r11').innerHTML=`번갈아: ${parts.join(' ')} = <b>${alt}</b> · 진짜 ÷11 → ${real?'<b style="color:var(--ok)">나누어떨어짐</b>':'<b style="color:var(--a)">나머지 '+(+v%11)+'</b>'}`}
+$('#n11').addEventListener('input',r11);r11();
+
+/* ⑥ 정리 */
+const RU=[{id:'r1',k:'2·5·10',m:'끝자리만 본다. 10이 2·5·10으로 나누어떨어져서 10짜리 묶음은 무시해도 되니까. (2: 0,2,4,6,8 / 5: 0,5 / 10: 0)'},
+ {id:'r2',k:'4·25',m:'끝 두 자리만 본다. 100 = 4×25라서 100짜리 묶음은 무시. (8은 1000 = 8×125라서 끝 세 자리)'},
+ {id:'r3',k:'3·9',m:'각 자리 숫자의 합을 본다. 10 = 9+1, 100 = 99+1이라서 9씩 덜어내면 자리마다 그 숫자만큼 남으니까.'},
+ {id:'r4',k:'6',m:'2의 배수이면서 3의 배수인지 본다. 6 = 2×3이니까 두 판정을 모두 통과해야 한다.'}];
+$('#rules').innerHTML=RU.map(r=>`<div class="rule"><div class="k">${r.k}</div><div><textarea id="${r.id}" aria-label="${r.k}의 배수 판정법" placeholder="무엇을 보면 될까? 왜?"></textarea><div class="model">선생님 정리: ${esc(r.m)}</div></div></div>`).join('');
+RU.forEach(r=>{const el=$('#'+r.id);el.value=S.r[r.id]||'';el.addEventListener('input',()=>{S.r[r.id]=el.value.slice(0,800);save()})});
+$('#modelBtn').onclick=()=>$('#ruleCard').classList.toggle('showModel');
+const ST=[{id:'st1',q:'판정법이 왜 되는지 말로 설명할 수 있어요'},{id:'st2',q:'판정법으로 배수를 빠르게 찾을 수 있어요'},{id:'st3',q:'외우지 않고 원리로 이해했어요'}];
+function starDraw(){$('#stars').innerHTML=ST.map(s=>`<div class="star"><span>${s.q}</span><span class="s">${[1,2,3].map(v=>`<button data-s="${s.id}" data-v="${v}" class="${(S.stars[s.id]||0)>=v?'on':''}" aria-label="별 ${v}개">★</button>`).join('')}</span></div>`).join('')}
+$('#stars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.stars[b.dataset.s]=+b.dataset.v;starDraw();save()});
+starDraw();
+
+/* 진행 표시 */
+const filled=t=>String(t||'').trim().length>=5;
+const tabDone=[()=>G.every(g=>S.g[g.id]),()=>Object.keys(C).every(k=>S.c[k]!=null),()=>S.lab.length>0,()=>S.tblDone&&S.fillDone&&S.plays>0,()=>filled(S.s1)&&filled(S.s2),()=>RU.every(r=>filled(S.r[r.id]))&&ST.every(s=>S.stars[s.id])];
+function progress(){const items=[...G.map(g=>!!S.g[g.id]),...Object.keys(C).map(k=>S.c[k]!=null),S.lab.length>0,S.tblDone,S.fillDone,S.plays>0,filled(S.s1),filled(S.s2),...RU.map(r=>filled(S.r[r.id])),...ST.map(s=>!!S.stars[s.id])];return Math.round(items.filter(Boolean).length/items.length*100)}
+function markNav(){$$('#nav button').forEach((b,i)=>b.classList.toggle('done',tabDone[i]()))}
+ready=true;
+show(Math.min(5,Math.max(0,+S.tab||0)));
+
+/* 저장소 연결 */
+const optTxt=k=>S.c[k]==null?'':C[k].o[S.c[k]]+(S.c[k]===C[k].a?' ✓':' ✗');
+try{WSAuto.use({form:false,
+ progress:progress,
+ scores:()=>({guess:gScore()+'/3',chk:cScore()+'/5',tbl:(S.tblDone?tblScore():0)+'/6',fill:(S.fillDone?fillScore():0)+'/4',speed:S.best+'개'}),
+ answers:()=>{const o={};G.forEach(g=>o[g.id]=S.g[g.id]?S.g[g.id]+(S.g[g.id]===(g.n%g.d===0?'O':'X')?' ✓':' ✗'):'');
+  Object.keys(C).forEach(k=>o[k]=optTxt(k));
+  o.lab=S.lab.map(n=>n+'(합 '+dsum(n)+')').join(', ');
+  NS.forEach((n,r)=>{const k='t'+(r+1),sel=S.tbl[k]||[];o[k]=sel.length||S.tblDone?(sel.join(',')||'없음')+(S.tblDone?(tblRowOK(r)?' ✓':' ✗'):''):''});
+  FL.forEach(f=>{const sel=S.fill[f.id]||[];o[f.id]=sel.length?sel.join(',')+(S.fillDone?(JSON.stringify(sel)===JSON.stringify(fAns(f))?' ✓':' ✗'):''):''});
+  o.speed=S.plays?'최고 '+S.best+'개 ('+S.plays+'판)':'';
+  o.s1=S.s1;o.s2=S.s2;o.s3=S.s3;RU.forEach(r=>o[r.id]=S.r[r.id]||'');
+  o.feel=ST.map(s=>s.q+' '+'★'.repeat(S.stars[s.id]||0)).join(' / ');return o},
+ stars:()=>ST.map(s=>({q:s.q,v:S.stars[s.id]||0}))
+})}catch(e){console.warn(e)}
+}
+</script>
+</body>
+</html>

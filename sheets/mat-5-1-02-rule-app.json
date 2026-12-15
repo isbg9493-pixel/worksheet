@@ -1,0 +1,206 @@
+{
+ "id": "mat-5-1-02-rule-app",
+ "type": "app",
+ "version": 1,
+ "subject": "수학",
+ "grade": 5,
+ "semester": 1,
+ "unit": "2. 약수와 배수",
+ "lesson": "심화",
+ "title": "배수 판정법, 외우지 말고 꿰뚫기",
+ "goal": "10 = 9 + 1처럼 쉬운 수로 바꾸어 배수 판정법의 원리를 이해하고 활용하기",
+ "defaultClass": 1,
+ "src": "apps/mat-5-1-02-rule-app/index.html",
+ "scores": [
+  {
+   "key": "guess",
+   "label": "3초 감"
+  },
+  {
+   "key": "chk",
+   "label": "원리 확인"
+  },
+  {
+   "key": "tbl",
+   "label": "판정 표(줄)"
+  },
+  {
+   "key": "fill",
+   "label": "빈칸"
+  },
+  {
+   "key": "speed",
+   "label": "스피드 최고"
+  }
+ ],
+ "fields": [
+  {
+   "id": "g1",
+   "label": "5,372는 2의 배수?",
+   "sec": "① 3초 감 도전",
+   "optional": false
+  },
+  {
+   "id": "g2",
+   "label": "4,158은 9의 배수?",
+   "sec": "① 3초 감 도전",
+   "optional": false
+  },
+  {
+   "id": "g3",
+   "label": "2,026은 4의 배수?",
+   "sec": "① 3초 감 도전",
+   "optional": false
+  },
+  {
+   "id": "c1",
+   "label": "4,376이 5의 배수인지 볼 수",
+   "sec": "② 원리 꿰뚫기 확인",
+   "optional": false
+  },
+  {
+   "id": "c2",
+   "label": "7,316이 4의 배수인지 볼 곳",
+   "sec": "② 원리 꿰뚫기 확인",
+   "optional": false
+  },
+  {
+   "id": "c3",
+   "label": "100÷9의 나머지",
+   "sec": "② 원리 꿰뚫기 확인",
+   "optional": false
+  },
+  {
+   "id": "c4",
+   "label": "5,421에서 남는 낱개 수",
+   "sec": "② 원리 꿰뚫기 확인",
+   "optional": false
+  },
+  {
+   "id": "c5",
+   "label": "6의 배수 조건",
+   "sec": "② 원리 꿰뚫기 확인",
+   "optional": false
+  },
+  {
+   "id": "lab",
+   "label": "9씩 덜어내기로 체험한 수",
+   "sec": "③ 수 모형 체험",
+   "optional": false
+  },
+  {
+   "id": "t1",
+   "label": "132은 무엇의 배수? (2·3·4·5·6·9·10)",
+   "sec": "④ 실습 1 판정 표",
+   "optional": false
+  },
+  {
+   "id": "t2",
+   "label": "405은 무엇의 배수? (2·3·4·5·6·9·10)",
+   "sec": "④ 실습 1 판정 표",
+   "optional": false
+  },
+  {
+   "id": "t3",
+   "label": "1,236은 무엇의 배수? (2·3·4·5·6·9·10)",
+   "sec": "④ 실습 1 판정 표",
+   "optional": false
+  },
+  {
+   "id": "t4",
+   "label": "7,290은 무엇의 배수? (2·3·4·5·6·9·10)",
+   "sec": "④ 실습 1 판정 표",
+   "optional": false
+  },
+  {
+   "id": "t5",
+   "label": "2,548은 무엇의 배수? (2·3·4·5·6·9·10)",
+   "sec": "④ 실습 1 판정 표",
+   "optional": false
+  },
+  {
+   "id": "t6",
+   "label": "3,015은 무엇의 배수? (2·3·4·5·6·9·10)",
+   "sec": "④ 실습 1 판정 표",
+   "optional": false
+  },
+  {
+   "id": "f1",
+   "label": "4□7가 3의 배수가 되는 □",
+   "sec": "④ 실습 2 빈칸",
+   "optional": false
+  },
+  {
+   "id": "f2",
+   "label": "52□가 6의 배수가 되는 □",
+   "sec": "④ 실습 2 빈칸",
+   "optional": false
+  },
+  {
+   "id": "f3",
+   "label": "13□6가 9의 배수가 되는 □",
+   "sec": "④ 실습 2 빈칸",
+   "optional": false
+  },
+  {
+   "id": "f4",
+   "label": "73□가 4의 배수가 되는 □",
+   "sec": "④ 실습 2 빈칸",
+   "optional": false
+  },
+  {
+   "id": "speed",
+   "label": "30초 스피드 도전 기록",
+   "sec": "④ 실습 3 스피드",
+   "optional": false
+  },
+  {
+   "id": "s1",
+   "label": "2,034가 3의 배수인지 설명하기",
+   "sec": "⑤ 말로 설명하기",
+   "optional": false
+  },
+  {
+   "id": "s2",
+   "label": "4의 배수는 왜 끝 두 자리만 볼까?",
+   "sec": "⑤ 말로 설명하기",
+   "optional": false
+  },
+  {
+   "id": "s3",
+   "label": "도전: 내가 찾은 11의 배수 판정법",
+   "sec": "⑤ 말로 설명하기",
+   "optional": true
+  },
+  {
+   "id": "r1",
+   "label": "2·5·10의 배수 판정법(무엇을 보고, 왜)",
+   "sec": "⑥ 내가 만든 판정법",
+   "optional": false
+  },
+  {
+   "id": "r2",
+   "label": "4·25의 배수 판정법(무엇을 보고, 왜)",
+   "sec": "⑥ 내가 만든 판정법",
+   "optional": false
+  },
+  {
+   "id": "r3",
+   "label": "3·9의 배수 판정법(무엇을 보고, 왜)",
+   "sec": "⑥ 내가 만든 판정법",
+   "optional": false
+  },
+  {
+   "id": "r4",
+   "label": "6의 배수 판정법(무엇을 보고, 왜)",
+   "sec": "⑥ 내가 만든 판정법",
+   "optional": false
+  },
+  {
+   "id": "feel",
+   "label": "스스로 돌아보기",
+   "sec": "⑥ 내가 만든 판정법",
+   "optional": true
+  }
+ ]
+}
