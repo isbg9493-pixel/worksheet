@@ -6,10 +6,12 @@ export default {
   teacherEmail: '',
 
   firebase: {
-    apiKey: '',
-    authDomain: '',
-    databaseURL: '',
-    projectId: '',
-    appId: ''
+    apiKey: 'AIzaSyBet_L1CgC7gucC1UXO4sYbRAfKvPju4y4',
+    authDomain: 'worksheet-2643c.firebaseapp.com',
+    databaseURL: 'https://worksheet-2643c-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'worksheet-2643c',
+    storageBucket: 'worksheet-2643c.firebasestorage.app',
+    messagingSenderId: '220400178204',
+    appId: '1:220400178204:web:2106b0f02c03e1a12cfbd9'
   }
 };
