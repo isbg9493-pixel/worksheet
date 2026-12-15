@@ -80,3 +80,5 @@ main{padding-top:8px}
 .door-k label{font-size:15px;color:var(--mute)}
 .door-k input{font-size:24px;letter-spacing:3px;text-align:center;border-radius:14px}
 .door .btn{width:100%}
+.appb{display:inline-block;align-self:flex-start;background:#3b2f22;color:#fffdf6;border-radius:8px;padding:1px 8px;font-family:Jua;font-size:13px;vertical-align:3px}
+.paper .appb{position:absolute;top:22px;right:14px}

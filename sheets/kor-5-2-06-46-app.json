@@ -1,0 +1,299 @@
+{
+ "id": "kor-5-2-06-46-app",
+ "type": "app",
+ "version": 1,
+ "subject": "국어",
+ "grade": 5,
+ "semester": 2,
+ "unit": "6. 작품을 감상해요",
+ "lesson": "46차시",
+ "pages": "262~273쪽",
+ "title": "나비를 잡는 아버지 (웹앱판)",
+ "goal": "이야기의 구성 요소를 알고 감상하기",
+ "defaultClass": 1,
+ "src": "apps/kor-5-2-06-46-app/index.html",
+ "scores": [
+  {
+   "key": "rev",
+   "label": "복습"
+  },
+  {
+   "key": "word",
+   "label": "낱말 찾기"
+  },
+  {
+   "key": "match",
+   "label": "낱말 알기"
+  },
+  {
+   "key": "ev",
+   "label": "사건 순서"
+  }
+ ],
+ "fields": [
+  {
+   "id": "rev_char",
+   "sec": "복습",
+   "label": "“이야기에서 어떤 일을 겪는 사람이나 사물” → 구성 요소",
+   "optional": false
+  },
+  {
+   "id": "rev_bg",
+   "sec": "복습",
+   "label": "“이야기가 펼쳐지는 시간과 장소” → 구성 요소",
+   "optional": false
+  },
+  {
+   "id": "rev_event",
+   "sec": "복습",
+   "label": "“이야기에서 일어나는 일” → 구성 요소",
+   "optional": false
+  },
+  {
+   "id": "rev_good",
+   "sec": "복습",
+   "label": "구성 요소를 생각하며 읽으면 좋은 점",
+   "optional": false
+  },
+  {
+   "id": "a1_sojak",
+   "sec": "활동1",
+   "label": "땅을 빌려 농사짓는 사람 (바우 아버지)",
+   "optional": false
+  },
+  {
+   "id": "a1_mareum",
+   "sec": "활동1",
+   "label": "땅주인 대신 땅을 관리하는 사람 (경환이 아버지)",
+   "optional": false
+  },
+  {
+   "id": "a1_era",
+   "sec": "활동1",
+   "label": "시대적 배경은 언제일까?",
+   "optional": false
+  },
+  {
+   "id": "a1_rel",
+   "sec": "활동1",
+   "label": "바우와 경환이의 사이 예상",
+   "optional": false
+  },
+  {
+   "id": "a1_predict",
+   "sec": "활동1",
+   "label": "아버지가 나비를 잡는 까닭 예상",
+   "optional": false
+  },
+  {
+   "id": "w1",
+   "sec": "활동1 낱말 찾기",
+   "label": "얼굴에 드러나는 빛 (ㄱㅅ)",
+   "optional": false
+  },
+  {
+   "id": "w2",
+   "sec": "활동1 낱말 찾기",
+   "label": "서운하거나 화가 나서 퉁명스럽게 하는 말투 (ㅂㅁㅅㄹ)",
+   "optional": false
+  },
+  {
+   "id": "w3",
+   "sec": "활동1 낱말 찾기",
+   "label": "어떤 일이나 물건 따위를 아주 망가뜨리다 (ㄱㄸㄴㄷ)",
+   "optional": false
+  },
+  {
+   "id": "w4",
+   "sec": "활동1 낱말 찾기",
+   "label": "휘둘러서 때리거나 치다 (ㅎㄹㄷ)",
+   "optional": false
+  },
+  {
+   "id": "w5",
+   "sec": "활동1 낱말 찾기",
+   "label": "비웃음을 살 만큼 언행이 분수에 넘치는 데가 있다 (ㅇㅉㅈㄷ)",
+   "optional": false
+  },
+  {
+   "id": "w6",
+   "sec": "활동1 낱말 찾기",
+   "label": "어떤 일이나 사물을 살펴보고 가지게 되는 생각이나 의견 (ㅅㄱ)",
+   "optional": false
+  },
+  {
+   "id": "w7",
+   "sec": "활동1 낱말 찾기",
+   "label": "장기 두는 횟수를 헤아리는 단위 (ㅋ)",
+   "optional": false
+  },
+  {
+   "id": "w8",
+   "sec": "활동1 낱말 찾기",
+   "label": "지금도 어려운데 그 위에 더 하게 어렵게 하다 (ㄱㄸㅎㄷ)",
+   "optional": false
+  },
+  {
+   "id": "w9",
+   "sec": "활동1 낱말 찾기",
+   "label": "마을 입구 (ㄷㄱ)",
+   "optional": false
+  },
+  {
+   "id": "m1",
+   "sec": "활동1 낱말 알기",
+   "label": "묵묵하다",
+   "optional": false
+  },
+  {
+   "id": "m2",
+   "sec": "활동1 낱말 알기",
+   "label": "사무치다",
+   "optional": false
+  },
+  {
+   "id": "m3",
+   "sec": "활동1 낱말 알기",
+   "label": "분주하다",
+   "optional": false
+  },
+  {
+   "id": "m4",
+   "sec": "활동1 낱말 알기",
+   "label": "상기하다",
+   "optional": false
+  },
+  {
+   "id": "q1",
+   "sec": "활동1 물음",
+   "label": "바우와 경환이는 참외밭에서 무슨 일이 있었나요?",
+   "optional": false
+  },
+  {
+   "id": "q2",
+   "sec": "활동1 물음",
+   "label": "아버지가 바우에게 나비를 잡아 가지고 가서 경환이에게 사과하라고 한 까닭은 무엇인가요?",
+   "optional": false
+  },
+  {
+   "id": "q3",
+   "sec": "활동1 물음",
+   "label": "바우는 자기를 대신해 나비를 잡는 아버지의 모습을 보며 어떤 생각을 했나요?",
+   "optional": false
+  },
+  {
+   "id": "c1",
+   "sec": "활동2 인물 성격",
+   "label": "바우: “밥을 열 끼를 굶는 한이 있더라도 경환이 앞에 나비를 잡아 가지고 가서 머리를 숙이기는 무엇보다 싫었다.”",
+   "optional": false
+  },
+  {
+   "id": "c2",
+   "sec": "활동2 인물 성격",
+   "label": "경환: 참외밭을 망가뜨리며 나비를 잡음.",
+   "optional": false
+  },
+  {
+   "id": "c3",
+   "sec": "활동2 인물 성격",
+   "label": "바우: “아버지를 위하여서는 어떠한 어려운 일이든지 못할 것이 없을 것 같았다.”",
+   "optional": false
+  },
+  {
+   "id": "c4",
+   "sec": "활동2 인물 성격",
+   "label": "바우 아버지: 다친 다리로 메밀밭에서 나비를 잡음.",
+   "optional": false
+  },
+  {
+   "id": "ev_order",
+   "sec": "활동2 사건",
+   "label": "사건 순서",
+   "optional": false
+  },
+  {
+   "id": "bg_time",
+   "sec": "활동2 배경",
+   "label": "시대적 배경",
+   "optional": false
+  },
+  {
+   "id": "bg_place",
+   "sec": "활동2 배경",
+   "label": "공간적 배경",
+   "optional": false
+  },
+  {
+   "id": "l_scene",
+   "sec": "활동3",
+   "label": "가장 인상 깊은 장면",
+   "optional": false
+  },
+  {
+   "id": "l_why",
+   "sec": "활동3",
+   "label": "그 장면이 인상 깊은 까닭",
+   "optional": false
+  },
+  {
+   "id": "lt_to",
+   "sec": "활동3 편지",
+   "label": "받는 인물",
+   "optional": false
+  },
+  {
+   "id": "lt_hello",
+   "sec": "활동3 편지",
+   "label": "첫인사",
+   "optional": false
+  },
+  {
+   "id": "lt_body",
+   "sec": "활동3 편지",
+   "label": "하고 싶은 말",
+   "optional": false
+  },
+  {
+   "id": "lt_bye",
+   "sec": "활동3 편지",
+   "label": "끝인사",
+   "optional": false
+  },
+  {
+   "id": "rp_char",
+   "sec": "활동3 답장",
+   "label": "친구 편지 속 인물(내가 된 인물)",
+   "optional": true
+  },
+  {
+   "id": "rp_body",
+   "sec": "활동3 답장",
+   "label": "포스트잇 답장",
+   "optional": true
+  },
+  {
+   "id": "end_deep",
+   "sec": "정리",
+   "label": "이야기를 깊이 있게 이해하려면?",
+   "optional": false
+  },
+  {
+   "id": "s1",
+   "sec": "자기 평가",
+   "label": "이야기의 인물·사건·배경을 찾을 수 있다.",
+   "optional": false
+  },
+  {
+   "id": "s2",
+   "sec": "자기 평가",
+   "label": "인물의 말과 행동으로 성격을 짐작할 수 있다.",
+   "optional": false
+  },
+  {
+   "id": "s3",
+   "sec": "자기 평가",
+   "label": "인물의 마음을 생각하며 편지를 쓸 수 있다.",
+   "optional": false
+  }
+ ]
+}

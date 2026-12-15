@@ -188,3 +188,7 @@ body.d2-on{overflow:hidden}
   main{padding:14px 12px 60px}
   .box{padding:14px;border-radius:20px}
 }
+
+/* 웹앱 학습지 액자 */
+.appwrap{background:var(--card);border:3px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 6px 0 -3px var(--line)}
+.appwrap iframe{display:block;width:100%;height:max(620px,calc(100dvh - 200px));border:0;background:#fff}

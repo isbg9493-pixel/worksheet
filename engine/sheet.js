@@ -25,6 +25,7 @@ async function init() {
     $('#main').innerHTML = `<div class="gate"><h2>학습지를 열 수 없어요</h2><p>${esc(e.message)}</p><a class="btn" href="./">학습지 목록으로</a></div>`;
     return;
   }
+  sheet.tabs = sheet.tabs || [];
   applyTheme(sheet.theme, sheet.subject);
   document.title = `${sheet.title} · 웹학습지`;
   $('#unit').textContent = `${sheet.subject} ${sheet.grade}-${sheet.semester} · ${sheet.unit} · ${sheet.lesson}${sheet.pages ? ` (${sheet.pages})` : ''}`;
@@ -137,6 +138,7 @@ function renderWork() {
   $('#meChange').textContent = who.preview ? '답 지우기' : '바꾸기';
   $('#meBack').hidden = !who.preview;
   $('#meHome').hidden = !!who.preview;
+  if (model.app) return renderApp();
   $('#nav').hidden = false;
   $('#tabs').innerHTML = tabs.map(t => `<button role="tab" type="button" data-tab="${t.id}">${esc(t.name)}<span class="dot" id="dot_${t.id}"></span></button>`).join('');
   $('#main').innerHTML = tabs.map((t, i) => `<section class="pane" id="p_${t.id}">${t === SUBMIT ? submitHTML() : `<h2>${esc(t.title || t.name)}</h2>${t.lead ? `<p class="lead">${esc(t.lead)}</p>` : ''}${(t.boxes || []).map(boxHTML).join('')}`}
@@ -146,6 +148,40 @@ function renderWork() {
   $$('[data-myname]').forEach(el => el.textContent = who.name);
   paintAll();
   show(tabs.some(t => t.id === A._tab) ? A._tab : tabs[0].id, false);
+}
+
+/* ---------- 웹앱 학습지: 앱을 액자(iframe)에 띄우고 bridge.js로 주고받음 ---------- */
+function renderApp() {
+  $('#nav').hidden = true;
+  const src = String(sheet.src || '');
+  if (!/^apps\/[a-z0-9-]+\/[\w.-]+\.html$/.test(src)) { $('#main').innerHTML = '<p class="banner">앱 주소가 올바르지 않아요.</p>'; return; }
+  $('#main').innerHTML = `<div class="appwrap"><iframe id="appFrame" src="${esc(src)}" title="${esc(sheet.title)}"></iframe></div>`;
+  paintStatus();
+}
+function bindApp() {
+  window.addEventListener('message', async e => {
+    const fr = document.getElementById('appFrame');
+    if (!fr || e.source !== fr.contentWindow || e.origin !== location.origin || !e.data || e.data.ws !== 1 || !who) return;
+    const { type, data } = e.data, post = (t, d) => fr.contentWindow.postMessage({ ws: 1, type: t, data: d }, location.origin);
+    if (type === 'ready') post('hello', { who: { cls: who.cls, num: who.num, name: who.name, preview: !!who.preview }, state: A._app || null, submitted: remote });
+    if (type === 'save') { A._app = String(data || '').slice(0, 200000); persist(); }
+    if (type === 'progress') { A._done = +data || 0; persist(); pushLive(); }
+    if (type === 'submit') {
+      const r = data || {};
+      model.cols.forEach(c => { if (r.answers && r.answers[c.id] != null) A[c.id] = String(r.answers[c.id]).slice(0, 3000); });
+      if (r.scores && typeof r.scores === 'object') A._scores = r.scores;
+      if (Array.isArray(r.stars)) A._stars = r.stars;
+      if (r.done != null) A._done = +r.done || 0;
+      persist();
+      let res;
+      if (who.preview) res = { ok: false, msg: '선생님 미리보기라서 제출되지 않아요.' };
+      else if (!fb || !who.key) res = { ok: false, msg: '제출 서버에 연결되지 않았어요.' };
+      else if (closed) res = { ok: false, msg: '지금은 제출이 닫혀 있어요.' };
+      else res = await submitCore();
+      post('submitted', res);   // 안내 문구는 앱이 직접 보여 줌
+      paintStatus();
+    }
+  });
 }
 
 function show(id, scroll = true) {
@@ -181,6 +217,7 @@ function paintProgress() {
 
 /* ---------- 이벤트 (한 번만 연결) ---------- */
 function bindOnce() {
+  bindApp();
   // 미리보기 → 왔던 곳(현황판·책꽂이)으로. 새 탭으로 열렸으면 그 주소로, 모르면 책꽂이로
   $('#meBack').onclick = () => {
     let ref = null; try { ref = document.referrer && new URL(document.referrer); } catch (e) { }
@@ -291,6 +328,13 @@ async function doSubmit() {
   const miss = model.req.filter(c => !model.filled(c, A)).length;
   if (miss && !(await ask(`아직 ${miss}개가 비어 있어요.\n그래도 제출할까요?`, '제출할래요', '더 쓸래요'))) return;
   const btn = $('#doSubmit'); btn.disabled = true; btn.textContent = '보내는 중…';
+  const r = await submitCore();
+  if (r.ok) { paintSubmit.done = true; paintDone(); paintStatus(); toast('제출했어요! 내 책장에 꽂혔어요.'); }
+  else { toast(r.msg); btn.disabled = false; btn.textContent = '다시 제출하기'; }
+}
+
+// 제출 공통: 현황판(subs) + 내 책장(shelves). 학습지·웹앱 둘 다 씀
+async function submitCore() {
   try {
     const u = await anonUser(fb), D = fb.D;
     const shelfRef = D.ref(fb.db, `shelves/${who.key}/${sheet.id}`);
@@ -299,21 +343,19 @@ async function doSubmit() {
     const answers = { _sheet: sheet.id }; model.cols.forEach(c => { const v = c.val(A); if (v) answers[c.id] = String(v).slice(0, 3000); });
     const scores = {}; model.scores(A).forEach(s => scores[s.key] = `${s.got}/${s.max}`);
     const draws = {}; model.cols.filter(c => c.draw && hasDrawing(A[c.id])).forEach(c => draws[c.id] = A[c.id]);
-    const stars = []; model.blocks.filter(v => v.b.type === 'stars').forEach(({ b }) => b.items.forEach(it => stars.push({ q: it.q, v: +A[it.id] || 0 })));
+    const stars = model.app
+      ? (Array.isArray(A._stars) ? A._stars : []).slice(0, 20).map(x => ({ q: String(x.q || '').slice(0, 80), v: Math.max(0, Math.min(3, +x.v || 0)) }))
+      : model.blocks.filter(v => v.b.type === 'stars').flatMap(({ b }) => b.items.map(it => ({ q: it.q, v: +A[it.id] || 0 })));
     const common = { answers, draws, scores, done: model.doneRate(A) + '%', count, firstAt: (prev && prev.firstAt) || D.serverTimestamp(), lastAt: D.serverTimestamp(), v: sheet.version || 1 };
-    // 1) 선생님 현황판용
     await D.set(D.ref(fb.db, `subs/${sheet.id}/${who.cls}-${who.num}`), { key: who.key, uid: u.uid, cls: who.cls, num: who.num, name: who.name, ...common });
-    // 2) 내 책장용 (학습지 정보까지 같이 보관 → 책장에서 바로 보여 줌)
-    await D.set(shelfRef, { title: sheet.title, subject: sheet.subject, grade: sheet.grade, semester: sheet.semester, unit: sheet.unit, lesson: sheet.lesson, stars, ...common });
+    await D.set(shelfRef, { title: sheet.title, subject: sheet.subject, grade: sheet.grade, semester: sheet.semester, unit: sheet.unit, lesson: sheet.lesson, stars, ...(model.app ? { app: true } : {}), ...common });
     remote = { count, lastAt: Date.now() };
     submittedAt = Date.now(); persist();
-    paintSubmit.done = true; paintDone(); paintStatus();
-    toast('제출했어요! 내 책장에 꽂혔어요.');
+    return { ok: true, count };
   } catch (e) {
     console.warn(e);
     const denied = /permission/i.test(String(e && (e.code || e.message)));
-    toast(denied ? (closed ? '지금은 제출이 닫혀 있어요.' : '제출이 거절됐어요. 열쇠 카드가 맞는지 선생님께 확인해 주세요.') : '보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
-    btn.disabled = false; btn.textContent = '다시 제출하기';
+    return { ok: false, msg: denied ? (closed ? '지금은 제출이 닫혀 있어요.' : '제출이 거절됐어요. 열쇠 카드가 맞는지 선생님께 확인해 주세요.') : '보내지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.' };
   }
 }
 function doSave() {
@@ -341,6 +383,7 @@ function banner(html, ok) { $('#status').innerHTML = `<p class="banner${ok ? ' o
 function paintStatus() {
   if (!who) return;
   if (who.preview) {
+    if (model.app) { $('#status').innerHTML = '<p class="banner ok">선생님 미리보기 · 학생 화면과 똑같아요. 해 봐도 제출되지 않아요.</p>'; return; }
     $('#status').innerHTML = `<p class="banner ok">선생님 미리보기 · 학생 화면과 똑같아요. 써 봐도 제출되지 않아요. <button class="btn alt" type="button" id="exAll" style="font-size:15px;min-height:36px;padding:4px 12px;margin-left:6px">${exOpen ? '예시 답 모두 접기' : '예시 답 모두 펼치기'}</button></p>`;
     $('#exAll').onclick = () => { exOpen = !exOpen; $$('[data-exb]').forEach(b => { b.nextElementSibling.hidden = !exOpen; }); paintEx(); paintStatus(); };
     return;

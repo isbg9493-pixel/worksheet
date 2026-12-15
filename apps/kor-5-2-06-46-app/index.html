@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나비를 잡는 아버지 학습지</title>
+<meta name="claude:search" content="초등 5학년 2학기 국어 6단원 「나비를 잡는 아버지」 수업용 디지털 학습지 웹앱. 복습, 낱말 찾기, 인물 성격·사건 순서·배경 정리, 인물에게 편지 쓰기까지 탭별로 풀고 마지막에 모든 답을 엑셀(xlsx) 한 파일로 받는다. 선생님은 학생 파일 여러 개를 한 번에 합쳐 반 전체 결과표를 만들 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#121c16);--card:light-dark(#ffffff,#1b2a21);--ink:light-dark(#1d2a22,#eef3ea);--soft:light-dark(#5b6b60,#a9b9ad);--line:light-dark(#e4e0cf,#2f4237);--green:light-dark(#2f6b3a,#7cc48a);--field:light-dark(#2f6b3a,#1f3a28);--melon:#f6c431;--fly:light-dark(#d9481f,#ff8a5c);--ok:light-dark(#1f7a3d,#7ddc95);--no:light-dark(#c0392b,#ff8b7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.15}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--fly);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--field);color:#fffdf6;position:relative;overflow:hidden}
+.hin{max-width:1100px;margin:auto;padding:22px 18px 20px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:center}
+.unit{font-size:15px;opacity:.85}
+header h1{font-size:clamp(32px,6vw,50px);margin:6px 0 10px;color:#fffdf6}
+header h1 small{display:block;font-size:.45em;color:var(--melon);margin-top:8px}
+.who{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.who label{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:12px;padding:6px 10px}
+.who input{width:7.5em;border:0;border-radius:8px;padding:8px 10px;background:#fffdf6;color:#1d2a22}
+.who input#num{width:4.5em}
+header svg{width:100%;height:auto;max-height:230px}
+@media(max-width:640px){.hin{grid-template-columns:1fr}header svg{max-height:150px}}
+</style>
+<header>
+ <div class="hin">
+  <div>
+   <div class="unit">국어 5-2 · 6단원 작품을 감상해요 · 46차시 (교과서 262~273쪽)</div>
+   <h1>나비를 잡는 아버지<small>이야기의 구성 요소를 알고 감상하기</small></h1>
+   <div class="who">
+    <label>5학년 <input id="cls" value="1" inputmode="numeric" style="width:3em" aria-label="반">반</label>
+    <label><input id="num" inputmode="numeric" placeholder="번호" aria-label="번호">번</label>
+    <label>이름 <input id="name" placeholder="이름" aria-label="이름"></label>
+   </div>
+  </div>
+  <svg viewBox="0 0 400 230" role="img" aria-label="메밀밭과 참외밭 위를 나는 나비">
+   <rect width="400" height="230" fill="none"/>
+   <path d="M0 150 Q100 120 200 145 T400 135 V230 H0Z" fill="#3f8a4c"/>
+   <path d="M0 185 Q120 160 230 182 T400 175 V230 H0Z" fill="#285c33"/>
+   <g fill="#fffdf6" opacity=".9">
+    <circle cx="30" cy="150" r="4"/><circle cx="48" cy="145" r="3"/><circle cx="66" cy="152" r="4"/><circle cx="84" cy="142" r="3"/><circle cx="102" cy="148" r="4"/><circle cx="120" cy="140" r="3"/><circle cx="140" cy="146" r="4"/><circle cx="160" cy="141" r="3"/>
+   </g>
+   <text x="70" y="172" fill="#fffdf6" font-size="13" font-family="Jua">메밀밭</text>
+   <g><ellipse cx="270" cy="196" rx="20" ry="14" fill="#f6c431"/><path d="M256 190 Q270 186 284 190 M254 198 Q270 194 286 198" stroke="#d9a217" stroke-width="2" fill="none"/>
+   <ellipse cx="320" cy="202" rx="16" ry="11" fill="#f6c431"/><path d="M308 200 Q320 196 332 200" stroke="#d9a217" stroke-width="2" fill="none"/>
+   <path d="M240 205 q20 -20 40 -6 q30 -16 60 6" stroke="#7cc48a" stroke-width="3" fill="none"/></g>
+   <text x="275" y="225" fill="#fffdf6" font-size="13" font-family="Jua">참외밭</text>
+   <g transform="translate(220 70) rotate(-12)">
+    <path d="M0 0 C-40 -45 -70 -10 -38 8 C-62 30 -30 48 0 6Z" fill="#fffdf6"/>
+    <path d="M0 0 C40 -45 70 -10 38 8 C62 30 30 48 0 6Z" fill="#fffdf6"/>
+    <circle cx="-34" cy="-8" r="6" fill="#f6c431"/><circle cx="34" cy="-8" r="6" fill="#f6c431"/>
+    <rect x="-3" y="-14" width="6" height="32" rx="3" fill="#1d2a22"/>
+    <path d="M-1 -14 q-8 -16 -16 -18 M1 -14 q8 -16 16 -18" stroke="#1d2a22" stroke-width="2" fill="none"/>
+   </g>
+   <path d="M60 70 q60 -40 120 -10" stroke="#fffdf6" stroke-dasharray="4 6" stroke-width="2" fill="none" opacity=".6"/>
+  </svg>
+ </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+.tabs{max-width:1100px;margin:auto;display:flex;gap:6px;overflow-x:auto;padding:8px 14px}
+.tabs button{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;min-height:44px;font-family:Jua;font-size:17px}
+.tabs button[aria-selected=true]{background:var(--green);border-color:var(--green);color:var(--bg)}
+.tabs .dot{display:inline-block;margin-left:6px;font-size:13px;opacity:.75;font-family:"Gowun Dodum"}
+.bar{height:6px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--melon);transition:width .3s}
+</style>
+<nav><div class="tabs" id="tabs" role="tablist"></div><div class="bar"><i id="prog"></i></div></nav>
+
+<style>
+main{max-width:1100px;margin:auto;padding:20px 16px 60px}
+section.pane{display:none}section.pane.on{display:block}
+.pane>h2{font-size:clamp(28px,4.5vw,40px);margin:8px 0 4px;color:var(--green)}
+.lead{color:var(--soft);margin:0 0 18px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin:0 0 16px}
+.box h3{font-size:22px;margin:0 0 10px}
+.tag{display:inline-block;background:var(--melon);color:#1d2a22;border-radius:8px;padding:1px 8px;font-size:14px;margin-right:6px;font-family:"Gowun Dodum"}
+.q{margin:0 0 16px}.q:last-child{margin-bottom:0}
+.q>label,.q>.lab{display:block;font-weight:700;margin-bottom:6px}
+.hint{color:var(--soft);font-size:14px;font-weight:400}
+input.t,textarea,select{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+textarea{min-height:92px;resize:vertical}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 16px;min-height:44px}
+.chips button.sel{border-color:var(--green);background:var(--green);color:var(--bg)}
+.mark{font-weight:700;margin-left:6px}.mark.ok{color:var(--ok)}.mark.no{color:var(--no)}
+.ex{margin-top:8px}
+.ex button{border:0;background:none;color:var(--fly);text-decoration:underline;padding:6px 0;min-height:36px}
+.ex button:disabled{color:var(--soft);text-decoration:none;cursor:default}
+.ex p{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:light-dark(#fff6d6,#2b2a17);font-size:15px}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-bottom:16px}
+.person{border-radius:16px;padding:14px;background:light-dark(#eef6ea,#1f3326)}
+.person b{font-family:Jua;font-size:22px;font-weight:400;color:var(--green)}
+.note{border-left:6px solid var(--melon);padding:8px 12px;background:light-dark(#fffaf0,#22281c);border-radius:0 10px 10px 0;font-size:15px}
+</style>
+<main id="main">
+ <p id="loadmsg">학습지를 불러오는 중…</p>
+</main>
+
+<style>
+.word{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;border-bottom:1px dashed var(--line);padding:10px 0}
+.word:last-child{border-bottom:0}
+.word .mean{font-size:16px}
+.word .cho{font-family:Jua;font-size:20px;color:var(--fly);letter-spacing:4px}
+.word .row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.word input{max-width:12em}
+.word .pg{font-size:13px;color:var(--soft);white-space:nowrap}
+.btn{border:0;border-radius:12px;padding:10px 18px;min-height:44px;background:var(--green);color:var(--bg);font-family:Jua;font-size:18px}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn.big{font-size:22px;padding:14px 24px;background:var(--fly);color:#fff}
+.order{list-style:none;padding:0;margin:0 0 12px;counter-reset:o}
+.order li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px}
+.order li::before{counter-increment:o;content:counter(o);font-family:Jua;font-size:22px;width:36px;height:36px;border-radius:50%;background:var(--melon);color:#1d2a22;display:grid;place-items:center}
+.order .mv{display:flex;flex-direction:column;gap:4px}
+.order .mv button{width:44px;height:36px;border:2px solid var(--line);background:var(--card);border-radius:10px}
+.letter{background:light-dark(#fffef8,#1a241d);border:2px solid var(--line);border-radius:18px;padding:20px;background-image:repeating-linear-gradient(transparent 0 38px,var(--line) 38px 39px)}
+.letter textarea{background:transparent;border:0;border-bottom:2px dashed var(--line);border-radius:0;line-height:39px;min-height:240px;padding:0 4px}
+.letter input.t{background:transparent;border:0;border-bottom:2px dashed var(--line);border-radius:0}
+.postit{background:#ffe680;color:#2a2410;border-radius:4px;padding:16px;box-shadow:0 6px 14px rgba(0,0,0,.15);transform:rotate(-1deg);max-width:440px}
+.postit textarea,.postit select{background:rgba(255,255,255,.55);border-color:#e8c94a;color:#2a2410}
+.stars button{font-size:26px;border:0;background:none;padding:2px 4px;min-width:44px;min-height:44px;color:var(--line)}
+.stars button.on{color:var(--melon)}
+.check{list-style:none;padding:0;margin:0;columns:2 240px}
+.check li{padding:4px 0;break-inside:avoid}
+.check .y{color:var(--ok)}.check .n{color:var(--no)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin:12px 0 16px}
+.sum div{background:var(--bg);border-radius:14px;padding:12px;text-align:center}
+.sum b{display:block;font-family:Jua;font-size:30px;font-weight:400;color:var(--green)}
+details.teach summary{cursor:pointer;font-family:Jua;font-size:20px;min-height:44px;display:flex;align-items:center}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;z-index:9}
+#toast.on{opacity:1}
+.navbtns{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+</style>
+<div id="toast" role="status"></div>
+
+<script src="../../vendor/xlsx.mini.min.js"></script>
+<script src="../../engine/bridge.js"></script>
+<script>
+function boot(HELLO){
+const KEY=HELLO?'naby46-v1:'+HELLO.who.cls+'-'+HELLO.who.num:'naby46-v1';
+let A={};
+try{A=HELLO&&HELLO.state?JSON.parse(HELLO.state):JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){A={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){} if(HELLO){WS.save(JSON.stringify(A));try{WS.progress(doneRate())}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+
+/* ---------- 문항 데이터 ---------- */
+const DEF=[
+ {id:'rev_char',def:'이야기에서 어떤 일을 겪는 사람이나 사물',ans:'인물'},
+ {id:'rev_bg',def:'이야기가 펼쳐지는 시간과 장소',ans:'배경'},
+ {id:'rev_event',def:'이야기에서 일어나는 일',ans:'사건'}
+];
+const WORDS=[
+ ['w1','얼굴에 드러나는 빛','ㄱㅅ','기색',263],
+ ['w2','서운하거나 화가 나서 퉁명스럽게 하는 말투','ㅂㅁㅅㄹ','볼멘소리',263],
+ ['w3','어떤 일이나 물건 따위를 아주 망가뜨리다','ㄱㄸㄴㄷ','결딴내다',264],
+ ['w4','휘둘러서 때리거나 치다','ㅎㄹㄷ','후리다',264],
+ ['w5','비웃음을 살 만큼 언행이 분수에 넘치는 데가 있다','ㅇㅉㅈㄷ','어쭙잖다',264],
+ ['w6','어떤 일이나 사물을 살펴보고 가지게 되는 생각이나 의견','ㅅㄱ','소견',265],
+ ['w7','장기 두는 횟수를 헤아리는 단위','ㅋ','케',265],
+ ['w8','지금도 어려운데 그 위에 더 하게 어렵게 하다','ㄱㄸㅎㄷ','가뜩하다',266],
+ ['w9','마을 입구','ㄷㄱ','동구',267]
+];
+const MATCH=[
+ ['m1','묵묵하다','말없이 잠잠하다'],
+ ['m2','사무치다','깊이 스며들거나 멀리까지 미치다'],
+ ['m3','분주하다','몹시 바쁘게 뛰어다니다'],
+ ['m4','상기하다','흥분하거나 부끄러워서 얼굴이 붉어지다']
+];
+const MEANS=[MATCH[2][2],MATCH[0][2],MATCH[3][2],MATCH[1][2]];
+const QS=[
+ ['q1','바우와 경환이는 참외밭에서 무슨 일이 있었나요?','263쪽 7~11번째 줄, 264쪽 1~2번째 줄','경환이가 나비를 잡으려다 바우네 참외밭 넝쿨을 밟아 버렸고, 그 때문에 바우가 경환이가 잡은 나비를 날려 버려 크게 싸웠다.'],
+ ['q2','아버지가 바우에게 나비를 잡아 가지고 가서 경환이에게 사과하라고 한 까닭은 무엇인가요?','265쪽 3~4번째 줄','바우가 경환이에게 빌지 않으면 내년부터는 땅을 부치기 어렵다고 경환이 아버지가 말했기 때문이다.'],
+ ['q3','바우는 자기를 대신해 나비를 잡는 아버지의 모습을 보며 어떤 생각을 했나요?','269쪽 5~7번째 줄','아버지가 무척 불쌍하고 정답고, 아버지를 위해서 어떠한 어려운 일도 할 수 있다는 생각이 들었다.']
+];
+const CHAR=[
+ ['c1','바우','“밥을 열 끼를 굶는 한이 있더라도 경환이 앞에 나비를 잡아 가지고 가서 머리를 숙이기는 무엇보다 싫었다.”','고집이 있다.'],
+ ['c2','경환','참외밭을 망가뜨리며 나비를 잡음.','이기적이다.'],
+ ['c3','바우','“아버지를 위하여서는 어떠한 어려운 일이든지 못할 것이 없을 것 같았다.”','무뚝뚝하지만 아버지를 생각하는 마음이 깊다.'],
+ ['c4','바우 아버지','다친 다리로 메밀밭에서 나비를 잡음.','아들을 사랑하는 마음이 크고 책임감이 강하다.']
+];
+const EVENTS=[
+ '경환이가 나비를 잡으려다 참외밭 넝쿨을 밟고, 바우가 그 나비를 날려 보내 둘이 크게 싸웠다.',
+ '아버지는 망가진 참외밭을 보고 바우에게 화를 냈다.',
+ '어머니는 바우에게 나비를 잡아 가지고 가서 경환이에게 빌라고 했다.',
+ '이튿날 아침, 아버지는 바우에게 오늘은 반드시 나비를 잡아 경환이에게 주라고 했다.',
+ '바우는 절뚝거리며 나비를 잡는 아버지를 보고 소리치며 달려갔다.'
+];
+const PEOPLE=['바우','경환','바우 아버지','바우 어머니','경환이 아버지'];
+const SELF=[['s1','이야기의 인물·사건·배경을 찾을 수 있다.'],['s2','인물의 말과 행동으로 성격을 짐작할 수 있다.'],['s3','인물의 마음을 생각하며 편지를 쓸 수 있다.']];
+
+/* 엑셀로 나갈 순서 [id, 영역, 문항, 필수여부] */
+const COLS=[
+ ...DEF.map(d=>[d.id,'복습',`“${d.def}” → 구성 요소`,1]),
+ ['rev_good','복습','구성 요소를 생각하며 읽으면 좋은 점',1],
+ ['a1_sojak','활동1','땅을 빌려 농사짓는 사람 (바우 아버지)',1],
+ ['a1_mareum','활동1','땅주인 대신 땅을 관리하는 사람 (경환이 아버지)',1],
+ ['a1_era','활동1','시대적 배경은 언제일까?',1],
+ ['a1_rel','활동1','바우와 경환이의 사이 예상',1],
+ ['a1_predict','활동1','아버지가 나비를 잡는 까닭 예상',1],
+ ...WORDS.map(w=>[w[0],'활동1 낱말 찾기',`${w[1]} (${w[2]})`,1]),
+ ...MATCH.map(m=>[m[0],'활동1 낱말 알기',m[1],1]),
+ ...QS.map(q=>[q[0],'활동1 물음',q[1],1]),
+ ...CHAR.map(c=>[c[0],'활동2 인물 성격',`${c[1]}: ${c[2]}`,1]),
+ ['ev_order','활동2 사건','사건 순서',1],
+ ['bg_time','활동2 배경','시대적 배경',1],
+ ['bg_place','활동2 배경','공간적 배경',1],
+ ['l_scene','활동3','가장 인상 깊은 장면',1],
+ ['l_why','활동3','그 장면이 인상 깊은 까닭',1],
+ ['lt_to','활동3 편지','받는 인물',1],
+ ['lt_hello','활동3 편지','첫인사',1],
+ ['lt_body','활동3 편지','하고 싶은 말',1],
+ ['lt_bye','활동3 편지','끝인사',1],
+ ['rp_char','활동3 답장','친구 편지 속 인물(내가 된 인물)',0],
+ ['rp_body','활동3 답장','포스트잇 답장',0],
+ ['end_deep','정리','이야기를 깊이 있게 이해하려면?',1],
+ ...SELF.map(s=>[s[0],'자기 평가',s[1],1])
+];
+
+/* ---------- 화면 조각 ---------- */
+const exBtn=(id,text)=>`<div class="ex" data-ex="${id}"><button type="button" data-exb="${id}">예시 답 보기</button><p hidden>${esc(text)}</p></div>`;
+const text=(id,label,ph='',hint='')=>`<div class="q"><label for="${id}">${label}${hint?` <span class="hint">${hint}</span>`:''}</label><input class="t" id="${id}" data-k="${id}" placeholder="${esc(ph)}"></div>`;
+const area=(id,label,ph='',hint='',ex='')=>`<div class="q"><label for="${id}">${label}${hint?` <span class="hint">${hint}</span>`:''}</label><textarea id="${id}" data-k="${id}" placeholder="${esc(ph)}"></textarea>${ex?exBtn(id,ex):''}</div>`;
+const chips=(id,label,opts)=>`<div class="q"><span class="lab">${label} <span class="mark" id="mk_${id}"></span></span><div class="chips" data-chips="${id}">${opts.map(o=>`<button type="button" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`;
+
+const TABS=[
+ {id:'rev',name:'복습'},
+ {id:'a1',name:'활동1 글 이해'},
+ {id:'a2',name:'활동2 구성 요소'},
+ {id:'a3',name:'활동3 편지'},
+ {id:'end',name:'정리·제출'}
+];
+const PANES={
+rev:`<h2>지난 시간 떠올리기</h2><p class="lead">이야기의 구성 요소 세 가지를 기억하나요?</p>
+ <div class="box"><h3>뜻에 맞는 구성 요소를 골라요</h3>
+ ${DEF.map(d=>chips(d.id,`“${d.def}”`,['인물','사건','배경'])).join('')}</div>
+ <div class="box">${area('rev_good','이야기의 구성 요소를 생각하며 읽으면 어떤 점이 좋았나요?','예) 이야기를 더 깊이 이해할 수 있어요.','','이야기를 더욱 깊이 있게 이해할 수 있고, 이야기의 전체적인 흐름과 의미를 알 수 있다.')}</div>
+ <div class="box"><h3>오늘의 공부</h3><p style="margin:0">이야기의 구성 요소를 알고 「나비를 잡는 아버지」를 감상해요.<br>활동1 글 읽고 이해하기 → 활동2 구성 요소 정리하기 → 활동3 인물에게 편지 쓰기</p></div>`,
+a1:`<h2>활동1 · 글 읽고 이해하기</h2><p class="lead">읽기 전에 인물과 시대를 살펴보고, 읽은 뒤에 낱말과 내용을 확인해요.</p>
+ <div class="people">
+  <div class="person"><b>바우</b><br>소작농인 아버지를 도와 농사를 짓고 있다.</div>
+  <div class="person"><b>경환</b><br>방학을 맞아 고향에 내려온 마름의 아들이다.</div>
+  <div class="person"><b>바우 아버지</b><br>가난한 소작농으로 생계 걱정이 많다.</div>
+ </div>
+ <div class="box"><h3><span class="tag">읽기 전</span>낱말 먼저 알기</h3>
+  ${chips('a1_sojak','자기 땅이 없어서 땅주인에게 땅을 빌려 농사짓는 사람은?',['소작농','마름'])}
+  ${chips('a1_mareum','땅주인에게서 땅 관리를 맡은 관리인은?',['소작농','마름'])}
+ </div>
+ <div class="box"><h3><span class="tag">읽기 전</span>예상해 보기</h3>
+  ${text('a1_era','이 이야기의 시대적 배경은 언제일까요?','교과서 설명글을 읽고 써요')}
+  ${area('a1_rel','소작농의 아들 바우와 마름의 아들 경환이의 사이는 어떨 것 같나요?')}
+  ${area('a1_predict','무슨 일이 있었기에 아버지는 나비를 잡는 걸까요?','인물과 시대적 배경을 떠올리며 예상해요')}
+ </div>
+ <div class="note">이제 「나비를 잡는 아버지」를 <b>일어서서 읽기</b>로 읽어요. 다 읽으면 자리에 앉아요.</div><br>
+ <div class="box"><h3><span class="tag">읽은 뒤</span>낱말 찾기 놀이 <span class="mark" id="mk_words"></span></h3>
+  <p class="hint" style="margin-top:0">뜻과 초성을 보고 교과서에서 낱말을 찾아 써요.</p>
+  ${WORDS.map(w=>`<div class="word"><div><div class="mean">${esc(w[1])}</div><div class="row"><span class="cho">${w[2]}</span><input class="t" id="${w[0]}" data-k="${w[0]}" aria-label="${esc(w[1])}" autocomplete="off"><span class="mark" id="mk_${w[0]}"></span></div></div><span class="pg">교과서 ${w[4]}쪽</span></div>`).join('')}
+  <div style="margin-top:12px"><button class="btn" type="button" id="chkWords">정답 확인</button></div>
+ </div>
+ <div class="box"><h3><span class="tag">270쪽</span>낱말 알기 <span class="mark" id="mk_match"></span></h3>
+  <div class="grid2">${MATCH.map(m=>`<div class="q"><label for="${m[0]}">${m[1]} <span class="mark" id="mk_${m[0]}"></span></label><select id="${m[0]}" data-k="${m[0]}"><option value="">뜻을 골라요</option>${MEANS.map(x=>`<option>${esc(x)}</option>`).join('')}</select></div>`).join('')}</div>
+  <button class="btn" type="button" id="chkMatch">정답 확인</button>
+ </div>
+ <div class="box"><h3><span class="tag">읽은 뒤</span>물음에 답하기</h3>
+  ${QS.map(q=>area(q[0],q[1],'',`(${q[2]})`,q[3])).join('')}
+ </div>`,
+a2:`<h2>활동2 · 이야기의 구성 요소 정리하기</h2><p class="lead">인물의 말과 행동에서 성격을 찾고, 사건과 배경을 정리해요.</p>
+ <div class="box"><h3>인물의 성격</h3><div class="grid2">
+  ${CHAR.map(c=>`<div class="q" style="background:var(--bg);border-radius:14px;padding:12px"><span class="lab"><span class="tag">${c[1]}</span></span><p style="margin:6px 0 10px">${esc(c[2])}</p><input class="t" id="${c[0]}" data-k="${c[0]}" placeholder="그래서 ${c[1]}의 성격은?" aria-label="${c[1]}의 성격">${exBtn(c[0],c[3])}</div>`).join('')}
+ </div></div>
+ <div class="box"><h3>사건의 순서 <span class="mark" id="mk_ev"></span></h3><p class="hint" style="margin-top:0">▲▼ 버튼으로 일이 일어난 차례대로 맞춰요.</p>
+  <ol class="order" id="order"></ol>
+  <button class="btn" type="button" id="chkEv">순서 확인</button>
+ </div>
+ <div class="box"><h3>이야기의 배경</h3><div class="grid2">
+  ${text('bg_time','시대적 배경은 언제인가요?')}
+  ${text('bg_place','공간적 배경은 어디인가요?')}
+ </div></div>`,
+a3:`<h2>활동3 · 인물에게 편지 쓰기</h2><p class="lead">가장 인상 깊었던 장면을 떠올리고, 인물 한 명에게 마음을 전해요.</p>
+ <div class="box"><h3>두더지 발표 준비</h3>
+  ${area('l_scene','가장 인상 깊었던 장면은 무엇인가요?')}
+  ${area('l_why','그 장면이 인상 깊었던 까닭은?')}
+ </div>
+ <div class="box"><h3>편지 쓰기 <span class="hint">(붙임 13)</span></h3>
+  <div class="q"><label for="lt_to">편지를 받을 인물</label><select id="lt_to" data-k="lt_to"><option value="">인물을 골라요</option>${PEOPLE.map(p=>`<option>${p}</option>`).join('')}</select></div>
+  <div class="letter">
+   <input class="t" id="lt_hello" data-k="lt_hello" placeholder="첫인사 (예: 바우에게, 안녕? 나는 …)" aria-label="첫인사">
+   <textarea id="lt_body" data-k="lt_body" placeholder="인물에게 하고 싶은 말을 써요. 위로, 칭찬, 궁금한 점, 내 생각 무엇이든 좋아요." aria-label="하고 싶은 말"></textarea>
+   <input class="t" id="lt_bye" data-k="lt_bye" placeholder="끝인사 (예: 그럼 잘 지내.)" aria-label="끝인사">
+   <p style="text-align:right;margin:10px 0 0"><span id="lt_date"></span><br><span id="lt_from"></span></p>
+  </div>
+ </div>
+ <div class="box"><h3>섞어 섞어! 답장 쓰기</h3><p class="hint" style="margin-top:0">친구 편지를 받으면, 그 인물이 되어 포스트잇에 쓴 답장을 여기에도 옮겨 적어요. (선택)</p>
+  <div class="postit">
+   <div class="q"><label for="rp_char">내가 된 인물</label><select id="rp_char" data-k="rp_char"><option value="">인물을 골라요</option>${PEOPLE.map(p=>`<option>${p}</option>`).join('')}</select></div>
+   <div class="q"><label for="rp_body">답장</label><textarea id="rp_body" data-k="rp_body"></textarea></div>
+  </div>
+ </div>`,
+end:`<h2>정리하고 제출하기</h2><p class="lead">오늘 배운 것을 정리하고, 학습지 전체를 엑셀 파일 하나로 받아요.</p>
+ <div class="box">${area('end_deep','이야기를 읽을 때 풍부하고 깊이 있게 이해하려면 어떻게 해야 할까요?','','','인물, 사건, 배경을 생각하며 읽고, 인물의 처지와 마음을 헤아리며 읽는다.')}</div>
+ <div class="box"><h3>스스로 평가</h3>
+  ${SELF.map(s=>`<div class="q"><span class="lab">${s[1]}</span><div class="stars" data-stars="${s[0]}">${[1,2,3].map(n=>`<button type="button" data-v="${n}" aria-label="${n}점">★</button>`).join('')}</div></div>`).join('')}
+ </div>
+ <div class="box"><h3>내 학습지</h3>
+  <div class="sum" id="sum"></div>
+  <ul class="check" id="check"></ul>
+  <p id="needName" class="mark no" hidden>맨 위에 번호와 이름을 먼저 써 주세요.</p>
+  <button class="btn big" type="button" id="wsSubmit" hidden style="background:#2f6b3a">📤 제출하기</button>
+  <button class="btn big" type="button" id="dl">📥 학습지 전체 엑셀로 받기</button>
+  <p class="hint">파일 이름: 46차시_번호_이름.xlsx · 받은 파일을 선생님께 제출해요.</p>
+ </div>
+ <details class="box teach"><summary>선생님용 · 학생 파일 한꺼번에 모으기</summary>
+  <p>학생들이 제출한 xlsx 파일을 여러 개 한 번에 골라 주세요. 반 전체 답과 채점 요약이 담긴 엑셀 한 파일로 합쳐 줍니다.</p>
+  <input type="file" id="files" accept=".xlsx" multiple class="t">
+  <p id="mergeMsg" class="hint"></p>
+  <button class="btn" type="button" id="merge" disabled>합친 엑셀 받기</button>
+  <button class="btn alt" type="button" id="reset">이 기기 답 모두 지우기</button>
+ </details>`
+};
+
+/* ---------- 렌더 ---------- */
+let cur=A._tab||'rev';
+$('#tabs').innerHTML=TABS.map(t=>`<button role="tab" type="button" data-tab="${t.id}">${t.name}<span class="dot" id="dot_${t.id}"></span></button>`).join('');
+$('#main').innerHTML=TABS.map((t,i)=>`<section class="pane" id="p_${t.id}">${PANES[t.id]}<div class="navbtns">${i?`<button class="btn alt" type="button" data-go="${TABS[i-1].id}">← ${TABS[i-1].name}</button>`:'<span></span>'}${i<TABS.length-1?`<button class="btn" type="button" data-go="${TABS[i+1].id}">${TABS[i+1].name} →</button>`:''}</div></section>`).join('');
+
+const show=id=>{cur=id;A._tab=id;save();
+ document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p_'+id));
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id));
+ if(id==='end')renderSum();
+};
+document.addEventListener('click',e=>{
+ const tb=e.target.closest('[data-tab],[data-go]');if(tb){show(tb.dataset.tab||tb.dataset.go);window.scrollTo({top:$('nav').offsetTop,behavior:'smooth'});return}
+ const ch=e.target.closest('[data-chips] button');if(ch){const k=ch.parentElement.dataset.chips;A[k]=ch.dataset.v;save();paintChips();upd();return}
+ const st=e.target.closest('[data-stars] button');if(st){const k=st.parentElement.dataset.stars;A[k]=st.dataset.v;save();paintStars();upd();return}
+ const ex=e.target.closest('[data-exb]');if(ex){ex.nextElementSibling.hidden=!ex.nextElementSibling.hidden;ex.textContent=ex.nextElementSibling.hidden?'예시 답 보기':'예시 답 접기';return}
+ const mv=e.target.closest('[data-mv]');if(mv){const i=+mv.dataset.i,d=+mv.dataset.mv,o=A.ev_order,j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];A.ev_ok='';save();paintOrder();upd();return}
+});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;A[k]=e.target.value;
+ if(k.startsWith('w'))A[k+'_ok']='';
+ save();upd();paintEx();if(['name','num'].includes(k))paintFrom()});
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;A[k]=e.target.value;save();upd()});
+
+['cls','num','name'].forEach(id=>{const el=$('#'+id);el.dataset.k=id;if(A[id]!=null)el.value=A[id];});
+if(A.cls==null)A.cls='1';
+document.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;if(A[k]!=null&&el.value!==A[k])el.value=A[k]});
+
+const paintChips=()=>document.querySelectorAll('[data-chips]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('sel',A[g.dataset.chips]===b.dataset.v)));
+const paintStars=()=>document.querySelectorAll('[data-stars]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v<=+(A[g.dataset.stars]||0))));
+const paintEx=()=>document.querySelectorAll('[data-exb]').forEach(b=>{const ok=(A[b.dataset.exb]||'').trim().length>=5;b.disabled=!ok;if(!ok){b.nextElementSibling.hidden=true;b.textContent='예시 답 보기 (먼저 써 보세요)'}else if(b.nextElementSibling.hidden)b.textContent='예시 답 보기'});
+const today=()=>{const d=new Date();return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
+const paintFrom=()=>{$('#lt_date').textContent=today();$('#lt_from').textContent=(A.name?A.name:'')+' 씀'};
+
+/* 채점 */
+const norm=s=>String(s||'').replace(/\s/g,'').replace(/[.。]$/,'');
+const setMark=(id,ok)=>{const m=$('#mk_'+id);if(!m)return;m.className='mark '+(ok===''||ok==null?'':ok?'ok':'no');m.textContent=ok===''||ok==null?'':ok?'○':'다시!'};
+const revOk=d=>A[d.id]?A[d.id]===d.ans:null;
+const paintRev=()=>{DEF.forEach(d=>setMark(d.id,revOk(d)));setMark('a1_sojak',A.a1_sojak?A.a1_sojak==='소작농':null);setMark('a1_mareum',A.a1_mareum?A.a1_mareum==='마름':null)};
+const wordScore=()=>WORDS.filter(w=>norm(A[w[0]])===w[3]).length;
+const matchScore=()=>MATCH.filter(m=>A[m[0]]===m[2]).length;
+const paintWords=()=>{let any=0;WORDS.forEach(w=>{if(A[w[0]+'_ok']!==''&&A[w[0]+'_ok']!=null){any=1;setMark(w[0],A[w[0]+'_ok']==='1')}else setMark(w[0],null)});const m=$('#mk_words');m.textContent=any?`${wordScore()} / ${WORDS.length}`:'';m.className='mark ok'};
+const paintMatch=()=>{if(!A._mchk){MATCH.forEach(m=>setMark(m[0],null));$('#mk_match').textContent='';return}MATCH.forEach(m=>setMark(m[0],A[m[0]]===m[2]));const k=$('#mk_match');k.textContent=`${matchScore()} / 4`;k.className='mark ok'};
+$('#chkWords').onclick=()=>{WORDS.forEach(w=>{A[w[0]+'_ok']=A[w[0]]?(norm(A[w[0]])===w[3]?'1':'0'):''});save();paintWords();toast(`낱말 찾기 ${wordScore()}개 맞았어요!`)};
+$('#chkMatch').onclick=()=>{A._mchk=1;save();paintMatch();toast(`낱말 알기 ${matchScore()}개 맞았어요!`)};
+document.addEventListener('change',e=>{if(e.target.id&&/^m\d$/.test(e.target.id)){A._mchk=0;save();paintMatch()}});
+
+/* 사건 순서 */
+if(!Array.isArray(A.ev_order)||A.ev_order.length!==EVENTS.length)A.ev_order=[2,0,4,1,3];
+const evOk=()=>A.ev_order.every((v,i)=>v===i);
+const paintOrder=()=>{$('#order').innerHTML=A.ev_order.map((v,i)=>`<li><span>${esc(EVENTS[v])}</span><span class="mv"><button type="button" data-mv="-1" data-i="${i}" aria-label="위로">▲</button><button type="button" data-mv="1" data-i="${i}" aria-label="아래로">▼</button></span></li>`).join('');
+ const m=$('#mk_ev');if(A.ev_ok===''||A.ev_ok==null){m.textContent='';}else{m.className='mark '+(A.ev_ok==='1'?'ok':'no');m.textContent=A.ev_ok==='1'?'○ 순서가 맞아요':'아직 순서가 달라요'}};
+$('#chkEv').onclick=()=>{A.ev_ok=evOk()?'1':'0';save();paintOrder();upd();toast(evOk()?'사건 순서를 모두 맞혔어요!':'다시 한번 생각해 봐요.')};
+
+/* 값 꺼내기 */
+const val=id=>{
+ if(id==='ev_order')return A.ev_order.map((v,i)=>`${i+1}. ${EVENTS[v]}`).join('\n');
+ if(/^s\d$/.test(id))return A[id]?'★'.repeat(+A[id]):'';
+ return (A[id]||'').trim();
+};
+const filled=id=>id==='ev_order'?A.ev_ok==='1'||A.ev_ok==='0':!!val(id);
+const need=COLS.filter(c=>c[3]);
+const doneRate=()=>Math.round(need.filter(c=>filled(c[0])).length/need.length*100);
+const upd=()=>{
+ const r=doneRate();$('#prog').style.width=r+'%';
+ const per={rev:['rev_'],a1:['a1_','w','m','q'],a2:['c','ev_','bg_'],a3:['l_','lt_'],end:['end_','s']};
+ TABS.forEach(t=>{const cs=need.filter(c=>per[t.id].some(p=>c[0].startsWith(p))&&!(t.id==='a1'&&c[0]==='a1_era'&&false));const own=cs.filter(c=>{const tabOf=Object.entries(per).find(([k,ps])=>ps.some(p=>c[0].startsWith(p)));return tabOf&&tabOf[0]===t.id});
+  const d=own.filter(c=>filled(c[0])).length;$('#dot_'+t.id).textContent=`${d}/${own.length}`});
+ paintRev();
+ if(cur==='end')renderSum();
+};
+const renderSum=()=>{
+ const rev=DEF.filter(d=>revOk(d)).length;
+ $('#sum').innerHTML=[[doneRate()+'%','완성도'],[`${rev}/3`,'복습'],[`${wordScore()}/9`,'낱말 찾기'],[`${matchScore()}/4`,'낱말 알기'],[evOk()&&A.ev_ok?'○':'—','사건 순서']].map(s=>`<div><b>${s[0]}</b>${s[1]}</div>`).join('');
+ const miss=need.filter(c=>!filled(c[0]));
+ $('#check').innerHTML=miss.length?miss.map(c=>`<li class="n">□ ${esc(c[1])} · ${esc(c[2].length>26?c[2].slice(0,26)+'…':c[2])}</li>`).join(''):'<li class="y">✔ 모든 문항을 다 했어요!</li>';
+};
+
+/* ---------- 엑셀 ---------- */
+let dlNS=null;
+if(window.claude&&typeof window.claude.use==='function'){window.claude.use('downloads').then(n=>{dlNS=n}).catch(()=>{})}
+const saveWB=async(wb,name)=>{
+ if(typeof XLSX==='undefined'){toast('엑셀 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');return}
+ if(dlNS){
+  try{const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});await dlNS.save({filename:name,data:new Blob([out])});toast('엑셀 파일을 저장했어요!')}
+  catch(e){toast(e&&e.code==='declined'?'저장을 취소했어요.':'저장하지 못했어요. 다시 눌러 주세요.')}
+ }else{
+  try{XLSX.writeFile(wb,name);toast('엑셀 파일을 받았어요!')}catch(e){toast('저장하지 못했어요.')}
+ }
+};
+const scoreRow=()=>({sc_done:doneRate()+'%',sc_rev:DEF.filter(d=>revOk(d)).length,sc_word:wordScore(),sc_match:matchScore(),sc_ev:A.ev_ok?(evOk()?'O':'X'):''});
+$('#dl').onclick=()=>{
+ const num=(A.num||'').trim(),name=(A.name||'').trim();
+ if(!num||!name){$('#needName').hidden=false;window.scrollTo({top:0,behavior:'smooth'});$(num?'#name':'#num').focus();return}
+ $('#needName').hidden=true;
+ const mark=id=>{
+  const d=DEF.find(x=>x.id===id);if(d)return A[id]?(A[id]===d.ans?'O':'X'):'';
+  if(id==='a1_sojak')return A[id]?(A[id]==='소작농'?'O':'X'):'';
+  if(id==='a1_mareum')return A[id]?(A[id]==='마름'?'O':'X'):'';
+  const w=WORDS.find(x=>x[0]===id);if(w)return A[id]?(norm(A[id])===w[3]?'O':'X'):'';
+  const m=MATCH.find(x=>x[0]===id);if(m)return A[id]?(A[id]===m[2]?'O':'X'):'';
+  if(id==='ev_order')return A.ev_ok?(evOk()?'O':'X'):'';
+  return '';
+ };
+ const sc=scoreRow();
+ const rows=[['국어 5-2 6단원 46차시 「나비를 잡는 아버지」 학습지'],[`5학년 ${A.cls||''}반 ${num}번 ${name}`,'',`제출: ${today()}`],[`완성도 ${sc.sc_done} · 복습 ${sc.sc_rev}/3 · 낱말 찾기 ${sc.sc_word}/9 · 낱말 알기 ${sc.sc_match}/4 · 사건 순서 ${sc.sc_ev||'-'}`],[],['영역','문항','내 답','정답']];
+ COLS.forEach(c=>rows.push([c[1],c[2],val(c[0]),mark(c[0])]));
+ const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[{wch:16},{wch:46},{wch:60},{wch:6}];ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:3}},{s:{r:2,c:0},e:{r:2,c:3}}];
+ const keys=['cls','num','name',...COLS.map(c=>c[0]),...Object.keys(sc)];
+ const vals=[A.cls||'',num,name,...COLS.map(c=>val(c[0])),...Object.values(sc)];
+ const ds=XLSX.utils.aoa_to_sheet([keys,vals]);
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'학습지');XLSX.utils.book_append_sheet(wb,ds,'data');
+ saveWB(wb,`46차시_${num.padStart(2,'0')}번_${name}.xlsx`);
+};
+
+/* 선생님: 합치기 */
+let merged=[];
+$('#files').onchange=async e=>{
+ merged=[];const bad=[];
+ if(typeof XLSX==='undefined'){$('#mergeMsg').textContent='엑셀 도구를 불러오지 못했어요.';return}
+ for(const f of e.target.files){
+  try{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const s=wb.Sheets.data;if(!s){bad.push(f.name);continue}
+   const [k,v]=XLSX.utils.sheet_to_json(s,{header:1,defval:''});const o={};k.forEach((x,i)=>o[x]=v?v[i]:'');merged.push(o)}catch(err){bad.push(f.name)}
+ }
+ merged.sort((a,b)=>(+a.num||999)-(+b.num||999));
+ $('#mergeMsg').textContent=`${merged.length}명 파일을 읽었어요.`+(bad.length?` 읽지 못한 파일: ${bad.join(', ')}`:'');
+ $('#merge').disabled=!merged.length;
+};
+$('#merge').onclick=()=>{
+ const sumH=['번호','이름','완성도','복습(/3)','낱말 찾기(/9)','낱말 알기(/4)','사건 순서'];
+ const sum=[sumH,...merged.map(o=>[+o.num||o.num,o.name,o.sc_done,o.sc_rev,o.sc_word,o.sc_match,o.sc_ev])];
+ const s1=XLSX.utils.aoa_to_sheet(sum);s1['!cols']=sumH.map((h,i)=>({wch:i===1?10:12}));
+ const allH=['번호','이름',...COLS.map(c=>`[${c[1]}] ${c[2]}`)];
+ const all=[allH,...merged.map(o=>[+o.num||o.num,o.name,...COLS.map(c=>o[c[0]]??'')])];
+ const s2=XLSX.utils.aoa_to_sheet(all);s2['!cols']=allH.map((h,i)=>({wch:i<2?8:28}));
+ const lt=[['번호','이름','받는 인물','첫인사','하고 싶은 말','끝인사','답장 인물','포스트잇 답장'],...merged.map(o=>[+o.num||o.num,o.name,o.lt_to,o.lt_hello,o.lt_body,o.lt_bye,o.rp_char,o.rp_body])];
+ const s3=XLSX.utils.aoa_to_sheet(lt);s3['!cols']=[{wch:6},{wch:10},{wch:12},{wch:24},{wch:60},{wch:20},{wch:12},{wch:40}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,s1,'채점 요약');XLSX.utils.book_append_sheet(wb,s2,'전체 답');XLSX.utils.book_append_sheet(wb,s3,'편지 모음');
+ saveWB(wb,`46차시_반전체_${merged.length}명.xlsx`);
+};
+let resetArm=0;
+$('#reset').onclick=e=>{if(!resetArm){resetArm=1;e.target.textContent='한 번 더 누르면 지워져요';setTimeout(()=>{resetArm=0;e.target.textContent='이 기기 답 모두 지우기'},3000);return}
+ A={};try{localStorage.removeItem(KEY)}catch(x){}location.reload()};
+
+paintChips();paintStars();paintEx();paintFrom();paintWords();paintMatch();paintOrder();show(cur);upd();
+/* ---------- 학습지 저장소 연결 (bridge.js) ---------- */
+window.WS_FIELDS=COLS.map(c=>({id:c[0],sec:c[1],label:c[2],optional:!c[3]}));
+if(HELLO){
+ const w=HELLO.who;A.cls=String(w.cls);A.num=String(w.num);A.name=w.name;
+ ['cls','num','name'].forEach(id=>{const el=$('#'+id);el.value=A[id];el.readOnly=true;});
+ paintFrom();
+ document.querySelector('details.teach').hidden=true;
+ const sb=$('#wsSubmit');sb.hidden=false;
+ sb.onclick=()=>{
+  if(!(A.name||'').trim()){toast('이름이 없어요.');return}
+  const answers={};COLS.forEach(c=>{const v=val(c[0]);if(v)answers[c[0]]=v});
+  const ev=A.ev_ok?(evOk()?'1/1':'0/1'):'0/1';
+  sb.disabled=true;sb.textContent='보내는 중…';
+  WS.submit({answers,scores:{rev:DEF.filter(d=>revOk(d)).length+'/3',word:wordScore()+'/9',match:matchScore()+'/4',ev},stars:SELF.map(s=>({q:s[1],v:+A[s[0]]||0})),done:doneRate()});
+ };
+ WS.on('submitted',r=>{sb.disabled=false;sb.textContent=r.ok?'📤 고쳐서 다시 제출하기':'📤 제출하기';toast(r.ok?(r.count+'번째 제출했어요! 내 책장에 꽂혔어요.'):r.msg)});
+ if(HELLO.submitted)sb.textContent='📤 고쳐서 다시 제출하기';
+ save();
+}
+}
+if(window.WS&&WS.inFrame)WS.on('hello',d=>boot(d));else boot(null);
+</script>
+</body>
+</html>

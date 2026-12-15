@@ -154,6 +154,7 @@ export const T = {
 
 /* ---------- 학습지 전체 모델 ---------- */
 export function buildModel(sheet) {
+  if (sheet.type === 'app') return appModel(sheet);
   const cols = [], blocks = [];
   sheet.tabs.forEach(tab => (tab.boxes || []).forEach(box => (box.items || []).forEach(b => {
     const t = T[b.type];
@@ -176,6 +177,16 @@ export function buildModel(sheet) {
   const req = cols.filter(c => c.req);
   const doneRate = A => req.length ? Math.round(req.filter(c => filled(c, A)).length / req.length * 100) : 100;
   return { cols, blocks, scores, filled, doneRate, req };
+}
+
+/* 웹앱 학습지: json의 fields가 곧 엑셀·현황판 칸, 점수는 앱이 보낸 값(A._scores) */
+function appModel(sheet) {
+  const cols = (sheet.fields || []).map(f => ({ id: f.id, label: f.label, req: !f.optional, sec: f.sec || '앱', tab: 'app', mark: null, val: A => String(A[f.id] ?? '').trim() }));
+  const filled = (c, A) => !!c.val(A);
+  const req = cols.filter(c => c.req);
+  const scores = A => (sheet.scores || []).map(d => { const [g, m] = String((A._scores || {})[d.key] || '0/0').split('/').map(Number); return { key: d.key, label: d.label, got: g || 0, max: m || 0 }; });
+  const doneRate = A => A._done != null ? Math.max(0, Math.min(100, +A._done)) : (req.length ? Math.round(req.filter(c => filled(c, A)).length / req.length * 100) : 100);
+  return { cols, blocks: [], scores, filled, doneRate, req, app: true };
 }
 
 export function boxHTML(box) {

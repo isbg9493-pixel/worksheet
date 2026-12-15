@@ -9,6 +9,9 @@ GitHub Pages(정적) + Firebase Realtime DB(제출 보관) 구조. 현재는 광
   - 과목·학년·학기·단원·차시는 PPT 표지에서 읽는다. 애매하면 가장 그럴듯하게 정하고 답할 때 알려 준다.
   - 끝나면 학습지 주소와 선생님 미리보기 주소(`&preview=1`)를 알려 준다.
 
+- **웹앱(HTML 학습지)을 받으면**: 아래 '웹앱 학습지 꽂기' 순서로 넣는다. (골든벨·글쓰기·카드섬 같은 큰 앱은 대상 아님)
+- **PDF를 받으면**: PPT처럼 웹 학습지(json)로 바꿔 넣는다. PDF 원본·쪽 이미지는 올리지 않는다(직접 만든 것이든 교과서든).
+
 ## 절대 규칙
 1. **학생 이름·답이 들어간 파일은 절대 커밋하지 않는다.** (xlsx, json 덤프, 스크린샷 모두) 테스트 데이터는 가짜 이름만.
 2. **교과서 지문 전문을 넣지 않는다.** 저장소와 사이트가 공개라서. 문항, 낱말 뜻, 한두 문장 인용까지만.
@@ -29,6 +32,7 @@ engine/sheet.js       학생 화면 흐름
 engine/teacher.js     현황판 흐름
 engine/me.js          내 책장 흐름
 engine/keys.js        학생 책장 열쇠 (만들기·확인·기기 저장)
+engine/bridge.js      웹앱 연결 장치 (앱 HTML이 불러 씀: 학생 정보·임시저장·완성도·제출)
 engine/door.js        공용 로그인 화면 (책꽂이 색감 흐린 빛 배경 + 반투명 유리 카드, 화면 한가운데, 학생 열쇠/선생님 구글 전환)
 engine/shelf.css      책꽂이 디자인 (목록·내 책장 공용)
 engine/ws.css         디자인 시스템 (색은 json theme 또는 과목 색)
@@ -36,7 +40,8 @@ engine/subjects.js    과목 목록·순서·기본 색
 engine/firebase-config.js  Firebase 웹 설정 + 선생님 이메일 (비어 있으면 파일 제출 모드)
 vendor/xlsx.mini.min.js    SheetJS 0.18.5 mini (CDN 안 거침)
 sheets/catalog.json   목록
-sheets/{id}.json      학습지 하나 = 파일 하나
+sheets/{id}.json      학습지 하나 = 파일 하나 (type:'app'이면 웹앱 학습지)
+apps/{id}/index.html  웹앱 학습지 HTML
 database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바꾸면 Firebase 콘솔 규칙 탭에 다시 붙여넣기)
 ```
 
@@ -84,6 +89,20 @@ database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바
 
 공통: `optional: true`면 완성도 계산에서 빠짐. `example`은 학생이 5글자 이상 써야 열림.
 새 블록이 필요하면 `T`에 render/cols(+paint/score/check)를 추가하고 이 표를 갱신.
+
+## 웹앱 학습지 꽂기 (apps/)
+1. 앱 HTML을 `apps/{id}/index.html`에 넣는다. id는 학습지 id 규칙 + `-app` (예 `kor-5-2-06-46-app`). 외부 CDN 대신 `../../vendor/xlsx.mini.min.js` 등 저장소 안 파일을 쓴다.
+2. 맨 아래 앱 스크립트 앞에 `<script src="../../engine/bridge.js"></script>` 한 줄.
+3. 앱 코드에서 (자세한 사용법은 engine/bridge.js 머리말):
+   - `WS.inFrame`이면 `WS.on('hello', d => …)`를 기다렸다가 시작. `d.who`(반·번호·이름, preview)로 이름칸 채우고 잠그기, `d.state`로 이어쓰기.
+   - 바뀔 때마다 `WS.save(상태)` + `WS.progress(완성도%)`.
+   - 제출 버튼에서 `WS.submit({ answers:{칸id:값}, scores:{키:'3/5'}, stars:[{q,v}], done:% })`, 결과는 `WS.on('submitted', r => …)`.
+   - 혼자 열리면(`!WS.inFrame`) 예전처럼 동작. 앱 자체 엑셀 받기는 그대로 둬도 됨.
+4. `sheets/{id}.json`: `{ id, type:'app', version, subject, grade, semester, unit, lesson, title, goal, src:'apps/{id}/index.html', scores:[{key,label}], fields:[{id,label,sec,optional}] }` — fields가 현황판·엑셀·내 책장의 칸. 앱 안에 칸 목록(COLS 등)이 있으면 그걸로 만든다.
+5. `catalog.json`에 `"type":"app"` 붙여 한 줄 추가 → 책꽂이 카드에 '앱' 표시.
+6. 테스트: 열쇠로 입장 → 앱에 이름 자동 → 새로고침 후 이어쓰기 → 제출 → 현황판·내 책장.
+- 저장소 쪽(sheet.js `renderApp`/`bindApp`)이 앱을 액자(iframe)로 띄우고 같은 주소(origin)의 메시지만 받음. src는 `apps/…/….html` 형식만 허용.
+- 예시: `apps/kor-5-2-06-46-app` (처음 만든 46차시 HTML을 연결한 것)
 
 ## 데이터 구조 (Firebase Realtime DB)
 ```
