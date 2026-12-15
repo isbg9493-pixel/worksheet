@@ -28,7 +28,7 @@ async function init() {
   await openSheet();
 
   if (!hasFirebase) {
-    showTab('subs'); $('#mergeBox').hidden = false;
+    showTab('subs'); $('#mergeBox').hidden = false; $('#toList').hidden = false;
     $('#acctText').textContent = '서버 연결 전';
     offNote('아직 Firebase가 연결되지 않았어요. 지금은 "학생 엑셀 파일로 모으기"만 쓸 수 있어요.');
     return;
@@ -60,6 +60,7 @@ function paintAcct() {
   $('#setupPane').hidden = !t || cur !== 'setup';
   $('#subsPane').hidden = !allowed() || cur !== 'subs';
   $('#mergeBox').hidden = !allowed();
+  $('#toList').hidden = !allowed();
   if (t) checkRules();
   if (user && !user.isAnonymous && !t) offNote(`이 계정(${user.email})은 현황판을 볼 수 없어요. 보안 규칙에 적은 선생님 계정으로 로그인해 주세요.`);
   else if (t) $('#offNote').hidden = true;
