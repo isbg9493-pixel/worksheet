@@ -5,20 +5,20 @@
     "state": {
       "$sheet": {
         ".read": "auth != null",
-        ".write": "auth != null && auth.token.email === 'TEACHER_EMAIL' && auth.token.email_verified === true",
+        ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
         "closed": {
           ".validate": "newData.isBoolean()"
         }
       }
     },
     "subs": {
-      ".read": "auth != null && auth.token.email === 'TEACHER_EMAIL' && auth.token.email_verified === true",
+      ".read": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
       "$sheet": {
-        ".read": "auth != null && auth.token.email === 'TEACHER_EMAIL' && auth.token.email_verified === true",
-        ".write": "auth != null && auth.token.email === 'TEACHER_EMAIL' && auth.token.email_verified === true",
+        ".read": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+        ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
         "$key": {
           ".read": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid)",
-          ".write": "auth != null && ((auth.token.email === 'TEACHER_EMAIL' && auth.token.email_verified === true) || (root.child('state').child($sheet).child('closed').val() !== true && (!data.exists() || data.child('uid').val() === auth.uid) && newData.exists() && newData.child('uid').val() === auth.uid))",
+          ".write": "auth != null && ((auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true) || (root.child('state').child($sheet).child('closed').val() !== true && (!data.exists() || data.child('uid').val() === auth.uid) && newData.exists() && newData.child('uid').val() === auth.uid))",
           ".validate": "!newData.exists() || ($key.matches(/^[0-9]{1,2}-[0-9]{1,2}$/) && newData.hasChildren(['uid','cls','num','name','answers','count','lastAt']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('count').isNumber())",
           "answers": {
             "$q": {
