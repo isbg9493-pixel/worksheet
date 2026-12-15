@@ -3,80 +3,191 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>웹학습지</title>
+<title>우리 반 학습지 책꽂이</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="engine/ws.css">
 <style>
-:root{--main:#1d2a22}
-.top{background:light-dark(#1d2a22,#0c120e)}
-.tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.tbar a,.tbar button{border:0;border-radius:12px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;background:rgba(255,255,255,.14);color:#fffdf6;text-decoration:none;font-size:15px}
-.tbar .who{font-size:14px;opacity:.85}
-.subs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}@media(min-width:880px){.subs{grid-template-columns:repeat(8,minmax(0,1fr))}}
-.sub-t{border:0;border-radius:18px;padding:14px 12px;min-height:104px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:var(--c);opacity:.92}
-.sub-t .m{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);font-family:Jua;font-size:22px}
-.sub-t b{font-family:Jua;font-weight:400;font-size:22px;line-height:1}
-.sub-t small{opacity:.85;font-size:13px}
-.sub-t.sel{opacity:1;outline:4px solid var(--c);outline-offset:3px}
-.sub-t.all{background:var(--card);color:var(--ink);border:2px solid var(--line)}
-.sub-t.all .m{background:var(--tint)}
-.sub-t.all.sel{outline-color:var(--ink)}
-.sec h2{display:flex;align-items:center;gap:10px;font-size:26px;margin:22px 0 10px}
-.sec h2 i{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c);font-size:18px}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.item{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line);border-left:10px solid var(--c);border-radius:16px;padding:14px 16px;min-height:132px}
-.item:hover,.item:focus-visible{border-color:var(--c)}
-.item .meta{font-size:14px;color:var(--mute)}
-.item h3{font-size:24px;margin:2px 0;color:var(--c)}
-.empty{color:var(--mute);background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:18px}
+:root{--bg:light-dark(#fbf3e4,#1b1712);--card:light-dark(#fffdf8,#26211a);--line:light-dark(#ecdcc2,#3a3226);--tint:light-dark(#f6ead3,#2e281f);
+  --wood:light-dark(#c98b4f,#7a5232);--wood2:light-dark(#a96d36,#5c3d24);--ink:light-dark(#3b2f22,#f3eadb);--mute:light-dark(#8a7660,#b9a88f)}
+body{background:var(--bg) radial-gradient(light-dark(#efe0c4,#2a241c) 1.2px,transparent 1.3px) 0 0/22px 22px}
+a{color:inherit}
+.hd{max-width:1100px;margin:auto;padding:18px 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:46px;height:46px;flex:none}
+.logo b{font-family:Jua;font-weight:400;font-size:clamp(24px,4vw,32px);line-height:1}
+.logo small{display:block;color:var(--mute);font-size:14px}
+.tbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tbar a,.tbar button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none;font-size:15px}
+.tbar .who{font-size:13px;color:var(--mute)}
+main{padding-top:8px}
 </style>
 </head>
 <body>
-<header class="top"><div class="top-in">
-  <div><div class="unit">수업 PPT를 보며 바로 쓰는</div><h1>웹학습지</h1><div class="sub" style="color:#f6c431">과목을 고르고 오늘 학습지를 열어요</div></div>
+<header class="hd">
+  <a class="logo" href="#">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="30" width="40" height="6" rx="2" fill="#c98b4f"/><rect x="8" y="10" width="7" height="20" rx="2" fill="#2f6b3a"/><rect x="16" y="6" width="7" height="24" rx="2" fill="#1f4fa3"/><rect x="24" y="12" width="6" height="18" rx="2" fill="#f6c431"/><rect x="31" y="9" width="7" height="21" rx="2" fill="#b0174f" transform="rotate(8 34 20)"/></svg>
+    <span><b>우리 반 학습지 책꽂이</b><small>수업 PPT를 보며 바로 쓰는 웹학습지</small></span>
+  </a>
   <div class="tbar" id="tbar"><a href="teacher.html">선생님 현황판</a></div>
-</div></header>
-<main>
-  <div class="subs" id="subs"></div>
-  <input class="t" id="q" type="search" placeholder="제목, 단원, 차시로 찾기" style="margin-bottom:6px">
-  <div id="out"><p class="empty">불러오는 중…</p></div>
-</main>
+</header>
+
+<style>
+/* 책꽂이 */
+.shelfbox{background:var(--card);border:3px solid var(--line);border-radius:28px;padding:18px 14px 0;margin:6px 0 22px;box-shadow:0 10px 0 -4px light-dark(#ecdcc2,#14110d)}
+.shelfbox h2{font-size:22px;margin:0 6px 8px;color:var(--mute)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,78px);justify-content:center;column-gap:12px;grid-auto-rows:250px;
+  background:repeating-linear-gradient(to bottom,transparent 0 222px,var(--wood) 222px 238px,var(--wood2) 238px 244px,transparent 244px 250px)}
+.book{align-self:end;margin-bottom:28px;width:78px;border:0;border-radius:10px 10px 4px 4px;background:var(--c);color:#fff;position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0 10px;
+  box-shadow:inset -6px 0 0 rgba(0,0,0,.12),inset 6px 0 0 rgba(255,255,255,.12);transition:transform .2s ease}
+.book::before,.book::after{content:"";position:absolute;left:0;right:0;height:6px;background:var(--s);opacity:.95}
+.book::before{top:14px}.book::after{bottom:18px}
+.book:hover,.book:focus-visible{transform:translateY(-10px) rotate(-1.5deg)}
+.book{justify-content:center}
+.book .n{writing-mode:vertical-rl;font-family:Jua;font-size:26px;letter-spacing:6px;background:light-dark(#fffdf6,#f3eadb);color:var(--c);border-radius:10px;padding:12px 6px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.book .c{position:absolute;bottom:-12px;right:-8px;min-width:30px;height:30px;border-radius:15px;background:var(--card);color:var(--ink);border:2px solid var(--line);font-family:Jua;font-size:15px;display:grid;place-items:center;padding:0 6px;z-index:2}
+.book.all{background:repeating-linear-gradient(135deg,light-dark(#fff,#3a3226) 0 10px,light-dark(#f4e6cc,#2e281f) 10px 20px);color:var(--ink);box-shadow:inset 0 0 0 3px var(--line)}
+.book.all::before,.book.all::after{display:none}
+.deco{align-self:end;margin-bottom:28px;width:78px;display:flex;justify-content:center}
+.deco svg{width:70px}
+.recent h2{font-size:24px;margin:0 0 10px}
+.search{margin:0 0 20px}
+.search input{border-radius:999px;padding:12px 18px;border-width:3px}
+</style>
+
+<style>
+/* 과목 책장 */
+.subhd{background:var(--c);color:#fff;border-radius:28px;padding:18px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 14px;position:relative;overflow:hidden}
+.subhd::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12)}
+.subhd .back{border:0;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;padding:8px 14px;min-height:44px;font-size:15px}
+.subhd .m{width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-family:Jua;font-size:30px}
+.subhd h1{font-size:clamp(30px,5vw,42px);margin:0}
+.subhd small{opacity:.85}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin:0 0 16px}
+.tools .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tools .lbl{font-size:14px;color:var(--mute);margin-right:2px}
+.pill{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-family:Jua;font-size:16px}
+.pill.sel{background:var(--c);border-color:var(--c);color:#fff}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:6px 14px;min-height:40px;font-family:Jua;font-size:16px;display:flex;gap:6px;align-items:center}
+.seg button.sel{background:var(--c);color:#fff}
+.seg svg{width:16px;height:16px}
+.tools select{width:auto;border-radius:999px;padding:8px 14px;border-width:2px;background:var(--card)}
+.g1{font-size:26px;margin:18px 0 6px;display:flex;align-items:center;gap:10px}
+.g1::before{content:"";width:14px;height:14px;border-radius:4px;background:var(--c);transform:rotate(45deg)}
+.g2{font-size:17px;color:var(--mute);margin:12px 0 10px;font-family:"Gowun Dodum";font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:18px 16px}
+.paper{display:flex;flex-direction:column;gap:6px;text-decoration:none;background:var(--card) repeating-linear-gradient(transparent 0 27px,var(--tint) 27px 28px);background-position:0 70px;border:2px solid var(--line);border-radius:6px 18px 18px 18px;padding:26px 16px 16px;min-height:170px;position:relative;transition:transform .2s ease;box-shadow:0 4px 0 var(--line)}
+.paper::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:20px;background:var(--s);opacity:.85;transform:translateX(-50%) rotate(-3deg);border-radius:3px}
+.paper:hover,.paper:focus-visible{transform:translateY(-4px) rotate(.6deg)}
+.paper .no{align-self:flex-start;background:var(--c);color:#fff;border-radius:999px;padding:2px 10px;font-family:Jua;font-size:15px}
+.paper h3{font-size:23px;margin:2px 0 0;color:var(--c)}
+.paper .meta{font-size:13px;color:var(--mute)}
+.paper .goal{font-size:15px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px;min-height:60px}
+.row:hover,.row:focus-visible{border-color:var(--c)}
+.row .no{width:58px;height:42px;border-radius:12px;background:var(--tint);color:var(--c);display:grid;place-items:center;font-family:Jua;font-size:16px;line-height:1;text-align:center}
+.row b{font-family:Jua;font-weight:400;font-size:20px;color:var(--c)}
+.row .meta{display:block;font-size:13px;color:var(--mute)}
+.row .go{color:var(--mute);font-size:22px}
+.empty{text-align:center;color:var(--mute);background:var(--card);border:3px dashed var(--line);border-radius:24px;padding:30px 16px}
+.empty svg{width:90px;display:block;margin:0 auto 8px}
+</style>
+<main id="app"><p class="empty">책꽂이를 정리하는 중…</p></main>
+
 <script type="module">
-import { $, esc, loadCatalog, hasFirebase, firebase, authReady, isTeacher, toast } from './engine/common.js';
+import { $, esc, loadCatalog, hasFirebase, firebase, authReady, isTeacher, toast, readLS, writeLS } from './engine/common.js';
 import { SUBJECTS, subjectOf } from './engine/subjects.js';
 {
-  const all = (await loadCatalog()).slice().reverse();
-  let pick = '전체';
-  const count = n => all.filter(c => subjectOf(c.subject).name === n).length;
-  const tiles = () => {
-    $('#subs').innerHTML = `<button type="button" class="sub-t all${pick === '전체' ? ' sel' : ''}" data-s="전체"><span class="m">전</span><span><b>전체</b><br><small>${all.length}개</small></span></button>` +
-      SUBJECTS.map(s => `<button type="button" class="sub-t${pick === s.name ? ' sel' : ''}" data-s="${s.name}" style="--c:${s.main}"><span class="m">${s.mark}</span><span><b>${s.name}</b><br><small>${count(s.name) ? count(s.name) + '개' : '준비 중'}</small></span></button>`).join('');
-  };
-  const card = c => { const s = subjectOf(c.subject); return `<a class="item" style="--c:${s.main}" href="sheet.html?id=${encodeURIComponent(c.id)}"><span class="meta">${esc(s.name)} ${c.grade}-${c.semester} · ${esc(c.unit)} · ${esc(c.lesson)}</span><h3>${esc(c.title)}</h3><span>${esc(c.goal || '')}</span></a>`; };
-  const draw = () => {
-    tiles();
-    const q = $('#q').value.trim();
-    const hit = c => !q || `${c.title} ${c.unit} ${c.lesson} ${c.goal || ''}`.includes(q);
-    const groups = (pick === '전체' ? SUBJECTS : SUBJECTS.filter(s => s.name === pick))
-      .map(s => ({ s, list: all.filter(c => subjectOf(c.subject).name === s.name && hit(c)) }));
-    const extra = all.filter(c => !SUBJECTS.some(s => s.name === subjectOf(c.subject).name) && hit(c));
-    if (pick === '전체' && extra.length) groups.push({ s: subjectOf('기타'), list: extra });
-    const shown = groups.filter(g => g.list.length || pick !== '전체');
-    $('#out').innerHTML = shown.length ? shown.map(g => `<section class="sec" style="--c:${g.s.main}"><h2><i>${g.s.mark}</i>${esc(g.s.name)}</h2>${g.list.length ? `<div class="list">${g.list.map(card).join('')}</div>` : `<p class="empty">${q ? '찾는 학습지가 없어요.' : '아직 학습지가 없어요.'}</p>`}</section>`).join('')
-      : `<p class="empty" style="margin-top:16px">찾는 학습지가 없어요.</p>`;
-  };
-  $('#subs').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { pick = b.dataset.s; draw(); } };
-  $('#q').oninput = draw;
-  draw();
+  const all = await loadCatalog();
+  const num = s => parseInt(String(s || '').replace(/[^0-9]/g, ''), 10) || 0;
+  const unitNo = c => num(String(c.unit).split('.')[0]);
+  const subIdx = c => { const i = SUBJECTS.findIndex(x => x.name === subjectOf(c.subject).name); return i < 0 ? 99 : i; };
+  const bySub = name => all.filter(c => subjectOf(c.subject).name === name);
+  const st = { view: readLS('ws:view') || 'grid', sort: readLS('ws:sort') || 'unit', grade: '전체', sem: '전체' };
+
+  const PLANT = `<svg viewBox="0 0 70 90" aria-hidden="true"><path d="M35 50 C20 40 14 22 22 10 C30 22 34 34 35 50Z" fill="#6fae5a"/><path d="M35 50 C46 36 58 30 64 18 C52 20 40 32 35 50Z" fill="#4f9444"/><path d="M35 52 C30 40 34 26 42 20" stroke="#3d7a35" stroke-width="3" fill="none"/><path d="M18 52 H52 L47 84 H23Z" fill="#e07a5f"/><rect x="15" y="48" width="40" height="9" rx="4" fill="#c8634b"/></svg>`;
+  const EMPTY = `<svg viewBox="0 0 90 70" aria-hidden="true"><rect x="8" y="54" width="74" height="8" rx="3" fill="#c98b4f"/><rect x="18" y="20" width="14" height="34" rx="3" fill="#e9dcc4"/><rect x="36" y="28" width="12" height="26" rx="3" fill="#ecdcc2" transform="rotate(-12 42 41)"/><circle cx="66" cy="34" r="6" fill="#f6c431"/><path d="M60 46 q6 -6 12 0" stroke="#c98b4f" stroke-width="3" fill="none"/></svg>`;
+  const href = c => `sheet.html?id=${encodeURIComponent(c.id)}`;
+  const paper = c => { const s = subjectOf(c.subject); return `<a class="paper" style="--c:${s.main};--s:${s.soft}" href="${href(c)}"><span class="no">${esc(c.lesson)}</span><h3>${esc(c.title)}</h3><span class="goal">${esc(c.goal || '')}</span><span class="meta">${esc(s.name)} ${c.grade}-${c.semester} · ${esc(c.unit)}</span></a>`; };
+  const row = c => { const s = subjectOf(c.subject); return `<a class="row" style="--c:${s.main}" href="${href(c)}"><span class="no">${esc(c.lesson)}</span><span><b>${esc(c.title)}</b><span class="meta">${esc(s.name)} ${c.grade}-${c.semester} · ${esc(c.unit)}${c.goal ? ' · ' + esc(c.goal) : ''}</span></span><span class="go">›</span></a>`; };
+  const items = list => st.view === 'grid' ? `<div class="grid">${list.map(paper).join('')}</div>` : `<div class="rows">${list.map(row).join('')}</div>`;
+  const ord = (a, b) => (a.grade - b.grade) || (a.semester - b.semester) || (subIdx(a) - subIdx(b)) || (unitNo(a) - unitNo(b)) || (num(a.lesson) - num(b.lesson));
+
+  /* ---------- 첫 화면: 책꽂이 ---------- */
+  function home() {
+    const heights = [200, 186, 204, 192, 198, 182, 206];
+    const books = SUBJECTS.map((s, i) => `<button type="button" class="book" data-go="${s.code}" style="--c:${s.main};--s:${s.soft};height:${heights[i % 7]}px" aria-label="${s.name} 책장 열기, 학습지 ${bySub(s.name).length}개"><span class="n">${s.name}</span><span class="c">${bySub(s.name).length}</span></button>`).join('');
+    const recent = all.slice().sort((a, b) => String(b.added || '').localeCompare(String(a.added || ''))).slice(0, 4);
+    $('#app').innerHTML = `
+      <section class="shelfbox"><h2>과목 책을 골라요</h2><div class="shelf">${books}<button type="button" class="book all" data-go="all" style="height:176px" aria-label="모든 학습지 보기"><span class="n" style="--c:#7a5232">모두</span><span class="c">${all.length}</span></button><div class="deco">${PLANT}</div></div></section>
+      <section class="search"><input class="t" id="q" type="search" placeholder="제목, 단원, 차시로 찾기" aria-label="학습지 찾기"><div id="hits"></div></section>
+      <section class="recent"><h2>최근에 꽂은 학습지</h2>${recent.length ? `<div class="grid">${recent.map(paper).join('')}</div>` : `<div class="empty">${EMPTY}아직 꽂힌 학습지가 없어요.</div>`}</section>`;
+    $('#q').oninput = () => {
+      const q = $('#q').value.trim();
+      const hit = q ? all.filter(c => `${c.title} ${c.unit} ${c.lesson} ${c.goal || ''} ${c.subject}`.includes(q)).sort(ord) : [];
+      $('#hits').innerHTML = q ? (hit.length ? `<div class="rows" style="margin-top:12px">${hit.map(row).join('')}</div>` : '<p class="empty" style="margin-top:12px">찾는 학습지가 없어요.</p>') : '';
+    };
+  }
+
+  /* ---------- 과목 책장 ---------- */
+  const GRID = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor"/></svg>';
+  const LIST = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="3" rx="1.5" fill="currentColor"/><rect x="1" y="7" width="14" height="3" rx="1.5" fill="currentColor"/><rect x="1" y="12" width="14" height="3" rx="1.5" fill="currentColor"/></svg>';
+  function shelf(code) {
+    const s = code === 'all' ? { name: '모든 과목', mark: '전', main: '#7a5232', soft: '#f6c431' } : SUBJECTS.find(x => x.code === code);
+    if (!s) return home();
+    const base = code === 'all' ? all : bySub(s.name);
+    const grades = [...new Set(base.map(c => +c.grade))].sort((a, b) => a - b);
+    if (st.grade !== '전체' && !grades.includes(+st.grade)) st.grade = '전체';
+    const list = base.filter(c => (st.grade === '전체' || +c.grade === +st.grade) && (st.sem === '전체' || +c.semester === +st.sem));
+    let body;
+    if (!list.length) body = `<div class="empty">${EMPTY}${base.length ? '조건에 맞는 학습지가 없어요.' : `아직 ${esc(s.name)} 책장에 꽂힌 학습지가 없어요.`}</div>`;
+    else if (st.sort === 'unit') {
+      const g = {};
+      list.slice().sort(ord).forEach(c => {
+        const k1 = `${c.grade}학년 ${c.semester}학기`, k2 = (code === 'all' ? subjectOf(c.subject).name + ' · ' : '') + c.unit;
+        g[k1] = g[k1] || {}; (g[k1][k2] = g[k1][k2] || []).push(c);
+      });
+      body = Object.entries(g).map(([k1, u]) => `<h2 class="g1">${esc(k1)}</h2>${Object.entries(u).map(([k2, l]) => `<h3 class="g2">${esc(k2)}</h3>${items(l)}`).join('')}`).join('');
+    } else {
+      body = items(list.slice().sort(st.sort === 'new' ? (a, b) => String(b.added || '').localeCompare(String(a.added || '')) || ord(a, b) : (a, b) => a.title.localeCompare(b.title, 'ko')));
+    }
+    $('#app').innerHTML = `<div style="--c:${s.main};--s:${s.soft}">
+      <div class="subhd"><button class="back" type="button" data-go="">← 책꽂이</button><span class="m">${s.mark}</span><div><h1>${esc(s.name)} 책장</h1><small>학습지 ${base.length}개</small></div></div>
+      <div class="tools">
+        <div class="grp"><span class="lbl">학년</span>${['전체', ...grades].map(g => `<button type="button" class="pill${String(st.grade) === String(g) ? ' sel' : ''}" data-grade="${g}">${g === '전체' ? '전체' : g + '학년'}</button>`).join('')}
+          <span class="lbl" style="margin-left:8px">학기</span>${['전체', 1, 2].map(x => `<button type="button" class="pill${String(st.sem) === String(x) ? ' sel' : ''}" data-sem="${x}">${x === '전체' ? '전체' : x + '학기'}</button>`).join('')}</div>
+        <div class="grp">
+          <select id="sort" aria-label="정렬"><option value="unit">학년·학기·단원순</option><option value="new">최근 꽂은 순</option><option value="title">제목순</option></select>
+          <div class="seg" role="group" aria-label="보기 방식"><button type="button" data-view="grid" class="${st.view === 'grid' ? 'sel' : ''}">${GRID}바둑판</button><button type="button" data-view="list" class="${st.view === 'list' ? 'sel' : ''}">${LIST}목록</button></div>
+        </div>
+      </div>
+      ${body}</div>`;
+    $('#sort').value = st.sort;
+    $('#sort').onchange = () => { st.sort = $('#sort').value; writeLS('ws:sort', st.sort); shelf(code); };
+  }
+
+  /* ---------- 길찾기: #kor 처럼 주소에 남아서 즐겨찾기 가능 ---------- */
+  const route = () => { const h = location.hash.slice(1); h ? shelf(h) : home(); };
+  document.addEventListener('click', e => {
+    const g = e.target.closest('[data-go]');
+    if (g) { if (location.hash.slice(1) === g.dataset.go) route(); else location.hash = g.dataset.go; window.scrollTo(0, 0); return; }
+    const code = location.hash.slice(1);
+    const gr = e.target.closest('[data-grade]'); if (gr) { st.grade = gr.dataset.grade; return shelf(code); }
+    const se = e.target.closest('[data-sem]'); if (se) { st.sem = se.dataset.sem; return shelf(code); }
+    const v = e.target.closest('[data-view]'); if (v) { st.view = v.dataset.view; writeLS('ws:view', st.view); return shelf(code); }
+  });
+  addEventListener('hashchange', route);
+  route();
 
   // 선생님으로 로그인돼 있으면 상단에 표시 + 로그아웃
   if (hasFirebase) firebase().then(async fb => {
     if (!fb) return;
     const u = await authReady(fb);
     if (!isTeacher(u)) return;
-    $('#tbar').innerHTML = `<span class="who">${esc(u.email)}</span><a href="teacher.html">선생님 현황판</a><button type="button" id="out1">로그아웃</button>`;
-    $('#out1').onclick = async () => { await fb.A.signOut(fb.auth); $('#tbar').innerHTML = '<a href="teacher.html">선생님 현황판</a>'; toast('로그아웃했어요.'); };
+    $('#tbar').innerHTML = `<span class="who">${esc(u.email)}</span><a href="teacher.html">현황판</a><button type="button" id="lo">로그아웃</button>`;
+    $('#lo').onclick = async () => { await fb.A.signOut(fb.auth); $('#tbar').innerHTML = '<a href="teacher.html">선생님 현황판</a>'; toast('로그아웃했어요.'); };
   });
 }
 </script>
