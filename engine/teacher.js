@@ -7,6 +7,7 @@ import { SUBJECTS, subjectOf } from './subjects.js';
 import { classWorkbook, readStudentFiles, saveWB } from './export.js';
 import { newKey, showKey, shelfUrl } from './keys.js';
 import { renderDrawing } from './draw.js';
+import { showDoor, closeDoor } from './door.js';
 
 const STAMPS = ['참 잘했어요', '최고예요', '정성 가득', '멋진 생각'];
 let fb = null, user = null, catalog = [], sheet = null, model = null, subj = null;
@@ -50,9 +51,23 @@ function offNote(msg) { const n = $('#offNote'); n.hidden = false; n.textContent
 
 // 로그인 전에는 로그인 카드만. 선생님 계정이거나 서버 없는 파일 모드일 때만 나머지가 보임
 const allowed = () => !hasFirebase || isTeacher(user);
+let doorMsg = '';
+async function googleLogin() {
+  const p = new fb.A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+  try {
+    const c = await fb.A.signInWithPopup(fb.auth, p);
+    if (!isTeacher(c.user)) { doorMsg = `${c.user.email}은(는) 선생님 계정이 아니에요.`; await fb.A.signOut(fb.auth); }
+    return null;
+  } catch (e) {
+    if (/popup-blocked/i.test(e.code || '')) { try { await fb.A.signInWithRedirect(fb.auth, p); return null; } catch (x) { } }
+    return /cancelled|closed/i.test(e.code || '') ? '' : '로그인하지 못했어요: ' + (e.code || e.message);
+  }
+}
 function paintAcct() {
   const t = isTeacher(user);
-  $('#loginCard').hidden = t; $('#logout').hidden = !(user && !user.isAnonymous);
+  $('#loginCard').hidden = true;
+  if (fb && !t) { showDoor({ mode: 'teacher', title: '선생님 현황판', sub: '제출 현황은 선생님만 볼 수 있어요', msg: doorMsg, onGoogle: googleLogin }); doorMsg = ''; }
+  else closeDoor(); $('#logout').hidden = !(user && !user.isAnonymous);
   $('#acctText').textContent = t ? user.email : (user && !user.isAnonymous ? `${user.email} (선생님 계정 아님)` : '로그인 전');
   $('#tabs').hidden = !t;
   $('#live').hidden = !t || !sheet;
@@ -62,8 +77,7 @@ function paintAcct() {
   $('#mergeBox').hidden = !allowed();
   $('#toList').hidden = !allowed();
   if (t) checkRules();
-  if (user && !user.isAnonymous && !t) offNote(`이 계정(${user.email})은 현황판을 볼 수 없어요. 보안 규칙에 적은 선생님 계정으로 로그인해 주세요.`);
-  else if (t) $('#offNote').hidden = true;
+  if (t) $('#offNote').hidden = true;
 }
 
 function showTab(t) {
@@ -269,15 +283,8 @@ function bind() {
       .catch(() => { const d = $('#rText').closest('details'); d.open = true; $('#rText').focus(); $('#rText').select(); toast('자동 복사가 안 돼요. 아래 칸을 길게 눌러 복사해 주세요.'); });
   };
   $('#rDone').onclick = () => { if (!rulesText) return; writeLS('ws:t:rules', hashStr(rulesText)); $('#rulesBanner').hidden = true; toast('좋아요! 규칙 알림을 껐어요.'); };
-  $('#login').onclick = async () => {
-    if (!fb) return;
-    const p = new fb.A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
-    try { await fb.A.signInWithPopup(fb.auth, p); }
-    catch (e) {
-      if (/popup/i.test(e.code || '')) { try { await fb.A.signInWithRedirect(fb.auth, p); } catch (x) { toast('로그인하지 못했어요.'); } }
-      else if (!/cancelled|closed/i.test(e.code || '')) toast('로그인하지 못했어요: ' + (e.code || e.message));
-    }
-  };
+  $('#login').onclick = () => { if (fb) googleLogin(); };
+
   $('#logout').onclick = async () => { if (!fb) return; if (!(await ask('로그아웃할까요?', '로그아웃'))) return; await fb.A.signOut(fb.auth); toast('로그아웃했어요.'); };
   $('#cls').onchange = () => { writeLS('ws:t:cls', $('#cls').value); sel = null; $('#detail').hidden = true; paintBoard(); };
   $('#size').oninput = () => { writeLS('ws:t:size', $('#size').value); paintBoard(); };

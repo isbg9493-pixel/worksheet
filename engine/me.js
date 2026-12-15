@@ -5,6 +5,7 @@ import { getMe, setMe, clearMe, lookupKey, normKey, validKey } from './keys.js';
 import { SUBJECTS, subjectOf } from './subjects.js';
 import { buildModel } from './blocks.js';
 import { renderDrawing } from './draw.js';
+import { showDoor, closeDoor } from './door.js';
 
 let fb = null, me = null, shelf = {}, stamps = {}, openId = null;
 const app = () => $('#app');
@@ -30,20 +31,17 @@ async function init() {
 }
 
 function keyForm(msg = '') {
-  app().innerHTML = `<form class="gate" id="kf" style="background:var(--card);border:3px solid var(--line);border-radius:28px">
-    <h2>내 책장 열쇠</h2>
-    <p class="hint">열쇠 카드 QR을 카메라로 찍거나, 카드의 8글자를 써요.</p>
-    <label style="margin:16px 0">책장 열쇠<input class="t" id="kIn" placeholder="예) ABCD-EFGH" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-size:24px;letter-spacing:3px;text-align:center"></label>
-    <p class="mark no" id="kErr">${esc(msg)}</p>
-    <button class="btn hot" type="submit" style="width:100%">책장 열기</button></form>`;
-  $('#kf').onsubmit = async e => {
-    e.preventDefault();
-    const k = normKey($('#kIn').value);
-    if (!validKey(k)) { $('#kErr').textContent = '열쇠 8글자를 확인해 주세요.'; return; }
-    const found = await lookupKey(fb, k).catch(() => null);
-    if (!found) { $('#kErr').textContent = '없는 열쇠예요. 선생님께 확인해 주세요.'; return; }
-    setMe(found); me = found; start();
-  };
+  app().innerHTML = '';
+  showDoor({
+    mode: 'student', title: '내 책장', sub: '내가 낸 학습지가 한 권씩 쌓여요', msg,
+    onKey: async raw => {
+      const k = normKey(raw);
+      if (!validKey(k)) return '열쇠 8글자를 확인해 주세요.';
+      const found = await lookupKey(fb, k).catch(() => null);
+      if (!found) return '없는 열쇠예요. 선생님께 확인해 주세요.';
+      setMe(found); me = found; closeDoor(); start(); return null;
+    }
+  });
 }
 
 function start() {

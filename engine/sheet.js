@@ -4,6 +4,7 @@ import { $, $$, esc, toast, ask, loadSheet, applyTheme, draftKey, readLS, writeL
 import { getMe, setMe, clearMe, lookupKey, normKey, validKey, showKey } from './keys.js';
 import { buildModel, boxHTML } from './blocks.js';
 import { hasDrawing } from './draw.js';
+import { showDoor, closeDoor } from './door.js';
 import { studentWorkbook, studentFileName, saveWB } from './export.js';
 
 const params = new URLSearchParams(location.search);
@@ -52,27 +53,30 @@ async function init() {
 function showGate() {
   $('#nav').hidden = true; $('#me').hidden = true; $('#status').innerHTML = '';
   if (hasFirebase) {
-    $('#main').innerHTML = `<form class="gate" id="gate">
-      <h2>내 책장 열쇠로 들어와요</h2>
-      <p class="hint">열쇠 카드의 QR을 아이패드 카메라로 찍으면 자동으로 들어와져요.<br>카드에 적힌 열쇠 8글자를 써도 돼요.</p>
-      <label style="margin:16px 0">책장 열쇠<input class="t" id="gKey" placeholder="예) ABCD-EFGH" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-size:24px;letter-spacing:3px;text-align:center"></label>
-      <p class="mark no" id="gErr"></p>
-      <button class="btn hot" type="submit" style="width:100%">들어가기</button>
-    </form>`;
-    $('#gate').onsubmit = async e => {
-      e.preventDefault();
-      const err = m => { $('#gErr').textContent = m; }, k = normKey($('#gKey').value);
-      if (!validKey(k)) return err('열쇠 8글자를 확인해 주세요.');
-      const btn = $('#gate button'); btn.disabled = true; btn.textContent = '확인하는 중…';
-      try {
-        const f = await firebase(); if (!f) throw new Error('net');
-        await anonUser(f);
-        const me = await lookupKey(f, k);
-        if (!me) { btn.disabled = false; btn.textContent = '들어가기'; return err('없는 열쇠예요. 선생님께 확인해 주세요.'); }
-        setMe(me); enterAs(me);
-      } catch (x) { btn.disabled = false; btn.textContent = '들어가기'; err('인터넷 연결을 확인하고 다시 눌러 주세요.'); }
-    };
-    $('#gKey').focus();
+    $('#main').innerHTML = '';
+    showDoor({
+      mode: 'both', title: sheet.title, sub: `${sheet.subject} ${sheet.grade}-${sheet.semester} · ${sheet.lesson}`,
+      onKey: async raw => {
+        const k = normKey(raw);
+        if (!validKey(k)) return '열쇠 8글자를 확인해 주세요.';
+        try {
+          const f = await firebase(); if (!f) return '서버에 연결하지 못했어요.';
+          await anonUser(f);
+          const me = await lookupKey(f, k);
+          if (!me) return '없는 열쇠예요. 선생님께 확인해 주세요.';
+          setMe(me); closeDoor(); enterAs(me); return null;
+        } catch (x) { return '인터넷 연결을 확인하고 다시 해 주세요.'; }
+      },
+      onGoogle: async () => {
+        const f = await firebase(); if (!f) return '서버에 연결하지 못했어요.';
+        const p = new f.A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+        try {
+          const c = await f.A.signInWithPopup(f.auth, p);
+          if (isTeacher(c.user)) { closeDoor(); enterAs(TEACHER); return null; }
+          await f.A.signOut(f.auth); return `${c.user.email}은(는) 선생님 계정이 아니에요.`;
+        } catch (x) { return /cancelled|closed/i.test(x.code || '') ? '' : '로그인하지 못했어요: ' + (x.code || x.message); }
+      }
+    });
     return;
   }
   const lastCls = readLS('ws:lastcls') || sheet.defaultClass || '';
@@ -101,6 +105,7 @@ function showGate() {
 }
 
 async function enterAs({ cls, num, name, key, preview }) {
+  closeDoor();
   dKey = preview ? `ws:${sheet.id}:preview` : draftKey(sheet.id, cls, num);
   let d = readLS(dKey);
   if (d && d.name && d.name !== name) {

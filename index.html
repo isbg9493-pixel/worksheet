@@ -25,6 +25,7 @@
 import { $, esc, ask, loadCatalog, hasFirebase, firebase, authReady, anonUser, isTeacher, toast, readLS, writeLS } from './engine/common.js';
 import { SUBJECTS, subjectOf } from './engine/subjects.js';
 import { getMe, setMe, clearMe, lookupKey, normKey, validKey } from './engine/keys.js';
+import { showDoor, closeDoor } from './engine/door.js';
 {
   const all = await loadCatalog();
   const num = s => parseInt(String(s || '').replace(/[^0-9]/g, ''), 10) || 0;
@@ -122,42 +123,28 @@ import { getMe, setMe, clearMe, lookupKey, normKey, validKey } from './engine/ke
   };
   function gate(msg = '') {
     opened = false;
-    $('#tbar').innerHTML = '';
-    $('#app').innerHTML = `<section class="door">
-      <div class="door-in">
-        <h1>우리 반 학습지 책꽂이</h1>
-        <p class="hint">들어가려면 로그인해요.</p>
-        <form id="kf" class="door-k">
-          <h2>학생</h2>
-          <label for="kIn">책장 열쇠 카드의 QR을 찍거나, 열쇠 8글자를 써요.</label>
-          <input class="t" id="kIn" placeholder="예) ABCD-EFGH" autocomplete="off" autocapitalize="characters" spellcheck="false">
-          <button class="btn hot" type="submit">열쇠로 들어가기</button>
-        </form>
-        <div class="door-t">
-          <h2>선생님</h2>
-          <button class="btn" type="button" id="gIn">구글 계정으로 로그인</button>
-        </div>
-        <p class="mark no" id="dErr">${esc(msg)}</p>
-      </div></section>`;
-    $('#kf').onsubmit = async e => {
-      e.preventDefault();
-      const k = normKey($('#kIn').value), err = m => { $('#dErr').textContent = m; };
-      if (!validKey(k)) return err('열쇠 8글자를 확인해 주세요.');
-      try {
-        await anonUser(fb);
-        const me = await lookupKey(fb, k);
-        if (!me) return err('없는 열쇠예요. 선생님께 확인해 주세요.');
-        setMe(me); open({ me });
-      } catch (x) { err('인터넷 연결을 확인하고 다시 해 주세요.'); }
-    };
-    $('#gIn').onclick = async () => {
-      const p = new fb.A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
-      try {
-        const c = await fb.A.signInWithPopup(fb.auth, p);
-        if (isTeacher(c.user)) open({ teacher: true, email: c.user.email });
-        else { await fb.A.signOut(fb.auth); gate(`${c.user.email}은(는) 선생님 계정이 아니에요.`); }
-      } catch (x) { if (!/cancelled|closed/i.test(x.code || '')) $('#dErr').textContent = '로그인하지 못했어요: ' + (x.code || x.message); }
-    };
+    $('#tbar').innerHTML = ''; $('#app').innerHTML = '';
+    showDoor({
+      mode: 'both', msg,
+      onKey: async raw => {
+        const k = normKey(raw);
+        if (!validKey(k)) return '열쇠 8글자를 확인해 주세요.';
+        try {
+          await anonUser(fb);
+          const me = await lookupKey(fb, k);
+          if (!me) return '없는 열쇠예요. 선생님께 확인해 주세요.';
+          setMe(me); closeDoor(); open({ me }); return null;
+        } catch (x) { return '인터넷 연결을 확인하고 다시 해 주세요.'; }
+      },
+      onGoogle: async () => {
+        const p = new fb.A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+        try {
+          const c = await fb.A.signInWithPopup(fb.auth, p);
+          if (isTeacher(c.user)) { closeDoor(); open({ teacher: true, email: c.user.email }); return null; }
+          await fb.A.signOut(fb.auth); return `${c.user.email}은(는) 선생님 계정이 아니에요.`;
+        } catch (x) { return /cancelled|closed/i.test(x.code || '') ? '' : '로그인하지 못했어요: ' + (x.code || x.message); }
+      }
+    });
   }
 
   if (!hasFirebase) open({});
