@@ -1,0 +1,86 @@
+{
+ "id": "soc-5-2-01-gojoseon-app",
+ "type": "app",
+ "version": 1,
+ "subject": "사회",
+ "grade": 5,
+ "semester": 2,
+ "unit": "1. 옛사람들의 삶과 문화",
+ "lesson": "고조선 복습",
+ "title": "고조선 탐정단",
+ "goal": "고조선의 유물과 8조법으로 고조선 사회 알아보기",
+ "defaultClass": 1,
+ "src": "apps/soc-5-2-01-gojoseon-app/index.html",
+ "scores": [
+  {
+   "key": "pick",
+   "label": "유물 맞히기"
+  },
+  {
+   "key": "ox",
+   "label": "마무리 OX"
+  }
+ ],
+ "fields": [
+  {
+   "id": "a1",
+   "label": "1-1) 유물 이름 ①",
+   "sec": "실전처럼 답안 써 보기",
+   "optional": false
+  },
+  {
+   "id": "a2",
+   "label": "1-1) 유물 이름 ②",
+   "sec": "실전처럼 답안 써 보기",
+   "optional": false
+  },
+  {
+   "id": "q",
+   "label": "1-2) 두 유물이 발견되는 지역을 보면 고조선에 대해 무엇을 알 수 있나요?",
+   "sec": "실전처럼 답안 써 보기",
+   "optional": false
+  },
+  {
+   "id": "l1",
+   "label": "「사람을 죽인 사람은 사형에 처한다.」",
+   "sec": "실전처럼 답안 써 보기",
+   "optional": false
+  },
+  {
+   "id": "l2",
+   "label": "「남을 다치게 한 사람은 곡식으로 갚는다.」",
+   "sec": "실전처럼 답안 써 보기",
+   "optional": false
+  },
+  {
+   "id": "l3",
+   "label": "「남의 물건을 훔친 사람은 데려다 노비로 삼으며 죄를 면하려면 50만 전을 내야 한다.」",
+   "sec": "실전처럼 답안 써 보기",
+   "optional": false
+  },
+  {
+   "id": "app#1",
+   "label": "스스로 채점 · 1-2",
+   "sec": "스스로 채점하기",
+   "optional": true
+  },
+  {
+   "id": "app#2",
+   "label": "스스로 채점 · 8조법 1",
+   "sec": "스스로 채점하기",
+   "optional": true
+  },
+  {
+   "id": "app#3",
+   "label": "스스로 채점 · 8조법 2",
+   "sec": "스스로 채점하기",
+   "optional": true
+  },
+  {
+   "id": "app#4",
+   "label": "스스로 채점 · 8조법 3",
+   "sec": "스스로 채점하기",
+   "optional": true
+  }
+ ]
+}

@@ -1,0 +1,40 @@
+{
+ "id": "mat-5-2-06-lab-app",
+ "type": "app",
+ "version": 1,
+ "subject": "수학",
+ "grade": 5,
+ "semester": 2,
+ "unit": "6. 평균과 가능성",
+ "lesson": "탐구",
+ "title": "평균과 가능성 탐험실",
+ "goal": "평균을 고르게 하기로 이해하고 가능성을 말과 수로 나타내기",
+ "defaultClass": 1,
+ "src": "apps/mat-5-2-06-lab-app/index.html",
+ "scores": [
+  {
+   "key": "ch",
+   "label": "상황 카드(한 번에)"
+  }
+ ],
+ "fields": [
+  {
+   "id": "sv-topic",
+   "label": "조사 주제",
+   "sec": "🔎 우리가 직접 조사해서 평균 구하기",
+   "optional": false
+  },
+  {
+   "id": "sv-unit",
+   "label": "단위",
+   "sec": "🔎 우리가 직접 조사해서 평균 구하기",
+   "optional": false
+  },
+  {
+   "id": "sv-guess",
+   "label": "내가 예상한 평균",
+   "sec": "🔎 우리가 직접 조사해서 평균 구하기",
+   "optional": false
+  }
+ ]
+}

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고조선 탐정단 복습</title>
+<meta name="claude:search" content="초등 5학년 사회 고조선 단원 수행평가 대비 복습 웹앱. 비파형 동검과 탁자식 고인돌 알아보기, 유물 분포 지도로 추리하기, 8조법 조항과 생활 모습 짝짓기, 서술형 답안 연습과 채점 기준 자가 점검, 마무리 OX 퀴즈로 구성됨. 아이패드에서 손가락으로 누르며 진행하는 단계형 학습 화면.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<style>
+/* VOICE 신나는 탐정 놀이지만 내용은 정확하게
+   IDEA 역사 탐정 수첩: 단서(유물·법 조항)를 모아 추리하는 사건 파일
+   PICTURE 단계마다 크게 그린 유물·지도·짝짓기 판
+   COLOUR 청동빛 녹청(바탕 강조) + 청동 금빛(포인트) + 고인돌 돌빛 회색
+   TYPE 제목 Jua, 본문 Noto Sans KR / LAYOUT 위 단계 막대, 가운데 큰 활동판 한 칸 */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#10181a);--card:light-dark(#fff,#18232a);--ink:light-dark(#1b2a2e,#e6efee);--sub:light-dark(#5b6b6f,#9fb2b4);--line:light-dark(#d7e2e0,#2b3b40);
+--teal:light-dark(#1f6f66,#5cc2b3);--teal2:light-dark(#e2f1ee,#17322f);--bronze:light-dark(#b0742f,#e0a65c);--bronze2:light-dark(#fbeedc,#3a2a16);--stone:light-dark(#8a9396,#a7b0b3);
+--ok:light-dark(#2e7d4f,#6fd39a);--okbg:light-dark(#e5f5eb,#173323);--no:light-dark(#c0392b,#ff8a7d);--nobg:light-dark(#fdecea,#3a1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--teal);color:#fff;padding:18px max(4vw,16px) 14px}
+.top h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1}
+.top p{margin:4px 0 0;opacity:.9;font-size:15px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:12px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.steps button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600}
+.steps button.on{border-color:var(--teal);background:var(--teal);color:#fff}
+.steps button.done::after{content:" ✓";color:var(--bronze)}
+.steps button.on.done::after{color:#ffe1a8}
+.wrap{max-width:980px;margin:0 auto;padding:18px max(4vw,16px) 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:28px;color:var(--teal)}
+.lead{color:var(--sub);margin:0 0 14px}
+.btn{min-height:48px;padding:0 20px;border-radius:12px;border:2px solid var(--teal);background:var(--teal);color:#fff;font-weight:700;font-size:16px}
+.btn.ghost{background:transparent;color:var(--teal)}
+.btn:focus-visible,.opt:focus-visible,.steps button:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.next{display:flex;justify-content:flex-end;margin-top:14px}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:600;display:none}
+.fb.ok{display:block;background:var(--okbg);color:var(--ok)}.fb.no{display:block;background:var(--nobg);color:var(--no)}
+.tip{background:var(--bronze2);border-radius:12px;padding:12px 14px;font-size:15px}
+.tip b{color:var(--bronze)}
+</style>
+<header class="top"><h1>🔎 고조선 탐정단</h1><p>수행평가 전 복습 · 단서를 보고 그 시대 사람들의 생활을 추리해 보자</p></header>
+<nav class="steps" id="steps"></nav>
+<main class="wrap" id="app"></main>
+
+<style>
+.arts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.art{border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}
+.art svg{width:100%;height:170px;display:block;background:var(--teal2);border-radius:12px}
+.art h3{margin:10px 0 4px;font-size:24px;color:var(--bronze)}
+.art ul{margin:0;padding-left:20px;font-size:15.5px}
+.qimg svg{width:min(320px,100%);height:200px;display:block;margin:0 auto 12px;background:var(--teal2);border-radius:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.opt{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:600;padding:10px;text-align:left}
+.opt.right{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.opt.wrong{border-color:var(--no);background:var(--nobg);color:var(--no)}
+.opt:disabled{cursor:default}
+.prog{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}.prog i{display:block;height:100%;background:var(--bronze);transition:width .3s}
+</style>
+<style>
+.mapbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:720px){.mapbox{grid-template-columns:1fr}}
+.map svg{width:100%;height:auto;display:block;border-radius:14px;background:light-dark(#cfe6ef,#16303a)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.legend button{min-height:44px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:15px}
+.legend button.on{border-color:var(--bronze);background:var(--bronze2)}
+.cmp{display:grid;gap:10px}
+.ans{border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card);text-align:left;color:var(--ink);font-size:16px;min-height:56px}
+.ans b{display:block;font-family:Jua,sans-serif;font-weight:400;color:var(--teal);font-size:18px}
+</style>
+<style>
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:720px){.match{grid-template-columns:1fr}}
+.law{border:3px dashed var(--stone);border-radius:16px;padding:12px;margin-bottom:10px;min-height:96px;background:var(--card);color:var(--ink);text-align:left;width:100%}
+.law.target{border-color:var(--bronze);border-style:solid;background:var(--bronze2)}
+.law .lt{font-weight:800;font-size:16px}
+.law .slot{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chipc{border-radius:12px;border:2px solid var(--teal);background:var(--teal2);color:var(--ink);padding:8px 12px;font-size:15.5px;font-weight:600;min-height:44px;text-align:left}
+.chipc.sel{background:var(--teal);color:#fff;box-shadow:0 0 0 3px var(--bronze)}
+.chipc.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}
+.chipc.bad{cursor:pointer;border-color:var(--no);background:var(--nobg);color:var(--no)}
+.pool{display:flex;flex-direction:column;gap:8px}
+</style>
+<style>
+.wq{margin-bottom:16px}
+.wq label{display:block;font-weight:700;margin-bottom:6px}
+.wq .lawq{font-size:15px;color:var(--sub);margin:-2px 0 6px}
+textarea,input[type=text]{width:100%;font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+.starter{font-size:14px;min-height:40px;padding:0 10px;border-radius:10px;border:1px dashed var(--teal);background:transparent;color:var(--teal);margin:6px 6px 0 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:16px}
+.check input{width:26px;height:26px;flex:none;accent-color:var(--teal)}
+.score{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.score .big{font-family:Jua,sans-serif;font-size:44px;line-height:1;color:var(--bronze)}
+.model{display:none;margin-top:12px}.model.on{display:block}
+.model li{margin-bottom:6px}
+</style>
+<style>
+.ox{display:flex;gap:12px;justify-content:center;margin:14px 0}
+.ox button{width:120px;height:110px;border-radius:20px;border:3px solid var(--line);background:var(--card);font-family:Jua,sans-serif;font-size:56px;color:var(--ink)}
+.ox button.right{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.ox button.wrong{border-color:var(--no);background:var(--nobg);color:var(--no)}
+.oxq{font-size:21px;font-weight:700;text-align:center;margin:8px 0 0}
+.end{text-align:center}.end .big{font-family:Jua,sans-serif;font-size:60px;color:var(--bronze)}
+.sample{font-size:12.5px;color:var(--sub);margin-top:8px}
+.sum{border:3px solid var(--teal)}
+.sumhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stamp{font-family:Jua,sans-serif;font-size:30px;color:#fff;background:var(--bronze);border-radius:50%;width:84px;height:84px;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);flex:none}
+.who{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.who input{font:inherit;font-size:18px;font-weight:700;border:none;border-bottom:3px solid var(--teal);background:transparent;color:var(--ink);width:120px;padding:4px 6px}
+.who label{font-weight:700}
+table.st{width:100%;border-collapse:collapse;font-size:15.5px}
+table.st th,table.st td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+table.st tr:first-child th{background:var(--teal2)}
+table.st tr.tot th,table.st tr.tot td{background:var(--bronze2);font-size:17px}
+.okc{color:var(--ok)}.noc{color:var(--no)}
+.myans{margin-top:12px;font-size:15px}.myans p{margin:6px 0;padding:8px 10px;background:var(--teal2);border-radius:10px}.myans span{display:block;font-weight:700;color:var(--bronze)}
+.oxl{display:flex;flex-wrap:wrap;gap:6px}.oxl span{padding:4px 10px;border-radius:999px;font-weight:700;font-size:14px}
+.oxl .o{background:var(--okbg);color:var(--ok)}.oxl .x{background:var(--nobg);color:var(--no)}
+</style>
+
+<script>
+{
+/* ---------- 그림 (직접 그린 단순 그림) ---------- */
+const SVG={
+ dong:`<svg viewBox="0 0 300 170" role="img" aria-label="비파형 동검 그림"><g transform="translate(150,85) rotate(90)"><path d="M-6 -70 L6 -70 L8 -40 Q22 -22 20 0 Q14 18 18 34 Q14 50 0 66 Q-14 50 -18 34 Q-14 18 -20 0 Q-22 -22 -8 -40 Z" fill="#c48a43" stroke="#7a4f1d" stroke-width="3"/><path d="M0 -68 L0 62" stroke="#7a4f1d" stroke-width="3"/><rect x="-7" y="-100" width="14" height="32" rx="4" fill="#8a6a3a" stroke="#5a3f1a" stroke-width="3"/></g><text x="150" y="160" text-anchor="middle" font-size="13" fill="#5b6b6f">악기 비파처럼 아래가 볼록한 칼</text></svg>`,
+ goin:`<svg viewBox="0 0 300 170" role="img" aria-label="탁자식 고인돌 그림"><ellipse cx="150" cy="150" rx="120" ry="10" fill="#9fb3a8"/><rect x="82" y="78" width="22" height="70" rx="4" fill="#8e9699" stroke="#5f676a" stroke-width="3"/><rect x="196" y="78" width="22" height="70" rx="4" fill="#8e9699" stroke="#5f676a" stroke-width="3"/><path d="M50 80 Q60 50 150 46 Q245 50 252 80 Q150 92 50 80 Z" fill="#a4acaf" stroke="#5f676a" stroke-width="3"/><text x="150" y="30" text-anchor="middle" font-size="13" fill="#5b6b6f">큰 덮개돌을 받침돌이 탁자처럼 받침</text></svg>`,
+ jumeok:`<svg viewBox="0 0 300 170" role="img" aria-label="주먹도끼 그림"><path d="M150 20 Q205 60 200 120 Q185 155 150 158 Q115 155 100 120 Q95 60 150 20 Z" fill="#b9a68a" stroke="#6d5d45" stroke-width="3"/><path d="M150 40 L135 80 L160 100 L140 135 M175 70 L160 100" stroke="#6d5d45" stroke-width="2" fill="none"/></svg>`,
+ bitsal:`<svg viewBox="0 0 300 170" role="img" aria-label="빗살무늬 토기 그림"><path d="M105 20 L195 20 L188 70 Q170 140 150 160 Q130 140 112 70 Z" fill="#c9a27a" stroke="#7a5a3a" stroke-width="3"/><g stroke="#7a5a3a" stroke-width="2"><path d="M112 30 l10 14 M126 30 l10 14 M140 30 l10 14 M154 30 l10 14 M168 30 l10 14 M182 30 l8 12"/><path d="M118 58 l10 -10 M132 58 l10 -10 M146 58 l10 -10 M160 58 l10 -10 M174 58 l10 -10"/><path d="M125 85 l8 14 M138 85 l8 14 M151 85 l8 14 M164 85 l8 14"/><path d="M135 115 l8 -10 M148 115 l8 -10 M160 115 l6 -8"/></g></svg>`,
+ bandal:`<svg viewBox="0 0 300 170" role="img" aria-label="반달 돌칼 그림"><path d="M60 70 Q150 160 240 70 Z" fill="#9aa3a6" stroke="#5f676a" stroke-width="3"/><circle cx="130" cy="88" r="6" fill="#dde7e4" stroke="#5f676a" stroke-width="2"/><circle cx="170" cy="88" r="6" fill="#dde7e4" stroke="#5f676a" stroke-width="2"/></svg>`
+};
+
+/* ---------- 단계 ---------- */
+const STEPS=[['learn','① 단서 카드'],['pick','② 유물 맞히기'],['map','③ 지도 추리'],['law','④ 8조법 짝짓기'],['write','⑤ 답안 연습'],['ox','⑥ 마무리 OX']];
+let cur='learn'; const done=new Set();
+const $=s=>document.querySelector(s), app=$('#app');
+function nav(){ $('#steps').innerHTML=STEPS.map(([k,t])=>`<button data-step="${k}" class="${k===cur?'on':''} ${done.has(k)?'done':''}">${t}</button>`).join(''); }
+function go(k){ cur=k; nav(); R[k](); window.scrollTo({top:0,behavior:'smooth'}); }
+function nextBtn(k,label){ const i=STEPS.findIndex(s=>s[0]===k); const n=STEPS[i+1]; return n?`<div class="next"><button class="btn" data-go="${n[0]}">${label||'다음 단계로'} →</button></div>`:''; }
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const R={};
+
+/* ① 단서 카드 */
+R.learn=()=>{ app.innerHTML=`<section class="card"><h2>사건 파일: 고조선은 어떤 나라였을까?</h2>
+<p class="lead">고조선은 우리 역사에서 처음 세워진 나라야. 남아 있는 유물과 법 조항이 탐정의 단서야.</p>
+<div class="arts">
+ <div class="art">${SVG.dong}<h3>단서 1 · 비파형 동검</h3><ul><li>청동으로 만든 칼</li><li>악기 '비파'처럼 아래쪽이 볼록해서 붙은 이름</li><li>청동기는 귀해서 힘 있는 사람이 가졌어</li></ul></div>
+ <div class="art">${SVG.goin}<h3>단서 2 · 탁자식 고인돌</h3><ul><li>청동기 시대 지배자의 무덤</li><li>받침돌 위에 큰 덮개돌을 올려 탁자 모양</li><li>무거운 돌을 옮기려면 많은 사람을 부릴 힘이 필요했어</li></ul></div>
+</div></section>
+<section class="card"><h2>단서 3 · 8조법</h2><p class="lead">고조선에는 8개 조항의 법이 있었는데 지금은 3개만 전해져.</p>
+<ol style="font-size:17px;font-weight:600;margin:0;padding-left:22px"><li>사람을 죽인 사람은 사형에 처한다.</li><li>남을 다치게 한 사람은 곡식으로 갚는다.</li><li>남의 물건을 훔친 사람은 데려다 노비로 삼으며 죄를 면하려면 50만 전을 내야 한다.</li></ol>
+<p class="tip" style="margin-top:14px"><b>탐정의 비밀 무기</b> 수행평가는 외운 걸 쓰는 시험이 아니야. 자료를 보고 "<b>~을 보면 ~을 알 수 있다</b>"처럼 <b>추리</b>해서 쓰는 게 핵심이야.</p>
+${nextBtn('learn','유물 맞히러 가기')}</section>`; done.add('learn'); nav(); };
+
+/* ② 유물 맞히기 */
+const PICK=[
+ {img:'dong',a:'비파형 동검',o:['비파형 동검','주먹도끼','반달 돌칼','빗살무늬 토기'],why:'아래쪽이 볼록한 청동 칼이 비파형 동검이야. 고조선을 대표하는 유물이지.'},
+ {img:'goin',a:'탁자식 고인돌',o:['움집','탁자식 고인돌','빗살무늬 토기','주먹도끼'],why:'받침돌 위에 덮개돌을 얹은 탁자 모양 무덤이야. 고조선 지역에서 많이 나와.'},
+ {img:'jumeok',a:'주먹도끼',o:['비파형 동검','반달 돌칼','주먹도끼','탁자식 고인돌'],why:'돌을 깨뜨려 만든 뗀석기로 구석기 시대 도구야. 고조선 유물이 아니니 헷갈리지 말자.'},
+ {img:'bitsal',a:'빗살무늬 토기',o:['빗살무늬 토기','비파형 동검','탁자식 고인돌','반달 돌칼'],why:'빗살 같은 무늬를 새긴 그릇으로 신석기 시대 유물이야.'},
+ {img:'bandal',a:'반달 돌칼',o:['주먹도끼','반달 돌칼','빗살무늬 토기','비파형 동검'],why:'곡식 이삭을 따던 돌칼이야. 청동기 시대에 농사를 지었다는 단서가 돼.'}];
+let pi=0, pscore=0, pq=[]; const REC={pick:null,map:null,lawWrong:0,lawDone:false,ox:[]}; let WHO={no:'',name:''};
+R.pick=()=>{ pq=shuffle(PICK); pi=0; pscore=0; showPick(); };
+function showPick(){ if(pi>=pq.length){ REC.pick=[pscore,pq.length]; app.innerHTML=`<section class="card end"><h2>유물 감정 끝!</h2><div class="big">${pscore} / ${pq.length}</div><p>${pscore===pq.length?'완벽해! 진짜 탐정이네.':'틀린 건 다시 해 보면 금방 익숙해져.'}</p><div class="row" style="justify-content:center"><button class="btn ghost" data-go="pick">다시 하기</button></div>${nextBtn('pick','지도 추리하러 가기')}</section>`; done.add('pick'); nav(); return; }
+ const q=pq[pi]; app.innerHTML=`<section class="card"><div class="prog"><i style="width:${pi/pq.length*100}%"></i></div><h2>이 유물의 이름은?</h2><div class="qimg">${SVG[q.img]}</div>
+ <div class="opts">${shuffle(q.o).map(o=>`<button class="opt" data-pick="${o}">${o}</button>`).join('')}</div><div class="fb" id="fb"></div><div class="next" id="pn" hidden><button class="btn" id="pnext">다음 →</button></div></section>`; }
+
+/* ③ 지도 추리 */
+let layer={d:true,g:true,area:false}, mstage=0;
+const MAPQ={q:'두 유물이 발견된 곳을 보고 고조선에 대해 알 수 있는 것은?',o:[
+ ['고조선 사람들의 문화가 퍼진 범위(세력 범위)를 짐작할 수 있다.',1],
+ ['고조선 사람들은 모두 바닷가에만 모여 살았다.',0],
+ ['고조선은 철로 만든 무기만 사용했다.',0],
+ ['두 유물은 고조선과 아무 관계가 없다.',0]]};
+R.map=()=>{ mstage=0; drawMap(); };
+function mapSVG(){
+ const land='M0 0 H400 V118 L360 148 L332 170 L312 200 L302 240 L306 290 L296 340 L280 382 L250 410 L215 420 L190 405 L176 380 L186 350 L170 320 L178 290 L160 265 L175 240 L160 222 L140 216 L118 206 L130 190 L110 180 L88 196 L68 186 L90 164 L58 150 L28 160 L0 150 Z';
+ const D=[[82,178],[108,160],[140,140],[172,108],[204,92],[236,128],[152,188],[192,170],[200,232],[214,272],[244,200],[262,160],[120,120],[290,120]];
+ const G=[[96,172],[126,148],[160,124],[186,146],[176,206],[206,252],[226,296],[150,100],[226,160],[270,140],[196,196]];
+ return `<svg viewBox="0 0 400 440" role="img" aria-label="고조선 유물 분포를 간단히 나타낸 지도">
+ <path d="${land}" style="fill:light-dark(#e9e3cf,#3a3a2c)" stroke="#8b8a72" stroke-width="2"/>
+ ${layer.area?'<path d="M50 160 Q60 90 140 70 Q240 50 300 100 Q300 170 250 230 Q225 300 210 310 Q180 280 160 230 Q110 215 70 195 Z" fill="rgba(176,116,47,.22)" stroke="#b0742f" stroke-width="3" stroke-dasharray="8 6"/>':''}
+ <text x="250" y="52" font-size="20" fill="#6b6a55" font-family="Jua">만주</text><text x="232" y="350" font-size="18" fill="#6b6a55" font-family="Jua">한반도</text>
+ <text x="80" y="320" font-size="18" fill="#3d6b7a" font-family="Jua">서해</text><text x="350" y="280" font-size="18" fill="#3d6b7a" font-family="Jua">동해</text><text x="40" y="232" font-size="14" fill="#3d6b7a">랴오둥 지역</text>
+ ${layer.d?D.map(([x,y])=>`<path d="M${x} ${y-9} L${x+8} ${y+6} L${x-8} ${y+6} Z" fill="#b0742f" stroke="#6b4318" stroke-width="1.5"/>`).join(''):''}
+ ${layer.g?G.map(([x,y])=>`<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="#7c868a" stroke="#3f474a" stroke-width="1.5"/>`).join(''):''}
+ </svg>`;}
+function drawMap(){
+ app.innerHTML=`<section class="card"><h2>지도 추리: 유물은 어디서 나왔을까?</h2><p class="lead">버튼으로 유물 표시를 켜고 꺼 보자. 두 유물이 함께 나오는 곳을 찾아봐.</p>
+ <div class="mapbox"><div class="map" id="map">${mapSVG()}<div class="legend">
+  <button data-layer="d" class="${layer.d?'on':''}">▲ 비파형 동검</button><button data-layer="g" class="${layer.g?'on':''}">■ 탁자식 고인돌</button><button data-layer="area" class="${layer.area?'on':''}">⬚ 함께 나오는 지역</button></div>
+  <p class="sample">※ 공부용으로 간단히 그린 지도야. 실제 위치와 모양은 교과서 지도를 보자.</p></div>
+ <div id="mq">${mstage===0?mapQ():mapCmp()}</div></div></section>`; }
+function mapQ(){ return `<h3 style="margin:0 0 8px;font-size:22px">Q. ${MAPQ.q}</h3><div class="opts" style="grid-template-columns:1fr">${shuffle(MAPQ.o).map(([t,c])=>`<button class="opt" data-mq="${c}">${t}</button>`).join('')}</div><div class="fb" id="fb"></div>`; }
+function mapCmp(){ return `<h3 style="margin:0 0 8px;font-size:22px">어느 답이 더 잘 쓴 답일까?</h3><p class="lead" style="margin-bottom:8px">문제: 유물이 발견된 지역으로 고조선에 대해 무엇을 알 수 있나요?</p>
+ <div class="cmp"><button class="ans" data-cmp="0"><b>가 답안</b>청동기 시대였다. 고인돌과 비파형 동검을 썼다.</button>
+ <button class="ans" data-cmp="1"><b>나 답안</b>두 유물이 발견된 지역을 보면 고조선의 문화 범위를 알 수 있다. 고조선이 청동기 문화를 바탕으로 세력을 넓혔음을 알 수 있다.</button></div><div class="fb" id="fb"></div><div id="mnext"></div>`; }
+
+/* ④ 8조법 짝짓기 */
+const LAWS=['사람을 죽인 사람은 사형에 처한다.','남을 다치게 한 사람은 곡식으로 갚는다.','남의 물건을 훔친 사람은 데려다 노비로 삼으며 죄를 면하려면 50만 전을 내야 한다.'];
+const CARDS=[['사람의 생명을 소중하게 여겼다.',0],['농사를 지었고 곡식이 귀한 재산이었다.',1],['개인의 재산(내 물건)을 인정했다.',2],['노비가 있는 신분 사회였다.',2],['화폐(돈)를 사용했다.',2]];
+let placed={}, sel=null, deck=[];
+R.law=()=>{ placed={}; sel=null; deck=shuffle(CARDS.map((c,i)=>i)); drawLaw(); };
+function drawLaw(){ const left=deck.filter(i=>placed[i]===undefined), allDone=!left.length;
+ app.innerHTML=`<section class="card"><h2>8조법 짝짓기</h2><p class="lead">오른쪽(아래) 생활 모습 카드를 누르고 → 알맞은 법 조항 상자를 눌러 넣어 봐. 한 조항에 카드가 여러 장 들어갈 수도 있어.</p>
+ <div class="match"><div>${LAWS.map((l,i)=>`<button class="law ${sel!==null?'target':''}" data-law="${i}"><div class="lt">${i+1}. ${l}</div><div class="slot">${Object.keys(placed).filter(k=>placed[k]===i).map(k=>`<span class="chipc ${CARDS[k][1]===i?'ok':'bad'}" ${CARDS[k][1]===i?'':`data-unplace="${k}" role="button"`}>${CARDS[k][0]}${CARDS[k][1]===i?'':' ↩'}</span>`).join('')}</div></button>`).join('')}</div>
+ <div class="pool">${left.length?left.map(i=>`<button class="chipc ${sel===i?'sel':''}" data-card="${i}">${CARDS[i][0]}</button>`).join(''):'<p class="tip"><b>다 넣었어!</b> 초록 카드는 맞고 빨간 카드는 다시 생각해 봐.</p>'}</div></div>
+ <div class="fb" id="fb"></div>
+ ${allDone?lawResult():''}</section>`; }
+function lawResult(){ const wrong=Object.keys(placed).filter(k=>CARDS[k][1]!==placed[k]).length; if(!wrong){ done.add('law'); REC.lawDone=true; } nav();
+ return wrong?`<p class="tip" style="margin-top:12px"><b>빨간 카드 ${wrong}장</b>을 누르면 다시 빠져나와. 알맞은 조항에 다시 넣어 봐.</p>`:
+ `<p class="tip" style="margin-top:12px"><b>모두 정답!</b> 3번 조항 하나에서 세 가지 생활 모습(개인 재산, 신분 사회, 화폐)을 찾아냈어. 답안에 이렇게 여러 개를 쓰면 더 좋은 답이 돼.</p>${nextBtn('law','답안 써 보러 가기')}`; }
+
+/* ⑤ 답안 연습 */
+let W={a1:'',a2:'',q:'',l1:'',l2:'',l3:''};
+R.write=()=>{ app.innerHTML=`<section class="card"><h2>실전처럼 답안 써 보기</h2><p class="lead">수행평가와 같은 문제야. 다 쓰면 아래 점검표로 스스로 채점해 봐.</p>
+ <div class="wq"><label>1-1) 지도에 나온 두 유물의 이름을 써 봅시다.</label><div class="row"><input type="text" id="a1" placeholder="유물 1" style="flex:1"><input type="text" id="a2" placeholder="유물 2" style="flex:1"></div></div>
+ <div class="wq"><label>1-2) 두 유물이 발견되는 지역을 보면 고조선에 대해 무엇을 알 수 있나요?</label><textarea id="q" placeholder="두 유물이 발견되는 지역을 보면 ..."></textarea>
+  <button class="starter" data-st="q|두 유물이 발견되는 지역을 보면 ">문장 시작 도우미</button></div>
+ ${LAWS.map((l,i)=>`<div class="wq"><label>2-${i+1}) 이 조항으로 알 수 있는 생활 모습은?</label><div class="lawq">「${l}」</div><textarea id="l${i+1}" placeholder="이 법을 보면 고조선 사람들은 ..."></textarea><button class="starter" data-st="l${i+1}|이 법을 보면 고조선 사람들은 ">문장 시작 도우미</button></div>`).join('')}
+ </section>
+ <section class="card"><h2>스스로 채점하기</h2><p class="lead">내 답안에 해당하면 체크해. 선생님 채점 기준과 같은 방식으로 점수가 나와.</p>
+ <h3 style="margin:6px 0;font-size:20px;color:var(--bronze)">과제 1 · 유물로 추리하기 (3점)</h3>
+ <label class="check"><input type="checkbox" data-c="n2">두 유물의 이름을 모두 정확하게 썼다.</label>
+ <label class="check"><input type="checkbox" data-c="inf">'청동기 시대였다' 같은 특징만 늘어놓지 않고 <b>문화 범위(세력 범위)</b>나 <b>세력을 넓혔다</b>는 내용을 추리해서 썼다.</label>
+ <h3 style="margin:12px 0 6px;font-size:20px;color:var(--bronze)">과제 2 · 8조법으로 추리하기 (3점)</h3>
+ ${LAWS.map((l,i)=>`<label class="check"><input type="checkbox" data-c="l${i}">${i+1}번 조항: 법 내용을 되풀이하지 않고 <b>생활 모습</b>과 연결해서 썼다.</label>`).join('')}
+ <div class="score"><div><div class="sample">예상 점수</div><div class="big" id="sc">0점</div></div><div id="lvl" style="font-size:20px;font-weight:800"></div></div>
+ <div class="row" style="margin-top:14px"><button class="btn ghost" id="showModel">예시 답안 보기</button></div>
+ <div class="model tip" id="model"><b>예시 답안</b> (이것과 똑같지 않아도 자료를 보고 타당하게 추리했으면 정답이야)
+ <ul><li>1-1) 비파형 동검, 탁자식 고인돌</li><li>1-2) 두 유물이 발견된 지역을 보면 고조선의 문화 범위(세력 범위)를 알 수 있다. 고조선이 청동기 문화를 바탕으로 세력을 넓혔음을 알 수 있다.</li>
+ <li>2-1) 사람의 생명을 소중하게 여겼고 큰 죄는 엄하게 다스렸다.</li><li>2-2) 농사를 지었고 곡식이 귀한 재산이었다.</li><li>2-3) 개인의 재산을 인정했고 노비가 있는 신분 사회였으며 화폐를 썼다.</li></ul></div>
+ ${nextBtn('write','마무리 OX 하러 가기')}</section>`;
+ Object.keys(W).forEach(k=>{ const el=$('#'+k); if(el){ el.value=W[k]; el.addEventListener('input',()=>{W[k]=el.value;}); } }); calc(); };
+function calc(u){ const c=k=>{const e=document.querySelector(`[data-c="${k}"]`);return e&&e.checked;};
+ const p1=c('n2')&&c('inf')?3:c('n2')?2:1; const k=['l0','l1','l2'].filter(c).length; const p2=k>=3?3:k===2?2:1; const t=p1+p2;
+ $('#sc').textContent=t+'점'; $('#lvl').innerHTML=t>=5?'<span style="color:var(--ok)">잘함 수준이야!</span>':t>=3?'<span style="color:var(--bronze)">보통 · 조금만 더 추리해 보자</span>':'<span style="color:var(--no)">노력 · 단서를 다시 살펴보자</span>'; window.__w=t; if(u){done.add('write');nav();} }
+
+/* ⑥ 마무리 OX */
+const OX=[['고조선은 우리 역사에서 처음 세워진 나라이다.',1,'맞아. 단군왕검이 세웠다고 전해져.'],
+ ['비파형 동검은 돌을 갈아서 만든 칼이다.',0,'아니야. 청동으로 만든 칼이야.'],
+ ['탁자식 고인돌은 지배자의 무덤이다.',1,'맞아. 큰 돌을 옮길 만큼 많은 사람을 부릴 힘이 있었다는 뜻이야.'],
+ ['8조법은 지금 8개 조항이 모두 전해진다.',0,'아니야. 지금은 3개 조항만 전해져.'],
+ ['"곡식으로 갚는다"는 조항으로 농사를 지었음을 알 수 있다.',1,'맞아. 곡식이 갚을 만큼 귀한 재산이었다는 뜻이지.'],
+ ['노비가 있었다는 것은 신분의 차이가 있었다는 뜻이다.',1,'맞아. 고조선은 신분이 나뉜 사회였어.'],
+ ['주먹도끼는 고조선을 대표하는 유물이다.',0,'아니야. 주먹도끼는 구석기 시대 도구야.'],
+ ['수행평가에서는 유물 이름만 쓰면 만점을 받는다.',0,'아니야. 유물이 나온 지역으로 무엇을 알 수 있는지 추리해서 써야 해.']];
+let oi=0, os=0, oq=[];
+R.ox=()=>{ oq=shuffle(OX); oi=0; os=0; REC.ox=[]; showOX(); };
+function showOX(){ if(oi>=oq.length){ done.add('ox'); nav(); return summary(); }
+ const q=oq[oi]; app.innerHTML=`<section class="card"><div class="prog"><i style="width:${oi/oq.length*100}%"></i></div><h2>OX 퀴즈 ${oi+1}</h2><p class="oxq">${q[0]}</p><div class="ox"><button data-ox="1">O</button><button data-ox="0">X</button></div><div class="fb" id="fb"></div><div class="next" id="on" hidden><button class="btn" id="onext">다음 →</button></div></section>`; }
+
+/* ---------- 학습 결과 요약 (증빙용) ---------- */
+function summary(){
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const now=new Date(), d=`${now.getFullYear()}. ${now.getMonth()+1}. ${now.getDate()}. ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+ const w=done.has('write')?window.__w:null, lv=w?(w>=5?'잘함':w>=3?'보통':'노력'):'-';
+ const row=(k,label,val)=>`<tr><th>${label}</th><td>${done.has(k)?'<b class="okc">✓ 완료</b>':'<span class="noc">미완료</span>'}</td><td>${val}</td></tr>`;
+ const ans=[['1-1 유물 이름',(W.a1||'')+(W.a2?', '+W.a2:'')],['1-2 알 수 있는 점',W.q],['2-1 1번 조항',W.l1],['2-2 2번 조항',W.l2],['2-3 3번 조항',W.l3]].filter(x=>x[1]&&x[1].trim());
+ app.innerHTML=`<section class="card sum"><div class="sumhead"><div><div class="sample">5학년 사회 · 선사 시대와 고조선 사람들의 생활 모습</div><h2 style="margin:2px 0 0">🔎 고조선 탐정단 학습 결과</h2></div><div class="stamp">${os}/${oq.length}</div></div>
+ <div class="who"><label>번호 <input id="wno" inputmode="numeric" value="${esc(WHO.no)}" placeholder="번호"></label><label>이름 <input id="wname" value="${esc(WHO.name)}" placeholder="이름"></label><span class="sample">${d}</span></div>
+ <table class="st"><tr><th>단계</th><th>진행</th><th>결과</th></tr>
+ ${row('learn','① 단서 카드','읽음')}
+ ${row('pick','② 유물 맞히기',REC.pick?`${REC.pick[0]} / ${REC.pick[1]}`:'-')}
+ ${row('map','③ 지도 추리',REC.map===null?'-':REC.map?'잘 쓴 답안을 바로 골라냄':'두 번째에 잘 쓴 답안을 찾음')}
+ ${row('law','④ 8조법 짝짓기',REC.lawDone?`5장 모두 정답 (다시 고친 횟수 ${REC.lawWrong})`:'-')}
+ ${row('write','⑤ 답안 연습',w?`자가 점검 ${w}점 / 6점`:'-')}
+ ${row('ox','⑥ 마무리 OX',`${os} / ${oq.length}`)}
+ <tr class="tot"><th>예상 수준</th><td colspan="2">${w?`${w}점 / 6점 · <b>${lv}</b>`:'답안 점검표를 체크하면 표시됨'}</td></tr></table>
+ ${ans.length?`<div class="myans"><b>내가 쓴 답안</b>${ans.map(([k,v])=>`<p><span>${k}</span>${esc(v)}</p>`).join('')}</div>`:''}
+ <div class="sample" style="margin-top:12px">OX 문제별 결과 (✓ 맞힘 · ✗ 틀림)</div><div class="oxl" style="margin-top:4px">${REC.ox.map(([q,ok],i)=>`<span class="${ok?'o':'x'}">${i+1}번 ${ok?'✓':'✗'}</span>`).join('')}</div></section>
+ <div class="card"><p class="tip" style="margin:0"><b>증빙 올리는 방법</b> 번호와 이름을 쓰고 이 화면을 캡처해서 올려요. (아이패드: 위쪽 버튼 + 소리 크게 버튼을 동시에 누르기, 홈 버튼이 있으면 위쪽 버튼 + 홈 버튼)</p>
+ <div class="row" style="margin-top:12px"><button class="btn ghost" data-go="ox">OX 다시 하기</button><button class="btn ghost" data-go="learn">처음부터</button></div></div>`;
+ ['wno','wname'].forEach(id=>$('#'+id).addEventListener('input',e=>{ WHO[id==='wno'?'no':'name']=e.target.value; }));
+}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target; let el;
+ if((el=t.closest('[data-step]'))) return go(el.dataset.step);
+ if((el=t.closest('[data-go]'))) return go(el.dataset.go);
+ if((el=t.closest('[data-pick]'))){ const q=pq[pi], ok=el.dataset.pick===q.a; document.querySelectorAll('[data-pick]').forEach(b=>{b.disabled=true; if(b.dataset.pick===q.a) b.classList.add('right');}); if(!ok) el.classList.add('wrong'); else pscore++;
+  const fb=$('#fb'); fb.className='fb '+(ok?'ok':'no'); fb.textContent=(ok?'정답! ':'아쉬워. 정답은 '+q.a+'. ')+q.why; $('#pn').hidden=false; return; }
+ if(t.id==='pnext'){ pi++; return showPick(); }
+ if((el=t.closest('[data-layer]'))){ const k=el.dataset.layer; layer[k]=!layer[k]; const m=$('#map'); m.querySelector('svg').outerHTML=mapSVG(); m.querySelectorAll('[data-layer]').forEach(b=>b.classList.toggle('on',layer[b.dataset.layer])); return; }
+ if((el=t.closest('[data-mq]'))){ const ok=el.dataset.mq==='1'; document.querySelectorAll('[data-mq]').forEach(b=>{b.disabled=true; if(b.dataset.mq==='1') b.classList.add('right');}); if(!ok) el.classList.add('wrong');
+  const fb=$('#fb'); fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=(ok?'정답! ':'다시 보자. ')+'두 유물이 같이 나오는 곳이 고조선 문화가 퍼진 곳이야. 그래서 고조선의 세력이 어디까지 미쳤는지 짐작할 수 있어.<div class="next"><button class="btn" id="tocmp">한 단계 더 →</button></div>'; return; }
+ if(t.id==='tocmp'){ mstage=1; layer.area=true; return drawMap(); }
+ if((el=t.closest('[data-cmp]'))){ const ok=el.dataset.cmp==='1'; if(REC.map===null) REC.map=ok; document.querySelectorAll('[data-cmp]').forEach(b=>b.style.borderColor=b.dataset.cmp==='1'?'var(--ok)':'var(--line)');
+  const fb=$('#fb'); fb.className='fb '+(ok?'ok':'no'); fb.textContent=ok?'맞아! 나 답안은 지도를 보고 "무엇을 알 수 있는지" 추리했어. 이렇게 써야 잘함이야.':'가 답안은 유물 특징만 늘어놓았어. 채점 기준에서는 이런 답이 보통이야. 나 답안처럼 추리한 내용을 써야 해.';
+  done.add('map'); nav(); $('#mnext').innerHTML=nextBtn('map','8조법 짝짓기로'); return; }
+ if((el=t.closest('[data-unplace]'))){ e.stopPropagation(); delete placed[el.dataset.unplace]; return drawLaw(); }
+ if((el=t.closest('[data-card]'))){ const i=+el.dataset.card; sel=sel===i?null:i; return drawLaw(); }
+ if((el=t.closest('[data-law]'))){ if(sel===null){ const fb=$('#fb'); fb.className='fb no'; fb.textContent='먼저 생활 모습 카드를 하나 눌러 줘.'; return; } if(CARDS[sel][1]!==+el.dataset.law) REC.lawWrong++; placed[sel]=+el.dataset.law; sel=null; return drawLaw(); }
+ if((el=t.closest('[data-st]'))){ const [id,txt]=el.dataset.st.split('|'); const ta=$('#'+id); if(!ta.value.trim()){ ta.value=txt; W[id]=txt; } ta.focus(); return; }
+ if(t.id==='showModel'){ $('#model').classList.toggle('on'); t.textContent=$('#model').classList.contains('on')?'예시 답안 숨기기':'예시 답안 보기'; return; }
+ if((el=t.closest('[data-ox]'))){ const q=oq[oi], ok=+el.dataset.ox===q[1]; document.querySelectorAll('[data-ox]').forEach(b=>{b.disabled=true; if(+b.dataset.ox===q[1]) b.classList.add('right');}); if(!ok) el.classList.add('wrong'); else os++; REC.ox.push([q[0],ok]);
+  const fb=$('#fb'); fb.className='fb '+(ok?'ok':'no'); fb.textContent=(ok?'정답! ':'땡! ')+q[2]; $('#on').hidden=false; return; }
+ if(t.id==='onext'){ oi++; return showOX(); }
+});
+document.addEventListener('change',e=>{ if(e.target.matches('[data-c]')) calc(true); });
+nav(); R.learn();
+
+/* 학습지 저장소 연결 */
+try{WSAuto.use({progress:()=>Math.round(done.size/6*100),scores:()=>({pick:REC.pick?REC.pick.join('/'):null,ox:REC.ox&&REC.ox.length?REC.ox.filter(x=>x[1]).length+'/'+OX.length:null})});}catch(e){console.warn(e)}
+}
+</script>
+</body>
+</html>

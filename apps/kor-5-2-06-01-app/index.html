@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>잘못 뽑은 반장 학습지</title>
+<meta name="claude:search" content="초등 5학년 국어 6단원 '작품을 감상해요' 1차시용 웹 학습지. 학생이 동화 영상 '잘못 뽑은 반장'을 보고 포스트잇 메모, 인물·배경·사건 정리, 사건 순서 맞추기, 인물 마음 따라가기, 감상 쓰기, 이야기와 극의 구성 요소 확인을 단계별로 스스로 해 나간다. 칠판색 띠와 노란 포스트잇 느낌의 자기주도 학습지이며 마지막에 결과 카드를 보여 준다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE 다정하고 또박또박, 5학년이 혼자 따라갈 수 있게
+   IDEA 교실 뒤 게시판: 칠판 띠 아래 포스트잇과 학습지 카드
+   PICTURE 단계마다 한 장의 카드가 게시판에 붙고, 포스트잇 3장이 메모판
+   COLOUR 칠판 초록 #1f3a32, 종이 흰색, 포스트잇 노랑 #ffd84d, 투표 도장 빨강 #e0483e
+   TYPE Jua 제목 + Gowun Dodum 본문 / LAYOUT 한 열, 위에 진행 표시, 아래 이전·다음 */
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#171c1a);--paper:light-dark(#fffdf8,#232a27);--ink:light-dark(#1d2421,#eef1ec);--mute:light-dark(#5d675f,#a9b3ab);--board:#1f3a32;--note:#ffd84d;--noteink:#2a2408;--red:#e0483e;--line:light-dark(#e2dccd,#36403b);--ok:light-dark(#1f7a4d,#6fd39d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--board);color:#eef3ea;padding:18px max(5vw,16px) 22px;position:sticky;top:0;z-index:5;box-shadow:0 2px 0 #142a23}
+.top .row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:860px;margin:0 auto}
+.top h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.1}
+.top small{color:#b9cbbf;font-size:14px}
+.who{font-size:15px;background:#2c4c42;border-radius:999px;padding:4px 12px}
+.dots{display:flex;gap:6px;max-width:860px;margin:12px auto 0}
+.dots button{flex:1;height:10px;border:0;border-radius:6px;background:#3a5a50;padding:0}
+.dots button.done{background:#8fc2a6}.dots button.on{background:var(--note)}
+</style>
+<header class="top">
+  <div class="row">
+    <div><h1>잘못 뽑은 반장</h1><small>국어 6단원 작품을 감상해요 · 1차시 (교과서 253~255쪽)</small></div>
+    <span class="who" id="who">이름을 적어 주세요</span>
+  </div>
+  <div class="dots" id="dots" aria-label="진행 단계"></div>
+</header>
+
+<style>
+main{max-width:860px;margin:0 auto;padding:24px max(4vw,14px) 120px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,32px);box-shadow:0 10px 24px -18px #0006}
+.step{display:none}.step.on{display:block;animation:pin .35s ease-out}
+@keyframes pin{from{opacity:0;transform:translateY(10px) rotate(-.4deg)}to{opacity:1;transform:none}}
+.tag{display:inline-block;font-family:Jua,sans-serif;background:var(--red);color:#fff;border-radius:6px;padding:2px 10px;font-size:15px;transform:rotate(-2deg)}
+.card h2{font-size:clamp(26px,4.5vw,36px);line-height:1.1;margin:10px 0 6px}
+.lead{color:var(--mute);margin:0 0 18px}
+.q{margin:26px 0 0}.q>h3{font-size:21px;margin:0 0 10px;line-height:1.3}
+.q>h3 b{color:var(--red);font-weight:400;margin-right:6px}
+label.f{display:block;font-size:15px;color:var(--mute);margin:12px 0 4px}
+input[type=text],textarea{width:100%;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:92px;resize:vertical}
+input:focus,textarea:focus{border-color:var(--board);outline:none}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:999px;background:var(--paper)}
+.chip[aria-pressed=true]{background:var(--board);color:#fff;border-color:var(--board)}
+.chip.right{background:var(--ok);border-color:var(--ok);color:#fff}.chip.wrong{border-color:var(--red);color:var(--red);text-decoration:line-through}
+.fb{min-height:24px;margin:8px 0 0;font-size:16px}.fb.good{color:var(--ok)}.fb.bad{color:var(--red)}
+.btn{min-height:46px;padding:10px 20px;border-radius:10px;border:2px solid var(--board);background:var(--paper);font-family:Jua,sans-serif;font-size:18px}
+.btn.main{background:var(--board);color:#fff}
+.btn.note{background:var(--note);border-color:#d9b52a;color:var(--noteink)}
+.hint{margin-top:10px;padding:12px 14px;border-left:5px solid var(--note);background:light-dark(#fff7d6,#3a3418);border-radius:6px;display:none}
+.hint.on{display:block}
+.time{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:16px 0 0;padding:14px 16px;border:2px dashed var(--line);border-radius:12px}
+.time b{font-family:Jua,sans-serif;font-weight:400;color:var(--red);white-space:nowrap}
+</style>
+<main>
+
+<section class="step card" data-t="시작">
+  <span class="tag">시작</span>
+  <h2>오늘은 영상을 함께 보고 이야기를 감상해요</h2>
+  <p class="lead">선생님이 교실 화면으로 틀어 주시는 동화 영상 「잘못 뽑은 반장」을 다 같이 보고, 이 학습지를 한 단계씩 채우면 돼요. 쓴 내용은 이 아이패드에 자동으로 저장돼요.</p>
+  <div class="grid2">
+    <div><label class="f" for="num">번호</label><input type="text" id="num" data-k="num" inputmode="numeric" placeholder="예: 7"></div>
+    <div><label class="f" for="name">이름</label><input type="text" id="name" data-k="name" placeholder="예: 홍길동"></div>
+  </div>
+  <div class="time">
+    <b>3교시</b><span>1단계 생각 열기 → 2단계 영상 보며 포스트잇 메모 → 3단계 이야기 정리</span>
+    <b>4교시</b><span>4단계 인물 마음 → 5단계 감상 나누기 → 6단계 배울 내용 → 마무리</span>
+  </div>
+  <p class="lead" style="margin-top:14px">모르는 게 있으면 옆 친구 말고 먼저 학습지의 힌트 단추를 눌러 보세요.</p>
+</section>
+
+<section class="step card" data-t="1단계">
+  <span class="tag">1단계 · 생각 열기</span>
+  <h2>영상을 보기 전에</h2>
+  <p class="lead">제목만 보고 이야기를 상상해 봐요. 틀려도 괜찮아요!</p>
+  <div class="q"><h3><b>1</b>‘잘못 뽑은 반장’이라는 제목을 보니 어떤 이야기일 것 같나요?</h3>
+    <textarea data-k="predict" placeholder="반장을 잘못 뽑아서 …"></textarea></div>
+  <div class="q"><h3><b>2</b>내가 생각하는 좋은 반장의 모습을 골라 보세요. (여러 개 가능)</h3>
+    <div class="chips" data-multi="goodLeader"></div>
+    <label class="f" for="goodEtc">직접 쓰기</label><input type="text" id="goodEtc" data-k="goodEtc" placeholder="또 어떤 모습이 있을까요?"></div>
+</section>
+
+<section class="step card" data-t="2단계">
+  <span class="tag">2단계 · 영상 보기</span>
+  <h2>영상을 보며 포스트잇 세 장에 메모해요</h2>
+  <p class="lead">선생님이 교실 화면으로 틀어 주시는 영상을 다 같이 봐요. 아이패드로 따로 영상을 열지 말고, 화면을 보면서 포스트잇에 메모해요.</p>
+  <style>
+  .notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+  @media(max-width:700px){.notes{grid-template-columns:minmax(0,1fr)}}
+  .pn{background:var(--note);color:var(--noteink);padding:16px 14px 14px;border-radius:3px;box-shadow:0 12px 14px -10px #0007;position:relative}
+  .pn:nth-child(1){transform:rotate(-1.5deg)}.pn:nth-child(2){transform:rotate(1deg);background:#ffc6a8}.pn:nth-child(3){transform:rotate(-.6deg);background:#bfe6c9}
+  .pn::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:18px;margin-left:-35px;background:#fff8;border:1px solid #0001}
+  .pn h3{margin:0 0 6px;font-size:20px}.pn p{margin:0 0 8px;font-size:14px}
+  .pn textarea{background:#fff6;border-color:#0002;color:var(--noteink);min-height:110px}
+  </style>
+  <div class="notes">
+    <div class="pn"><h3>① 인물</h3><p>누가 나오나요? 이름을 적어요.</p><textarea data-k="noteWho" aria-label="인물 메모"></textarea></div>
+    <div class="pn"><h3>② 배경</h3><p>언제, 어디에서 일어나나요?</p><textarea data-k="noteWhere" aria-label="배경 메모"></textarea></div>
+    <div class="pn"><h3>③ 사건</h3><p>무슨 일이 일어나나요? 한 줄로!</p><textarea data-k="noteWhat" aria-label="사건 메모"></textarea></div>
+  </div>
+</section>
+
+<section class="step card" data-t="3단계">
+  <span class="tag">3단계 · 이야기 정리</span>
+  <h2>이야기를 정리해 봐요</h2>
+  <p class="lead">포스트잇 메모를 보면서 답해요. 답을 고르면 바로 알려 줘요.</p>
+  <div class="q"><h3><b>1</b>이 이야기의 주인공은 누구인가요?</h3><div class="chips" data-quiz="hero"></div><p class="fb" id="fb-hero"></p></div>
+  <div class="q"><h3><b>2</b>이 이야기의 배경은 어디인가요?</h3><div class="chips" data-quiz="place"></div><p class="fb" id="fb-place"></p></div>
+  <div class="q"><h3><b>3</b>이 이야기의 주요 사건을 한 문장으로 써 보세요.</h3>
+    <textarea data-k="mainEvent" placeholder="(누가) (어떻게 되는) 이야기이다."></textarea>
+    <button class="btn" type="button" data-hint="h-main">예시 답 보기</button>
+    <div class="hint" id="h-main">예시: <b>말썽쟁이 로운이가 진정한 반장으로 거듭나는 이야기</b>예요. 내 문장과 비교해 보고, 빠진 내용이 있으면 고쳐 써 보세요.</div></div>
+  <style>
+  .order{list-style:none;padding:0;margin:0;display:grid;gap:8px;counter-reset:o}
+  .order li{display:flex;gap:10px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px}
+  .order li::before{counter-increment:o;content:counter(o);font-family:Jua,sans-serif;width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--board);color:#fff}
+  .order li span{flex:1}
+  .order li button{width:44px;height:44px;flex:none;border:2px solid var(--line);border-radius:8px;background:var(--paper);font-size:18px}
+  .order.ok li{border-color:var(--ok)}
+  </style>
+  <div class="q"><h3><b>4</b>일이 일어난 차례대로 ▲▼ 단추로 순서를 맞춰 보세요.</h3>
+    <ol class="order" id="order"></ol>
+    <p style="margin-top:10px"><button class="btn main" type="button" id="checkOrder">순서 확인</button></p><p class="fb" id="fb-order"></p></div>
+</section>
+
+<section class="step card" data-t="4단계">
+  <span class="tag">4단계 · 인물 마음</span>
+  <h2>로운이의 마음을 따라가요</h2>
+  <p class="lead">장면마다 로운이의 마음에 어울리는 낱말을 하나 고르고, 그렇게 생각한 까닭을 써요.</p>
+  <div id="moods"></div>
+</section>
+
+<section class="step card" data-t="5단계">
+  <span class="tag">5단계 · 감상 나누기</span>
+  <h2>나는 이렇게 감상했어요</h2>
+  <div class="q"><h3><b>1</b>가장 기억에 남는 장면과 그 까닭</h3><textarea data-k="scene" placeholder="○○ 장면이 기억에 남는다. 왜냐하면 …"></textarea></div>
+  <div class="q"><h3><b>2</b>내가 로운이네 반 친구라면 로운이에게 해 주고 싶은 말</h3><textarea data-k="toRoun" placeholder="로운아, …"></textarea></div>
+  <div class="q"><h3><b>3</b>이 이야기를 친구에게 소개한다면? 주인공·줄거리 말고 또 무엇을 소개하고 싶나요?</h3>
+    <textarea data-k="intro" placeholder="예: 인상 깊은 장면, 재미있는 말투, 이야기에서 배운 점 …"></textarea></div>
+  <style>.stars{display:flex;gap:6px}.stars button{width:48px;height:48px;border:2px solid var(--line);border-radius:10px;background:var(--paper);font-size:24px;color:var(--line)}.stars button.on{color:#e5a800;border-color:#e5a800}</style>
+  <div class="q"><h3><b>4</b>이 이야기에 별점을 준다면?</h3><div class="stars" id="stars"></div></div>
+</section>
+
+<section class="step card" data-t="6단계">
+  <span class="tag">6단계 · 배울 내용</span>
+  <h2>6단원에서 배울 내용 살펴보기</h2>
+  <p class="lead">교과서 254~255쪽 만화와 사진을 함께 보면서 풀어요.</p>
+  <div class="q"><h3><b>1</b>이야기를 이루는 세 가지 구성 요소를 골라 보세요. (3개)</h3><div class="chips" data-pick="elems"></div><p class="fb" id="fb-elems"></p></div>
+  <div class="q"><h3><b>2</b>연극과 인형극에서 공통으로 찾을 수 있는 특징을 모두 골라 보세요.</h3><div class="chips" data-pick="play"></div><p class="fb" id="fb-play"></p></div>
+  <div class="q"><h3><b>3</b>6단원에서 무엇을 배우게 될지 내 말로 정리해 보세요.</h3>
+    <textarea data-k="unitGoal" placeholder="6단원에서는 …"></textarea>
+    <button class="btn" type="button" data-hint="h-goal">힌트</button>
+    <div class="hint" id="h-goal">6단원에서는 <b>이야기의 구성 요소</b>와 <b>극본의 구성 요소</b>를 알고 작품을 감상해요. 다음 시간에는 이야기의 구성 요소를 공부해요.</div></div>
+</section>
+
+<section class="step card" data-t="마무리">
+  <span class="tag">마무리</span>
+  <h2>스스로 돌아봐요</h2>
+  <div id="self"></div>
+  <style>
+  .sum{margin-top:26px;border:3px solid var(--board);border-radius:14px;overflow:hidden}
+  .sum header{background:var(--board);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:Jua,sans-serif;font-size:20px}
+  .sum dl{margin:0;padding:6px 16px 14px}.sum dt{font-size:14px;color:var(--mute);margin-top:10px}.sum dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+  .sum dd.empty{color:var(--red)}
+  .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  </style>
+  <div class="sum" id="sum"></div>
+  <p class="fb" id="sumMsg"></p>
+  <div class="acts">
+    <button class="btn main" type="button" id="copy">결과 글 복사하기</button>
+    <button class="btn" type="button" id="reset">처음부터 다시 하기</button>
+  </div>
+  <div class="hint" id="resetBox"><p style="margin:0 0 8px">정말 모든 답을 지울까요? 되돌릴 수 없어요.</p><button class="btn" type="button" id="resetYes" style="border-color:var(--red);color:var(--red)">네, 지울게요</button> <button class="btn" type="button" id="resetNo">아니요</button></div>
+  <p class="lead" style="margin-top:16px">다 했으면 이 화면을 캡처하거나 선생님께 보여 드리고, 아이패드를 조용히 정리해요.</p>
+</section>
+
+</main>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:12px max(5vw,14px) calc(12px + env(safe-area-inset-bottom))}
+.nav div{max-width:860px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.nav span{color:var(--mute);font-size:15px;text-align:center}
+</style>
+<nav class="nav"><div><button class="btn" type="button" id="prev">◀ 이전</button><span id="where"></span><button class="btn main" type="button" id="next">다음 ▶</button></div></nav>
+
+<script>
+{
+const KEY='ws-roun-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const MULTI={goodLeader:['친구 말을 잘 들어 준다','약속을 잘 지킨다','앞장서서 일한다','공부를 잘한다','모두에게 공평하다','재미있다','책임감이 있다']};
+const QUIZ={hero:{opts:['이로운','부반장','담임 선생님','반 친구들'],ans:'이로운',ok:'맞아요! 이야기의 주인공은 이로운(로운이)이에요.',no:'다시 생각해 봐요. 이야기에서 가장 중심이 되는 인물은 누구였나요?'},
+place:{opts:['놀이공원','초등학교','시골 할머니 댁','박물관'],ans:'초등학교',ok:'맞아요! 이야기는 초등학교 교실에서 펼쳐져요.',no:'다시 생각해 봐요. 반장을 뽑는 곳은 어디일까요?'}};
+const PICK={elems:{opts:['인물','사건','배경','책 가격','글씨체','작가의 나이'],ans:['인물','사건','배경'],ok:'정답! 이야기의 구성 요소는 인물, 사건, 배경이에요.',no:'세 가지를 다시 골라 봐요. 포스트잇 세 장에 무엇을 썼는지 떠올려 봐요.'},
+play:{opts:['등장인물이 있다','이야기가 펼쳐지는 무대가 있다','인물의 말과 행동을 나타내는 극본이 필요하다','반드시 인형이 나온다','노래만 부른다'],ans:['등장인물이 있다','이야기가 펼쳐지는 무대가 있다','인물의 말과 행동을 나타내는 극본이 필요하다'],ok:'정답! 연극과 인형극에는 등장인물, 무대, 극본이 있어요.',no:'아직이에요. 연극에도 인형극에도 모두 있는 것만 골라 봐요.'}};
+const EVENTS=['친구들에게 무시당하던 로운이가 반장 선거에 나간다.','로운이가 반장으로 뽑힌다.','로운이가 반장 일을 제대로 하지 않고 다른 친구에게 떠넘긴다.','친구들의 눈길이 부담스러워진 로운이가 진짜 반장 노릇을 해 보기로 마음먹는다.','로운이가 진정한 반장으로 거듭난다.'];
+const MOODS=[{k:'m1',t:'반장으로 뽑혔을 때'},{k:'m2',t:'반장 일을 하지 않아 친구들이 실망할 때'},{k:'m3',t:'이야기의 끝에서'}];
+const MOODW=['신난다','뿌듯하다','당황스럽다','부담스럽다','속상하다','미안하다','걱정된다','자신감이 생긴다'];
+const SELF=[{k:'s1',t:'영상을 집중해서 끝까지 봤어요.'},{k:'s2',t:'인물, 배경, 사건을 찾아 정리했어요.'},{k:'s3',t:'내 생각과 느낌을 자세히 썼어요.'}];
+
+/* text fields */
+for(const el of $$('[data-k]')){el.value=S[el.dataset.k]||'';el.addEventListener('input',()=>{S[el.dataset.k]=el.value;save();if(el.dataset.k==='name'||el.dataset.k==='num')who()})}
+const who=()=>{const n=(S.name||'').trim();$('#who').textContent=n?`${(S.num||'').trim()?S.num.trim()+'번 ':''}${n}`:'이름을 적어 주세요'};
+
+/* multi select */
+for(const box of $$('[data-multi]')){const k=box.dataset.multi;const draw=()=>{const cur=S[k]||[];box.innerHTML=MULTI[k].map(o=>`<button type="button" class="chip" aria-pressed="${cur.includes(o)}">${esc(o)}</button>`).join('')};draw();
+ box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const o=b.textContent;const cur=S[k]||[];S[k]=cur.includes(o)?cur.filter(x=>x!==o):[...cur,o];save();draw()})}
+
+/* single quiz */
+for(const box of $$('[data-quiz]')){const k=box.dataset.quiz,Q=QUIZ[k];const draw=()=>{const c=S['q_'+k];box.innerHTML=Q.opts.map(o=>`<button type="button" class="chip ${c===o?(o===Q.ans?'right':'wrong'):''}" aria-pressed="${c===o}">${esc(o)}</button>`).join('');const fb=$('#fb-'+k);if(!c){fb.textContent='';fb.className='fb'}else{const g=c===Q.ans;fb.textContent=g?Q.ok:Q.no;fb.className='fb '+(g?'good':'bad')}};draw();
+ box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S['q_'+k]=b.textContent;save();draw()})}
+
+/* multi pick quiz */
+for(const box of $$('[data-pick]')){const k=box.dataset.pick,Q=PICK[k];const draw=()=>{const cur=S['p_'+k]||[];box.innerHTML=Q.opts.map(o=>`<button type="button" class="chip" aria-pressed="${cur.includes(o)}">${esc(o)}</button>`).join('');const fb=$('#fb-'+k);
+  if(!cur.length){fb.textContent='';fb.className='fb';return}const g=cur.length===Q.ans.length&&Q.ans.every(a=>cur.includes(a));
+  if(g){fb.textContent=Q.ok;fb.className='fb good'}else if(cur.length<Q.ans.length&&cur.every(a=>Q.ans.includes(a))){fb.textContent='좋아요, 계속 골라 봐요.';fb.className='fb'}else{fb.textContent=Q.no;fb.className='fb bad'}};draw();
+ box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const o=b.textContent;const cur=S['p_'+k]||[];S['p_'+k]=cur.includes(o)?cur.filter(x=>x!==o):[...cur,o];save();draw()})}
+
+/* hints */
+for(const b of $$('[data-hint]'))b.addEventListener('click',()=>$('#'+b.dataset.hint).classList.toggle('on'));
+
+/* event order */
+if(!Array.isArray(S.order)||S.order.length!==EVENTS.length){const a=[2,0,4,1,3];S.order=a}
+const drawOrder=()=>{const ol=$('#order');ol.classList.remove('ok');ol.innerHTML=S.order.map((i,p)=>`<li><span>${esc(EVENTS[i])}</span><button type="button" data-mv="${p},-1" aria-label="위로" ${p===0?'disabled':''}>▲</button><button type="button" data-mv="${p},1" aria-label="아래로" ${p===S.order.length-1?'disabled':''}>▼</button></li>`).join('');$('#fb-order').textContent='';$('#fb-order').className='fb'};drawOrder();
+$('#order').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const[p,d]=b.dataset.mv.split(',').map(Number);const q=p+d;if(q<0||q>=S.order.length)return;[S.order[p],S.order[q]]=[S.order[q],S.order[p]];S.orderOk=false;save();drawOrder()});
+$('#checkOrder').addEventListener('click',()=>{const g=S.order.every((v,i)=>v===i);S.orderOk=g;save();const fb=$('#fb-order');
+ if(g){fb.textContent='완벽해요! 사건의 차례를 잘 정리했어요.';fb.className='fb good';$('#order').classList.add('ok')}else{const n=S.order.filter((v,i)=>v===i).length;fb.textContent=`${n}개가 제자리에 있어요. 로운이가 처음에 어땠는지부터 다시 떠올려 봐요.`;fb.className='fb bad'}});
+
+/* moods */
+$('#moods').innerHTML=MOODS.map((m,i)=>`<div class="q"><h3><b>${i+1}</b>${esc(m.t)}</h3><div class="chips" data-mood="${m.k}"></div><label class="f" for="${m.k}r">그렇게 생각한 까닭</label><input type="text" id="${m.k}r" data-k2="${m.k}r" placeholder="왜냐하면 …"></div>`).join('');
+for(const box of $$('[data-mood]')){const k=box.dataset.mood;const draw=()=>{box.innerHTML=MOODW.map(w=>`<button type="button" class="chip" aria-pressed="${S[k]===w}">${esc(w)}</button>`).join('')};draw();
+ box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S[k]=S[k]===b.textContent?'':b.textContent;save();draw()})}
+for(const el of $$('[data-k2]')){el.value=S[el.dataset.k2]||'';el.addEventListener('input',()=>{S[el.dataset.k2]=el.value;save()})}
+
+/* stars */
+const drawStars=()=>{$('#stars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="${(S.stars||0)>=n?'on':''}" data-s="${n}" aria-label="별 ${n}개">★</button>`).join('')};drawStars();
+$('#stars').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;S.stars=+b.dataset.s;save();drawStars()});
+
+/* self check */
+$('#self').innerHTML=SELF.map((s,i)=>`<div class="q"><h3><b>${i+1}</b>${esc(s.t)}</h3><div class="chips" data-self="${s.k}"></div></div>`).join('');
+for(const box of $$('[data-self]')){const k=box.dataset.self;const draw=()=>{box.innerHTML=['잘했어요','보통이에요','더 노력할래요'].map(w=>`<button type="button" class="chip" aria-pressed="${S[k]===w}">${esc(w)}</button>`).join('')};draw();
+ box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S[k]=b.textContent;save();draw();drawSum()})}
+
+/* summary */
+const v=x=>(x||'').toString().trim();
+const rows=()=>[
+ ['제목 보고 예상한 이야기',v(S.predict)],['좋은 반장의 모습',[...(S.goodLeader||[]),v(S.goodEtc)].filter(Boolean).join(', ')],
+ ['포스트잇 ① 인물',v(S.noteWho)],['포스트잇 ② 배경',v(S.noteWhere)],['포스트잇 ③ 사건',v(S.noteWhat)],
+ ['주인공 / 배경',[S.q_hero,S.q_place].filter(Boolean).join(' / ')+(S.q_hero===QUIZ.hero.ans&&S.q_place===QUIZ.place.ans?' (정답)':'')],
+ ['주요 사건',v(S.mainEvent)],['사건 순서 맞추기',S.orderOk?'완성':''],
+ ...MOODS.map(m=>[`로운이 마음 · ${m.t}`,[S[m.k],v(S[m.k+'r'])].filter(Boolean).join(' — ')]),
+ ['기억에 남는 장면',v(S.scene)],['로운이에게 한마디',v(S.toRoun)],['친구에게 소개하고 싶은 것',v(S.intro)],['별점',S.stars?'★'.repeat(S.stars)+` (${S.stars}점)`:''],
+ ['6단원에서 배울 내용',v(S.unitGoal)],
+ ...SELF.map(s=>[`스스로 평가 · ${s.t}`,S[s.k]||''])];
+const drawSum=()=>{const r=rows();const empty=r.filter(x=>!x[1]).length;
+ $('#sum').innerHTML=`<header><span>나의 감상 학습지</span><span>${esc(v(S.num)?v(S.num)+'번 ':'')}${esc(v(S.name)||'이름 없음')}</span></header><dl>${r.map(([a,b])=>`<dt>${esc(a)}</dt><dd class="${b?'':'empty'}">${b?esc(b):'아직 안 썼어요'}</dd>`).join('')}</dl>`;
+ const m=$('#sumMsg');m.textContent=empty?`아직 비어 있는 칸이 ${empty}개 있어요. 이전 단추로 돌아가 채워 보세요.`:'모든 칸을 다 채웠어요. 수고했어요!';m.className='fb '+(empty?'bad':'good')};
+$('#copy').addEventListener('click',async()=>{const t=`[국어 6단원 「잘못 뽑은 반장」 감상 학습지] ${v(S.num)}번 ${v(S.name)}\n`+rows().map(([a,b])=>`- ${a}: ${b||'(빈칸)'}`).join('\n');
+ const m=$('#sumMsg');try{await navigator.clipboard.writeText(t);m.textContent='복사했어요! 선생님이 알려 주신 곳에 붙여 넣으세요.';m.className='fb good'}catch(e){m.textContent='복사가 안 되네요. 이 화면을 캡처해 주세요.';m.className='fb bad'}});
+$('#reset').addEventListener('click',()=>$('#resetBox').classList.add('on'));
+$('#resetNo').addEventListener('click',()=>$('#resetBox').classList.remove('on'));
+$('#resetYes').addEventListener('click',()=>{S={};save();try{localStorage.removeItem(KEY)}catch(e){}location.hash='';location.reload()});
+
+/* steps */
+const steps=$$('.step');let cur=Math.min(Math.max(+S.step||0,0),steps.length-1);
+$('#dots').innerHTML=steps.map((s,i)=>`<button type="button" aria-label="${esc(s.dataset.t)}로 이동"></button>`).join('');
+const go=i=>{cur=Math.min(Math.max(i,0),steps.length-1);S.step=cur;save();steps.forEach((s,j)=>s.classList.toggle('on',j===cur));
+ $$('#dots button').forEach((d,j)=>{d.className=j===cur?'on':j<cur?'done':''});
+ $('#where').textContent=`${steps[cur].dataset.t} (${cur+1}/${steps.length})`;$('#prev').disabled=cur===0;$('#next').style.visibility=cur===steps.length-1?'hidden':'visible';
+ if(steps[cur].dataset.t==='마무리')drawSum();window.scrollTo({top:0,behavior:'smooth'})};
+$('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go([...b.parentNode.children].indexOf(b))});
+$('#prev').addEventListener('click',()=>go(cur-1));
+$('#next').addEventListener('click',()=>{if(cur===0&&!v(S.name)){$('#name').focus();$('#name').placeholder='이름을 먼저 적어 주세요!';return}go(cur+1)});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+who();go(cur);
+
+/* 학습지 저장소 연결 */
+try{WSAuto.use({scores:()=>({quiz:(S.q_hero!=null||S.q_place!=null)?((S.q_hero===QUIZ.hero.ans)+(S.q_place===QUIZ.place.ans))+'/2':null,order:S.orderOk!=null?(S.orderOk?'1/1':'0/1'):null}),answers:()=>({q_hero:S.q_hero||'',q_place:S.q_place||'',stars:S.stars?'★'.repeat(S.stars):''}),xfields:[{id:'q_hero',label:'이 이야기의 주인공',sec:'정리'},{id:'q_place',label:'이 이야기의 배경',sec:'정리'},{id:'stars',label:'자기 평가(별)',sec:'정리',optional:true}]});}catch(e){console.warn(e)}
+}
+</script>
+</body>
+</html>

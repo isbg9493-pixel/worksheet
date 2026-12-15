@@ -1,0 +1,32 @@
+{
+ "id": "kor-5-2-03-rev-app",
+ "type": "app",
+ "version": 1,
+ "subject": "국어",
+ "grade": 5,
+ "semester": 2,
+ "unit": "3. 표준어와 방언",
+ "lesson": "복습",
+ "title": "방언 탐험대 (수행평가 복습)",
+ "goal": "표준어와 방언의 뜻과 쓰임 복습하기",
+ "defaultClass": 1,
+ "src": "apps/kor-5-2-03-rev-app/index.html",
+ "scores": [
+  {
+   "key": "quiz",
+   "label": "뜻 맞히기"
+  },
+  {
+   "key": "ox",
+   "label": "마무리 OX"
+  }
+ ],
+ "fields": [
+  {
+   "id": "mine",
+   "label": "표준어와 방언, 내 생각 (직접 쓰기)",
+   "sec": "내 생각 쓰기",
+   "optional": true
+  }
+ ]
+}

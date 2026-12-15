@@ -1,0 +1,28 @@
+{
+ "id": "mat-5-2-02-quiz-app",
+ "type": "app",
+ "version": 1,
+ "subject": "수학",
+ "grade": 5,
+ "semester": 2,
+ "unit": "2. 분수의 곱셈",
+ "lesson": "단계별 퀴즈",
+ "title": "분수의 곱셈 단계별 퀴즈",
+ "goal": "분수의 곱셈을 하·중·상 단계로 익히기",
+ "defaultClass": 1,
+ "src": "apps/mat-5-2-02-quiz-app/index.html",
+ "scores": [
+  {
+   "key": "lv",
+   "label": "통과한 단계"
+  }
+ ],
+ "fields": [
+  {
+   "id": "lv",
+   "label": "단계별 통과",
+   "sec": "퀴즈",
+   "optional": false
+  }
+ ]
+}

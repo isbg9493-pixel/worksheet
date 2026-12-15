@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>평균과 가능성 탐험실</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFF8EE; --ink:#2B2D42; --muted:#6B6F80; --line:#EADFCD; --card:#fff;
+  --primary:#3A86FF; --primary-d:#1F5FC4; --orange:#FF8C42; --blue:#4D96FF;
+  --green:#2FB36B; --red:#EF476F; --yellow:#FFD166; --purple:#A66CFF;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Noto Sans KR',system-ui,-apple-system,sans-serif;font-size:16px;line-height:1.55;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:'Jua',sans-serif;font-weight:400;margin:0;letter-spacing:-.2px}
+h2{font-size:22px} h3{font-size:18px;margin:14px 0 8px}
+b{font-weight:700}
+header{position:sticky;top:0;z-index:30;background:rgba(255,248,238,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 18px 0}
+.brand{display:flex;align-items:center;gap:12px;max-width:1180px;margin:0 auto}
+.logo{width:46px;height:46px;border-radius:14px;background:var(--yellow);display:grid;place-items:center;font-size:24px;box-shadow:0 3px 0 #e5b740;flex:none}
+.brand h1{font-size:24px}
+.brand p{margin:0;color:var(--muted);font-size:13px}
+.brand .spacer{flex:1}
+nav#tabs{display:flex;gap:4px;overflow-x:auto;max-width:1180px;margin:10px auto 0;scrollbar-width:none}
+nav#tabs::-webkit-scrollbar{display:none}
+nav#tabs button{flex:none;border:none;background:transparent;font-family:'Jua';font-size:17px;padding:10px 16px;border-radius:14px 14px 0 0;color:var(--muted);cursor:pointer;border-bottom:4px solid transparent}
+nav#tabs button.on{color:var(--ink);background:#fff;border-bottom-color:var(--primary)}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 70px}
+.view{display:none}.view.on{display:block;animation:fade .35s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 20px;margin-bottom:16px;box-shadow:0 3px 0 rgba(120,90,40,.05)}
+.hint{color:var(--muted);margin:6px 0 0;font-size:15px}
+.story{font-size:16.5px;margin:8px 0 12px}
+.row{display:flex;align-items:center}
+.wrap{flex-wrap:wrap}.gap{gap:10px}.between{justify-content:space-between;gap:12px;align-items:flex-start}
+.center{justify-content:center}
+.spacer{flex:1}
+.hidden{display:none!important}
+.btn{font-family:'Jua';font-size:16px;padding:9px 16px;border-radius:14px;border:2px solid var(--ink);background:#fff;color:var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer;transition:transform .08s,box-shadow .08s;white-space:nowrap}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.btn.primary{background:var(--primary);color:#fff;border-color:var(--primary-d);box-shadow:0 3px 0 var(--primary-d)}
+.btn.orange{background:var(--orange);color:#fff;border-color:#d96a22;box-shadow:0 3px 0 #d96a22}
+.btn.ghost{border-color:#cdbfa6;box-shadow:0 3px 0 #cdbfa6;color:var(--muted)}
+.btn.big{font-size:22px;padding:12px 28px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{font-size:14px;padding:5px 10px;border-radius:10px;box-shadow:0 2px 0 var(--ink)}
+select,input,textarea{font-family:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;background:#fff;color:var(--ink);outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--primary)}
+select{font-family:'Jua';font-size:16px;cursor:pointer}
+.toggle{display:inline-flex;align-items:center;gap:6px;font-weight:500;cursor:pointer;background:#F6F0E4;padding:7px 12px;border-radius:12px;user-select:none}
+.toggle input{width:18px;height:18px;accent-color:var(--primary)}
+.subtabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.subtabs button{font-family:'Jua';font-size:17px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;cursor:pointer;color:var(--muted)}
+.subtabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sub{display:none}.sub.on{display:block;animation:fade .3s}
+.info{margin-top:12px;background:#FBF6EC;border-radius:16px;padding:12px 16px;min-height:24px}
+.info:empty{display:none}
+.ok{font-family:'Jua';font-size:20px;color:#1f8a52}
+.formula{font-family:'Jua';font-size:20px;background:#fff;border:2px dashed #e1d3bb;border-radius:12px;padding:8px 14px;margin:8px 0;display:inline-block}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pill{font-family:'Jua';font-size:16px;padding:5px 12px;border-radius:999px}
+.pill.o{background:#FFE7D4;color:#C2561A}.pill.b{background:#DDEBFF;color:#1F5FC4}
+.o{color:#D9651E}.bl{color:#1F5FC4}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;font-size:.85em;margin:0 2px}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 3px 1px}
+.frac span:last-child{padding-top:1px}
+
+/* ===== 블록 스테이지 ===== */
+.stage{position:relative;background:linear-gradient(#FFFDF8,#FFF5E4);border:2px solid var(--line);border-radius:20px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;margin:14px 0;transition:height .4s}
+.stage.noanim .blk{transition:none}
+.bk-col{position:absolute;top:0;bottom:0;border-right:1px dashed #EDE1CC;transition:background .2s}
+.bk-col:last-child{border-right:none}
+.bk-col.sel{background:rgba(58,134,255,.09)}
+.bk-col.hover{background:rgba(47,179,107,.14)}
+.bk-lab{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:14.5px;white-space:nowrap}
+.bk-lab b{font-family:'Jua';font-weight:400;font-size:17px}
+.blk{position:absolute;border-radius:8px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.35);transition:left .38s ease,bottom .38s ease,width .3s,height .3s;z-index:2;cursor:grab}
+.blk.dragging{transition:none;transform:scale(1.12);z-index:20;box-shadow:0 10px 20px rgba(0,0,0,.25);cursor:grabbing}
+.blk.top{outline:3px solid var(--primary);outline-offset:2px;animation:bob .6s infinite alternate}
+@keyframes bob{to{transform:translateY(-5px)}}
+.blk.over::after{content:'';position:absolute;inset:-1px;border-radius:8px;border:3px solid #FF7A1A;background:repeating-linear-gradient(45deg,rgba(255,255,255,.6) 0 5px,transparent 5px 10px)}
+.bk-gh{position:absolute;border:2.5px dashed var(--blue);border-radius:8px;background:rgba(77,150,255,.1);z-index:1}
+.bk-mean{position:absolute;left:0;right:0;height:0;border-top:3px dashed var(--red);z-index:6;opacity:0;transition:opacity .3s,bottom .3s;pointer-events:none}
+.bk-mean.show{opacity:1}
+.bk-mean span{position:absolute;right:8px;top:-28px;background:var(--red);color:#fff;font-family:'Jua';font-size:15px;padding:2px 10px;border-radius:999px}
+.bk-gather{position:absolute;top:8px;left:10px;right:10px;border:2.5px dashed #D8C7A8;border-radius:14px;opacity:0;transition:opacity .3s;pointer-events:none;background:rgba(255,209,102,.12)}
+.bk-gather.show{opacity:1}
+.bk-gather span{position:absolute;top:3px;left:10px;font-family:'Jua';color:#B08A3E;font-size:14px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* ===== 평균선 찾기 ===== */
+.ln-grid{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:center}
+#ln-svg{width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ns-resize;display:block}
+.seesaw-box{text-align:center}
+#ln-seesaw{width:100%;max-width:280px}
+#ln-plank{transition:transform .35s cubic-bezier(.3,1.4,.6,1);transform-origin:140px 74px}
+
+/* ===== 막대 평평하게 차트 ===== */
+.lc{width:100%}
+.lc-plot{position:relative;border-bottom:3px solid #CFC1A8;margin-top:30px}
+.lc-cols{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-around;gap:6px;padding:0 6px}
+.lc-col{position:relative;flex:1;max-width:72px;height:100%}
+.lc-fill{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:10px 10px 0 0;transition:height 1s cubic-bezier(.45,.05,.25,1);box-shadow:inset 0 4px 0 rgba(255,255,255,.35)}
+.lc-ghost{position:absolute;left:0;right:0;bottom:0;border:2.5px dashed #A99B82;border-bottom:none;border-radius:10px 10px 0 0;opacity:0;transition:opacity .4s;z-index:2}
+.lc.leveled .lc-ghost{opacity:1}
+.lc-val{position:absolute;left:50%;transform:translateX(-50%);font-size:13.5px;font-weight:700;white-space:nowrap;transition:bottom 1s cubic-bezier(.45,.05,.25,1);z-index:3}
+.lc-line{position:absolute;left:0;right:0;height:0;opacity:0;transition:bottom 1s cubic-bezier(.45,.05,.25,1),opacity .3s;pointer-events:none;z-index:4}
+.lc-line span{position:absolute;top:-25px;color:#fff;font-family:'Jua';font-size:14px;padding:1px 9px;border-radius:999px;white-space:nowrap}
+.lc-mean{border-top:3px dashed var(--red)}
+.lc-mean span{right:0;top:5px;background:var(--red);box-shadow:0 2px 4px rgba(0,0,0,.2)}
+.lc-target{border-top:3px solid var(--green)}
+.lc-target span{left:0;background:var(--green)}
+.lc-labels{display:flex;justify-content:space-around;gap:6px;padding:5px 6px 0}
+.lc-labels div{flex:1;max-width:72px;text-align:center;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ===== 사례 ===== */
+.cases{display:grid;grid-template-columns:270px 1fr;gap:16px;align-items:start}
+.case-list{display:flex;flex-direction:column;gap:8px;position:sticky;top:130px}
+.case-btn{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 12px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.case-btn .ic{font-size:26px;flex:none}
+.case-btn b{font-family:'Jua';font-weight:400;font-size:16.5px;display:block}
+.case-btn small{color:var(--muted);font-size:12.5px}
+.case-btn.on{border-color:var(--primary);background:#EEF4FF}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.mini{background:#FBF7EF;border-radius:16px;padding:10px 12px 12px}
+.mini h3{margin:0 0 2px;font-size:17px}
+.q{margin-top:14px;border-top:2px dashed var(--line);padding-top:12px}
+.qt{font-weight:500;font-size:16.5px;margin-bottom:8px}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.fb{margin-top:10px}
+.fb:empty{display:none}
+.fb .good,.fb .bad{border-radius:14px;padding:10px 14px}
+.fb .good{background:#E3F7EC;color:#156B3D}
+.fb .bad{background:#FFECEF;color:#A3203F}
+table.tb{border-collapse:collapse;width:100%;margin-top:10px;font-size:15px}
+.tb th,.tb td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.tb th{background:#F6F0E4;font-weight:700}
+.slider-row{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.slider-row input[type=range]{flex:1;min-width:200px;accent-color:var(--primary);height:28px}
+
+/* ===== 직접 조사 ===== */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.chip:hover{border-color:var(--primary)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.field{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted);font-weight:500}
+.field input{color:var(--ink)}
+.sv-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.sv-row .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.sv-row input{padding:6px 8px;font-size:15px}
+.sv-row .sv-n{flex:1;min-width:0}
+.sv-row .sv-v{width:90px}
+.sv-row .ob{border:2px solid #CDBFA6;background:#fff;border-radius:10px;width:36px;height:32px;cursor:pointer;font-family:'Jua';font-size:16px;color:var(--muted)}
+.sv-row.ex .ob{background:var(--ink);border-color:var(--ink);color:#fff}
+.sv-row.ex .sv-n{text-decoration:line-through;color:#A9A3B5}
+.sv-row.ex .sv-v{color:#A9A3B5;background:#F4F0E8}
+.sv-row.ex .dot{background:#D5CFC4!important}
+.sv-row .u{color:var(--muted);font-size:14px;width:36px}
+.sv-row .x{border:none;background:#F3E9D8;border-radius:10px;width:32px;height:32px;cursor:pointer;font-size:18px;color:var(--muted)}
+#sv-rows{max-height:480px;overflow:auto;padding-right:4px;margin:8px 0}
+.empty{color:var(--muted);text-align:center;padding:14px;background:#FBF7EF;border-radius:14px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 14px}
+.steps span{background:#F6F0E4;border-radius:999px;padding:4px 12px;font-size:13.5px;color:var(--muted)}
+.steps span b{color:var(--ink)}
+.saved-item{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:6px;font-size:14px}
+.saved-item div{flex:1}
+details summary{cursor:pointer;color:var(--primary-d);font-weight:500;margin:6px 0}
+textarea{width:100%;min-height:70px;resize:vertical}
+
+/* ===== 가능성 ===== */
+.scale{position:relative;margin:34px 18px 54px;height:22px}
+.scale-bar{position:absolute;inset:0;border-radius:999px;background:linear-gradient(90deg,#ADB5BD,#4D96FF 25%,#A66CFF 50%,#FFA94D 75%,#EF476F)}
+.scale-stop{position:absolute;top:-30px;transform:translateX(-50%);text-align:center;font-family:'Jua';font-size:15px;white-space:nowrap}
+.scale-stop:after{content:'';display:block;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--ink);margin:6px auto 0}
+.scale-num{position:absolute;top:30px;transform:translateX(-50%);font-family:'Jua';font-size:22px}
+.scale-marker{position:absolute;top:-10px;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#fff;border:4px solid var(--ink);display:grid;place-items:center;font-size:20px;transition:left .6s cubic-bezier(.3,1.4,.6,1),opacity .3s;opacity:0;z-index:2}
+.situ{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,#FFF3D6,#FFE8EF);border-radius:20px;padding:22px;margin:12px 0}
+.situ .em{font-size:56px;flex:none}
+.situ .tx{font-family:'Jua';font-size:24px;line-height:1.4}
+.lvbtn{font-family:'Jua';font-size:17px;padding:12px 14px;border-radius:14px;border:3px solid transparent;color:#fff;cursor:pointer;flex:1;min-width:120px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.lvbtn:active{transform:translateY(2px)}
+.lvbtn.dim{opacity:.35}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:12px;height:12px;border-radius:50%;background:#E8DECB;display:block}
+.dots i.ok{background:var(--green)}.dots i.try{background:var(--orange)}.dots i.cur{outline:2px solid var(--ink);outline-offset:1px}
+.score{font-family:'Jua';font-size:18px}
+
+/* ===== 실험실 ===== */
+.spin-wrap{position:relative;width:min(360px,80vw);margin:20px auto 16px}
+.spin-wrap .pointer{position:absolute;left:50%;top:-18px;transform:translateX(-50%);z-index:3;width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid var(--ink);filter:drop-shadow(0 3px 2px rgba(0,0,0,.2))}
+#sp-svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.12))}
+#sp-svg path{cursor:pointer}
+.pal{display:flex;gap:8px;flex-wrap:wrap}
+.pal button{width:52px;height:52px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--line);cursor:pointer;font-family:'Jua';color:#fff;font-size:14px}
+.pal button.on{box-shadow:0 0 0 4px var(--ink)}
+.crow{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:15px}
+.crow .sw{width:18px;height:18px;border-radius:5px;flex:none}
+.crow .nm{width:44px;font-weight:700}
+.crow .bar{flex:1;height:14px;background:#F1E9DA;border-radius:999px;overflow:hidden}
+.crow .bar i{display:block;height:100%;border-radius:999px;transition:width .4s}
+.crow .wd{font-family:'Jua';font-size:16px;min-width:120px}
+.result-banner{font-family:'Jua';font-size:22px;text-align:center;min-height:34px}
+.bag{position:relative;width:min(320px,80vw);height:260px;margin:24px auto 10px;background:radial-gradient(circle at 50% 35%,#E9C79A,#C99A62);border-radius:44% 44% 48% 48%/30% 30% 70% 70%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:8px;padding:50px 40px 30px;box-shadow:inset 0 -10px 20px rgba(0,0,0,.15)}
+.bag:before{content:'';position:absolute;top:-14px;left:28%;right:28%;height:30px;background:#B5844B;border-radius:12px}
+.ball{width:38px;height:38px;border-radius:50%;box-shadow:inset -5px -6px 0 rgba(0,0,0,.18),inset 4px 4px 0 rgba(255,255,255,.4);transition:transform .3s}
+.ball.r{background:#EF476F}.ball.b{background:#4D96FF}
+.ball.pick{animation:pick 1s forwards;z-index:3}
+@keyframes pick{40%{transform:translateY(-120px) scale(1.5)}100%{transform:translateY(-120px) scale(1.5)}}
+.counter{display:flex;align-items:center;gap:10px;margin:6px 0}
+.counter .n{font-family:'Jua';font-size:26px;width:34px;text-align:center}
+.counter .lb{width:86px;font-weight:700}
+.mission{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:#FBF7EF;margin:5px 0;font-size:15px}
+.mission .ck{width:24px;height:24px;border-radius:50%;border:2px solid #CDBFA6;display:grid;place-items:center;flex:none;font-size:14px}
+.mission.done{background:#E3F7EC}.mission.done .ck{background:var(--green);border-color:var(--green);color:#fff}
+.coin-wrap{perspective:700px;width:150px;height:150px;margin:24px auto}
+.coin{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,.8,.4,1)}
+.coin .face{position:absolute;inset:0;border-radius:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;font-family:'Jua';background:radial-gradient(circle at 35% 30%,#F4F4F4,#B9BEC5);border:6px solid #A3A9B1;box-shadow:inset 0 0 0 4px #D8DCE1;color:#5C6470}
+.coin .face.f{font-size:52px}
+.coin .face.bk{transform:rotateY(180deg);font-size:58px}
+.coin .face small{display:block;font-size:13px;margin-top:-10px;text-align:center}
+.ratio{display:flex;height:40px;border-radius:14px;overflow:hidden;margin:10px 0;font-family:'Jua';color:#fff;font-size:16px}
+.ratio div{display:grid;place-items:center;transition:width .4s;white-space:nowrap;overflow:hidden}
+.hist{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px}
+.hist i{width:20px;height:20px;border-radius:50%;font-style:normal;font-size:11px;display:grid;place-items:center;color:#fff;font-family:'Jua'}
+
+@media (max-width:900px){
+  .cases{grid-template-columns:1fr}
+  .case-list{flex-direction:row;overflow-x:auto;position:static;padding-bottom:4px}
+  .case-btn{flex:none;min-width:210px}
+  .grid2,.ln-grid{grid-template-columns:1fr}
+  .three{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  .two{grid-template-columns:1fr}
+  .brand h1{font-size:20px}
+  .situ .tx{font-size:20px}.situ .em{font-size:42px}
+  .panel{padding:14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">⚖️</div>
+    <div><h1>평균과 가능성 탐험실</h1><p>5학년 수학 · 고르게 만들어 평균을 찾고, 일이 일어날 가능성을 따져 봐요</p></div>
+    <span class="spacer"></span>
+    <button class="btn ghost sm" id="fs-btn" title="전체 화면">⛶ 전체 화면</button>
+  </div>
+  <nav id="tabs">
+    <button data-tab="level">① 고르게 만들기</button>
+    <button data-tab="cases">② 평균 사례</button>
+    <button data-tab="survey">③ 직접 조사하기</button>
+    <button data-tab="chance">④ 가능성 말·수</button>
+    <button data-tab="lab">⑤ 가능성 실험실</button>
+  </nav>
+</header>
+
+<main>
+<!-- ============ ① 고르게 만들기 ============ -->
+<section class="view" id="v-level">
+  <div class="subtabs" data-group="level">
+    <button class="on" data-sub="blocks">🧱 블록 옮겨 고르게</button>
+    <button data-sub="line">📏 평균선 찾기</button>
+  </div>
+
+  <div class="sub on" id="sub-blocks">
+    <div class="panel">
+      <div class="row between wrap">
+        <div style="flex:1;min-width:260px">
+          <h2 id="bk-title">모둠 친구들이 모은 칭찬 스티커</h2>
+          <p class="hint">높은 막대의 맨 위 블록을 <b>끌어서</b>(또는 눌러서 고른 뒤 다른 막대를 눌러서) 낮은 막대로 옮겨 봐요. 모두 똑같은 높이가 되면 그 높이가 바로 <b>평균</b>이에요.</p>
+        </div>
+        <select id="bk-preset"></select>
+      </div>
+      <div id="bk-stage" class="stage"></div>
+      <div class="row wrap gap">
+        <label class="toggle"><input type="checkbox" id="bk-showline"> 평균선 보기</label>
+        <label class="toggle"><input type="checkbox" id="bk-showdiff"> 넘치는 블록·빈자리 보기</label>
+        <span class="spacer"></span>
+        <button class="btn primary" id="bk-auto">자동으로 고르게</button>
+        <button class="btn orange" id="bk-share">모아서 똑같이 나누기</button>
+        <button class="btn ghost" id="bk-reset">처음으로</button>
+      </div>
+      <div id="bk-info" class="info"></div>
+    </div>
+  </div>
+
+  <div class="sub" id="sub-line">
+    <div class="panel">
+      <div class="row between wrap">
+        <div style="flex:1;min-width:260px">
+          <h2>평균선을 찾아라!</h2>
+          <p class="hint">그래프 위를 눌러 <b style="color:var(--red)">빨간 선</b>을 위아래로 움직여 봐요. 선보다 <b class="o">넘치는 양</b>과 선까지 <b class="bl">모자란 양</b>이 똑같아지는 곳이 바로 평균이에요. 넘치는 만큼 떼어서 모자란 곳을 채우면 평평해지거든요!</p>
+        </div>
+        <select id="ln-preset"></select>
+      </div>
+      <div class="ln-grid" style="margin-top:10px">
+        <svg id="ln-svg" viewBox="0 0 640 330"></svg>
+        <div class="seesaw-box">
+          <svg id="ln-seesaw" viewBox="0 0 280 130">
+            <polygon points="140,78 118,122 162,122" fill="#2B2D42"/>
+            <g id="ln-plank">
+              <rect x="14" y="70" width="252" height="9" rx="4" fill="#8D6E4C"/>
+              <rect x="22" y="30" width="96" height="40" rx="10" fill="#FF8C42"/>
+              <text id="ln-ov" x="70" y="56" text-anchor="middle" font-family="Jua" font-size="17" fill="#fff">넘침 0</text>
+              <rect x="162" y="30" width="96" height="40" rx="10" fill="#4D96FF"/>
+              <text id="ln-un" x="210" y="56" text-anchor="middle" font-family="Jua" font-size="17" fill="#fff">모자람 0</text>
+            </g>
+          </svg>
+          <div id="ln-msg" style="font-family:Jua;font-size:18px;margin-top:6px"></div>
+        </div>
+      </div>
+      <div class="row wrap gap" style="margin-top:10px">
+        <button class="btn primary" id="ln-flat">평평하게 만들기</button>
+        <button class="btn" id="ln-ans">정답 선 보기</button>
+        <button class="btn ghost" id="ln-reset">다시 하기</button>
+      </div>
+      <div id="ln-info" class="info"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ② 평균 사례 ============ -->
+<section class="view" id="v-cases">
+  <div class="cases">
+    <div class="case-list" id="cs-list"></div>
+    <div class="panel" id="cs-body"></div>
+  </div>
+</section>
+
+<!-- ============ ③ 직접 조사 ============ -->
+<section class="view" id="v-survey">
+  <div class="panel" style="padding-bottom:10px">
+    <h2>🔎 우리가 직접 조사해서 평균 구하기</h2>
+    <div class="steps"><span><b>1</b> 주제 정하기</span><span><b>2</b> 자료 모으기</span><span><b>3</b> 평균 예상하기</span><span><b>4</b> 평평하게 만들기</span><span><b>5</b> 계산으로 확인</span></div>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3 style="margin-top:0">1. 무엇을 조사할까요?</h3>
+      <div class="chips" id="sv-chips"></div>
+      <div class="row gap" style="align-items:flex-end">
+        <label class="field" style="flex:1">조사 주제<input id="sv-topic" placeholder="예) 10초 동안 박수 친 횟수"></label>
+        <label class="field" style="width:96px">단위<input id="sv-unit" placeholder="회"></label>
+      </div>
+      <details id="sv-roster-box" style="margin-top:12px;background:#FBF7EF;border-radius:14px;padding:8px 12px">
+        <summary>⚙️ 우리 반 명단 설정 <small id="sv-roster-info" style="color:var(--muted)"></small></summary>
+        <p class="hint" style="margin:4px 0 6px;font-size:13.5px">이름을 줄바꿈이나 쉼표로 구분해 붙여 넣으세요. 명단은 <b>이 기기의 브라우저에만</b> 저장되고, 페이지 링크에는 들어가지 않아요.</p>
+        <textarea id="sv-roster" placeholder="예)&#10;김OO&#10;이OO&#10;박OO"></textarea>
+        <div class="row gap wrap" style="margin-top:6px">
+          <button class="btn primary sm" id="sv-roster-save">명단 저장하고 불러오기</button>
+          <button class="btn ghost sm" id="sv-roster-del">이 기기에서 명단 지우기</button>
+          <span id="sv-roster-msg" style="font-size:13.5px;color:#1f8a52"></span>
+        </div>
+      </details>
+      <h3>2. 자료 모으기 <small id="sv-count" style="font-family:'Noto Sans KR';font-size:13px;color:var(--muted)"></small></h3>
+      <p class="hint" style="margin:0 0 4px;font-size:13.5px">값 칸에 <b>O</b>를 쓰거나 <b>O 버튼</b>을 누르면 그 친구는 조사 대상에서 빠져요. (숫자 0은 자료로 계산돼요!)</p>
+      <div id="sv-rows"></div>
+      <form class="row gap" id="sv-form">
+        <input id="sv-name" placeholder="이름" style="flex:1;min-width:0">
+        <input id="sv-val" placeholder="값 (제외는 O)" inputmode="decimal" style="width:120px">
+        <button class="btn primary" type="submit">추가</button>
+      </form>
+      <details>
+        <summary>여러 명 한꺼번에 넣기</summary>
+        <textarea id="sv-bulk" placeholder="예) 민준 23, 서연 O, 도윤 27&#10;(명단에 있는 이름은 값이 채워져요)&#10;또는 숫자만: 23 31 27 19"></textarea>
+        <button class="btn sm" id="sv-bulkbtn" style="margin-top:6px">넣기</button>
+      </details>
+      <div class="row gap wrap" style="margin-top:10px">
+        <button class="btn ghost sm" id="sv-sample">예시 자료 넣기</button>
+        <button class="btn ghost sm" id="sv-class">👩‍🏫 우리 반 명단 불러오기</button>
+        <button class="btn ghost sm" id="sv-roster-open">⚙️ 명단 설정</button>
+        <button class="btn ghost sm" id="sv-vclear">값만 지우기</button>
+        <button class="btn ghost sm" id="sv-clear">모두 지우기</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0" id="sv-title">3. 평균을 예상하고 평평하게 만들어 봐요</h3>
+      <div id="sv-chart"></div>
+      <div class="row gap wrap" style="margin-top:14px;align-items:flex-end">
+        <label class="field">내가 예상한 평균<input id="sv-guess" type="number" step="any" inputmode="decimal" style="width:130px"></label>
+        <button class="btn primary" id="sv-level">평평하게 만들기</button>
+        <button class="btn orange" id="sv-calc">계산으로 확인</button>
+      </div>
+      <div id="sv-result" class="info"></div>
+      <div class="row gap wrap" style="margin-top:12px">
+        <button class="btn sm" id="sv-save">💾 이 조사 저장</button>
+        <button class="btn sm" id="sv-copy">📋 결과 복사</button>
+      </div>
+      <textarea id="sv-copybox" class="hidden" style="margin-top:8px" readonly></textarea>
+      <div id="sv-saved"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ④ 가능성 말·수 ============ -->
+<section class="view" id="v-chance">
+  <div class="panel">
+    <h2>가능성을 말과 수로 나타내기</h2>
+    <p class="hint">어떤 일이 일어날 가능성은 <b>불가능하다</b>부터 <b>확실하다</b>까지 말로 나타낼 수 있어요. 수로는 <b>불가능하다 = 0</b>, <b>반반이다 = <span class="frac"><span>1</span><span>2</span></span></b>, <b>확실하다 = 1</b>로 나타내요.</p>
+    <div class="scale" id="ch-scale"></div>
+  </div>
+  <div class="panel">
+    <div class="row between wrap">
+      <h2>🃏 상황 카드: 가능성은 어느 정도일까?</h2>
+      <div class="score">한 번에 맞힌 카드 <b id="ch-score">0</b> / <span id="ch-total">0</span></div>
+    </div>
+    <div class="dots" id="ch-dots" style="margin-top:8px"></div>
+    <div class="situ"><div class="em" id="ch-emoji"></div><div class="tx" id="ch-text"></div></div>
+    <div class="choices" id="ch-choices"></div>
+    <div class="fb" id="ch-fb"></div>
+    <div class="row gap wrap" style="margin-top:14px">
+      <button class="btn ghost" id="ch-prev">◀ 이전</button>
+      <button class="btn primary" id="ch-next">다음 카드 ▶</button>
+      <span class="spacer"></span>
+      <button class="btn ghost" id="ch-shuffle">🔀 섞어서 다시</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ⑤ 가능성 실험실 ============ -->
+<section class="view" id="v-lab">
+  <div class="subtabs" data-group="lab">
+    <button class="on" data-sub="spin">🎡 회전판 만들기</button>
+    <button data-sub="bag">👜 주머니에서 공 꺼내기</button>
+    <button data-sub="coin">🪙 동전 던지기</button>
+  </div>
+
+  <div class="sub on" id="sub-spin">
+    <div class="grid2">
+      <div class="panel">
+        <div class="spin-wrap"><div class="pointer"></div><svg id="sp-svg" viewBox="-108 -108 216 216"></svg></div>
+        <div class="result-banner" id="sp-banner"></div>
+        <div class="row gap wrap center" style="margin-top:10px">
+          <button class="btn primary big" id="sp-spin">돌리기!</button>
+          <button class="btn" id="sp-10">빠르게 10번</button>
+          <button class="btn" id="sp-100">빠르게 100번</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">1. 색을 고르고 회전판의 칸을 눌러 칠해요</h3>
+        <div class="pal" id="sp-pal"></div>
+        <h3>2. 빨간색 가능성을 바로 만들어 보기</h3>
+        <div class="chips" id="sp-presets"></div>
+        <h3>3. 각 색에 멈출 가능성은?</h3>
+        <div id="sp-chance"></div>
+        <h3>4. 돌린 결과 <small id="sp-total" style="font-family:'Noto Sans KR';font-size:13px;color:var(--muted)"></small></h3>
+        <div id="sp-tally"></div>
+        <div class="row" style="margin-top:8px"><button class="btn ghost sm" id="sp-clear">기록 지우기</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub" id="sub-bag">
+    <div class="grid2">
+      <div class="panel">
+        <div class="bag" id="bg-bag"></div>
+        <div class="result-banner" id="bg-banner"></div>
+        <div class="row gap wrap center" style="margin-top:10px">
+          <button class="btn primary big" id="bg-draw">공 하나 꺼내기</button>
+          <button class="btn" id="bg-20">빠르게 20번</button>
+        </div>
+        <div id="bg-tally" style="margin-top:12px"></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">주머니에 넣을 공의 수를 정해요</h3>
+        <div class="counter"><span class="lb" style="color:var(--red)">● 빨간 공</span><button class="btn sm" data-c="r" data-d="-1">−</button><span class="n" id="bg-r">3</span><button class="btn sm" data-c="r" data-d="1">+</button></div>
+        <div class="counter"><span class="lb" style="color:var(--blue)">● 파란 공</span><button class="btn sm" data-c="b" data-d="-1">−</button><span class="n" id="bg-b">3</span><button class="btn sm" data-c="b" data-d="1">+</button></div>
+        <h3>빨간 공을 꺼낼 가능성</h3>
+        <div id="bg-chance" class="info" style="margin-top:0"></div>
+        <h3>🎯 미션: 빨간 공을 꺼낼 가능성을 이렇게 만들어 봐요</h3>
+        <div id="bg-missions"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sub" id="sub-coin">
+    <div class="grid2">
+      <div class="panel">
+        <div class="coin-wrap"><div class="coin" id="cn-coin"><div class="face f"><div>50<small>숫자 면</small></div></div><div class="face bk"><div>🌾<small>그림 면</small></div></div></div></div>
+        <div class="result-banner" id="cn-banner"></div>
+        <div class="row gap wrap center" style="margin-top:10px">
+          <button class="btn primary big" id="cn-1">던지기!</button>
+          <button class="btn" id="cn-10">10번</button>
+          <button class="btn" id="cn-100">100번</button>
+          <button class="btn" id="cn-1000">1000번</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0">동전을 던지면 숫자 면이 나올 가능성은?</h3>
+        <p class="hint" style="margin-top:0">동전에는 숫자 면과 그림 면, 두 면이 있어요. 둘 중 하나가 나오니 숫자 면이 나올 가능성은 <b>반반이다</b>, 수로는 <b><span class="frac"><span>1</span><span>2</span></span></b>이에요. 정말 그런지 많이 던져서 확인해 봐요!</p>
+        <h3>던진 결과 <small id="cn-total" style="font-family:'Noto Sans KR';font-size:13px;color:var(--muted)"></small></h3>
+        <div class="ratio" id="cn-ratio"></div>
+        <div id="cn-msg" class="info"></div>
+        <h3>최근 결과</h3>
+        <div class="hist" id="cn-hist"></div>
+        <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="cn-clear">기록 지우기</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+/* ================= 공통 도구 ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const avg=a=>a.length?sum(a)/a.length:0;
+const rnd=n=>Math.floor(Math.random()*n);
+function fmt(n,d=1){ if(!isFinite(n)) return '-'; const p=Math.pow(10,d); const r=Math.round(n*p)/p; return Number.isInteger(r)?String(r):String(r); }
+function niceMax(x){ x=Math.max(1,x); const p=Math.pow(10,Math.floor(Math.log10(x))); for(const m of [1,1.2,1.5,2,2.5,3,4,5,6,8,10]) if(m*p>=x) return m*p; return 10*p; }
+function store(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }
+function load(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(_){ return def; } }
+const FR='<span class="frac"><span>1</span><span>2</span></span>';
+const NAMES=['민준','서연','도윤','하은','지호','수아'];
+const PCOL=['#FF6B6B','#4D96FF','#3DBE6B','#FFA94D','#A66CFF','#22B8CF','#F06595','#868E96'];
+
+/* ================= 탭 이동 ================= */
+const TABS=['level','cases','survey','chance','lab'];
+function showTab(id){
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===id));
+  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+id));
+  if(id==='level'){ bkRender(); lnDraw(); }
+  if(id==='survey') svUpdate();
+}
+function route(){ const h=location.hash.slice(1); showTab(TABS.includes(h)?h:'level'); }
+$$('#tabs button').forEach(b=>b.onclick=()=>{ if(location.hash==='#'+b.dataset.tab) route(); else location.hash=b.dataset.tab; });
+window.addEventListener('hashchange',route);
+$$('.subtabs').forEach(g=>{
+  const btns=$$('button',g);
+  btns.forEach(b=>b.onclick=()=>{
+    btns.forEach(x=>{ x.classList.toggle('on',x===b); $('#sub-'+x.dataset.sub).classList.toggle('on',x===b); });
+    if(b.dataset.sub==='blocks') bkRender();
+    if(b.dataset.sub==='line') lnDraw();
+  });
+});
+$('#fs-btn').onclick=()=>{ try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }catch(_){} };
+
+/* ================= 평평하게 만드는 막대 차트 (재사용) ================= */
+function LevelChart(el,opt={}){
+  const o=Object.assign({unit:'',height:220,max:null,target:null,showMean:false},opt);
+  let labels=[],values=[],leveled=false;
+  el.classList.add('lc');
+  el.innerHTML=`<div class="lc-plot" style="height:${o.height}px"><div class="lc-cols"></div><div class="lc-line lc-target"><span></span></div><div class="lc-line lc-mean"><span></span></div></div><div class="lc-labels"></div>`;
+  const colsEl=$('.lc-cols',el), meanEl=$('.lc-mean',el), tgEl=$('.lc-target',el), labEl=$('.lc-labels',el);
+  function M(){ return o.max||niceMax(Math.max(1,...values,o.target||0)*1.12); }
+  function build(){
+    colsEl.innerHTML=values.map((v,i)=>`<div class="lc-col"><div class="lc-ghost"></div><div class="lc-fill" style="background:${(o.colors||PCOL)[i%(o.colors||PCOL).length]}"></div><div class="lc-val"></div></div>`).join('');
+    labEl.innerHTML=labels.map(l=>`<div title="${esc(l)}">${esc(l)}</div>`).join('');
+    void el.offsetHeight;
+  }
+  function update(){
+    const mx=M(), m=avg(values);
+    $$('.lc-col',colsEl).forEach((c,i)=>{
+      const v=values[i], h=leveled?m:v;
+      c.querySelector('.lc-ghost').style.height=(v/mx*100)+'%';
+      c.querySelector('.lc-fill').style.height=(h/mx*100)+'%';
+      const val=c.querySelector('.lc-val');
+      val.textContent=fmt(v,2)+o.unit;
+      val.style.bottom=`calc(${Math.max(v,h)/mx*100}% + 3px)`;
+    });
+    el.classList.toggle('leveled',leveled);
+    const showM=(leveled||o.showMean)&&values.length>0;
+    meanEl.style.bottom=(m/mx*100)+'%'; meanEl.style.opacity=showM?1:0;
+    meanEl.querySelector('span').textContent=`평균 ${fmt(m,1)}${o.unit}`;
+    if(o.target!=null){ tgEl.style.bottom=(o.target/mx*100)+'%'; tgEl.style.opacity=1; tgEl.querySelector('span').textContent=`목표 ${o.target}${o.unit}`; } else tgEl.style.opacity=0;
+  }
+  return {
+    set(l,v){ const rb=l.length!==labels.length||l.join('\u0001')!==labels.join('\u0001'); labels=l.slice(); values=v.slice(); if(rb) build(); requestAnimationFrame(update); },
+    level(b){ leveled=b; update(); },
+    unit(u){ o.unit=u; update(); },
+    get leveled(){ return leveled; }
+  };
+}
+
+/* ================= ① 블록 옮겨 고르게 ================= */
+const BK_PRESETS=[
+  {title:'모둠 친구들이 모은 칭찬 스티커',unit:'개',vals:[3,7,5,2,8]},
+  {title:'투호 놀이에서 넣은 화살 수',unit:'개',vals:[8,3,6,3]},
+  {title:'일주일 동안 모은 빈 캔 (0개인 친구도 있어요!)',unit:'개',vals:[4,7,2,6,5,0]},
+  {title:'쉬는 시간에 접은 종이학',unit:'마리',vals:[9,4,6,1,5]},
+  {title:'🎲 무작위 문제 만들기',unit:'개',random:true}
+];
+const BK={cols:[],pile:[],els:{},sel:null,drag:null,busy:false,moves:0,unit:'개',init:[],maxL:10,gathering:false,done:false,preset:0};
+const bkStage=$('#bk-stage');
+$('#bk-preset').innerHTML=BK_PRESETS.map((p,i)=>`<option value="${i}">${p.random?'🎲 무작위 문제':esc(p.title.replace(/ \(.*\)/,''))}</option>`).join('');
+function randVals(){
+  for(;;){
+    const n=4+rnd(3), m=3+rnd(4); const v=Array(n).fill(m);
+    for(let k=0;k<40;k++){ const i=rnd(n),j=rnd(n); if(i!==j&&v[i]>0&&v[j]<9){ v[i]--; v[j]++; } }
+    if(!v.every(x=>x===v[0])) return v;
+  }
+}
+function bkLoad(i){
+  BK.preset=i; const p=BK_PRESETS[i];
+  const vals=p.random?randVals():p.vals.slice();
+  Object.assign(BK,{init:vals,unit:p.unit,moves:0,sel:null,pile:[],gathering:false,done:false,drag:null});
+  $('#bk-title').textContent=p.random?'친구들이 모은 구슬 (무작위 문제)':p.title;
+  bkStage.innerHTML='<div class="bk-bg"></div><div class="bk-ghosts"></div><div class="bk-mean"><span></span></div><div class="bk-gather"><span>모두 모으는 곳</span></div>';
+  BK.els={}; let id=0;
+  BK.cols=vals.map((v,c)=>{ const blocks=[]; for(let k=0;k<v;k++){ const el=document.createElement('div'); el.className='blk'; el.style.background=PCOL[c]; bkStage.appendChild(el); BK.els[id]=el; blocks.push(id++); } return {name:NAMES[c],color:PCOL[c],blocks}; });
+  BK.maxL=Math.max(...vals)+1;
+  bkStage.classList.add('noanim'); bkRender(); void bkStage.offsetHeight; bkStage.classList.remove('noanim');
+  bkInfo();
+}
+function bkGeom(){
+  const W=bkStage.clientWidth||800, n=BK.cols.length, colW=W/n, S=sum(BK.init);
+  const B=Math.max(22,Math.floor(Math.min(48,colW*0.6,(Math.max(window.innerHeight,500)*0.5)/BK.maxL)));
+  const base=44; let gH=0,g=Math.min(B*0.8,36),perRow=1;
+  if(BK.gathering){ perRow=Math.max(1,Math.floor((W-44)/g)); gH=Math.ceil(S/perRow)*g+46; }
+  return {W,n,colW,B,base,g,perRow,gH,H:base+BK.maxL*B+24+gH};
+}
+function bkRender(){
+  if(!BK.cols.length||!bkStage.clientWidth) return;
+  const G=bkGeom(), m=avg(BK.init);
+  bkStage.style.height=G.H+'px';
+  $('.bk-bg',bkStage).innerHTML=BK.cols.map((c,i)=>`<div class="bk-col ${BK.sel===i?'sel':''}" style="left:${i*G.colW}px;width:${G.colW}px"><div class="bk-lab"><b style="color:${c.color}">${c.name}</b> ${c.blocks.length}${BK.unit}</div></div>`).join('');
+  const ml=$('.bk-mean',bkStage);
+  ml.style.bottom=(G.base+m*G.B-2)+'px';
+  ml.classList.toggle('show',($('#bk-showline').checked||BK.done)&&!BK.gathering);
+  ml.querySelector('span').textContent=`평균 ${fmt(m)}${BK.unit}`;
+  const diff=$('#bk-showdiff').checked&&!BK.gathering;
+  let gh='';
+  if(diff) BK.cols.forEach((c,i)=>{ for(let l=c.blocks.length;l<m;l++) gh+=`<div class="bk-gh" style="left:${G.colW*(i+.5)-G.B/2}px;bottom:${G.base+l*G.B}px;width:${G.B-4}px;height:${G.B-4}px"></div>`; });
+  $('.bk-ghosts',bkStage).innerHTML=gh;
+  BK.cols.forEach((c,i)=>c.blocks.forEach((id,l)=>{
+    const el=BK.els[id]; if(BK.drag&&BK.drag.moved&&BK.drag.id===id) return;
+    el.style.width=el.style.height=(G.B-4)+'px';
+    el.style.left=(G.colW*(i+.5)-G.B/2)+'px';
+    el.style.bottom=(G.base+l*G.B)+'px';
+    el.classList.toggle('over',diff&&l>=m);
+    el.classList.toggle('top',l===c.blocks.length-1&&BK.sel===i);
+  }));
+  const ga=$('.bk-gather',bkStage); ga.classList.toggle('show',BK.gathering); ga.style.height=Math.max(0,G.gH-14)+'px';
+  BK.pile.forEach((id,k)=>{
+    const el=BK.els[id], r=Math.floor(k/G.perRow), cc=k%G.perRow;
+    el.style.width=el.style.height=(G.g-4)+'px';
+    el.style.left=(22+cc*G.g)+'px';
+    el.style.bottom=(G.H-38-(r+1)*G.g)+'px';
+    el.classList.remove('over','top');
+  });
+  bkInfo();
+}
+function bkColAt(x){ const G=bkGeom(); const i=Math.floor(x/G.colW); return i>=0&&i<G.n?i:-1; }
+function bkMove(f,t){
+  const tc=BK.cols[t];
+  if(tc.blocks.length>=BK.maxL){ bkStage.classList.remove('shake'); void bkStage.offsetWidth; bkStage.classList.add('shake'); return false; }
+  tc.blocks.push(BK.cols[f].blocks.pop()); BK.moves++;
+  const L=BK.cols.map(c=>c.blocks.length); BK.done=L.every(v=>v===L[0]);
+  return true;
+}
+function bkInfo(){
+  if(BK.gathering) return;
+  const m=avg(BK.init), L=BK.cols.map(c=>c.blocks.length), n=L.length, S=sum(BK.init);
+  const over=sum(L.map(v=>Math.max(0,v-m))), under=sum(L.map(v=>Math.max(0,m-v)));
+  let h='';
+  if(BK.done){
+    h=`<div class="ok">🎉 모두 ${m}${BK.unit}씩 고르게 되었어요! 이렇게 고르게 한 값이 바로 평균이에요.</div>
+       <div class="formula">평균 = (${BK.init.join(' + ')}) ÷ ${n} = ${S} ÷ ${n} = ${m}</div>
+       <p class="hint">모두 더해서(합계) 사람 수로 똑같이 나누면, 블록을 옮겨 고르게 만든 높이와 같아져요.${BK.moves?` 블록을 <b>${BK.moves}번</b> 옮겼어요.`:''}${BK.init.includes(0)?' <b>0개인 친구도 자료 수에 꼭 넣어야</b> 해요!':''}</p>`;
+  } else {
+    h=`<div>옮긴 횟수: <b>${BK.moves}</b>번</div>`;
+    if($('#bk-showdiff').checked) h+=`<div class="pill-row"><span class="pill o">평균보다 넘치는 블록 ${over}개</span><span class="pill b">평균까지 빈자리 ${under}칸</span></div><p class="hint">넘치는 블록 수와 빈자리 수는 언제나 똑같아요. 넘치는 블록으로 빈자리를 채우면 고르게 돼요!</p>`;
+    else h+=`<p class="hint">💡 가장 높은 막대에서 가장 낮은 막대로 하나씩 옮겨 보세요. 더 이상 옮길 필요가 없을 때 높이를 살펴봐요.</p>`;
+  }
+  $('#bk-info').innerHTML=h;
+}
+bkStage.addEventListener('pointerdown',e=>{
+  if(BK.busy) return;
+  const r=bkStage.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, c=bkColAt(x);
+  if(c<0) return;
+  e.preventDefault();
+  if(BK.sel!==null&&BK.sel!==c){ bkMove(BK.sel,c); BK.sel=null; bkRender(); return; }
+  if(!BK.cols[c].blocks.length){ BK.sel=null; bkRender(); return; }
+  BK.drag={from:c,id:BK.cols[c].blocks[BK.cols[c].blocks.length-1],sx:x,sy:y,moved:false};
+  try{ bkStage.setPointerCapture(e.pointerId); }catch(_){}
+});
+bkStage.addEventListener('pointermove',e=>{
+  const d=BK.drag; if(!d) return;
+  const r=bkStage.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top;
+  if(!d.moved&&Math.hypot(x-d.sx,y-d.sy)>6){ d.moved=true; BK.sel=null; BK.els[d.id].classList.add('dragging'); bkRender(); }
+  if(d.moved){
+    const G=bkGeom(), el=BK.els[d.id];
+    el.style.left=(x-G.B/2)+'px'; el.style.bottom=(r.height-y-G.B/2)+'px';
+    const c=bkColAt(x); $$('.bk-col',bkStage).forEach((k,i)=>k.classList.toggle('hover',i===c&&c!==d.from));
+  }
+});
+function bkUp(e){
+  const d=BK.drag; if(!d) return; BK.drag=null;
+  BK.els[d.id].classList.remove('dragging');
+  const r=bkStage.getBoundingClientRect(), x=e.clientX-r.left;
+  if(d.moved){ const c=bkColAt(x); if(c>=0&&c!==d.from) bkMove(d.from,c); }
+  else BK.sel=(BK.sel===d.from)?null:d.from;
+  bkRender();
+}
+bkStage.addEventListener('pointerup',bkUp);
+bkStage.addEventListener('pointercancel',bkUp);
+async function bkAuto(){
+  if(BK.busy||BK.done) return; BK.busy=true; BK.sel=null; const m=avg(BK.init);
+  for(;;){
+    const L=BK.cols.map(c=>c.blocks.length); let hi=-1,lo=-1;
+    L.forEach((v,i)=>{ if(v>m&&(hi<0||v>L[hi])) hi=i; if(v<m&&(lo<0||v<L[lo])) lo=i; });
+    if(hi<0||lo<0) break;
+    bkMove(hi,lo); bkRender(); await sleep(450);
+  }
+  BK.busy=false; bkRender();
+}
+async function bkShare(){
+  if(BK.busy) return; BK.busy=true; BK.sel=null; BK.moves=0; BK.done=false;
+  BK.pile=BK.cols.flatMap(c=>c.blocks); BK.cols.forEach(c=>c.blocks=[]); BK.gathering=true;
+  bkRender();
+  const S=sum(BK.init), n=BK.cols.length;
+  $('#bk-info').innerHTML=`<div><b>1단계 · 모두 모으기</b> — 모은 블록은 모두 <b>${S}${BK.unit}</b>예요.</div><div class="formula">${BK.init.join(' + ')} = ${S}</div>`;
+  await sleep(1700);
+  $('#bk-info').innerHTML+=`<div><b>2단계 · ${n}명에게 하나씩 차례대로 똑같이 나누기</b> → ${S} ÷ ${n}</div>`;
+  let i=0;
+  while(BK.pile.length){ const id=BK.pile.shift(); BK.cols[i%n].blocks.push(id); i++; bkRender(); await sleep(170); }
+  await sleep(300);
+  BK.gathering=false; const L=BK.cols.map(c=>c.blocks.length); BK.done=L.every(v=>v===L[0]);
+  BK.busy=false; bkRender();
+}
+$('#bk-preset').onchange=e=>bkLoad(+e.target.value);
+$('#bk-reset').onclick=()=>{ if(!BK.busy) bkLoad(BK.preset); };
+$('#bk-auto').onclick=bkAuto;
+$('#bk-share').onclick=bkShare;
+$('#bk-showline').onchange=bkRender;
+$('#bk-showdiff').onchange=bkRender;
+
+/* ================= ① 평균선 찾기 ================= */
+const LN_PRESETS=[
+  {title:'1분 줄넘기 기록',unit:'회',names:['지민','예준','하윤','시우','다은'],vals:[42,55,38,61,49]},
+  {title:'공 던지기 기록',unit:'m',names:['서준','지아','은우','소율'],vals:[18,24,15,27]},
+  {title:'하루 독서 시간',unit:'분',names:['도현','유나','건우','채원','이안','서아'],vals:[30,45,20,50,35,30]}
+];
+const LN={p:0,orig:[],cur:[],L:0,flat:false,anim:0,drag:false};
+$('#ln-preset').innerHTML=LN_PRESETS.map((p,i)=>`<option value="${i}">${p.title}</option>`).join('');
+const LNG={W:640,H:330,x0:52,x1:560,y0:30,y1:290};
+function lnMax(){ return niceMax(Math.max(...LN.orig)*1.12); }
+function lnLoad(i){
+  cancelAnimationFrame(LN.anim);
+  const p=LN_PRESETS[i]; LN.p=i; LN.orig=p.vals.slice(); LN.cur=p.vals.slice(); LN.L=Math.min(...p.vals); LN.flat=false;
+  $('#ln-flat').textContent='평평하게 만들기'; lnDraw();
+}
+function lnDraw(){
+  const p=LN_PRESETS[LN.p]; if(!p) return;
+  const {x0,x1,y0,y1}=LNG, mx=lnMax(), Y=v=>y1-(v/mx)*(y1-y0);
+  const n=LN.cur.length, slot=(x1-x0)/n, bw=Math.min(66,slot*0.58), L=LN.L;
+  let s=`<rect x="0" y="0" width="640" height="330" fill="transparent"/>`;
+  for(let t=0;t<=5;t++){ const v=mx*t/5, y=Y(v); s+=`<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="#EFE5D3" stroke-width="1"/><text x="${x0-8}" y="${y+5}" text-anchor="end" font-size="13" fill="#8A8F9E">${fmt(v)}</text>`; }
+  LN.cur.forEach((v,i)=>{
+    const cx=x0+slot*(i+.5), bx=cx-bw/2, o=LN.orig[i];
+    const low=Math.min(v,L);
+    s+=`<rect x="${bx}" y="${Y(low)}" width="${bw}" height="${y1-Y(low)}" fill="${PCOL[i%8]}" opacity=".85" rx="3"/>`;
+    if(v>L) s+=`<rect x="${bx}" y="${Y(v)}" width="${bw}" height="${Y(L)-Y(v)}" fill="#FF8C42" rx="3"/><text x="${cx}" y="${(Y(v)+Y(L))/2+5}" text-anchor="middle" font-family="Jua" font-size="14" fill="#fff">${Y(L)-Y(v)>18?'+'+fmt(v-L):''}</text>`;
+    if(v<L) s+=`<rect x="${bx}" y="${Y(L)}" width="${bw}" height="${Y(v)-Y(L)}" fill="rgba(77,150,255,.15)" stroke="#4D96FF" stroke-width="2" stroke-dasharray="5 4" rx="3"/><text x="${cx}" y="${(Y(v)+Y(L))/2+5}" text-anchor="middle" font-family="Jua" font-size="14" fill="#1F5FC4">${Y(v)-Y(L)>18?'−'+fmt(L-v):''}</text>`;
+    if(LN.flat) s+=`<rect x="${bx}" y="${Y(o)}" width="${bw}" height="${y1-Y(o)}" fill="none" stroke="#9C8F78" stroke-width="2" stroke-dasharray="6 4" rx="3"/>`;
+    s+=`<text x="${cx}" y="${Math.min(Y(o),Y(v),v<L?Y(L):9999)-8}" text-anchor="middle" font-family="Jua" font-size="16" fill="#2B2D42">${fmt(o)}</text>`;
+    s+=`<text x="${cx}" y="${y1+22}" text-anchor="middle" font-size="14" fill="#6B6F80">${p.names[i]}</text>`;
+  });
+  s+=`<line x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}" stroke="#CFC1A8" stroke-width="3"/>`;
+  const yl=Y(L);
+  s+=`<line x1="${x0-4}" x2="${x1+8}" y1="${yl}" y2="${yl}" stroke="#EF476F" stroke-width="3.5" stroke-dasharray="10 6"/>`;
+  s+=`<g transform="translate(${x1+40},${yl})"><rect x="-34" y="-16" width="70" height="32" rx="16" fill="#EF476F"/><text x="1" y="6" text-anchor="middle" font-family="Jua" font-size="16" fill="#fff">${fmt(L)}${p.unit}</text></g>`;
+  $('#ln-svg').innerHTML=s;
+  lnInfo();
+}
+function lnInfo(){
+  const p=LN_PRESETS[LN.p], L=LN.L, m=avg(LN.orig), S=sum(LN.orig);
+  const over=sum(LN.orig.map(v=>Math.max(0,v-L))), under=sum(LN.orig.map(v=>Math.max(0,L-v)));
+  $('#ln-ov').textContent='넘침 '+fmt(over); $('#ln-un').textContent='모자람 '+fmt(under);
+  const ang=Math.max(-16,Math.min(16,(under-over)/Math.max(1,m)*12));
+  $('#ln-plank').style.transform=`rotate(${ang}deg)`;
+  const eq=Math.abs(over-under)<1e-9;
+  $('#ln-msg').innerHTML=eq?'<span style="color:#1f8a52">⚖️ 딱 맞았어요!</span>':(over>under?'넘치는 양이 더 많아요<br><small>→ 선을 <b>위로</b> 올려 봐요</small>':'모자란 양이 더 많아요<br><small>→ 선을 <b>아래로</b> 내려 봐요</small>');
+  $('#ln-info').innerHTML=eq
+    ? `<div class="ok">🎉 넘치는 양(${fmt(over)})과 모자란 양(${fmt(under)})이 같아요! 평균은 ${fmt(L)}${p.unit}예요.</div><div class="formula">평균 = (${LN.orig.join(' + ')}) ÷ ${LN.orig.length} = ${S} ÷ ${LN.orig.length} = ${fmt(m)}</div>`
+    : `<div>지금 선의 높이: <b>${fmt(L)}${p.unit}</b> · <span class="o">넘치는 양 ${fmt(over)}</span> · <span class="bl">모자란 양 ${fmt(under)}</span></div>`;
+}
+function lnSetFromEvent(e){
+  const svg=$('#ln-svg'); const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY;
+  const sp=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const {y0,y1}=LNG, mx=lnMax();
+  LN.L=Math.max(0,Math.min(mx,Math.round(mx*(y1-sp.y)/(y1-y0))));
+  lnDraw();
+}
+$('#ln-svg').addEventListener('pointerdown',e=>{ LN.drag=true; try{ e.currentTarget.setPointerCapture(e.pointerId);}catch(_){} lnSetFromEvent(e); e.preventDefault(); });
+$('#ln-svg').addEventListener('pointermove',e=>{ if(LN.drag) lnSetFromEvent(e); });
+['pointerup','pointercancel'].forEach(t=>$('#ln-svg').addEventListener(t,()=>LN.drag=false));
+function lnAnimate(target){
+  cancelAnimationFrame(LN.anim);
+  const from=LN.cur.slice(), t0=performance.now();
+  const step=t=>{ const k=Math.min(1,(t-t0)/1000), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; LN.cur=from.map((v,i)=>v+(target[i]-v)*e); lnDraw(); if(k<1) LN.anim=requestAnimationFrame(step); };
+  LN.anim=requestAnimationFrame(step);
+}
+$('#ln-flat').onclick=()=>{
+  LN.flat=!LN.flat;
+  if(LN.flat){ const m=avg(LN.orig); LN.L=m; lnAnimate(LN.orig.map(()=>m)); $('#ln-flat').textContent='원래대로 돌리기'; }
+  else { lnAnimate(LN.orig.slice()); $('#ln-flat').textContent='평평하게 만들기'; }
+};
+$('#ln-ans').onclick=()=>{ LN.L=avg(LN.orig); lnDraw(); };
+$('#ln-reset').onclick=()=>lnLoad(LN.p);
+$('#ln-preset').onchange=e=>lnLoad(+e.target.value);
+
+/* ================= ② 평균 사례 ================= */
+const CASES=[
+  {icon:'🪢',title:'어느 모둠이 더 잘했을까?',tag:'사람 수가 다를 때 비교하기',render:caseA},
+  {icon:'📚',title:'금요일엔 몇 분 읽어야 할까?',tag:'평균으로 모르는 값 찾기',render:caseB},
+  {icon:'🏅',title:'제기차기 대표 선수 뽑기',tag:'횟수가 다른 기록 비교하기',render:caseC},
+  {icon:'👣',title:'운동장 5바퀴는 몇 걸음?',tag:'평균으로 예상하기',render:caseD},
+  {icon:'🍼',title:'0개도 자료일까?',tag:'평균 구할 때 주의할 점',render:caseE}
+];
+let csCur=0;
+function csShow(i){
+  csCur=i;
+  $('#cs-list').innerHTML=CASES.map((c,k)=>`<button class="case-btn ${k===i?'on':''}" data-i="${k}"><span class="ic">${c.icon}</span><span><b>${k+1}. ${c.title}</b><small>${c.tag}</small></span></button>`).join('');
+  $$('#cs-list .case-btn').forEach(b=>b.onclick=()=>csShow(+b.dataset.i));
+  const body=$('#cs-body'); body.innerHTML=''; CASES[i].render(body);
+}
+function good(t){ return `<div class="good">${t}</div>`; }
+function bad(t){ return `<div class="bad">${t}</div>`; }
+
+function caseA(el){
+  const g1=['민준','서연','도윤','하은'], v1=[32,45,28,39], g2=['지호','수아','예준','하윤','시우'], v2=[30,41,35,27,42];
+  el.innerHTML=`<h2>🪢 어느 모둠이 줄넘기를 더 잘했을까?</h2>
+  <p class="story">1모둠 <b>4명</b>과 2모둠 <b>5명</b>이 1분 동안 줄넘기를 했어요. 어느 모둠이 더 잘했다고 할 수 있을까요?</p>
+  <div class="two"><div class="mini"><h3>1모둠 (4명)</h3><div id="ca1"></div></div><div class="mini"><h3>2모둠 (5명)</h3><div id="ca2"></div></div></div>
+  <div class="q"><div class="qt">Q1. 모둠 기록을 모두 더한 <b>합계</b>로 비교하면 공평할까요?</div>
+    <div class="choices"><button class="btn" data-a="1">네, 공평해요</button><button class="btn" data-a="0">아니요, 공평하지 않아요</button></div><div class="fb" id="ca-fb1"></div></div>
+  <div class="q hidden" id="ca-q2"><div class="qt">Q2. 두 모둠을 각각 <b>평평하게</b> 만들어 한 사람당 기록을 비교해 봐요.</div>
+    <button class="btn primary" id="ca-lv">두 모둠 평평하게 만들기</button><div class="fb" id="ca-fb2"></div></div>`;
+  const c1=LevelChart($('#ca1',el),{unit:'회',max:60,height:190}), c2=LevelChart($('#ca2',el),{unit:'회',max:60,height:190});
+  c1.set(g1,v1); c2.set(g2,v2);
+  $$('[data-a]',el).forEach(b=>b.onclick=()=>{
+    const sums=`합계는 1모둠 <b>${v1.join('+')} = 144회</b>, 2모둠 <b>${v2.join('+')} = 175회</b>예요.`;
+    $('#ca-fb1').innerHTML=b.dataset.a==='0'
+      ? good(`맞아요! ${sums} 2모둠의 합계가 더 크지만, 2모둠은 사람이 <b>1명 더 많아서</b> 합계가 커질 수밖에 없어요. 사람 수가 다를 때는 <b>한 사람당 몇 회인지</b>, 즉 <b>평균</b>으로 비교해요.`)
+      : bad(`다시 생각해 봐요. ${sums} 그런데 2모둠은 사람이 1명 더 많아요. 사람이 많으면 합계도 커지겠죠? 그래서 합계로 비교하면 공평하지 않아요.`);
+    $('#ca-q2').classList.remove('hidden');
+  });
+  $('#ca-lv').onclick=()=>{
+    const on=!c1.leveled; c1.level(on); c2.level(on);
+    $('#ca-lv').textContent=on?'원래대로 돌리기':'두 모둠 평평하게 만들기';
+    $('#ca-fb2').innerHTML=on?good(`<div class="formula" style="color:var(--ink)">1모둠 평균 = 144 ÷ 4 = 36회</div><br><div class="formula" style="color:var(--ink)">2모둠 평균 = 175 ÷ 5 = 35회</div><br>평평하게 만들어 보니 1모둠은 한 사람당 <b>36회</b>, 2모둠은 <b>35회</b>예요. 합계는 2모둠이 컸지만, <b>평균으로 비교하면 1모둠이 더 잘했다</b>고 할 수 있어요!`):'';
+  };
+}
+
+function caseB(el){
+  const days=['월','화','수','목','금'], base=[35,50,25,40];
+  el.innerHTML=`<h2>📚 금요일에는 몇 분을 읽어야 할까?</h2>
+  <p class="story">지우는 이번 주에 <b>하루 평균 40분</b> 책 읽기에 도전해요. 월요일부터 목요일까지의 기록을 보고, 금요일에 몇 분을 읽어야 하는지 찾아봐요.</p>
+  <div id="cb-chart"></div>
+  <div class="slider-row"><span style="font-family:Jua;font-size:19px">금요일 독서 시간: <b id="cb-v" style="color:var(--primary)">0</b>분</span><input type="range" min="0" max="80" step="5" value="0" id="cb-r"></div>
+  <div class="info" id="cb-info"></div>
+  <div class="row gap wrap" style="margin-top:12px"><button class="btn" id="cb-hint">💡 힌트 보기</button><button class="btn primary" id="cb-lv">평평하게 보기</button></div>
+  <div class="fb" id="cb-hb"></div>`;
+  const ch=LevelChart($('#cb-chart',el),{unit:'분',max:90,height:220,target:40,showMean:true,colors:['#4D96FF','#4D96FF','#4D96FF','#4D96FF','#FFA94D']});
+  function up(){
+    const x=+$('#cb-r').value, v=[...base,x], S=sum(v), m=S/5;
+    $('#cb-v').textContent=x; ch.set(days,v);
+    let st = m===40?`<div class="ok">🎉 성공! 금요일에 ${x}분을 읽으면 하루 평균이 딱 40분이에요.</div>`:(m<40?'<b class="bl">아직 평균이 40분보다 적어요. 금요일 시간을 늘려 볼까요?</b>':'<b class="o">평균이 40분보다 많아요. 조금 줄여도 괜찮아요!</b>');
+    $('#cb-info').innerHTML=`<div class="formula">평균 = (35 + 50 + 25 + 40 + ${x}) ÷ 5 = ${S} ÷ 5 = ${fmt(m,1)}분</div><div>${st}</div>`;
+  }
+  $('#cb-r').oninput=up; up();
+  $('#cb-hint').onclick=()=>{ $('#cb-hb').innerHTML=good(`<b>거꾸로 생각해 봐요!</b><br>① 5일 동안 평균 40분이 되려면 전체 시간은 <b>40 × 5 = 200분</b>이어야 해요.<br>② 월~목요일에 읽은 시간은 <b>35 + 50 + 25 + 40 = 150분</b>이에요.<br>③ 그러니까 금요일에는 <b>200 − 150 = 50분</b>을 읽어야 해요.`); };
+  $('#cb-lv').onclick=()=>{ const on=!ch.leveled; ch.level(on); $('#cb-lv').textContent=on?'원래대로':'평평하게 보기'; };
+}
+
+function caseC(el){
+  const P=[{n:'지우',v:[12,8,13],c:'#FF6B6B'},{n:'하린',v:[12,14,9,13],c:'#3DBE6B'},{n:'태오',v:[16,6],c:'#4D96FF'}];
+  el.innerHTML=`<h2>🏅 제기차기 대표 선수를 뽑아라!</h2>
+  <p class="story">반 대표 선수를 한 명 뽑으려고 해요. 세 친구가 제기차기를 한 기록인데, <b>도전한 횟수가 서로 달라요.</b> 누구를 뽑으면 좋을까요?</p>
+  <div class="three">${P.map((p,i)=>`<div class="mini"><h3 style="color:${p.c}">${p.n} (${p.v.length}번 도전)</h3><div id="cc${i}"></div></div>`).join('')}</div>
+  <div class="row gap wrap" style="margin-top:12px"><button class="btn primary" id="cc-lv">세 친구 모두 평평하게</button><button class="btn" id="cc-tb">표로 정리하기</button></div>
+  <div id="cc-table"></div>
+  <div class="q"><div class="qt">Q. 대표 선수로 누구를 뽑으면 좋을까요?</div>
+  <div class="choices">${P.map(p=>`<button class="btn" data-p="${p.n}">${p.n}</button>`).join('')}</div><div class="fb" id="cc-fb"></div></div>`;
+  const charts=P.map((p,i)=>{ const c=LevelChart($('#cc'+i,el),{unit:'개',max:20,height:160,colors:[p.c]}); c.set(p.v.map((_,k)=>`${k+1}회`),p.v); return c; });
+  $('#cc-lv').onclick=()=>{ const on=!charts[0].leveled; charts.forEach(c=>c.level(on)); $('#cc-lv').textContent=on?'원래대로':'세 친구 모두 평평하게'; };
+  $('#cc-tb').onclick=()=>{ $('#cc-table').innerHTML=`<table class="tb"><tr><th>이름</th><th>기록</th><th>도전 횟수</th><th>합계</th><th>평균</th></tr>${P.map(p=>`<tr><td><b style="color:${p.c}">${p.n}</b></td><td>${p.v.join(', ')}</td><td>${p.v.length}번</td><td>${sum(p.v)}개</td><td><b>${sum(p.v)} ÷ ${p.v.length} = ${avg(p.v)}개</b></td></tr>`).join('')}</table>`; };
+  const FB={
+    '지우':bad('지우의 평균은 33 ÷ 3 = <b>11개</b>예요. 다른 친구의 평균과도 비교해 볼까요?'),
+    '태오':bad('태오는 <b>16개</b>라는 가장 높은 기록이 있지만 6개를 찬 적도 있어요. 평균은 22 ÷ 2 = <b>11개</b>예요. 한 번의 최고 기록보다 평소 실력(평균)을 보는 게 좋아요.'),
+    '하린':good('정답! 하린이의 평균은 48 ÷ 4 = <b>12개</b>로 가장 높아요. 하린이는 합계도 가장 크지만, 도전한 횟수가 많으면 합계는 당연히 커져요. 그래서 <b>도전 횟수가 다를 때는 합계가 아니라 평균으로 비교</b>해요.')
+  };
+  $$('[data-p]',el).forEach(b=>b.onclick=()=>{ $('#cc-fb').innerHTML=FB[b.dataset.p]; });
+}
+
+function caseD(el){
+  const v=[312,305,298,309];
+  el.innerHTML=`<h2>👣 운동장 5바퀴를 걸으면 몇 걸음일까?</h2>
+  <p class="story">민서는 운동장 한 바퀴를 걸으면서 걸음 수를 4번 세어 봤어요. 매번 조금씩 달라요. 이 기록으로 운동장 <b>5바퀴</b>를 걸을 때의 걸음 수를 예상해 봐요.</p>
+  <div id="cd-chart"></div>
+  <div class="row gap wrap" style="margin-top:12px"><button class="btn primary" id="cd-lv">평평하게 만들기</button></div>
+  <div class="q"><div class="qt">Q1. 한 바퀴를 걸을 때 걸음 수의 <b>평균</b>은 몇 걸음일까요?</div>
+    <div class="row gap"><input type="number" id="cd-a1" inputmode="numeric" style="width:130px"> 걸음 <button class="btn sm" id="cd-c1">확인</button></div><div class="fb" id="cd-f1"></div></div>
+  <div class="q"><div class="qt">Q2. 그렇다면 운동장 <b>5바퀴</b>를 걸으면 약 몇 걸음일까요?</div>
+    <div class="row gap"><input type="number" id="cd-a2" inputmode="numeric" style="width:130px"> 걸음 <button class="btn sm" id="cd-c2">확인</button></div><div class="fb" id="cd-f2"></div></div>`;
+  const ch=LevelChart($('#cd-chart',el),{unit:'',max:350,height:200,colors:['#22B8CF']});
+  ch.set(['1번째','2번째','3번째','4번째'],v);
+  $('#cd-lv').onclick=()=>{ const on=!ch.leveled; ch.level(on); $('#cd-lv').textContent=on?'원래대로':'평평하게 만들기'; };
+  $('#cd-c1').onclick=()=>{ const a=+$('#cd-a1').value; $('#cd-f1').innerHTML=a===306?good('정답! (312 + 305 + 298 + 309) ÷ 4 = 1224 ÷ 4 = <b>306걸음</b>. 매번 조금씩 달라도 평균은 “보통 한 바퀴에 몇 걸음인지”를 알려 줘요.'):bad('다시 해 봐요. 4번의 걸음 수를 모두 더한 다음, 4로 나눠 보세요.'); };
+  $('#cd-c2').onclick=()=>{ const a=+$('#cd-a2').value; $('#cd-f2').innerHTML=a===1530?good('정답! 한 바퀴에 평균 306걸음이니까 <b>306 × 5 = 1530걸음</b> 정도 걸을 거라고 예상할 수 있어요. 이렇게 평균을 알면 앞으로의 일을 예상할 수 있어요.'):bad('힌트: 한 바퀴의 평균 걸음 수에 바퀴 수 5를 곱해 보세요.'); };
+}
+
+function caseE(el){
+  const n=['수아','준서','하린','도윤'], v=[5,0,7,4];
+  el.innerHTML=`<h2>🍼 0개도 자료일까?</h2>
+  <p class="story">모둠 친구들이 재활용 빈 병을 모았어요. 준서는 이번 주에 하나도 모으지 못했어요. 모둠의 한 사람당 평균은 몇 개일까요?</p>
+  <div id="ce-chart"></div>
+  <div class="q"><div class="qt">Q. 합계 5 + 0 + 7 + 4 = 16개예요. 평균을 구할 때 무엇으로 나누어야 할까요?</div>
+  <div class="choices"><button class="btn" data-d="3">3으로 나눠요 (병을 모은 3명)</button><button class="btn" data-d="4">4로 나눠요 (모둠 친구 4명 모두)</button></div><div class="fb" id="ce-fb"></div></div>
+  <div class="row gap wrap" style="margin-top:12px"><button class="btn primary" id="ce-lv">평평하게 만들어 확인하기</button></div>`;
+  const ch=LevelChart($('#ce-chart',el),{unit:'개',max:10,height:200});
+  ch.set(n,v);
+  $$('[data-d]',el).forEach(b=>b.onclick=()=>{
+    $('#ce-fb').innerHTML=b.dataset.d==='4'
+      ?good('정답! 준서는 0개지만 조사에 참여한 친구예요. <b>0도 하나의 자료</b>라서 자료의 수는 4개예요. 평균 = 16 ÷ 4 = <b>4개</b>')
+      :bad('앗, 16 ÷ 3을 하면 준서를 빼먹은 거예요. 준서의 기록 <b>0개도 자료</b>예요! 아래 버튼으로 평평하게 만들어 보면, 준서 자리도 함께 채워져요.');
+  });
+  $('#ce-lv').onclick=()=>{ const on=!ch.leveled; ch.level(on); $('#ce-lv').textContent=on?'원래대로':'평평하게 만들어 확인하기'; };
+}
+
+/* ================= ③ 직접 조사 ================= */
+const SV_TOPICS=[
+  ['👏','10초 동안 박수 친 횟수','회'],['😴','하루에 잠자는 시간','시간'],['📖','한 달 동안 읽은 책','권'],
+  ['🪢','1분 줄넘기 기록','회'],['👨‍👩‍👧','우리 가족 수','명'],['🏫','집에서 학교까지 걸리는 시간','분'],
+  ['🥛','하루에 마신 물','컵'],['⚾','공 던지기 기록','m'],['✍️','1분 동안 쓴 받아쓰기 낱말 수','개']
+];
+function getRoster(){ const r=load('avg-roster',[]); return Array.isArray(r)?r.filter(x=>typeof x==='string'&&x.trim()):[]; }
+const classRows=()=>getRoster().map(n=>({name:n,val:''}));
+const isEx=v=>/^[oO○ㅇ〇]$/.test(String(v==null?'':v).trim());
+const SV=Object.assign({rows:[],topic:'',unit:''},load('avg-draft',{}));
+if(!Array.isArray(SV.rows)||!SV.rows.length) SV.rows=classRows();
+const svChart=LevelChart($('#sv-chart'),{height:240});
+$('#sv-chips').innerHTML=SV_TOPICS.map((t,i)=>`<button class="chip" data-i="${i}">${t[0]} ${t[1]}</button>`).join('');
+$$('#sv-chips .chip').forEach(b=>b.onclick=()=>{ const t=SV_TOPICS[+b.dataset.i]; $('#sv-topic').value=SV.topic=t[1]; $('#sv-unit').value=SV.unit=t[2]; svSave(); svRenderRows(); svUpdate(); });
+$('#sv-topic').value=SV.topic; $('#sv-unit').value=SV.unit;
+$('#sv-topic').oninput=e=>{ SV.topic=e.target.value; svSave(); svUpdate(); };
+$('#sv-unit').oninput=e=>{ SV.unit=e.target.value; svSave(); $$('#sv-rows .u').forEach(u=>u.textContent=SV.unit); svUpdate(); };
+function svSave(){ store('avg-draft',{rows:SV.rows,topic:SV.topic,unit:SV.unit}); }
+function svNum(v){ v=String(v==null?'':v).trim(); return v!==''&&!isEx(v)&&isFinite(+v); }
+function svValid(){ return SV.rows.filter(r=>svNum(r.val)); }
+function svExcluded(){ return SV.rows.filter(r=>isEx(r.val)); }
+function svRenderRows(){
+  $('#sv-rows').innerHTML=SV.rows.length?SV.rows.map((r,i)=>`<div class="sv-row ${isEx(r.val)?'ex':''}"><span class="dot" style="background:${PCOL[i%8]}"></span><input class="sv-n" data-i="${i}" value="${esc(r.name)}"><input class="sv-v" data-i="${i}" inputmode="decimal" placeholder="값" value="${esc(r.val)}"><span class="u">${esc(SV.unit)}</span><button class="ob" data-i="${i}" title="조사 대상에서 제외">O</button><button class="x" data-i="${i}" title="지우기">×</button></div>`).join(''):`<p class="empty">아직 자료가 없어요. 아래에 이름과 값을 넣어 보세요.</p>`;
+}
+$('#sv-rows').addEventListener('input',e=>{ const i=+e.target.dataset.i; if(!SV.rows[i]) return; if(e.target.classList.contains('sv-n')) SV.rows[i].name=e.target.value; else if(e.target.classList.contains('sv-v')){ SV.rows[i].val=e.target.value; e.target.closest('.sv-row').classList.toggle('ex',isEx(e.target.value)); } svSave(); svUpdate(); });
+$('#sv-rows').addEventListener('click',e=>{ if(e.target.classList.contains('ob')){ const r=SV.rows[+e.target.dataset.i]; if(!r) return; r.val=isEx(r.val)?'':'O'; svSave(); svRenderRows(); svUpdate(); return; } if(!e.target.classList.contains('x')) return; SV.rows.splice(+e.target.dataset.i,1); svSave(); svRenderRows(); svUpdate(); });
+function svAdd(name,val){ name=(name||'').trim(); const ex=name&&SV.rows.find(r=>r.name.trim()===name); if(ex){ ex.val=String(val); return true; } if(SV.rows.length>=40) return false; SV.rows.push({name:name||`${SV.rows.length+1}번`,val:String(val)}); return true; }
+$('#sv-form').onsubmit=e=>{
+  e.preventDefault(); const v=$('#sv-val').value.trim();
+  if(v===''||(!isEx(v)&&!isFinite(+v))){ $('#sv-val').focus(); $('#sv-val').classList.add('shake'); setTimeout(()=>$('#sv-val').classList.remove('shake'),400); return; }
+  if(!isEx(v)&&+v<0){ return; }
+  svAdd($('#sv-name').value,v); $('#sv-name').value=''; $('#sv-val').value=''; $('#sv-name').focus();
+  svSave(); svRenderRows(); svUpdate();
+};
+$('#sv-bulkbtn').onclick=()=>{
+  const txt=$('#sv-bulk').value.trim(); if(!txt) return;
+  txt.split(/[,\n;]+/).forEach(piece=>{
+    piece=piece.trim(); if(!piece) return;
+    if(/^[\d.\s]+$/.test(piece)){ piece.split(/\s+/).forEach(n=>{ if(n!==''&&isFinite(+n)) svAdd('',n); }); return; }
+    const mo=piece.match(/^(.*?)[\s:=]*([oO○ㅇ〇])$/); if(mo){ svAdd(mo[1],'O'); return; }
+    const m=piece.match(/^(.*?)[\s:=]*(\d+(?:\.\d+)?)\s*[^\d\s]*$/);
+    if(m) svAdd(m[1],m[2]);
+  });
+  $('#sv-bulk').value=''; svSave(); svRenderRows(); svUpdate();
+};
+$('#sv-sample').onclick=()=>{
+  SV.topic='10초 동안 박수 친 횟수'; SV.unit='회'; $('#sv-topic').value=SV.topic; $('#sv-unit').value=SV.unit;
+  SV.rows=[['민준',23],['서연',31],['도윤',27],['하은',19],['지호',35],['수아',27]].map(([n,v])=>({name:n,val:String(v)}));
+  svSave(); svRenderRows(); svUpdate();
+};
+function rosterUI(){ const r=getRoster(); $('#sv-roster').value=r.join('\n'); $('#sv-roster-info').textContent=r.length?`(${r.length}명 저장됨)`:'(아직 없음)'; }
+$('#sv-roster-open').onclick=()=>{ const d=$('#sv-roster-box'); d.open=true; d.scrollIntoView({behavior:'smooth',block:'center'}); };
+$('#sv-roster-save').onclick=()=>{
+  const names=$('#sv-roster').value.split(/[\n,，\t]+/).map(x=>x.trim()).filter(Boolean).slice(0,40);
+  if(!names.length){ $('#sv-roster-msg').textContent='이름을 넣어 주세요.'; return; }
+  store('avg-roster',names); rosterUI();
+  SV.rows=classRows(); svShown=false; $('#sv-result').innerHTML=''; svSave(); svRenderRows(); svUpdate();
+  $('#sv-roster-msg').textContent=`✅ ${names.length}명 저장했어요`; setTimeout(()=>$('#sv-roster-msg').textContent='',2000);
+};
+$('#sv-roster-del').onclick=()=>{ try{ localStorage.removeItem('avg-roster'); }catch(_){} rosterUI(); $('#sv-roster-msg').textContent='명단을 지웠어요'; setTimeout(()=>$('#sv-roster-msg').textContent='',2000); };
+$('#sv-class').onclick=()=>{ if(!getRoster().length){ $('#sv-roster-open').click(); return; } SV.rows=classRows(); svShown=false; $('#sv-result').innerHTML=''; svSave(); svRenderRows(); svUpdate(); };
+$('#sv-vclear').onclick=()=>{ SV.rows.forEach(r=>r.val=''); svShown=false; $('#sv-result').innerHTML=''; svSave(); svRenderRows(); svUpdate(); };
+$('#sv-clear').onclick=()=>{ SV.rows=[]; svSave(); svRenderRows(); svUpdate(); $('#sv-result').innerHTML=''; };
+let svShown=false;
+function svUpdate(){
+  const d=svValid();
+  const ex=svExcluded().length; $('#sv-count').textContent=SV.rows.length?`(자료 ${d.length}개${ex?` · 제외 ${ex}명`:''})`:'';
+  $('#sv-title').textContent=SV.topic?`3. ${SV.topic}${SV.unit?` (${SV.unit})`:''}`:'3. 평균을 예상하고 평평하게 만들어 봐요';
+  svChart.unit(SV.unit); svChart.set(d.map(r=>r.name),d.map(r=>+r.val));
+  if(svShown) svCalc(false);
+}
+function svStats(){
+  const d=svValid(), vals=d.map(r=>+r.val), S=sum(vals), n=vals.length, m=n?S/n:0;
+  return {d,vals,S,n,m,exact:Math.abs(m*10-Math.round(m*10))<1e-9};
+}
+function svCalc(explicit=true){
+  const {d,vals,S,n,m,exact}=svStats(), u=esc(SV.unit);
+  if(n<2){ $('#sv-result').innerHTML=explicit?'<b class="o">자료를 2개 이상 넣어 주세요.</b>':''; return; }
+  svShown=true;
+  const mTxt=exact?fmt(m,1):'약 '+fmt(m,1);
+  let h=`<div class="formula">합계 = ${vals.map(v=>fmt(v,2)).join(' + ')} = ${fmt(S,2)}${u}</div><br><div class="formula">평균 = ${fmt(S,2)} ÷ ${n} = ${mTxt}${u}</div>`;
+  if(!exact) h+=`<p class="hint">딱 나누어떨어지지 않아서 소수 둘째 자리에서 반올림해 소수 첫째 자리까지 나타냈어요.</p>`;
+  const g=$('#sv-guess').value.trim();
+  if(g!==''&&isFinite(+g)){ const diff=Math.abs(+g-m); const close=diff<=Math.max(0.5,m*0.05); h+=`<p>🔮 내 예상 <b>${fmt(+g,2)}${u}</b> → 실제 평균 <b>${mTxt}${u}</b> (차이 ${fmt(diff,1)}) ${close?'<b style="color:#1f8a52">와, 거의 맞혔어요!</b>':''}</p>`; }
+  const up=d.filter(r=>+r.val>m+1e-9).map(r=>esc(r.name)), dn=d.filter(r=>+r.val<m-1e-9).map(r=>esc(r.name)), eq=d.filter(r=>Math.abs(+r.val-m)<1e-9).map(r=>esc(r.name));
+  h+=`<div class="pill-row">${up.length?`<span class="pill o">평균보다 큼: ${up.join(', ')}</span>`:''}${dn.length?`<span class="pill b">평균보다 작음: ${dn.join(', ')}</span>`:''}${eq.length?`<span class="pill" style="background:#E3F7EC;color:#156B3D">평균과 같음: ${eq.join(', ')}</span>`:''}</div>`;
+  const exN=svExcluded().map(r=>esc(r.name));
+  if(exN.length) h+=`<p class="hint">조사 대상에서 제외(O): ${exN.join(', ')} → 자료 수 ${n}개로 나눴어요.</p>`;
+  $('#sv-result').innerHTML=h;
+}
+$('#sv-level').onclick=()=>{ if(svValid().length<2){ $('#sv-result').innerHTML='<b class="o">자료를 2개 이상 넣어 주세요.</b>'; return; } const on=!svChart.leveled; svChart.level(on); $('#sv-level').textContent=on?'원래대로':'평평하게 만들기'; };
+$('#sv-calc').onclick=()=>svCalc(true);
+$('#sv-guess').oninput=()=>{ if(svShown) svCalc(false); };
+function svText(){
+  const {d,S,n,m,exact}=svStats(), u=SV.unit;
+  return `[조사 주제] ${SV.topic||'(주제 없음)'}${u?` (단위: ${u})`:''}\n`+d.map(r=>`${r.name} ${fmt(+r.val,2)}${u}`).join(', ')+`\n합계: ${fmt(S,2)}${u} / 자료 수: ${n} / 평균: ${exact?'':'약 '}${fmt(m,1)}${u}`+(svExcluded().length?`\n제외(O): ${svExcluded().map(r=>r.name).join(', ')}`:'');
+}
+$('#sv-copy').onclick=async()=>{
+  if(svValid().length<1) return;
+  const t=svText(), box=$('#sv-copybox');
+  try{ await navigator.clipboard.writeText(t); $('#sv-copy').textContent='✅ 복사했어요'; setTimeout(()=>$('#sv-copy').textContent='📋 결과 복사',1500); box.classList.add('hidden'); }
+  catch(_){ box.value=t; box.classList.remove('hidden'); box.focus(); box.select(); }
+};
+function svRenderSaved(){
+  const L=load('avg-saved',[]);
+  $('#sv-saved').innerHTML=L.length?`<h3>저장한 조사</h3>`+L.map((s,i)=>{ const v=s.rows.filter(r=>svNum(r.val)).map(r=>+r.val); return `<div class="saved-item"><div><b>${esc(s.topic||'(주제 없음)')}</b><br><small style="color:var(--muted)">${v.length}명 · 평균 ${fmt(avg(v),1)}${esc(s.unit)} · ${esc(s.date)}</small></div><button class="btn sm" data-load="${i}">불러오기</button><button class="btn ghost sm" data-del="${i}">삭제</button></div>`; }).join(''):'';
+  $$('[data-load]',$('#sv-saved')).forEach(b=>b.onclick=()=>{ const s=load('avg-saved',[])[+b.dataset.load]; if(!s) return; SV.topic=s.topic; SV.unit=s.unit; SV.rows=s.rows.map(r=>({...r})); $('#sv-topic').value=SV.topic; $('#sv-unit').value=SV.unit; svShown=false; $('#sv-result').innerHTML=''; svSave(); svRenderRows(); svUpdate(); });
+  $$('[data-del]',$('#sv-saved')).forEach(b=>b.onclick=()=>{ const L2=load('avg-saved',[]); L2.splice(+b.dataset.del,1); store('avg-saved',L2); svRenderSaved(); });
+}
+$('#sv-save').onclick=()=>{
+  if(svValid().length<1) return;
+  const L=load('avg-saved',[]), d=new Date();
+  L.unshift({topic:SV.topic,unit:SV.unit,rows:SV.rows.map(r=>({...r})),date:`${d.getMonth()+1}월 ${d.getDate()}일 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`});
+  store('avg-saved',L.slice(0,20)); svRenderSaved();
+  $('#sv-save').textContent='✅ 저장했어요'; setTimeout(()=>$('#sv-save').textContent='💾 이 조사 저장',1500);
+};
+rosterUI(); svRenderRows(); svRenderSaved();
+
+/* ================= ④ 가능성 말·수 ================= */
+const LV=[
+  {w:'불가능하다',n:'0',pos:0,c:'#868E96',e:'🚫'},
+  {w:'~아닐 것 같다',n:'',pos:25,c:'#4D96FF',e:'🤔'},
+  {w:'반반이다',n:'1/2',pos:50,c:'#A66CFF',e:'⚖️'},
+  {w:'~일 것 같다',n:'',pos:75,c:'#FF8C42',e:'🙂'},
+  {w:'확실하다',n:'1',pos:100,c:'#EF476F',e:'✅'}
+];
+function lvNum(i){ return i===0?'0':i===2?FR:i===4?'1':(i===1?`0과 ${FR} 사이`:`${FR}과 1 사이`); }
+function chanceIdx(k,n){ if(n<=0) return -1; if(k===0) return 0; if(k===n) return 4; if(2*k===n) return 2; return 2*k<n?1:3; }
+const SITU=[
+  {e:'🎲',t:'주사위를 던지면 7의 눈이 나올 거예요.',a:0,x:'주사위의 눈은 1부터 6까지만 있어서 7은 절대 나올 수 없어요.'},
+  {e:'🪙',t:'동전을 던지면 숫자 면이 나올 거예요.',a:2,x:'동전은 숫자 면과 그림 면 두 가지 중 하나가 나와요. 둘 중 하나니까 반반이에요.'},
+  {e:'🌅',t:'내일 아침 해는 동쪽에서 뜰 거예요.',a:4,x:'해는 언제나 동쪽에서 떠요. 틀림없이 일어나는 일이에요.'},
+  {e:'⚪',t:'흰 바둑돌 9개와 검은 바둑돌 1개가 든 주머니에서 돌 1개를 꺼내면 흰 돌일 거예요.',a:3,x:'10개 중 9개가 흰 돌이라서 흰 돌이 나올 가능성이 높아요. 하지만 검은 돌이 나올 수도 있으니 ‘확실하다’는 아니에요.'},
+  {e:'⚫',t:'같은 주머니(흰 돌 9개, 검은 돌 1개)에서 꺼낸 돌이 검은 돌일 거예요.',a:1,x:'검은 돌은 10개 중 1개뿐이라 나올 가능성이 낮아요. 그래도 0개는 아니니 ‘불가능하다’는 아니에요.'},
+  {e:'🎲',t:'주사위를 던지면 짝수의 눈이 나올 거예요.',a:2,x:'짝수 눈은 2, 4, 6의 3개, 홀수 눈은 1, 3, 5의 3개예요. 6개 중 3개라서 반반이에요.'},
+  {e:'🎲',t:'주사위를 던지면 6 이하의 눈이 나올 거예요.',a:4,x:'주사위의 눈 1, 2, 3, 4, 5, 6은 모두 6 이하예요. 무엇이 나와도 6 이하라서 확실해요.'},
+  {e:'🎲',t:'주사위를 던지면 6의 눈이 나올 거예요.',a:1,x:'6의 눈은 6개 중 1개뿐이라 나오지 않을 가능성이 더 높아요.'},
+  {e:'🎡',t:'빨간색 7칸, 파란색 1칸인 회전판을 돌리면 빨간색에 멈출 거예요.',a:3,x:'8칸 중 7칸이 빨간색이라 빨간색에 멈출 가능성이 높아요.'},
+  {e:'🃏',t:'1부터 10까지 수 카드 중 한 장을 뽑으면 0이 나올 거예요.',a:0,x:'카드에는 0이 없어서 절대 뽑을 수 없어요.'},
+  {e:'📅',t:'화요일 다음 날은 수요일일 거예요.',a:4,x:'화요일 다음 날은 언제나 수요일이에요.'},
+  {e:'🔢',t:'1, 2, 3, 4가 적힌 카드 4장 중 한 장을 뽑으면 홀수가 나올 거예요.',a:2,x:'홀수는 1, 3의 2장, 짝수는 2, 4의 2장이에요. 4장 중 2장이라서 반반이에요.'},
+  {e:'🧮',t:'계산기로 2 + 3을 누르면 5가 나올 거예요.',a:4,x:'계산이 맞다면 언제나 5가 나와요.'},
+  {e:'🔴',t:'빨간 구슬만 5개 들어 있는 상자에서 구슬을 꺼내면 파란 구슬일 거예요.',a:0,x:'파란 구슬이 하나도 없으니 꺼낼 수 없어요.'},
+  {e:'🎡',t:'노란색 1칸, 초록색 3칸인 회전판을 돌리면 노란색에 멈출 거예요.',a:1,x:'4칸 중 1칸만 노란색이라 노란색에 멈출 가능성이 낮아요.'}
+];
+const CH={order:[],i:0,res:{}};
+$('#ch-scale').innerHTML='<div class="scale-bar"></div>'+LV.map(l=>`<div class="scale-stop" style="left:${l.pos}%">${l.w}</div>`).join('')+`<div class="scale-num" style="left:0%">0</div><div class="scale-num" style="left:50%">${FR}</div><div class="scale-num" style="left:100%">1</div><div class="scale-marker" id="ch-marker"></div>`;
+$('#ch-choices').innerHTML=LV.map((l,i)=>`<button class="lvbtn" data-l="${i}" style="background:${l.c}">${l.e} ${l.w}</button>`).join('');
+function chStart(){ CH.order=SITU.map((_,i)=>i).sort(()=>Math.random()-.5); CH.i=0; CH.res={}; chShow(); }
+function chShow(){
+  const s=SITU[CH.order[CH.i]];
+  $('#ch-emoji').textContent=s.e; $('#ch-text').textContent=s.t;
+  $('#ch-fb').innerHTML=''; $('#ch-marker').style.opacity=0;
+  $$('#ch-choices .lvbtn').forEach(b=>b.classList.remove('dim'));
+  const r=CH.res[CH.i]; if(r&&r.done) chReveal(s,true);
+  $('#ch-total').textContent=SITU.length;
+  $('#ch-score').textContent=Object.values(CH.res).filter(r=>r.first).length;
+  $('#ch-dots').innerHTML=CH.order.map((_,k)=>{ const r=CH.res[k]; return `<i class="${r&&r.done?(r.first?'ok':'try'):''} ${k===CH.i?'cur':''}"></i>`; }).join('');
+  $('#ch-prev').disabled=CH.i===0;
+  $('#ch-next').textContent=CH.i===SITU.length-1?'처음 카드로 ▶':'다음 카드 ▶';
+}
+function chReveal(s,silent){
+  const l=LV[s.a]; const m=$('#ch-marker'); m.style.left=l.pos+'%'; m.style.opacity=1; m.textContent=l.e;
+  $$('#ch-choices .lvbtn').forEach(b=>b.classList.toggle('dim',+b.dataset.l!==s.a));
+  $('#ch-fb').innerHTML=good(`${silent?'':'🎉 정답! '}<b>${l.w}</b> — ${s.x}<br>수로 나타내면: <b>${lvNum(s.a)}</b>`);
+}
+$$('#ch-choices .lvbtn').forEach(b=>b.onclick=()=>{
+  const s=SITU[CH.order[CH.i]], k=+b.dataset.l; const r=CH.res[CH.i]||(CH.res[CH.i]={first:false,done:false,tries:0});
+  if(r.done) return;
+  r.tries++;
+  if(k===s.a){ r.done=true; r.first=r.tries===1; chReveal(s,false); chShow(); chReveal(s,false); }
+  else { b.classList.add('dim'); $('#ch-fb').innerHTML=bad(k<s.a?'음… 생각보다 <b>더 잘 일어나는</b> 일이에요. 다시 골라 봐요!':'음… 생각보다 <b>덜 일어나는</b> 일이에요. 다시 골라 봐요!'); }
+});
+$('#ch-next').onclick=()=>{ CH.i=(CH.i+1)%SITU.length; chShow(); };
+$('#ch-prev').onclick=()=>{ if(CH.i>0){ CH.i--; chShow(); } };
+$('#ch-shuffle').onclick=chStart;
+chStart();
+
+/* ================= ⑤-1 회전판 ================= */
+const SPC={r:{name:'빨강',c:'#EF476F'},b:{name:'파랑',c:'#4D96FF'},y:{name:'노랑',c:'#FFD166'},g:{name:'초록',c:'#3DBE6B'}};
+const SP={sec:['r','b','r','b','r','b','r','b'],paint:'r',R:0,busy:false,tally:{},total:0};
+$('#sp-pal').innerHTML=Object.entries(SPC).map(([k,v])=>`<button data-k="${k}" style="background:${v.c}">${v.name}</button>`).join('');
+$$('#sp-pal button').forEach(b=>b.onclick=()=>{ SP.paint=b.dataset.k; $$('#sp-pal button').forEach(x=>x.classList.toggle('on',x===b)); });
+$('#sp-pal button').classList.add('on');
+const SP_PRE=[['불가능하다',0],['~아닐 것 같다',2],['반반이다',4],['~일 것 같다',6],['확실하다',8]];
+$('#sp-presets').innerHTML=SP_PRE.map(([w,k],i)=>`<button class="chip" data-i="${i}">${w}</button>`).join('');
+$$('#sp-presets .chip').forEach(b=>b.onclick=()=>{ if(SP.busy) return; const k=SP_PRE[+b.dataset.i][1]; const order=[0,4,2,6,1,5,3,7]; SP.sec=Array(8).fill('b'); order.slice(0,k).forEach(i=>SP.sec[i]='r'); spReset(); spDraw(); });
+function spDraw(){
+  let s=''; const r=100;
+  for(let i=0;i<8;i++){
+    const a0=(-90+i*45)*Math.PI/180, a1=(-90+(i+1)*45)*Math.PI/180, am=(a0+a1)/2;
+    s+=`<path data-i="${i}" d="M0 0 L${(Math.cos(a0)*r).toFixed(2)} ${(Math.sin(a0)*r).toFixed(2)} A${r} ${r} 0 0 1 ${(Math.cos(a1)*r).toFixed(2)} ${(Math.sin(a1)*r).toFixed(2)} Z" fill="${SPC[SP.sec[i]].c}" stroke="#fff" stroke-width="3"/>`;
+    s+=`<text x="${(Math.cos(am)*66).toFixed(1)}" y="${(Math.sin(am)*66+6).toFixed(1)}" text-anchor="middle" font-family="Jua" font-size="17" fill="#fff" pointer-events="none">${i+1}</text>`;
+  }
+  s+=`<circle r="104" fill="none" stroke="#2B2D42" stroke-width="5"/><circle r="13" fill="#2B2D42"/><circle r="5" fill="#fff"/>`;
+  $('#sp-svg').innerHTML=s;
+  $$('#sp-svg path').forEach(p=>p.onclick=()=>{ if(SP.busy) return; const i=+p.dataset.i; if(SP.sec[i]===SP.paint) return; SP.sec[i]=SP.paint; spReset(); spDraw(); });
+  spChance();
+}
+function spChance(){
+  const keys=Object.keys(SPC);
+  $('#sp-chance').innerHTML=keys.map(k=>{ const n=SP.sec.filter(x=>x===k).length, ci=chanceIdx(n,8), l=LV[ci]; return `<div class="crow"><span class="sw" style="background:${SPC[k].c}"></span><span class="nm">${SPC[k].name}</span><span style="width:54px">${n}칸/8칸</span><span class="wd" style="color:${l.c}">${l.w}</span><span style="font-family:Jua">${ci===0||ci===2||ci===4?'= '+lvNum(ci):''}</span></div>`; }).join('');
+}
+function spReset(){ SP.tally={}; SP.total=0; $('#sp-banner').textContent=''; spTally(); }
+function spTally(){
+  const keys=Object.keys(SPC).filter(k=>SP.sec.includes(k)||SP.tally[k]);
+  $('#sp-total').textContent=SP.total?`(모두 ${SP.total}번)`:'';
+  $('#sp-tally').innerHTML=SP.total?keys.map(k=>{ const c=SP.tally[k]||0, p=c/SP.total*100; return `<div class="crow"><span class="sw" style="background:${SPC[k].c}"></span><span class="nm">${SPC[k].name}</span><span class="bar"><i style="width:${p}%;background:${SPC[k].c}"></i></span><span style="width:96px;text-align:right">${c}번 (${Math.round(p)}%)</span></div>`; }).join('')+(SP.total>=50?`<p class="hint">많이 돌릴수록 각 색이 나온 비율이 <b>칸 수의 비율</b>과 비슷해져요. 칸이 많은 색일수록 멈출 가능성이 커요!</p>`:''):'<p class="hint" style="margin:0">아직 돌리지 않았어요. 돌리기 전에 어떤 색이 많이 나올지 예상해 봐요!</p>';
+}
+function spRecord(idx){ const k=SP.sec[idx]; SP.tally[k]=(SP.tally[k]||0)+1; SP.total++; return k; }
+$('#sp-spin').onclick=async()=>{
+  if(SP.busy) return; SP.busy=true; $('#sp-banner').textContent='빙글빙글…';
+  const idx=rnd(8), a=idx*45+6+Math.random()*33;
+  const k=Math.ceil((SP.R+1440)/360); SP.R=k*360+((360-a)%360);
+  const svg=$('#sp-svg'); svg.style.transition='transform 3.2s cubic-bezier(.17,.67,.2,1)'; svg.style.transform=`rotate(${SP.R}deg)`;
+  await sleep(3300);
+  const c=spRecord(idx); $('#sp-banner').innerHTML=`<span style="color:${SPC[c].c}">${SPC[c].name}</span>에 멈췄어요! (${idx+1}번 칸)`;
+  spTally(); SP.busy=false;
+};
+function spQuick(n){ if(SP.busy) return; const t={}; for(let i=0;i<n;i++){ const c=spRecord(rnd(8)); t[c]=(t[c]||0)+1; } $('#sp-banner').innerHTML=`${n}번 돌린 결과: `+Object.entries(t).map(([k,v])=>`<span style="color:${SPC[k].c}">${SPC[k].name} ${v}번</span>`).join(' · '); spTally(); }
+$('#sp-10').onclick=()=>spQuick(10);
+$('#sp-100').onclick=()=>spQuick(100);
+$('#sp-clear').onclick=spReset;
+spDraw(); spTally();
+
+/* ================= ⑤-2 주머니 ================= */
+const BG={r:3,b:3,tally:{r:0,b:0},done:new Set(),busy:false};
+function bgRender(){
+  $('#bg-r').textContent=BG.r; $('#bg-b').textContent=BG.b;
+  const balls=[...Array(BG.r).fill('r'),...Array(BG.b).fill('b')];
+  $('#bg-bag').innerHTML=balls.length?balls.map((c,i)=>`<div class="ball ${c}" data-i="${i}"></div>`).join(''):'<div style="color:#fff;font-family:Jua;font-size:20px">주머니가 비었어요</div>';
+  const n=BG.r+BG.b, ci=chanceIdx(BG.r,n);
+  if(ci>=0) BG.done.add(ci);
+  $('#bg-chance').innerHTML=n?`<div style="font-family:Jua;font-size:22px;color:${LV[ci].c}">${LV[ci].e} ${LV[ci].w}</div><div>전체 ${n}개 중 빨간 공 ${BG.r}개 · 수로 나타내면 <b>${lvNum(ci)}</b></div>`:'공을 넣어 주세요.';
+  $('#bg-missions').innerHTML=LV.map((l,i)=>`<div class="mission ${BG.done.has(i)?'done':''}"><span class="ck">${BG.done.has(i)?'✓':''}</span>빨간 공을 꺼낼 가능성이 <b style="color:${l.c}">‘${l.w}’</b>가 되게 만들기</div>`).join('')+(BG.done.size===5?'<div class="ok" style="margin-top:6px">🏆 미션 모두 성공!</div>':'');
+  bgTally();
+}
+function bgTally(){
+  const t=BG.tally.r+BG.tally.b;
+  $('#bg-tally').innerHTML=t?`<div class="crow"><span class="sw" style="background:#EF476F"></span><span class="nm">빨강</span><span class="bar"><i style="width:${BG.tally.r/t*100}%;background:#EF476F"></i></span><span style="width:60px;text-align:right">${BG.tally.r}번</span></div><div class="crow"><span class="sw" style="background:#4D96FF"></span><span class="nm">파랑</span><span class="bar"><i style="width:${BG.tally.b/t*100}%;background:#4D96FF"></i></span><span style="width:60px;text-align:right">${BG.tally.b}번</span></div><p class="hint" style="text-align:center">꺼낸 공은 다시 주머니에 넣고 섞어요. (모두 ${t}번)</p>`:'';
+}
+$$('.counter button').forEach(b=>b.onclick=()=>{ if(BG.busy) return; const c=b.dataset.c; BG[c]=Math.max(0,Math.min(8,BG[c]+(+b.dataset.d))); BG.tally={r:0,b:0}; $('#bg-banner').textContent=''; bgRender(); });
+$('#bg-draw').onclick=async()=>{
+  const n=BG.r+BG.b; if(!n||BG.busy) return; BG.busy=true;
+  const i=rnd(n), c=i<BG.r?'r':'b';
+  const el=$(`#bg-bag .ball[data-i="${i}"]`); el.classList.add('pick');
+  $('#bg-banner').textContent='두근두근…';
+  await sleep(900);
+  BG.tally[c]++; $('#bg-banner').innerHTML=c==='r'?'<span style="color:#EF476F">빨간 공</span>이 나왔어요!':'<span style="color:#4D96FF">파란 공</span>이 나왔어요!';
+  await sleep(500); el.classList.remove('pick'); bgTally(); BG.busy=false;
+};
+$('#bg-20').onclick=()=>{ const n=BG.r+BG.b; if(!n||BG.busy) return; const t={r:0,b:0}; for(let k=0;k<20;k++){ const c=rnd(n)<BG.r?'r':'b'; t[c]++; BG.tally[c]++; } $('#bg-banner').innerHTML=`20번: <span style="color:#EF476F">빨강 ${t.r}번</span> · <span style="color:#4D96FF">파랑 ${t.b}번</span>`; bgTally(); };
+bgRender();
+
+/* ================= ⑤-3 동전 ================= */
+const CN={h:0,t:0,hist:[],rot:0,busy:false};
+function cnRender(){
+  const n=CN.h+CN.t, ph=n?CN.h/n*100:50;
+  $('#cn-total').textContent=n?`(모두 ${n}번)`:'';
+  $('#cn-ratio').innerHTML=`<div style="width:${ph}%;background:#FF8C42">${n?`숫자 ${CN.h} (${Math.round(ph)}%)`:'숫자 면'}</div><div style="width:${100-ph}%;background:#4D96FF">${n?`그림 ${CN.t} (${Math.round(100-ph)}%)`:'그림 면'}</div>`;
+  $('#cn-hist').innerHTML=CN.hist.slice(-40).map(x=>`<i style="background:${x==='h'?'#FF8C42':'#4D96FF'}">${x==='h'?'숫':'그'}</i>`).join('');
+  let msg='';
+  if(n===0) msg='던지기 전에 예상해 봐요. 10번 던지면 숫자 면이 몇 번 나올까요?';
+  else if(n<30) msg='던진 횟수가 적을 때는 한쪽이 더 많이 나오기도 해요. 더 많이 던져 볼까요?';
+  else msg=`던진 횟수가 많아질수록 숫자 면과 그림 면이 나온 횟수가 <b>거의 반반</b>이 돼요. 그래서 숫자 면이 나올 가능성을 수로 <b>${FR}</b>이라고 해요.`;
+  $('#cn-msg').innerHTML=msg;
+}
+function cnAdd(x){ if(x==='h') CN.h++; else CN.t++; CN.hist.push(x); if(CN.hist.length>200) CN.hist.splice(0,100); }
+$('#cn-1').onclick=async()=>{
+  if(CN.busy) return; CN.busy=true; const x=Math.random()<.5?'h':'t';
+  CN.rot=Math.ceil((CN.rot+1080)/360)*360+(x==='t'?180:0);
+  $('#cn-coin').style.transform=`rotateY(${CN.rot}deg)`; $('#cn-banner').textContent='휘리릭…';
+  await sleep(950); cnAdd(x); $('#cn-banner').innerHTML=x==='h'?'<span style="color:#FF8C42">숫자 면</span>이 나왔어요!':'<span style="color:#4D96FF">그림 면</span>이 나왔어요!'; cnRender(); CN.busy=false;
+};
+function cnQuick(n){ if(CN.busy) return; let h=0; for(let i=0;i<n;i++){ const x=Math.random()<.5?'h':'t'; if(x==='h') h++; cnAdd(x); } $('#cn-banner').innerHTML=`${n}번: <span style="color:#FF8C42">숫자 ${h}번</span> · <span style="color:#4D96FF">그림 ${n-h}번</span>`; cnRender(); }
+$('#cn-10').onclick=()=>cnQuick(10);
+$('#cn-100').onclick=()=>cnQuick(100);
+$('#cn-1000').onclick=()=>cnQuick(1000);
+$('#cn-clear').onclick=()=>{ CN.h=CN.t=0; CN.hist=[]; $('#cn-banner').textContent=''; cnRender(); };
+cnRender();
+
+/* ================= 시작 ================= */
+csShow(0);
+bkLoad(0);
+lnLoad(0);
+route();
+let rsT; window.addEventListener('resize',()=>{ clearTimeout(rsT); rsT=setTimeout(()=>{ if(!BK.busy) bkRender(); },120); });
+
+/* 학습지 저장소 연결 */
+try{WSAuto.use({skip:'^(bk-|ln-|sv-roster|sv-copybox|sv-val)',scores:()=>({ch:CH.order&&CH.order.length?Object.values(CH.res).filter(r=>r.first).length+'/'+CH.order.length:null})});}catch(e){console.warn(e)}
+</script>
+</body>
+</html>

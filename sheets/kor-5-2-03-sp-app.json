@@ -1,0 +1,154 @@
+{
+ "id": "kor-5-2-03-sp-app",
+ "type": "app",
+ "version": 1,
+ "subject": "국어",
+ "grade": 5,
+ "semester": 2,
+ "unit": "3. 표준어와 방언",
+ "lesson": "특강",
+ "title": "표준어와 방언 · 경상도 사투리 특강",
+ "goal": "표준어와 방언의 특징을 알고 상황에 맞게 쓰기",
+ "defaultClass": 1,
+ "src": "apps/kor-5-2-03-sp-app/index.html",
+ "scores": [
+  {
+   "key": "quiz",
+   "label": "복습 퀴즈"
+  }
+ ],
+ "fields": [
+  {
+   "id": "n1",
+   "label": "1강 빈칸",
+   "sec": "1특강 노트 채우기",
+   "optional": false
+  },
+  {
+   "id": "n2",
+   "label": "1강 인사 빈칸",
+   "sec": "1특강 노트 채우기",
+   "optional": false
+  },
+  {
+   "id": "n3",
+   "label": "2강 빈칸",
+   "sec": "1특강 노트 채우기",
+   "optional": false
+  },
+  {
+   "id": "n4",
+   "label": "2강 높낮이 빈칸",
+   "sec": "1특강 노트 채우기",
+   "optional": false
+  },
+  {
+   "id": "n5",
+   "label": "3강 나 빈칸",
+   "sec": "1특강 노트 채우기",
+   "optional": false
+  },
+  {
+   "id": "n6",
+   "label": "3강 예외 빈칸",
+   "sec": "1특강 노트 채우기",
+   "optional": false
+  },
+  {
+   "id": "n7",
+   "label": "4강 있다아이가 빈칸",
+   "sec": "1특강 노트 채우기",
+   "optional": false
+  },
+  {
+   "id": "n8",
+   "label": "4강 짜달시리 빈칸",
+   "sec": "1특강 노트 채우기",
+   "optional": false
+  },
+  {
+   "id": "c1",
+   "label": "표준어 빈칸",
+   "sec": "2낱말 뜻 정리하기",
+   "optional": false
+  },
+  {
+   "id": "c2",
+   "label": "방언 빈칸",
+   "sec": "2낱말 뜻 정리하기",
+   "optional": false
+  },
+  {
+   "id": "myNaNo",
+   "label": "‘-나’ 질문 하나, ‘-노’ 질문 하나를 직접 만들어 보세요.",
+   "sec": "4‘-나’일까, ‘-노’일까?",
+   "optional": false
+  },
+  {
+   "id": "tones#0",
+   "label": "억양 비교: 누나야",
+   "sec": "5우리가 억양 검증단!",
+   "optional": false
+  },
+  {
+   "id": "tones#1",
+   "label": "억양 비교: 고속도로",
+   "sec": "5우리가 억양 검증단!",
+   "optional": false
+  },
+  {
+   "id": "tones#2",
+   "label": "억양 비교: 게에다가 깨 뿌려 먹자",
+   "sec": "5우리가 억양 검증단!",
+   "optional": false
+  },
+  {
+   "id": "toneThink",
+   "label": "검증해 보니 어땠나요? 같은 경상도 안에서도 말이 달랐던 점을 적어 보세요.",
+   "sec": "5우리가 억양 검증단!",
+   "optional": false
+  },
+  {
+   "id": "t1",
+   "label": "① 미디어 사투리처럼 사투리를 과장해서 흉내 내면 그 지역 사람들은 어떤 기분이 들까요?",
+   "sec": "7생각 나누기",
+   "optional": false
+  },
+  {
+   "id": "g1",
+   "label": "표준어가 필요한 까닭",
+   "sec": "7생각 나누기",
+   "optional": false
+  },
+  {
+   "id": "g2",
+   "label": "방언이 소중한 까닭",
+   "sec": "7생각 나누기",
+   "optional": false
+  },
+  {
+   "id": "dWord",
+   "label": "우리 동네 말 사전 · 방언",
+   "sec": "8우리 동네 말 사전",
+   "optional": false
+  },
+  {
+   "id": "dMean",
+   "label": "우리 동네 말 사전 · 뜻",
+   "sec": "8우리 동네 말 사전",
+   "optional": false
+  },
+  {
+   "id": "dEx",
+   "label": "우리 동네 말 사전 · 예문",
+   "sec": "8우리 동네 말 사전",
+   "optional": false
+  },
+  {
+   "id": "last",
+   "label": "오늘 배운 내용을 한 문장으로 정리해 보세요.",
+   "sec": "9스스로 돌아보기",
+   "optional": false
+  }
+ ]
+}

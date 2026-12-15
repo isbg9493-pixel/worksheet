@@ -1,0 +1,62 @@
+{
+ "id": "soc-5-2-01-sedo-app",
+ "type": "app",
+ "version": 1,
+ "subject": "사회",
+ "grade": 5,
+ "semester": 2,
+ "unit": "1. 옛사람들의 삶과 문화",
+ "lesson": "세도정치",
+ "title": "GOGO! 세도정치",
+ "goal": "세도정치 체험으로 문제점을 알고 해결 방안 생각하기",
+ "defaultClass": 1,
+ "src": "apps/soc-5-2-01-sedo-app/index.html",
+ "scores": [
+  {
+   "key": "ox",
+   "label": "확인 OX"
+  },
+  {
+   "key": "match",
+   "label": "짝짓기"
+  }
+ ],
+ "fields": [
+  {
+   "id": "region",
+   "label": "내 지역",
+   "sec": "제비뽑기로 정해진 내 지역",
+   "optional": false
+  },
+  {
+   "id": "coinEnd",
+   "label": "마지막 엽전 수",
+   "sec": "엽전 장부",
+   "optional": false
+  },
+  {
+   "id": "feel",
+   "label": "그때 내 마음은?",
+   "sec": "가장 억울했던 장면 (여러 개 골라도",
+   "optional": true
+  },
+  {
+   "id": "q1",
+   "label": "내가 생각하는 세도정치의 문제점",
+   "sec": "앱",
+   "optional": false
+  },
+  {
+   "id": "q2",
+   "label": "나라면 어떻게 해결할까?",
+   "sec": "앱",
+   "optional": false
+  },
+  {
+   "id": "q3",
+   "label": "임금님께 올리는 상소문",
+   "sec": "임금님께 올리는 상소문",
+   "optional": false
+  }
+ ]
+}

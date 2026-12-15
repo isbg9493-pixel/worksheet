@@ -1,0 +1,86 @@
+{
+ "id": "mat-5-2-05-lab-app",
+ "type": "app",
+ "version": 1,
+ "subject": "수학",
+ "grade": 5,
+ "semester": 2,
+ "unit": "5. 직육면체",
+ "lesson": "탐구",
+ "title": "직육면체와 정육면체 탐구실",
+ "goal": "겨냥도·전개도를 직접 다뤄 보며 직육면체 이해하기",
+ "defaultClass": 1,
+ "src": "apps/mat-5-2-05-lab-app/index.html",
+ "scores": [
+  {
+   "key": "quiz",
+   "label": "형성평가"
+  },
+  {
+   "key": "net",
+   "label": "전개도 찾기"
+  }
+ ],
+ "fields": [
+  {
+   "id": "q1",
+   "label": "직사각형 6개로 둘러싸인 도형을 무엇이라고 하나요?",
+   "sec": "형성평가",
+   "optional": false
+  },
+  {
+   "id": "q2",
+   "label": "직육면체의 면, 모서리, 꼭짓점의 수를 모두 더하면 몇 개인가요?",
+   "sec": "형성평가",
+   "optional": false
+  },
+  {
+   "id": "q3",
+   "label": "정육면체에 대한 설명으로 옳지 않은 것은 어느 것인가요?",
+   "sec": "형성평가",
+   "optional": false
+  },
+  {
+   "id": "q4",
+   "label": "한 모서리의 길이가 5 cm인 정육면체가 있어요. 모든 모서리의 길이의 합은 몇 cm인가요?",
+   "sec": "형성평가",
+   "optional": false
+  },
+  {
+   "id": "q5",
+   "label": "직육면체에서 한 면과 수직으로 만나는 면은 모두 몇 개인가요?",
+   "sec": "형성평가",
+   "optional": false
+  },
+  {
+   "id": "q6",
+   "label": "직육면체의 겨냥도를 바르게 그린 것은 어느 것인가요?",
+   "sec": "형성평가",
+   "optional": false
+  },
+  {
+   "id": "q7",
+   "label": "직육면체의 겨냥도에서 보이지 않는 모서리와 보이지 않는 꼭짓점은 각각 몇 개인가요?",
+   "sec": "형성평가",
+   "optional": false
+  },
+  {
+   "id": "q8",
+   "label": "정육면체의 전개도가 될 수 없는 것은 어느 것인가요?",
+   "sec": "형성평가",
+   "optional": false
+  },
+  {
+   "id": "q9",
+   "label": "이 전개도를 접어 정육면체를 만들었어요. 면 나와 평행한 면은 어느 것인가요?",
+   "sec": "형성평가",
+   "optional": false
+  },
+  {
+   "id": "q10",
+   "label": "가로 4 cm, 세로 3 cm, 높이 2 cm인 직육면체가 있어요. 모든 모서리의 길이의 합은 몇 cm인가요",
+   "sec": "형성평가",
+   "optional": false
+  }
+ ]
+}

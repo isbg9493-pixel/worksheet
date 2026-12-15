@@ -1,0 +1,123 @@
+{
+ "id": "kor-5-2-06-01-app",
+ "type": "app",
+ "version": 1,
+ "subject": "국어",
+ "grade": 5,
+ "semester": 2,
+ "unit": "6. 작품을 감상해요",
+ "lesson": "1차시",
+ "pages": "253~255쪽",
+ "title": "잘못 뽑은 반장",
+ "goal": "영상을 보며 이야기의 인물·배경·사건 정리하기",
+ "defaultClass": 1,
+ "src": "apps/kor-5-2-06-01-app/index.html",
+ "scores": [
+  {
+   "key": "quiz",
+   "label": "주인공·배경"
+  },
+  {
+   "key": "order",
+   "label": "사건 순서"
+  }
+ ],
+ "fields": [
+  {
+   "id": "q_hero",
+   "label": "이 이야기의 주인공",
+   "sec": "정리",
+   "optional": false
+  },
+  {
+   "id": "q_place",
+   "label": "이 이야기의 배경",
+   "sec": "정리",
+   "optional": false
+  },
+  {
+   "id": "stars",
+   "label": "자기 평가(별)",
+   "sec": "정리",
+   "optional": true
+  },
+  {
+   "id": "doc#0",
+   "label": "1‘잘못 뽑은 반장’이라는 제목을 보니 어떤 이야기일 것 같나요?",
+   "sec": "영상을 보기 전에",
+   "optional": false
+  },
+  {
+   "id": "goodEtc",
+   "label": "좋은 반장의 모습 · 직접 쓰기",
+   "sec": "영상을 보기 전에",
+   "optional": true
+  },
+  {
+   "id": "doc#1",
+   "label": "인물 메모",
+   "sec": "영상을 보며 포스트잇 세 장에 메모해",
+   "optional": false
+  },
+  {
+   "id": "doc#2",
+   "label": "배경 메모",
+   "sec": "영상을 보며 포스트잇 세 장에 메모해",
+   "optional": false
+  },
+  {
+   "id": "doc#3",
+   "label": "사건 메모",
+   "sec": "영상을 보며 포스트잇 세 장에 메모해",
+   "optional": false
+  },
+  {
+   "id": "doc#4",
+   "label": "3이 이야기의 주요 사건을 한 문장으로 써 보세요.",
+   "sec": "이야기를 정리해 봐요",
+   "optional": false
+  },
+  {
+   "id": "m1r",
+   "label": "로운이의 마음 1 · 그렇게 생각한 까닭",
+   "sec": "로운이의 마음을 따라가요",
+   "optional": false
+  },
+  {
+   "id": "m2r",
+   "label": "로운이의 마음 2 · 그렇게 생각한 까닭",
+   "sec": "로운이의 마음을 따라가요",
+   "optional": false
+  },
+  {
+   "id": "m3r",
+   "label": "로운이의 마음 3 · 그렇게 생각한 까닭",
+   "sec": "로운이의 마음을 따라가요",
+   "optional": false
+  },
+  {
+   "id": "doc#5",
+   "label": "1가장 기억에 남는 장면과 그 까닭",
+   "sec": "나는 이렇게 감상했어요",
+   "optional": false
+  },
+  {
+   "id": "doc#6",
+   "label": "2내가 로운이네 반 친구라면 로운이에게 해 주고 싶은 말",
+   "sec": "나는 이렇게 감상했어요",
+   "optional": false
+  },
+  {
+   "id": "doc#7",
+   "label": "3이 이야기를 친구에게 소개한다면? 주인공·줄거리 말고 또 무엇을 소개하고 싶나요?",
+   "sec": "나는 이렇게 감상했어요",
+   "optional": false
+  },
+  {
+   "id": "doc#8",
+   "label": "36단원에서 무엇을 배우게 될지 내 말로 정리해 보세요.",
+   "sec": "6단원에서 배울 내용 살펴보기",
+   "optional": false
+  }
+ ]
+}

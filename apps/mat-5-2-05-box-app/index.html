@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상자 탐험대 직육면체 학습지</title>
+<meta name="claude:search" content="초등 5학년 수학 직육면체와 정육면체 단원 수행평가 대비 웹 학습지. 면 모서리 꼭짓점을 눌러 보며 익히고, 직육면체 찾기, 공통점과 차이점 분류, 개수 세기, 한 면과 수직인 면과 평행한 면 찾기, 실전 문제와 채점 기준 자가 점검, 증빙용 결과 요약으로 구성됨.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;600;800&display=swap">
+<style>
+/* VOICE 쉬운 말, 큰 버튼, 눌러 보며 익히기
+   IDEA 상자 공장 견학: 상자(직육면체)를 뜯어보고 면끼리의 관계를 살펴봄
+   PICTURE 기호가 붙은 큰 정육면체 겨냥도, 누르면 면·모서리·꼭짓점이 빛남
+   COLOUR 골판지 상자 갈색 + 하늘색 강조 면(평가지 그림과 같은 색)
+   TYPE 제목 Jua, 본문 Noto Sans KR / LAYOUT 위 단계 막대, 가운데 활동판 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f0,#14130f);--card:light-dark(#fff,#1d1b17);--ink:light-dark(#24201a,#efeae2);--sub:light-dark(#6c6458,#aaa294);--line:light-dark(#e2dccf,#36322b);
+--teal:light-dark(#2b6f8f,#6fb7d8);--teal2:light-dark(#e3f1f7,#16303b);--bronze:light-dark(#b0723a,#e3a86b);--bronze2:light-dark(#f7ecdf,#382a1b);--sky:#a8dcea;
+--ok:light-dark(#2e7d4f,#6fd39a);--okbg:light-dark(#e5f5eb,#173323);--no:light-dark(#c0392b,#ff8a7d);--nobg:light-dark(#fdecea,#3a1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--bronze);color:#fff;padding:18px max(4vw,16px) 14px}
+.top h1{margin:0;font-size:clamp(28px,5vw,40px);line-height:1.1}.top p{margin:4px 0 0;opacity:.92;font-size:15px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:12px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.steps button{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:15px;font-weight:600}
+.steps button.on{border-color:var(--teal);background:var(--teal);color:#fff}
+.steps button.done::after{content:" ✓";color:var(--bronze)}.steps button.on.done::after{color:#ffe1a8}
+.wrap{max-width:1000px;margin:0 auto;padding:18px max(4vw,16px) 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 6px;font-size:28px;color:var(--teal)}
+.lead{color:var(--sub);margin:0 0 14px}
+.btn{min-height:50px;padding:0 20px;border-radius:12px;border:2px solid var(--teal);background:var(--teal);color:#fff;font-weight:700;font-size:17px}
+.btn.ghost{background:transparent;color:var(--teal)}
+.btn:focus-visible,.steps button:focus-visible{outline:3px solid var(--bronze);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.next{display:flex;justify-content:flex-end;margin-top:14px}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:600;display:none}
+.fb.ok{display:block;background:var(--okbg);color:var(--ok)}.fb.no{display:block;background:var(--nobg);color:var(--no)}
+.tip{background:var(--bronze2);border-radius:12px;padding:12px 14px;font-size:16px}.tip b{color:var(--bronze)}
+.sample{font-size:13px;color:var(--sub)}
+</style>
+<header class="top"><h1>📦 상자 탐험대</h1><p>수학 5단원 직육면체와 정육면체 · 수행평가 준비 웹 학습지</p></header>
+<nav class="steps" id="steps"></nav>
+<main class="wrap" id="app"></main>
+<style>
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}@media(max-width:720px){.duo{grid-template-columns:1fr}}
+.cubebox svg{width:100%;max-width:420px;display:block;margin:0 auto}
+.pill{display:flex;gap:8px;flex-wrap:wrap}
+.pill button{min-height:50px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:700}
+.pill button.on{border-color:var(--teal);background:var(--teal2);color:var(--teal)}
+.count{font-family:Jua,sans-serif;font-size:48px;color:var(--bronze);line-height:1;margin-top:10px}
+.def{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.def{grid-template-columns:1fr}}
+.def div{border:3px solid var(--line);border-radius:16px;padding:14px}
+.def h3{margin:0 0 6px;font-size:26px}
+.def img{height:90px;display:block;margin:0 auto 8px}
+.faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}@media(max-width:500px){.faces{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.faces button{min-height:54px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:17px;font-weight:700}
+.faces button.base{background:var(--sky);border-color:#4aa3bd;color:#14323c;cursor:default}
+.faces button.sel{background:var(--bronze2);border-color:var(--bronze);color:var(--bronze)}
+.faces button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.faces button.wrong{background:var(--nobg);border-color:var(--no);color:var(--no)}
+.shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:600px){.shapes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shp{border:3px solid var(--line);border-radius:16px;background:var(--card);padding:6px;color:var(--ink)}
+.shp svg{width:100%;height:110px;display:block}
+.shp b{font-family:Jua,sans-serif;font-size:22px}
+.shp.sel{border-color:var(--bronze);background:var(--bronze2)}
+.shp.right{border-color:var(--ok);background:var(--okbg)}.shp.wrong{border-color:var(--no);background:var(--nobg)}.shp.miss{border-style:dashed;border-color:var(--ok)}
+.bins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:720px){.bins{grid-template-columns:1fr}}
+.bin{border:3px dashed #b8ae9d;border-radius:16px;padding:10px;min-height:130px;background:var(--card);color:var(--ink);text-align:left;width:100%;display:flex;flex-direction:column;justify-content:flex-start}
+.bin.target{border-style:solid;border-color:var(--bronze);background:var(--bronze2)}
+.bin .bh{font-family:Jua,sans-serif;font-size:20px;color:var(--teal)}
+.slot{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.chipc{border-radius:12px;border:2px solid var(--teal);background:var(--teal2);color:var(--ink);padding:8px 12px;font-size:16px;font-weight:600;min-height:44px;text-align:left}
+.chipc.sel{background:var(--teal);color:#fff;box-shadow:0 0 0 3px var(--bronze)}
+.chipc.ok{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.chipc.bad{border-color:var(--no);background:var(--nobg);color:var(--no);cursor:pointer}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nums label{border:2px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-weight:700}
+.nums input{width:100%;font:inherit;font-size:28px;text-align:center;border:2px solid var(--line);border-radius:10px;padding:6px;margin-top:6px;background:var(--card);color:var(--ink)}
+.nums input.ok{border-color:var(--ok);background:var(--okbg)}.nums input.no{border-color:var(--no);background:var(--nobg)}
+.exam img{max-width:100%;display:block;margin:0 auto 10px;border-radius:10px;background:#fff}
+.tog{display:flex;gap:8px;flex-wrap:wrap}
+.tog button{width:60px;height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:Jua,sans-serif;font-size:24px}
+.tog button.on{background:var(--bronze2);border-color:var(--bronze);color:var(--bronze)}
+table.cmp{width:100%;border-collapse:collapse;font-size:16px}table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}table.cmp th{background:var(--teal2)}
+table.cmp textarea{width:100%;min-height:80px;font:inherit;font-size:15.5px;border:2px solid var(--line);border-radius:10px;padding:6px;background:var(--card);color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:17px}
+.check input{width:28px;height:28px;flex:none;accent-color:var(--teal)}
+.score{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.bigs{font-family:Jua,sans-serif;font-size:46px;line-height:1;color:var(--bronze)}
+.model{display:none;margin-top:12px}.model.on{display:block}
+.prog{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}.prog i{display:block;height:100%;background:var(--bronze);transition:width .3s}
+.sum{border:3px solid var(--teal)}.sumhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stamp{font-family:Jua,sans-serif;font-size:28px;color:#fff;background:var(--bronze);border-radius:50%;width:88px;height:88px;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);flex:none;text-align:center;line-height:1.1}
+.who{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.who input{font:inherit;font-size:18px;font-weight:700;border:none;border-bottom:3px solid var(--teal);background:transparent;color:var(--ink);width:120px;padding:4px 6px}.who label{font-weight:700}
+table.st{width:100%;border-collapse:collapse;font-size:15.5px}table.st th,table.st td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+table.st tr:first-child th{background:var(--teal2)}table.st tr.tot th,table.st tr.tot td{background:var(--bronze2);font-size:17px}
+.okc{color:var(--ok)}.noc{color:var(--no)}
+.myans{margin-top:12px;font-size:15px}.myans p{margin:6px 0;padding:8px 10px;background:var(--teal2);border-radius:10px}.myans span{display:block;font-weight:700;color:var(--bronze)}
+</style>
+<script>
+{
+const IMG={"shapes": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMTUwIj48cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjE1MCIgZmlsbD0iI2ZmZiIvPjxwb2x5Z29uIHBvaW50cz0iODQsOTUgNzIsMTEyIDMyLDExMiAyMCw5NSAyMCw0MyA4NCw0MyIgZmlsbD0iI2VjZWNlYyIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIiLz48bGluZSB4MT0iODQiIHkxPSI0MyIgeDI9Ijg0IiB5Mj0iOTUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PGxpbmUgeDE9IjcyIiB5MT0iNjAiIHgyPSI3MiIgeTI9IjExMiIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIiLz48bGluZSB4MT0iMzIiIHkxPSI2MCIgeDI9IjMyIiB5Mj0iMTEyIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMiIvPjxsaW5lIHgxPSIyMCIgeTE9IjQzIiB4Mj0iMjAiIHkyPSI5NSIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIiLz48cG9seWdvbiBwb2ludHM9IjUyLDMzIDg0LDQzIDcyLDYwIDMyLDYwIDIwLDQzIiBmaWxsPSIjZjdmN2Y3IiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMiIvPjxwb2x5bGluZSBwb2ludHM9IjIwLDk1IDUyLDg1IDg0LDk1IiBmaWxsPSJub25lIiBzdHJva2U9IiM1NTUiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtZGFzaGFycmF5PSI1IDUiLz48bGluZSB4MT0iNTIiIHkxPSIzMyIgeDI9IjUyIiB5Mj0iODUiIHN0cm9rZT0iIzU1NSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNSIvPjxwb2x5bGluZSBwb2ludHM9Ijg0LDk1IDcyLDExMiAzMiwxMTIgMjAsOTUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBvbHlnb24gcG9pbnRzPSIxMjAsNDAgMTgyLDQwIDIwNCwyMiAxNDIsMjIiIGZpbGw9IiNlZWUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBvbHlnb24gcG9pbnRzPSIxODIsNDAgMTgyLDEwMiAyMDQsODQgMjA0LDIyIiBmaWxsPSIjZGNkY2RjIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMiIvPjxwb2x5Z29uIHBvaW50cz0iMTIwLDQwIDE4Miw0MCAxODIsMTAyIDEyMCwxMDIiIGZpbGw9IiNmNmY2ZjYiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBvbHlsaW5lIHBvaW50cz0iMTQyLDIyIDE0Miw4NCAyMDQsODQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU1NSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNSIvPjxsaW5lIHgxPSIxMjAiIHkxPSIxMDIiIHgyPSIxNDIiIHkyPSI4NCIgc3Ryb2tlPSIjNTU1IiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWRhc2hhcnJheT0iNSA1Ii8+PHBhdGggZD0iTTIyMiAzNCB2NjQgYTM0IDExIDAgMCAwIDY4IDAgdi02NCIgZmlsbD0iI2VjZWNlYyIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIiLz48ZWxsaXBzZSBjeD0iMjU2IiBjeT0iMzQiIHJ4PSIzNCIgcnk9IjExIiBmaWxsPSIjZjdmN2Y3IiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0yMjIgOTggYTM0IDExIDAgMCAxIDY4IDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU1NSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNSIvPjxnIHRyYW5zZm9ybT0icm90YXRlKC0yMCAzNjUgNzApIj48cG9seWdvbiBwb2ludHM9IjMzNSw0OCAzOTEsNDggNDExLDMyIDM1NSwzMiIgZmlsbD0iI2VlZSIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIiLz48cG9seWdvbiBwb2ludHM9IjM5MSw0OCAzOTEsMTA0IDQxMSw4OCA0MTEsMzIiIGZpbGw9IiNkY2RjZGMiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBvbHlnb24gcG9pbnRzPSIzMzUsNDggMzkxLDQ4IDM5MSwxMDQgMzM1LDEwNCIgZmlsbD0iI2Y2ZjZmNiIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIiLz48cG9seWxpbmUgcG9pbnRzPSIzNTUsMzIgMzU1LDg4IDQxMSw4OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNTU1IiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWRhc2hhcnJheT0iNSA1Ii8+PGxpbmUgeDE9IjMzNSIgeTE9IjEwNCIgeDI9IjM1NSIgeTI9Ijg4IiBzdHJva2U9IiM1NTUiIHN0cm9rZS13aWR0aD0iMS42IiBzdHJva2UtZGFzaGFycmF5PSI1IDUiLz48L2c+PHBvbHlnb24gcG9pbnRzPSI0MzAsNTggNTM0LDU4IDU1OCwzOCA0NTQsMzgiIGZpbGw9IiNlZWUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBvbHlnb24gcG9pbnRzPSI1MzQsNTggNTM0LDEwNCA1NTgsODQgNTU4LDM4IiBmaWxsPSIjZGNkY2RjIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMiIvPjxwb2x5Z29uIHBvaW50cz0iNDMwLDU4IDUzNCw1OCA1MzQsMTA0IDQzMCwxMDQiIGZpbGw9IiNmNmY2ZjYiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBvbHlsaW5lIHBvaW50cz0iNDU0LDM4IDQ1NCw4NCA1NTgsODQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU1NSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNSIvPjxsaW5lIHgxPSI0MzAiIHkxPSIxMDQiIHgyPSI0NTQiIHkyPSI4NCIgc3Ryb2tlPSIjNTU1IiBzdHJva2Utd2lkdGg9IjEuNiIgc3Ryb2tlLWRhc2hhcnJheT0iNSA1Ii8+PHBvbHlnb24gcG9pbnRzPSI1NzAsMjggNjEwLDI4IDYyNiwxNCA1ODYsMTQiIGZpbGw9IiNlZWUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBvbHlnb24gcG9pbnRzPSI2MTAsMjggNjEwLDExNiA2MjYsMTAyIDYyNiwxNCIgZmlsbD0iI2RjZGNkYyIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIiLz48cG9seWdvbiBwb2ludHM9IjU3MCwyOCA2MTAsMjggNjEwLDExNiA1NzAsMTE2IiBmaWxsPSIjZjZmNmY2IiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMiIvPjxwb2x5bGluZSBwb2ludHM9IjU4NiwxNCA1ODYsMTAyIDYyNiwxMDIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU1NSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNSIvPjxsaW5lIHgxPSI1NzAiIHkxPSIxMTYiIHgyPSI1ODYiIHkyPSIxMDIiIHN0cm9rZT0iIzU1NSIgc3Ryb2tlLXdpZHRoPSIxLjYiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNSIvPjx0ZXh0IHg9IjQ4IiB5PSIxNDMiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMjIyIj7qsIA8L3RleHQ+PHRleHQgeD0iMTYwIiB5PSIxNDMiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMjIyIj7rgpg8L3RleHQ+PHRleHQgeD0iMjU2IiB5PSIxNDMiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMjIyIj7ri6Q8L3RleHQ+PHRleHQgeD0iMzY4IiB5PSIxNDMiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMjIyIj7rnbw8L3RleHQ+PHRleHQgeD0iNDkwIiB5PSIxNDMiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMjIyIj7rp4g8L3RleHQ+PHRleHQgeD0iNTk0IiB5PSIxNDMiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI3MDAiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjMjIyIj7rsJQ8L3RleHQ+PC9zdmc+", "cube": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNDAgMzEwIj48cmVjdCB3aWR0aD0iMzQwIiBoZWlnaHQ9IjMxMCIgZmlsbD0iI2ZmZiIvPjxwb2x5Z29uIHBvaW50cz0iMTUwLDQwIDI5MCw1OCAxOTIsMTMwIDQ4LDExMiIgZmlsbD0iI2VjZWNlYyIvPjxwb2x5Z29uIHBvaW50cz0iMTkyLDEzMCAyOTAsNTggMjkwLDIwMiAxOTIsMjY4IiBmaWxsPSIjZDZkNmQ2Ii8+PHBvbHlnb24gcG9pbnRzPSIxNTAsNDAgNDgsMTEyIDQ4LDI1MCAxNTAsMTgyIiBmaWxsPSIjYzllN2VhIi8+PHBvbHlnb24gcG9pbnRzPSI0OCwxMTIgMTkyLDEzMCAxOTIsMjY4IDQ4LDI1MCIgZmlsbD0iI2UzZTNlMyIvPjxwb2x5Z29uIHBvaW50cz0iMTUwLDQwIDQ4LDExMiA0OCwyNTAgMTUwLDE4MiIgZmlsbD0iI2JmZTJlNiIvPjxsaW5lIHgxPSIxNTAiIHkxPSI0MCIgeDI9IjI5MCIgeTI9IjU4IiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMi41Ii8+PGxpbmUgeDE9IjI5MCIgeTE9IjU4IiB4Mj0iMTkyIiB5Mj0iMTMwIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMi41Ii8+PGxpbmUgeDE9IjE5MiIgeTE9IjEzMCIgeDI9IjQ4IiB5Mj0iMTEyIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMi41Ii8+PGxpbmUgeDE9IjQ4IiB5MT0iMTEyIiB4Mj0iMTUwIiB5Mj0iNDAiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48bGluZSB4MT0iMjkwIiB5MT0iNTgiIHgyPSIyOTAiIHkyPSIyMDIiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyLjUiLz48bGluZSB4MT0iMjkwIiB5MT0iMjAyIiB4Mj0iMTkyIiB5Mj0iMjY4IiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMi41Ii8+PGxpbmUgeDE9IjE5MiIgeTE9IjI2OCIgeDI9IjE5MiIgeTI9IjEzMCIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIuNSIvPjxsaW5lIHgxPSIxOTIiIHkxPSIyNjgiIHgyPSI0OCIgeTI9IjI1MCIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIuNSIvPjxsaW5lIHgxPSI0OCIgeTE9IjI1MCIgeDI9IjQ4IiB5Mj0iMTEyIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMi41Ii8+PGxpbmUgeDE9IjE1MCIgeTE9IjQwIiB4Mj0iMTUwIiB5Mj0iMTgyIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMi41IiBzdHJva2UtZGFzaGFycmF5PSI3IDYiLz48bGluZSB4MT0iMTUwIiB5MT0iMTgyIiB4Mj0iNDgiIHkyPSIyNTAiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjcgNiIvPjxsaW5lIHgxPSIxNTAiIHkxPSIxODIiIHgyPSIyOTAiIHkyPSIyMDIiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjcgNiIvPjx0ZXh0IHg9IjE0NCIgeT0iMzAiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmaWxsPSIjMjIyIj7jhLE8L3RleHQ+PHRleHQgeD0iMzAyIiB5PSI1MiIgZm9udC1zaXplPSIyMiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiIGZpbGw9IiMyMjIiPuOEuTwvdGV4dD48dGV4dCB4PSIyMiIgeT0iMTEyIiBmb250LXNpemU9IjIyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZmlsbD0iIzIyMiI+44S0PC90ZXh0Pjx0ZXh0IHg9IjIwNiIgeT0iMTQ4IiBmb250LXNpemU9IjIyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZmlsbD0iIzIyMiI+44S3PC90ZXh0Pjx0ZXh0IHg9IjEyMiIgeT0iMTc4IiBmb250LXNpemU9IjIyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZmlsbD0iIzIyMiI+44WBPC90ZXh0Pjx0ZXh0IHg9IjMwMiIgeT0iMjEyIiBmb250LXNpemU9IjIyIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZmlsbD0iIzIyMiI+44WHPC90ZXh0Pjx0ZXh0IHg9IjIyIiB5PSIyNTYiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmaWxsPSIjMjIyIj7jhYI8L3RleHQ+PHRleHQgeD0iMTg2IiB5PSIyOTgiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmaWxsPSIjMjIyIj7jhYU8L3RleHQ+PC9zdmc+"};
+/* ---------- 정육면체 겨냥도 (평가지 그림과 같은 기호 배치) ---------- */
+const P={'ㄱ':[205,60],'ㄹ':[385,95],'ㄴ':[80,150],'ㄷ':[260,185],'ㅁ':[205,240],'ㅇ':[385,275],'ㅂ':[80,330],'ㅅ':[260,365]};
+const FACES={'ㄱㄴㄷㄹ':'윗면','ㅁㅂㅅㅇ':'아랫면','ㄱㄴㅂㅁ':'왼쪽 옆면','ㄹㄷㅅㅇ':'오른쪽 옆면','ㄴㅂㅅㄷ':'앞면','ㄱㅁㅇㄹ':'뒷면'};
+const OPP={'ㄱㄴㄷㄹ':'ㅁㅂㅅㅇ','ㅁㅂㅅㅇ':'ㄱㄴㄷㄹ','ㄱㄴㅂㅁ':'ㄹㄷㅅㅇ','ㄹㄷㅅㅇ':'ㄱㄴㅂㅁ','ㄴㅂㅅㄷ':'ㄱㅁㅇㄹ','ㄱㅁㅇㄹ':'ㄴㅂㅅㄷ'};
+const EDGES=[['ㄱ','ㄴ'],['ㄴ','ㄷ'],['ㄷ','ㄹ'],['ㄹ','ㄱ'],['ㅁ','ㅂ'],['ㅂ','ㅅ'],['ㅅ','ㅇ'],['ㅇ','ㅁ'],['ㄱ','ㅁ'],['ㄴ','ㅂ'],['ㄷ','ㅅ'],['ㄹ','ㅇ']];
+const hidden=e=>e.includes('ㅁ');
+const LOFF={'ㄱ':[0,-18],'ㄹ':[20,-6],'ㄴ':[-22,-4],'ㄷ':[16,18],'ㅁ':[-24,4],'ㅇ':[22,8],'ㅂ':[-22,10],'ㅅ':[4,28]};
+function cubeSVG(o={}){ // o.base, o.sel[], o.show:'face'|'edge'|'vertex'
+ const pts=f=>[...f].map(c=>P[c].join(',')).join(' ');
+ let s=`<svg viewBox="20 15 410 400" role="img" aria-label="기호가 붙은 정육면체 겨냥도">`;
+ const order=['ㄱㅁㅇㄹ','ㄱㄴㅂㅁ','ㅁㅂㅅㅇ','ㄴㅂㅅㄷ','ㄹㄷㅅㅇ','ㄱㄴㄷㄹ'];
+ order.forEach(f=>{ let fill='light-dark(#eeeae3,#2b2822)', op=f==='ㄴㅂㅅㄷ'||f==='ㄹㄷㅅㅇ'||f==='ㄱㄴㄷㄹ'?.95:.0;
+  if(o.show==='face'){ fill='#f2c48d'; op=.55; }
+  s+=`<polygon points="${pts(f)}" style="fill:${fill}" fill-opacity="${op}" stroke="none"/>`; });
+ // 강조 면은 맨 위에 반투명으로 덧칠해서 뒤에 있는 면도 보이게
+ if(o.base) s+=`<polygon points="${pts(o.base)}" fill="#59b9d4" fill-opacity=".55" stroke="#2a8fae" stroke-width="3"/>`;
+ (o.sel||[]).forEach(f=>{ s+=`<polygon points="${pts(f)}" fill="#f08a3c" fill-opacity=".38" stroke="#d9741f" stroke-width="3"/>`; });
+ EDGES.forEach(([a,b])=>{ const hl=o.show==='edge'; s+=`<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${hl?'#d9741f':'light-dark(#2a2620,#e8e2d8)'}" stroke-width="${hl?5:3}" ${hidden([a,b])?'stroke-dasharray="9 7"':''} stroke-linecap="round"/>`; });
+ Object.entries(P).forEach(([k,[x,y]])=>{ if(o.show==='vertex') s+=`<circle cx="${x}" cy="${y}" r="10" fill="#d9741f"/>`;
+  s+=`<text x="${x+LOFF[k][0]}" y="${y+LOFF[k][1]+6}" text-anchor="middle" font-size="24" font-weight="700" style="fill:light-dark(#24201a,#efeae2)">${k}</text>`; });
+ return s+'</svg>'; }
+
+/* ---------- 여러 입체도형 ---------- */
+function box(x,y,w,h,d,rot){ const dx=d*.7,dy=-d*.45; const A=[x,y],B=[x+w,y],C=[x+w,y+h],D=[x,y+h],E=[x+dx,y+dy],F=[x+w+dx,y+dy],G=[x+w+dx,y+h+dy],H=[x+dx,y+h+dy];
+ const p=a=>a.map(q=>q.join(',')).join(' ');
+ return `<g ${rot?`transform="rotate(${rot} 60 55)"`:''}><polygon points="${p([A,B,F,E])}" fill="#e9dcc9" stroke="#3a332a" stroke-width="2"/><polygon points="${p([B,C,G,F])}" fill="#cdb79a" stroke="#3a332a" stroke-width="2"/><polygon points="${p([A,B,C,D])}" fill="#f4ead9" stroke="#3a332a" stroke-width="2"/><path d="M${H} L${E} M${H} L${D} M${H} L${G}" stroke="#3a332a" stroke-width="1.5" stroke-dasharray="5 4" fill="none"/></g>`; }
+const SH=[
+ {k:'①',ok:1,svg:box(30,40,50,50,40)},
+ {k:'②',ok:1,svg:box(15,45,85,40,40)},
+ {k:'③',ok:0,svg:`<ellipse cx="60" cy="25" rx="32" ry="10" fill="#f4ead9" stroke="#3a332a" stroke-width="2"/><path d="M28 25 V90 A32 10 0 0 0 92 90 V25" fill="#e9dcc9" stroke="#3a332a" stroke-width="2"/>`},
+ {k:'④',ok:1,svg:box(35,40,45,45,38,28)},
+ {k:'⑤',ok:0,svg:`<polygon points="60,10 20,90 100,90" fill="#f4ead9" stroke="#3a332a" stroke-width="2"/><polygon points="60,10 100,90 108,72" fill="#cdb79a" stroke="#3a332a" stroke-width="2"/>`},
+ {k:'⑥',ok:1,svg:box(40,25,35,75,30)},
+ {k:'⑦',ok:0,svg:`<polygon points="35,45 85,45 105,25 55,25" fill="#e9dcc9" stroke="#3a332a" stroke-width="2"/><polygon points="70,90 85,45 105,25 90,70" fill="#cdb79a" stroke="#3a332a" stroke-width="2"/><polygon points="20,90 70,90 85,45 35,45" fill="#f4ead9" stroke="#3a332a" stroke-width="2"/>`},
+ {k:'⑧',ok:0,svg:`<polygon points="25,90 95,90 60,30" fill="#f4ead9" stroke="#3a332a" stroke-width="2"/><polygon points="95,90 112,72 77,14 60,30" fill="#cdb79a" stroke="#3a332a" stroke-width="2"/>`}];
+
+const STEPS=[['know','① 상자 알기'],['parts','② 면·모서리·꼭짓점'],['find','③ 직육면체 찾기'],['sort','④ 같은 점·다른 점'],['rel','⑤ 수직·평행'],['exam','⑥ 실전 문제']];
+let cur='know'; const done=new Set(); const REC={find:null,sortFix:0,sortDone:false,rel:null,exam:null}; let WHO={no:'',name:''};
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+function nav(){ $('#steps').innerHTML=STEPS.map(([k,t])=>`<button data-step="${k}" class="${k===cur?'on':''} ${done.has(k)?'done':''}">${t}</button>`).join(''); }
+function go(k){ cur=k; nav(); R[k](); window.scrollTo({top:0,behavior:'smooth'}); }
+function nextBtn(k,label){ const i=STEPS.findIndex(s=>s[0]===k), n=STEPS[i+1]; return n?`<div class="next"><button class="btn" data-go="${n[0]}">${label} →</button></div>`:''; }
+const R={};
+
+/* ① 상자 알기 */
+R.know=()=>{ done.add('know'); nav(); app.innerHTML=`<section class="card"><h2>직육면체와 정육면체</h2>
+ <div class="def"><div style="border-color:var(--bronze)"><h3 style="color:var(--bronze)">직육면체</h3><svg viewBox="0 0 130 100" style="width:150px;height:110px;display:block;margin:0 auto">${box(15,40,85,45,40)}</svg><b>직사각형 6개</b>로 둘러싸인 도형<br><span class="sample">예: 과자 상자, 벽돌, 지우개</span></div>
+ <div style="border-color:var(--teal)"><h3 style="color:var(--teal)">정육면체</h3><svg viewBox="0 0 130 100" style="width:150px;height:110px;display:block;margin:0 auto">${box(30,40,55,55,40)}</svg><b>정사각형 6개</b>로 둘러싸인 도형<br><span class="sample">예: 주사위, 큐브</span></div></div>
+ <p class="tip" style="margin-top:14px"><b>꼭 기억!</b> 정사각형도 직사각형이에요. 그래서 <b>정육면체는 직육면체라고 할 수 있어요.</b> 하지만 직육면체는 정육면체라고 할 수 <b>없어요</b>. (면이 모두 정사각형은 아니니까요)</p>
+ ${nextBtn('know','면·모서리·꼭짓점 알아보기')}</section>`; };
+
+/* ② 구성 요소 */
+let showP='face';
+R.parts=()=>{ const cnt={face:6,edge:12,vertex:8}[showP], nm={face:'면',edge:'모서리',vertex:'꼭짓점'}[showP];
+ const desc={face:'선분으로 둘러싸인 평평한 부분이에요.',edge:'면과 면이 만나는 선분이에요.',vertex:'모서리와 모서리가 만나는 점이에요.'}[showP];
+ app.innerHTML=`<section class="card"><h2>면·모서리·꼭짓점</h2><p class="lead">버튼을 눌러 그림에서 찾아봐요. 점선은 <b>보이지 않는 모서리</b>예요.</p>
+ <div class="duo"><div class="cubebox">${cubeSVG({show:showP})}</div>
+ <div><div class="pill"><button data-show="face" class="${showP==='face'?'on':''}">면</button><button data-show="edge" class="${showP==='edge'?'on':''}">모서리</button><button data-show="vertex" class="${showP==='vertex'?'on':''}">꼭짓점</button></div>
+ <div class="count">${nm} ${cnt}개</div><p>${desc}</p>
+ <p class="tip"><b>외우는 법</b> 면 <b>6</b> · 모서리 <b>12</b> · 꼭짓점 <b>8</b><br>직육면체와 정육면체 모두 똑같아요!</p>
+ <p class="sample">겨냥도: 보이는 모서리는 실선, 보이지 않는 모서리는 점선으로 그려요. 이 그림에서 점선은 3개예요.</p></div></div>
+ ${nextBtn('parts','직육면체 찾으러 가기')}</section>`; done.add('parts'); nav(); };
+
+/* ③ 직육면체 찾기 */
+let fsel=new Set(), fchk=false;
+R.find=()=>{ fsel=new Set(); fchk=false; drawFind(); };
+function drawFind(){ app.innerHTML=`<section class="card"><h2>직육면체를 모두 찾아요</h2><p class="lead">직육면체를 모두 눌러 고르고 '확인'을 눌러요. 정육면체도 직육면체예요! 돌아가 있어도 직육면체는 직육면체예요.</p>
+ <div class="shapes">${SH.map(s=>{ let c=fsel.has(s.k)?'sel':''; if(fchk){ c=fsel.has(s.k)?(s.ok?'right':'wrong'):(s.ok?'miss':''); } return `<button class="shp ${c}" data-shp="${s.k}"><svg viewBox="0 0 120 110">${s.svg}</svg><b>${s.k}</b></button>`; }).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn" id="fcheck">확인</button>${fchk?'<button class="btn ghost" id="fagain">다시 하기</button>':''}</div><div class="fb" id="fb"></div></section>`;
+ if(fchk){ const right=SH.filter(s=>s.ok).map(s=>s.k), wrong=[...fsel].filter(k=>!right.includes(k)), miss=right.filter(k=>!fsel.has(k)); const ok=!wrong.length&&!miss.length; if(REC.find===null) REC.find=ok;
+  const fb=$('#fb'); fb.className='fb '+(ok?'ok':'no'); fb.innerHTML=ok?'모두 정답! 직육면체는 ①, ②, ④, ⑥이에요. ①과 ④는 정육면체지만 직육면체이기도 해요. ⑦은 면이 직사각형이 아니라서 직육면체가 아니에요.':`정답은 ①, ②, ④, ⑥이에요. ${miss.length?'놓친 것: '+miss.join(', ')+'. ':''}${wrong.length?'직육면체가 아닌 것: '+wrong.join(', ')+'. ':''}면이 모두 직사각형인지 살펴봐요.`;
+  if(ok){ done.add('find'); nav(); fb.insertAdjacentHTML('afterend',nextBtn('find','같은 점·다른 점 정리하기')); } } }
+
+/* ④ 공통점·차이점 */
+const CARDS=[['면이 6개예요.',0],['모서리가 12개예요.',0],['꼭짓점이 8개예요.',0],['마주 보는 면은 서로 평행해요.',0],['맞닿은 면은 서로 수직이에요.',0],['모든 면이 정사각형이에요.',1],['모든 모서리의 길이가 같아요.',1],['면이 직사각형이에요 (정사각형이 아닐 수도 있어요).',2],['모서리의 길이가 모두 같지는 않아요.',2]];
+const BINS=['공통점 (둘 다)','정육면체만','직육면체만'];
+let placed={}, pick=null, order=null;
+R.sort=()=>{ placed={}; pick=null; order=shuffle(CARDS.map((c,i)=>i)); drawSort(); };
+function drawSort(){ const left=order.filter(i=>placed[i]===undefined), wrong=Object.keys(placed).filter(k=>CARDS[k][1]!==placed[k]).length;
+ app.innerHTML=`<section class="card"><h2>같은 점과 다른 점</h2><p class="lead">카드를 누르고 → 알맞은 상자를 눌러 넣어요. 빨간 카드는 다시 누르면 빠져요.</p>
+ <div class="bins">${BINS.map((b,i)=>`<button class="bin ${pick!==null?'target':''}" data-bin="${i}"><div class="bh">${b}</div><div class="slot">${Object.keys(placed).filter(k=>placed[k]===i).map(k=>`<span class="chipc ${CARDS[k][1]===i?'ok':'bad'}" ${CARDS[k][1]===i?'':`data-un="${k}"`}>${CARDS[k][0]}${CARDS[k][1]===i?'':' ↩'}</span>`).join('')}</div></button>`).join('')}</div>
+ <div class="pool">${left.map(i=>`<button class="chipc ${pick===i?'sel':''}" data-card="${i}">${CARDS[i][0]}</button>`).join('')}</div><div class="fb" id="fb"></div>
+ ${!left.length&&!wrong?`<p class="tip" style="margin-top:12px"><b>모두 정답!</b> 공통점 5가지, 정육면체만 2가지, 직육면체만 2가지예요. 실전 2번 문제에 이렇게 쓰면 돼요.</p>${nextBtn('sort','수직·평행 찾으러 가기')}`:''}</section>`;
+ if(!left.length&&!wrong){ done.add('sort'); REC.sortDone=true; nav(); } }
+
+/* ⑤ 수직·평행 */
+let rq=[], ri=0, rscore=0, rsel=new Set(), rmode='perp', rchk=false;
+const FK=Object.keys(FACES);
+R.rel=()=>{ rq=shuffle(FK).slice(0,4); ri=0; rscore=0; startR(); };
+function startR(){ rsel=new Set(); rmode='perp'; rchk=false; drawRel(); }
+function drawRel(){ if(ri>=rq.length){ REC.rel=[rscore,rq.length*2]; done.add('rel'); nav(); app.innerHTML=`<section class="card" style="text-align:center"><h2>수직·평행 찾기 끝!</h2><div class="bigs">${rscore} / ${rq.length*2}</div><p>${rscore>=7?'훌륭해요!':'규칙을 다시 떠올려 봐요: 수직인 면 4개, 평행한 면 1개!'}</p><div class="row" style="justify-content:center"><button class="btn ghost" data-go="rel">다시 하기</button></div>${nextBtn('rel','실전 문제 풀기')}</section>`; return; }
+ const base=rq[ri], ans=rmode==='perp'?FK.filter(f=>f!==base&&f!==OPP[base]):[OPP[base]];
+ app.innerHTML=`<section class="card"><div class="prog"><i style="width:${(ri*2+(rmode==='para'?1:0))/(rq.length*2)*100}%"></i></div>
+ <h2>면 ${base}과(와) ${rmode==='perp'?'수직인 면을 <u>모두</u>':'평행한 면을'} 찾아요</h2>
+ <p class="lead">하늘색이 기준 면(${FACES[base]})이에요. ${rmode==='perp'?'기준 면과 <b>맞닿은 면</b>이 수직인 면이에요. 4개를 골라요.':'기준 면과 <b>마주 보는 면</b>이 평행한 면이에요. 1개를 골라요.'}</p>
+ <div class="duo"><div class="cubebox">${cubeSVG({base,sel:[...rsel]})}</div>
+ <div><div class="faces">${FK.map(f=>{ let c=''; if(f===base) c='base'; else if(rchk) c=ans.includes(f)?(rsel.has(f)?'right':'right'):(rsel.has(f)?'wrong':''); else if(rsel.has(f)) c='sel'; return `<button class="${c}" data-face="${f}">면 ${f}</button>`; }).join('')}</div>
+ <div class="row" style="margin-top:12px">${rchk?'<button class="btn" id="rnext">다음 →</button>':'<button class="btn" id="rcheck">확인</button>'}</div><div class="fb" id="fb"></div></div></div></section>`;
+ if(rchk){ const ok=ans.length===rsel.size&&ans.every(f=>rsel.has(f)); const fb=$('#fb'); fb.className='fb '+(ok?'ok':'no'); fb.textContent=(ok?'정답! ':'다시 확인해요. ')+(rmode==='perp'?`면 ${base}과 수직인 면은 ${ans.map(f=>'면 '+f).join(', ')}이에요. 마주 보는 면 ${OPP[base]}만 빼면 돼요.`:`면 ${base}과 평행한 면은 마주 보는 면 ${OPP[base]}이에요.`); } }
+
+/* ⑥ 실전 문제 */
+let E={sh:new Set(),same:'',diffC:'',diffR:'',f:'',e:'',v:'',perp:'',para:''};
+R.exam=()=>{ app.innerHTML=`<section class="card exam"><h2>실전 문제 (평가지와 같은 형식)</h2>
+ <p class="lead"><b>[1~2]</b> 도형을 보고 물음에 답하시오.</p><img src="${IMG.shapes}" alt="입체도형 가부터 바까지">
+ <p><b>1.</b> 위 입체도형 중 직육면체를 모두 찾아 누르시오.</p><div class="tog">${['가','나','다','라','마','바'].map(k=>`<button data-ex="${k}" class="${E.sh.has(k)?'on':''}">${k}</button>`).join('')}</div>
+ <p style="margin-top:16px"><b>2.</b> 정육면체와 직육면체의 공통점과 차이점을 써 보세요.</p>
+ <table class="cmp"><tr><th style="width:18%">구분</th><th>내용</th></tr><tr><th>공통점</th><td><textarea data-e="same" placeholder="둘 다 ...">${esc(E.same)}</textarea></td></tr><tr><th>차이점<br><span class="sample">정육면체</span></th><td><textarea data-e="diffC" placeholder="정육면체는 ...">${esc(E.diffC)}</textarea></td></tr><tr><th>차이점<br><span class="sample">직육면체</span></th><td><textarea data-e="diffR" placeholder="직육면체는 ...">${esc(E.diffR)}</textarea></td></tr></table>
+ <p class="lead" style="margin-top:18px"><b>[3~5]</b> 아래 도형을 보고 물음에 답하시오.</p><img src="${IMG.cube}" alt="기호가 붙은 정육면체" style="max-width:300px">
+ <p><b>3.</b> 정육면체의 면, 모서리, 꼭짓점의 수를 써 보세요.</p>
+ <div class="nums"><label>면의 수(개)<input data-e="f" inputmode="numeric" value="${esc(E.f)}"></label><label>모서리의 수(개)<input data-e="e" inputmode="numeric" value="${esc(E.e)}"></label><label>꼭짓점의 수(개)<input data-e="v" inputmode="numeric" value="${esc(E.v)}"></label></div>
+ <p style="margin-top:16px"><b>4.</b> 정육면체의 면 ㄱㄴㅂㅁ과 서로 수직인 면을 모두 찾아 누르시오.</p><div class="faces" id="perp">${FK.filter(f=>f!=='ㄱㄴㅂㅁ').map(f=>`<button data-ep="${f}" class="${E.perp.split(',').includes(f)?'sel':''}">면 ${f}</button>`).join('')}</div>
+ <p style="margin-top:16px"><b>5.</b> 정육면체의 면 ㄱㄴㅂㅁ과 서로 평행한 면을 누르시오.</p><div class="faces">${FK.filter(f=>f!=='ㄱㄴㅂㅁ').map(f=>`<button data-epa="${f}" class="${E.para===f?'sel':''}">면 ${f}</button>`).join('')}</div>
+ <p class="sample">그림 그림: 직접 그림 · 학교 평가지 참고</p></section>
+ <section class="card"><h2>채점해 보기</h2><p class="lead">1, 3, 4, 5번은 자동으로 채점하고 2번은 스스로 점검해요.</p>
+ <label class="check"><input type="checkbox" data-c="same">2번 공통점: 면·모서리·꼭짓점의 수 또는 면끼리의 관계(평행·수직)를 썼다.</label>
+ <label class="check"><input type="checkbox" data-c="diff">2번 차이점: 정육면체는 모든 면이 정사각형(모서리 길이가 모두 같음), 직육면체는 직사각형이라고 썼다.</label>
+ <div class="row" style="margin-top:12px"><button class="btn" id="grade">채점하기</button><button class="btn ghost" id="showModel">예시 답안 보기</button></div>
+ <div id="res"></div>
+ <div class="model tip" id="model"><b>예시 답안</b><br>1. 나, 라, 마, 바<br>2. 공통점: 둘 다 입체도형이다. 면 6개, 모서리 12개, 꼭짓점 8개이다. 마주 보는 면은 서로 평행하고 맞닿은 면은 서로 수직이다.<br>　차이점: 정육면체는 모든 면이 정사각형이고 모든 모서리의 길이가 같다. 직육면체는 모든 면이 직사각형이고 모서리의 길이가 모두 같지는 않다.<br>3. 면 6개, 모서리 12개, 꼭짓점 8개<br>4. 면 ㄱㄴㄷㄹ, 면 ㄴㅂㅅㄷ, 면 ㅁㅂㅅㅇ, 면 ㄱㅁㅇㄹ<br>5. 면 ㄹㄷㅅㅇ</div></section>`; };
+function grade(){ const r1=['나','라','마','바'], s1=[...E.sh], q1=r1.every(k=>E.sh.has(k))&&s1.length===4, q1b=s1.filter(k=>r1.includes(k)).length>=3;
+ const c=k=>$(`[data-c="${k}"]`).checked, q2=c('same')&&c('diff'), q2b=c('same')||c('diff');
+ const p1=q1&&q2?3:(q1b&&q2b)?2:1;
+ const q3=E.f.trim()==='6'&&E.e.trim()==='12'&&E.v.trim()==='8', n3=[E.f.trim()==='6',E.e.trim()==='12',E.v.trim()==='8'].filter(Boolean).length;
+ const pr=['ㄱㄴㄷㄹ','ㄴㅂㅅㄷ','ㅁㅂㅅㅇ','ㄱㅁㅇㄹ'], ps=E.perp.split(',').filter(Boolean), q4=pr.every(f=>ps.includes(f))&&ps.length===4, n4=ps.filter(f=>pr.includes(f)).length;
+ const q5=E.para==='ㄹㄷㅅㅇ';
+ const p2=q3&&q4&&q5?3:(n3>=2&&n4>=3)||(q3&&(q4||q5))?2:1, t=p1+p2, lv=t>=5?'잘함':t>=3?'보통':'노력';
+ REC.exam={p1,p2,t,lv,q1,q3,q4,q5}; done.add('exam'); nav();
+ $('#res').innerHTML=`<div class="score"><div><div class="sample">과제 1 (1~2번)</div><div class="bigs">${p1}점</div></div><div><div class="sample">과제 2 (3~5번)</div><div class="bigs">${p2}점</div></div><div><div class="sample">합계</div><div class="bigs">${t}점</div></div><div style="font-size:22px;font-weight:800;color:${t>=5?'var(--ok)':t>=3?'var(--bronze)':'var(--no)'}">${lv}</div></div>
+ <p class="tip" style="margin-top:10px">1번 ${q1?'✓':'✗'} · 3번 ${q3?'✓':'✗'} · 4번 ${q4?'✓':'✗ (수직인 면은 4개)'} · 5번 ${q5?'✓':'✗ (마주 보는 면)'}${q1?'':'<br>1번 힌트: 가는 면이 많은 다른 도형, 다는 원기둥이에요. 라는 돌아가 있지만 정육면체예요.'}</p>
+ <div class="next"><button class="btn" id="tosum">결과 요약 보기 (증빙용) →</button></div>`; }
+
+/* 결과 요약 */
+function summary(){ const now=new Date(), d=`${now.getFullYear()}. ${now.getMonth()+1}. ${now.getDate()}. ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+ const row=(k,label,val)=>`<tr><th>${label}</th><td>${done.has(k)?'<b class="okc">✓ 완료</b>':'<span class="noc">미완료</span>'}</td><td>${val}</td></tr>`, X=REC.exam;
+ const ans=[['1번',[...E.sh].sort().join(', ')],['2번 공통점',E.same],['2번 차이점(정육면체)',E.diffC],['2번 차이점(직육면체)',E.diffR],['3번',E.f||E.e||E.v?`면 ${E.f}개, 모서리 ${E.e}개, 꼭짓점 ${E.v}개`:''],['4번',E.perp.split(',').filter(Boolean).map(f=>'면 '+f).join(', ')],['5번',E.para?'면 '+E.para:'']].filter(a=>a[1]&&a[1].trim());
+ app.innerHTML=`<section class="card sum"><div class="sumhead"><div><div class="sample">5학년 수학 · 5. 직육면체와 정육면체</div><h2 style="margin:2px 0 0">📦 상자 탐험대 학습 결과</h2></div><div class="stamp">${X?X.lv+'<br>'+X.t+'점':'-'}</div></div>
+ <div class="who"><label>번호 <input id="wno" inputmode="numeric" value="${esc(WHO.no)}" placeholder="번호"></label><label>이름 <input id="wname" value="${esc(WHO.name)}" placeholder="이름"></label><span class="sample">${d}</span></div>
+ <table class="st"><tr><th>단계</th><th>진행</th><th>결과</th></tr>
+ ${row('know','① 상자 알기','읽음')}${row('parts','② 면·모서리·꼭짓점','살펴봄')}
+ ${row('find','③ 직육면체 찾기',REC.find===null?'-':REC.find?'한 번에 모두 찾음':'다시 풀어 모두 찾음')}
+ ${row('sort','④ 같은 점·다른 점',REC.sortDone?'9장 모두 정답':'-')}
+ ${row('rel','⑤ 수직·평행',REC.rel?`${REC.rel[0]} / ${REC.rel[1]}`:'-')}
+ ${row('exam','⑥ 실전 문제',X?`과제 1 ${X.p1}점 · 과제 2 ${X.p2}점`:'-')}
+ <tr class="tot"><th>예상 수준</th><td colspan="2">${X?`${X.t}점 / 6점 · <b>${X.lv}</b>`:'실전 문제를 채점하면 표시됨'}</td></tr></table>
+ ${ans.length?`<div class="myans"><b>실전 문제 내 답</b>${ans.map(([k,v])=>`<p><span>${k}</span>${esc(v)}</p>`).join('')}</div>`:''}</section>
+ <div class="card"><p class="tip" style="margin:0"><b>증빙 올리는 방법</b> 번호와 이름을 쓰고 이 화면을 캡처해서 올려요. (아이패드: 위쪽 버튼 + 소리 크게 버튼을 동시에 누르기, 홈 버튼이 있으면 위쪽 버튼 + 홈 버튼)</p>
+ <div class="row" style="margin-top:12px"><button class="btn ghost" data-go="exam">실전 문제로</button><button class="btn ghost" data-go="know">처음부터</button></div></div>`;
+ ['wno','wname'].forEach(id=>$('#'+id).addEventListener('input',e=>{ WHO[id==='wno'?'no':'name']=e.target.value; })); window.scrollTo({top:0}); }
+
+/* 이벤트 */
+document.addEventListener('click',e=>{ const t=e.target; let el;
+ if((el=t.closest('[data-step]'))) return go(el.dataset.step);
+ if((el=t.closest('[data-go]'))) return go(el.dataset.go);
+ if((el=t.closest('[data-show]'))){ showP=el.dataset.show; return R.parts(); }
+ if((el=t.closest('[data-shp]'))){ if(fchk) return; const k=el.dataset.shp; fsel.has(k)?fsel.delete(k):fsel.add(k); return drawFind(); }
+ if(t.id==='fcheck'){ fchk=true; return drawFind(); }
+ if(t.id==='fagain'){ fsel=new Set(); fchk=false; return drawFind(); }
+ if((el=t.closest('[data-un]'))){ e.stopPropagation(); delete placed[el.dataset.un]; return drawSort(); }
+ if((el=t.closest('[data-card]'))){ const i=+el.dataset.card; pick=pick===i?null:i; return drawSort(); }
+ if((el=t.closest('[data-bin]'))){ if(pick===null){ const fb=$('#fb'); fb.className='fb no'; fb.textContent='먼저 아래 카드를 하나 눌러요.'; return; } if(CARDS[pick][1]!==+el.dataset.bin) REC.sortFix++; placed[pick]=+el.dataset.bin; pick=null; return drawSort(); }
+ if((el=t.closest('[data-face]'))){ if(rchk) return; const f=el.dataset.face; if(f===rq[ri]) return; if(rmode==='para'){ rsel=new Set([f]); } else { rsel.has(f)?rsel.delete(f):rsel.add(f); } return drawRel(); }
+ if(t.id==='rcheck'){ const base=rq[ri], ans=rmode==='perp'?FK.filter(f=>f!==base&&f!==OPP[base]):[OPP[base]]; if(ans.length===rsel.size&&ans.every(f=>rsel.has(f))) rscore++; rchk=true; return drawRel(); }
+ if(t.id==='rnext'){ if(rmode==='perp'){ rmode='para'; rsel=new Set(); rchk=false; } else { ri++; rsel=new Set(); rmode='perp'; rchk=false; } return drawRel(); }
+ if((el=t.closest('[data-ex]'))){ const k=el.dataset.ex; E.sh.has(k)?E.sh.delete(k):E.sh.add(k); el.classList.toggle('on'); return; }
+ if((el=t.closest('[data-ep]'))){ const f=el.dataset.ep; let a=E.perp.split(',').filter(Boolean); a=a.includes(f)?a.filter(x=>x!==f):a.concat(f); E.perp=a.join(','); el.classList.toggle('sel'); return; }
+ if((el=t.closest('[data-epa]'))){ E.para=E.para===el.dataset.epa?'':el.dataset.epa; document.querySelectorAll('[data-epa]').forEach(b=>b.classList.toggle('sel',b.dataset.epa===E.para)); return; }
+ if(t.id==='grade') return grade();
+ if(t.id==='showModel'){ $('#model').classList.toggle('on'); t.textContent=$('#model').classList.contains('on')?'예시 답안 숨기기':'예시 답안 보기'; return; }
+ if(t.id==='tosum') return summary();
+});
+document.addEventListener('input',e=>{ if(e.target.matches('[data-e]')) E[e.target.dataset.e]=e.target.value; });
+nav(); R.know();
+
+/* 학습지 저장소 연결 */
+try{WSAuto.use({progress:()=>Math.round(done.size/6*100),scores:()=>({rel:REC.rel?REC.rel.join('/'):null,exam:REC.exam?REC.exam.t+'/6':null})});}catch(e){console.warn(e)}
+}
+</script>
+</body>
+</html>

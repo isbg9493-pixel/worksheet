@@ -1,0 +1,100 @@
+{
+ "id": "mat-5-2-06-flash-app",
+ "type": "app",
+ "version": 1,
+ "subject": "수학",
+ "grade": 5,
+ "semester": 2,
+ "unit": "6. 평균과 가능성",
+ "lesson": "평균 개념",
+ "title": "평균 플래시 퀴즈",
+ "goal": "평균의 뜻을 퀴즈로 확인하기",
+ "defaultClass": 1,
+ "src": "apps/mat-5-2-06-flash-app/index.html",
+ "scores": [
+  {
+   "key": "quiz",
+   "label": "퀴즈"
+  }
+ ],
+ "fields": [
+  {
+   "id": "q1",
+   "label": "평균의 뜻으로 가장 알맞은 것은?",
+   "sec": "퀴즈",
+   "optional": false
+  },
+  {
+   "id": "q2",
+   "label": "평균보다 큰 값들이 넘치는 양의 합과, 평균보다 작은 값들이 모자라는 양의 합은 같다.",
+   "sec": "퀴즈",
+   "optional": false
+  },
+  {
+   "id": "q3",
+   "label": "기준을 80으로 잡든 78로 잡든, 바르게 계산하면 평균은 똑같다.",
+   "sec": "퀴즈",
+   "optional": false
+  },
+  {
+   "id": "q4",
+   "label": "평균은 항상 자료 중 하나의 값과 같다.",
+   "sec": "퀴즈",
+   "optional": false
+  },
+  {
+   "id": "q5",
+   "label": "(평균) × (자료의 수) = (자료 값의 합)이다.",
+   "sec": "퀴즈",
+   "optional": false
+  },
+  {
+   "id": "q6",
+   "label": "사과 상자 4개에 5개, 9개, 4개, 6개. 9개짜리 상자에서 몇 개를 빼서 나눠 주면 평평해질까?",
+   "sec": "퀴즈",
+   "optional": false
+  },
+  {
+   "id": "q7",
+   "label": "평평해졌을 때 한 상자의 사과 수(평균)는?",
+   "sec": "퀴즈",
+   "optional": false
+  },
+  {
+   "id": "q8",
+   "label": "줄넘기 기록이 82, 78, 85, 79, 81회야. 기준을 80회로 잡고 평균을 구해 봐.",
+   "sec": "퀴즈",
+   "optional": false
+  },
+  {
+   "id": "q9",
+   "label": "198, 203, 201, 197, 206의 평균은? (기준 200을 써 봐)",
+   "sec": "퀴즈",
+   "optional": false
+  },
+  {
+   "id": "q10",
+   "label": "모둠 4명의 평균 키가 150cm야. 4명의 키를 모두 더하면?",
+   "sec": "퀴즈",
+   "optional": false
+  },
+  {
+   "id": "q11",
+   "label": "단원평가 4번의 평균을 85점으로 만들고 싶어. 1~3회가 82점, 88점, 80점이면 4회에는 몇 점을 받",
+   "sec": "퀴즈",
+   "optional": false
+  },
+  {
+   "id": "q12",
+   "label": "평균 30kg인 5명 모둠에 36kg 친구가 들어왔어. 6명의 새 평균은?",
+   "sec": "퀴즈",
+   "optional": false
+  },
+  {
+   "id": "q13",
+   "label": "'모두 더해서 나누기'와 '평평하게 하기'는 왜 같은 답이 나올까? 내 말로 설명해 봐.",
+   "sec": "퀴즈",
+   "optional": false
+  }
+ ]
+}

@@ -158,6 +158,8 @@ function renderApp() {
   $('#nav').hidden = true;
   const src = String(sheet.src || '');
   if (!/^apps\/[a-z0-9-]+\/[\w.-]+\.html$/.test(src)) { $('#main').innerHTML = '<p class="banner">앱 주소가 올바르지 않아요.</p>'; return; }
+  // 앱이 불러지기 전에 학생 정보·이어쓰기 상태를 같은 탭 sessionStorage에 놓아 둠 (autobridge.js가 바로 읽음)
+  try { sessionStorage.setItem('ws:boot:' + src.split('/')[1], JSON.stringify({ who: { cls: who.cls, num: who.num, name: who.name, preview: !!who.preview }, state: A._app || null, submitted: remote })); } catch (e) { }
   $('#main').innerHTML = `<div class="appwrap"><iframe id="appFrame" src="${esc(src)}" title="${esc(sheet.title)}"></iframe></div>`;
   paintStatus();
 }

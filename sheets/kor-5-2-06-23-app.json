@@ -1,0 +1,159 @@
+{
+ "id": "kor-5-2-06-23-app",
+ "type": "app",
+ "version": 1,
+ "subject": "국어",
+ "grade": 5,
+ "semester": 2,
+ "unit": "6. 작품을 감상해요",
+ "lesson": "23차시",
+ "pages": "256~261쪽",
+ "title": "「엄마에게」로 이야기의 구성 요소 알기",
+ "goal": "인물·사건·배경을 찾으며 이야기의 구성 요소 알기",
+ "defaultClass": 1,
+ "src": "apps/kor-5-2-06-23-app/index.html",
+ "scores": [
+  {
+   "key": "ev",
+   "label": "사건 순서"
+  },
+  {
+   "key": "sort",
+   "label": "구성 요소 분류"
+  }
+ ],
+ "fields": [
+  {
+   "id": "t1#0",
+   "label": "제목 「엄마에게」와 교과서 그림(천막 병원, 어디론가 가는 사람들)을 보고 어떤 내용일지 써 보세요.",
+   "sec": "활동 1 · 글 읽고 이해하기",
+   "optional": false
+  },
+  {
+   "id": "t1#1",
+   "label": "글을 다 읽고, 내 예상과 맞은 점·다른 점을 써 보세요.",
+   "sec": "활동 1 · 글 읽고 이해하기",
+   "optional": false
+  },
+  {
+   "id": "factQs#0",
+   "label": "③-1 엄마와 동생을 병원 버스에 태우지 못한 까닭은?",
+   "sec": "활동 1 · 글 읽고 이해하기",
+   "optional": false
+  },
+  {
+   "id": "factQs#1",
+   "label": "③-2 아빠는 부산에 도착하자마자 무엇을 하셨나요?",
+   "sec": "활동 1 · 글 읽고 이해하기",
+   "optional": false
+  },
+  {
+   "id": "factQs#2",
+   "label": "③-3 엄마가 보낸 소포에는 무엇무엇이 들어 있었나요?",
+   "sec": "활동 1 · 글 읽고 이해하기",
+   "optional": false
+  },
+  {
+   "id": "ppl#0",
+   "label": "나 · 말과 행동 1",
+   "sec": "활동 2 · 인물의 성격 알아보기",
+   "optional": false
+  },
+  {
+   "id": "ppl#1",
+   "label": "나 · 알 수 있는 성격 1",
+   "sec": "활동 2 · 인물의 성격 알아보기",
+   "optional": false
+  },
+  {
+   "id": "ppl#2",
+   "label": "나 · 말과 행동 2",
+   "sec": "활동 2 · 인물의 성격 알아보기",
+   "optional": false
+  },
+  {
+   "id": "ppl#3",
+   "label": "나 · 알 수 있는 성격 2",
+   "sec": "활동 2 · 인물의 성격 알아보기",
+   "optional": false
+  },
+  {
+   "id": "ppl#4",
+   "label": "아빠 · 말과 행동 1",
+   "sec": "활동 2 · 인물의 성격 알아보기",
+   "optional": false
+  },
+  {
+   "id": "ppl#5",
+   "label": "아빠 · 알 수 있는 성격 1",
+   "sec": "활동 2 · 인물의 성격 알아보기",
+   "optional": false
+  },
+  {
+   "id": "ppl#6",
+   "label": "아빠 · 말과 행동 2",
+   "sec": "활동 2 · 인물의 성격 알아보기",
+   "optional": false
+  },
+  {
+   "id": "ppl#7",
+   "label": "아빠 · 알 수 있는 성격 2",
+   "sec": "활동 2 · 인물의 성격 알아보기",
+   "optional": false
+  },
+  {
+   "id": "ppl#8",
+   "label": "엄마 · 말과 행동 1",
+   "sec": "활동 2 · 인물의 성격 알아보기",
+   "optional": false
+  },
+  {
+   "id": "ppl#9",
+   "label": "엄마 · 알 수 있는 성격 1",
+   "sec": "활동 2 · 인물의 성격 알아보기",
+   "optional": false
+  },
+  {
+   "id": "ppl#10",
+   "label": "엄마 · 말과 행동 2",
+   "sec": "활동 2 · 인물의 성격 알아보기",
+   "optional": false
+  },
+  {
+   "id": "ppl#11",
+   "label": "엄마 · 알 수 있는 성격 2",
+   "sec": "활동 2 · 인물의 성격 알아보기",
+   "optional": false
+  },
+  {
+   "id": "t3#12",
+   "label": "이 이야기는 장기려 박사와 둘째 아들 장가용 박사의 실화래요. 실화라는 걸 알고 나니 인물이 어떻게 다르게 느껴지나요?",
+   "sec": "활동 2 · 인물의 성격 알아보기",
+   "optional": false
+  },
+  {
+   "id": "t4#0",
+   "label": "시대적 배경 (언제?)",
+   "sec": "활동 3 · 사건과 배경 정리하기",
+   "optional": false
+  },
+  {
+   "id": "t4#1",
+   "label": "공간적 배경 (어디?)",
+   "sec": "활동 3 · 사건과 배경 정리하기",
+   "optional": false
+  },
+  {
+   "id": "t4#2",
+   "label": "평양에서 부산 영도로 떠나며 '나'의 마음은 어떻게 달라졌을까요?",
+   "sec": "활동 3 · 사건과 배경 정리하기",
+   "optional": false
+  },
+  {
+   "id": "t5#0",
+   "label": "이야기의 구성 요소를 생각하며 읽으면 좋은 점은 무엇일까요?",
+   "sec": "정리 · 구성 요소 분류하기",
+   "optional": false
+  }
+ ]
+}

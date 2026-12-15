@@ -1,0 +1,74 @@
+{
+ "id": "mat-5-2-05-box-app",
+ "type": "app",
+ "version": 1,
+ "subject": "수학",
+ "grade": 5,
+ "semester": 2,
+ "unit": "5. 직육면체",
+ "lesson": "복습",
+ "title": "상자 탐험대 (직육면체와 정육면체)",
+ "goal": "직육면체와 정육면체의 구성 요소와 성질 복습하기",
+ "defaultClass": 1,
+ "src": "apps/mat-5-2-05-box-app/index.html",
+ "scores": [
+  {
+   "key": "rel",
+   "label": "수직·평행"
+  },
+  {
+   "key": "exam",
+   "label": "실전 문제(6점)"
+  }
+ ],
+ "fields": [
+  {
+   "id": "app#0",
+   "label": "2번 공통점",
+   "sec": "실전 문제 (평가지와 같은 형식)",
+   "optional": false
+  },
+  {
+   "id": "app#1",
+   "label": "2번 차이점 · 정육면체",
+   "sec": "실전 문제 (평가지와 같은 형식)",
+   "optional": false
+  },
+  {
+   "id": "app#2",
+   "label": "2번 차이점 · 직육면체",
+   "sec": "실전 문제 (평가지와 같은 형식)",
+   "optional": false
+  },
+  {
+   "id": "app#3",
+   "label": "3번 면의 수",
+   "sec": "실전 문제 (평가지와 같은 형식)",
+   "optional": false
+  },
+  {
+   "id": "app#4",
+   "label": "3번 모서리의 수",
+   "sec": "실전 문제 (평가지와 같은 형식)",
+   "optional": false
+  },
+  {
+   "id": "app#5",
+   "label": "3번 꼭짓점의 수",
+   "sec": "실전 문제 (평가지와 같은 형식)",
+   "optional": false
+  },
+  {
+   "id": "app#6",
+   "label": "스스로 채점 · 공통점",
+   "sec": "채점해 보기",
+   "optional": true
+  },
+  {
+   "id": "app#7",
+   "label": "스스로 채점 · 차이점",
+   "sec": "채점해 보기",
+   "optional": true
+  }
+ ]
+}

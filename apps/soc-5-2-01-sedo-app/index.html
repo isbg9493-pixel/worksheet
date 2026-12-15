@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GOGO! 세도정치 학습지</title>
+<meta name="claude:search" content="초등 5학년 사회 세도정치 체험활동 뒤에 쓰는 디지털 학습지. 학생이 체험 기록, 지역 제비뽑기, 체험과 실제 역사 짝짓기, 세도정치의 문제점과 해결 방안, 왕에게 올리는 상소문, OX 확인 문제를 차례로 풀고 완성된 학습지를 복사한다. 한지 바탕에 먹색, 단청 빨강, 엽전 놋쇠색으로 꾸민 단계형 워크시트.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 장난기 있지만 단정한 교실 학습지 — 체험의 억울함을 역사로 연결
+   IDEA: 엽전 꾸러미 — 한 단계 끝낼 때마다 엽전 한 닢이 꿰어진다
+   PICTURE: 상단 엽전 꾸러미 진행표 + 각 단계 카드, 상소문은 두루마리 종이
+   COLOUR/TYPE: 한지 흰 바탕, 먹색 띠, 단청 빨강 강조, 놋쇠 엽전 / Black Han Sans 제목, Gowun Dodum 본문, Gowun Batang 상소문
+   LAYOUT: 한 열 760px, 단계별 한 화면, 아래 이전·다음 버튼 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#17150f);--paper:light-dark(#ffffff,#221f17);--ink:light-dark(#1e1c1a,#efe9dd);--mute:light-dark(#6b645a,#b3aa9a);--line:light-dark(#e4ddd0,#3a3428);--red:light-dark(#b83a2b,#ef7a66);--brass:light-dark(#a87b2c,#d9ab55);--band:light-dark(#1e1c1a,#0d0c09);--soft:light-dark(#f6ece9,#3a221d);--ok:light-dark(#2e6b4f,#7fcfa6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Black Han Sans","Gowun Dodum",sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#f3ecdf;padding:22px max(5vw,16px) 18px}
+.top .in{max-width:760px;margin:auto}
+.top h1{font-size:clamp(30px,6vw,44px)}
+.top h1 b{color:#e9b45a;font-weight:400}
+.top p{margin:4px 0 14px;color:#cfc6b6;font-size:15px}
+.string{display:flex;align-items:center;gap:0;position:relative;padding:6px 0}
+.string::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;background:#8a6a2e;border-radius:2px}
+.coin{position:relative;flex:1;display:flex;justify-content:center;background:none;border:0;padding:0;cursor:pointer;min-height:44px;align-items:center}
+.coin svg{width:clamp(30px,7vw,44px);height:auto;transition:transform .3s}
+.coin.cur svg{transform:scale(1.18)}
+.coin span{position:absolute;top:100%;font-size:12px;color:#cfc6b6;white-space:nowrap}
+</style>
+<header class="top"><div class="in">
+<h1>GOGO! <b>세도정치</b> 학습지</h1>
+<p>체험하면서 느낀 억울함을 진짜 조선의 역사와 이어 보자. 한 단계를 끝낼 때마다 엽전이 한 닢씩 꿰어져.</p>
+<nav class="string" id="string" aria-label="학습 단계"></nav>
+</div></header>
+
+<style>
+main{max-width:760px;margin:auto;padding:30px max(4vw,16px) 120px}
+.step{display:none;animation:up .35s ease}
+.step.on{display:block}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kick{color:var(--red);font-weight:700;font-size:15px;margin-bottom:4px}
+.step h2{font-size:clamp(28px,5vw,38px);margin-bottom:12px}
+.lead{color:var(--mute);margin:0 0 20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 16px;box-shadow:0 2px 0 var(--line)}
+.card h3{font-size:22px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
+label.f{display:block;font-size:15px;color:var(--mute);margin-bottom:6px}
+input[type=text],input[type=number],textarea,select{width:100%;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);min-height:48px}
+textarea{min-height:130px;resize:vertical;line-height:1.7}
+.cnt{text-align:right;font-size:13px;color:var(--mute);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 15px;min-height:44px;cursor:pointer;font-size:16px}
+.chip.on{background:var(--red);border-color:var(--red);color:#fff}
+.def{font-family:"Gowun Batang",serif;font-size:clamp(22px,4vw,28px);font-weight:700;line-height:1.5;border-left:0;margin:6px 0 4px}
+.def em{font-style:normal;color:var(--red)}
+.note{font-size:15px;color:var(--mute)}
+</style>
+<main>
+
+<section class="step" data-t="이름">
+<div class="kick">시작</div>
+<h2>이곳은 1862년, 조선</h2>
+<p class="lead">안동 김씨의 세도정치가 극에 달해 있던 때야. 먼저 내 정보를 적어 줘.</p>
+<div class="card"><div class="row">
+<div><label class="f" for="grade">학년</label><input type="number" id="grade" inputmode="numeric" value="5"></div>
+<div><label class="f" for="cls">반</label><input type="number" id="cls" inputmode="numeric"></div>
+<div><label class="f" for="num">번호</label><input type="number" id="num" inputmode="numeric"></div>
+</div>
+<div style="margin-top:12px"><label class="f" for="name">이름</label><input type="text" id="name" autocomplete="off" placeholder="이름을 적어요"></div></div>
+<p class="note">적은 내용은 이 기기에 자동으로 저장돼. 마지막 단계에서 완성된 학습지를 확인할 수 있어.</p>
+</section>
+
+<section class="step" data-t="개념">
+<div class="kick">1단계 · 세도정치란?</div>
+<h2>몇몇 가문이 나라를 쥐고 흔들다</h2>
+<div class="card">
+<p class="def">왕비를 배출한 가문이 <em>국정을 독점</em>하는 정치</p>
+<p class="note">순조·헌종·철종 세 임금 때(1800~1863년) 안동 김씨, 풍양 조씨 같은 왕실 외척 가문이 높은 벼슬과 권력을 차지했어.</p>
+</div>
+<div id="quiz1"></div>
+</section>
+
+<style>
+.q{margin-bottom:18px}.q p{margin:0 0 8px;font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:48px;cursor:pointer;font-size:16px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.wrong{border-color:var(--red);background:var(--soft)}
+.fb{font-size:15px;margin-top:6px;min-height:1.4em}
+.draw{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:18px;align-items:center}
+.lot{aspect-ratio:3/4;border-radius:14px;background:var(--band);color:#f3ecdf;display:grid;place-items:center;font-family:"Black Han Sans";font-size:clamp(26px,6vw,38px);border:3px solid var(--brass);transition:transform .45s;text-align:center;padding:8px}
+.lot.spin{transform:rotateY(180deg)}
+.lot.py{background:var(--red)}
+.btn{border:0;border-radius:12px;padding:12px 20px;min-height:48px;cursor:pointer;font-size:17px;font-weight:700;background:var(--ink);color:var(--bg)}
+.btn.red{background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.ledger{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:18px}
+.ledger b{font-family:"Black Han Sans";font-size:40px;font-weight:400;color:var(--brass);line-height:1}
+@media(max-width:600px){.draw{grid-template-columns:minmax(0,1fr)}.lot{max-width:180px;justify-self:center;width:100%}}
+</style>
+<section class="step" data-t="체험">
+<div class="kick">2단계 · 나의 체험 기록</div>
+<h2>나는 세도정치 속에서 어떻게 살았나?</h2>
+<div class="card"><h3>내 역할</h3><div class="chips" data-one="role"><button class="chip">안동 김씨</button><button class="chip">백성</button></div></div>
+<div class="card"><h3>제비뽑기로 정해진 내 지역</h3>
+<div class="draw"><div class="lot" id="lot">?</div>
+<div><p class="note" style="margin-top:0">교실에서 뽑은 지역을 고르거나, 아직 안 뽑았으면 여기서 뽑아 봐. 제비 20장 중 평안도가 5장이야.</p>
+<select id="region" aria-label="내 지역"><option value="">지역 고르기</option></select>
+<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn red" id="drawBtn">제비 뽑기</button></div>
+<p class="fb" id="drawMsg"></p></div></div></div>
+<div class="card"><h3>엽전 장부</h3>
+<div class="ledger"><span>처음 <b>10</b>냥</span><span>→</span><span>마지막</span><input type="number" id="coinEnd" inputmode="numeric" style="width:110px" aria-label="마지막 엽전 수"><span>냥</span></div>
+<p class="fb" id="coinMsg"></p>
+<h3 style="margin-top:14px">벼슬을 받았나요?</h3><div class="chips" data-one="rank"><button class="chip">받았다</button><button class="chip">못 받았다</button><button class="chip">받았다가 빼앗겼다</button></div></div>
+<div class="card"><h3>가장 억울했던 장면 (여러 개 골라도 돼)</h3>
+<div class="chips" data-many="scene"></div>
+<label class="f" for="feel" style="margin-top:14px">그때 내 마음은?</label>
+<textarea id="feel" style="min-height:90px" placeholder="예) 엽전을 뇌물로 바친 친구만 벼슬을 받아서 너무 억울했다."></textarea></div>
+</section>
+
+<style>
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mcol{display:grid;gap:10px;align-content:start}
+.m{border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:12px;min-height:64px;cursor:pointer;text-align:left;font-size:15.5px;line-height:1.4}
+.m.sel{border-color:var(--brass);box-shadow:0 0 0 3px color-mix(in srgb,var(--brass) 35%,transparent)}
+.m.done{background:color-mix(in srgb,var(--ok) 14%,var(--paper));border-color:var(--ok);cursor:default}
+.m.done small{display:block;color:var(--ok);font-weight:700}
+.m.bad{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.colh{font-size:14px;color:var(--mute);font-weight:700}
+</style>
+<section class="step" data-t="연결">
+<div class="kick">3단계 · 체험과 역사 잇기</div>
+<h2>우리가 겪은 일, 진짜 역사에서는?</h2>
+<p class="lead">왼쪽 체험 장면을 누르고, 알맞은 실제 역사를 오른쪽에서 눌러 짝지어 봐.</p>
+<div class="match"><div class="mcol" id="mL"><div class="colh">체험 속 장면</div></div><div class="mcol" id="mR"><div class="colh">실제 역사</div></div></div>
+<p class="fb" id="mMsg"></p>
+</section>
+
+<section class="step" data-t="문제점">
+<div class="kick">4단계 · 학습지 1번</div>
+<h2>내가 생각하는 세도정치의 문제점은?</h2>
+<div class="card"><p class="note" style="margin-top:0">생각이 안 나면 낱말을 눌러 봐. 글 끝에 붙여 줄게.</p>
+<div class="chips" data-hint="q1"></div>
+<textarea id="q1" style="margin-top:12px" placeholder="예) 몇몇 가문만 권력을 차지해서 백성의 어려움을 돌보지 않았다."></textarea><div class="cnt" data-for="q1"></div></div>
+</section>
+
+<section class="step" data-t="해결">
+<div class="kick">5단계 · 학습지 2번</div>
+<h2>나라면 어떻게 해결할까?</h2>
+<div class="card"><p class="note" style="margin-top:0">앞에서 쓴 문제점 하나하나에 해결 방법을 짝지어 써 보자.</p>
+<p class="note" id="q1echo" style="white-space:pre-wrap;border:1px dashed var(--line);border-radius:10px;padding:10px"></p>
+<div class="chips" data-hint="q2"></div>
+<textarea id="q2" style="margin-top:12px" placeholder="예) 시험으로 실력 있는 사람을 뽑고, 뇌물을 준 사람은 벌을 준다."></textarea><div class="cnt" data-for="q2"></div></div>
+</section>
+
+<style>
+.scroll-paper{background:light-dark(#fffdf8,#2a261c);border:1px solid var(--line);border-radius:6px;padding:26px clamp(16px,4vw,34px);position:relative;box-shadow:0 10px 24px -18px #0006}
+.scroll-paper::before,.scroll-paper::after{content:"";position:absolute;left:-8px;right:-8px;height:16px;border-radius:8px;background:linear-gradient(#7a5a28,#b78b43 50%,#7a5a28)}
+.scroll-paper::before{top:-9px}.scroll-paper::after{bottom:-9px}
+.scroll-paper h3{font-family:"Gowun Batang",serif;font-weight:700;text-align:center;font-size:26px;letter-spacing:.3em}
+.scroll-paper textarea{font-family:"Gowun Batang",serif;min-height:260px;background:transparent;border-style:dashed;line-height:1.9}
+</style>
+<section class="step" data-t="상소문">
+<div class="kick">6단계 · 학습지 3번</div>
+<h2>임금님께 올리는 상소문</h2>
+<p class="lead">1번(문제점)과 2번(해결 방안)을 담아 조선 백성의 마음으로 써 봐. 첫머리 말을 누르면 넣어 줄게.</p>
+<div class="chips" data-hint="q3" style="margin-bottom:22px"></div>
+<div class="scroll-paper"><h3>上 疏 文</h3><textarea id="q3" placeholder="전하, 소인은 ○○도에 사는 백성 ○○이옵니다…"></textarea><div class="cnt" data-for="q3"></div></div>
+</section>
+
+<section class="step" data-t="확인">
+<div class="kick">7단계 · 5분 확인</div>
+<h2>O일까, X일까?</h2>
+<div id="ox"></div>
+<p class="fb" id="oxScore" style="font-weight:700"></p>
+</section>
+
+<style>
+.sheet{background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sheet header{background:var(--band);color:#f3ecdf;padding:16px 20px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.sheet header h3{font-size:24px}
+.sheet .who{font-size:15px}
+.sheet .blk{padding:14px 20px;border-top:1px solid var(--line)}
+.sheet .blk h4{margin:0 0 6px;font-size:15px;color:var(--red)}
+.sheet .blk p{margin:0;white-space:pre-wrap}
+.sheet .sangso{font-family:"Gowun Batang",serif;line-height:1.9}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.teaser{margin-top:22px;background:var(--band);color:#f3ecdf;border-radius:16px;padding:20px}
+.teaser h3{font-size:24px;color:#e9b45a}
+</style>
+<section class="step" data-t="완성">
+<div class="kick">완성</div>
+<h2>나의 세도정치 학습지</h2>
+<p class="lead">다 썼으면 화면을 캡처하거나 복사해서 선생님께 제출해.</p>
+<div class="sheet" id="sheet"></div>
+<div class="acts"><button class="btn" id="copyBtn">학습지 글 복사</button><button class="btn ghost" id="resetBtn">처음부터 다시</button></div>
+<p class="fb" id="actMsg"></p>
+<div class="teaser"><h3>그런데 실제로 이 문제들을 해결하려는 사람이 등장했으니…!</h3><p style="margin:8px 0 0">다음 시간 주인공은 '흥선 대원군' 이하응. 그는 세도정치를 어떻게 바꾸려 했을까?</p></div>
+</section>
+</main>
+
+<style>
+.foot{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom))}
+.foot .in{max-width:760px;margin:auto;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.foot .pg{font-size:14px;color:var(--mute)}
+.dlg{position:fixed;inset:0;background:#0007;display:none;place-items:center;padding:20px;z-index:9}
+.dlg.on{display:grid}
+.dlg div{background:var(--paper);border-radius:16px;padding:22px;max-width:380px}
+</style>
+<div class="foot"><div class="in"><button class="btn ghost" id="prev">이전</button><span class="pg" id="pg"></span><button class="btn red" id="next">다음</button></div></div>
+<div class="dlg" id="dlg"><div><h3 style="font-size:22px">처음부터 다시 할까?</h3><p>지금까지 쓴 내용이 모두 지워져.</p><div class="acts"><button class="btn red" id="yes">지우기</button><button class="btn ghost" id="no">취소</button></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='sedo-worksheet-v1';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const steps=$$('.step');let cur=Math.min(S.step||0,steps.length-1);
+const coinSVG=(lit)=>`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="${lit?'#c9973f':'#4a4438'}" stroke="${lit?'#f3d38a':'#6d6555'}" stroke-width="2.5"/><circle cx="20" cy="20" r="13" fill="none" stroke="${lit?'#8f6a25':'#5b5446'}" stroke-width="1.5"/><rect x="15" y="15" width="10" height="10" fill="#1e1c1a" stroke="${lit?'#8f6a25':'#5b5446'}" stroke-width="1.5"/></svg>`;
+function drawString(){
+  $('#string').innerHTML=steps.map((s,i)=>`<button class="coin ${i===cur?'cur':''}" data-i="${i}" aria-label="${s.dataset.t} 단계로"><span style="display:${i===cur?'block':'none'}">${s.dataset.t}</span>${coinSVG(i<=Math.max(cur,S.max||0))}</button>`).join('');
+}
+function go(i){
+  cur=Math.max(0,Math.min(steps.length-1,i));S.step=cur;S.max=Math.max(S.max||0,cur);save();
+  steps.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  $('#prev').style.visibility=cur?'visible':'hidden';
+  $('#next').style.visibility=cur<steps.length-1?'visible':'hidden';
+  $('#pg').textContent=`${cur+1} / ${steps.length}`;
+  if(steps[cur].dataset.t==='해결')$('#q1echo').textContent=S.q1?'내가 쓴 문제점: '+S.q1:'4단계에서 문제점을 먼저 써 봐.';
+  if(steps[cur].dataset.t==='완성')renderSheet();
+  drawString();window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#string').addEventListener('click',e=>{const b=e.target.closest('.coin');if(b)go(+b.dataset.i)});
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+
+/* 텍스트 입력 저장 */
+['grade','cls','num','name','feel','q1','q2','q3','coinEnd'].forEach(id=>{
+  const el=$('#'+id);if(S[id]!=null)el.value=S[id];
+  el.addEventListener('input',()=>{S[id]=el.value;save();count();if(id==='coinEnd')coinMsg()});
+});
+function count(){$$('.cnt').forEach(c=>{c.textContent=($('#'+c.dataset.for).value.length)+'자'})}
+
+/* 1단계 개념 퀴즈 */
+const Q1=[
+ {q:'세도정치 때 나라의 권력은 누가 쥐고 있었나요?',o:['힘이 센 왕','왕실과 혼인한 몇몇 가문','모든 백성'],a:1,e:'왕비를 배출한 안동 김씨 같은 외척 가문이 권력을 독점했어.'},
+ {q:'체험 활동에서 우리 반을 다스린 가문은?',o:['풍양 조씨','안동 김씨','전주 이씨'],a:1,e:'1862년 무렵에는 안동 김씨의 세도가 가장 심했어.'},
+ {q:'돈을 받고 벼슬을 파는 일을 무엇이라고 할까요?',o:['매관매직','과거 시험','균역법'],a:0,e:'매관매직! 벼슬을 산 관리는 그 돈을 백성에게서 다시 거두어 갔어.'}];
+$('#quiz1').innerHTML=Q1.map((x,i)=>`<div class="card q"><p>${i+1}. ${x.q}</p><div class="opts">${x.o.map((o,j)=>`<button class="opt" data-q="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="f1_${i}"></div></div>`).join('');
+function paintQ1(i){const v=(S.quiz1||{})[i];if(v==null)return;$$(`#quiz1 .opt[data-q="${i}"]`).forEach(b=>{b.classList.remove('right','wrong');if(+b.dataset.j===Q1[i].a)b.classList.add('right');else if(+b.dataset.j===v)b.classList.add('wrong')});$('#f1_'+i).textContent=(v===Q1[i].a?'정답! ':'아쉬워. ')+Q1[i].e}
+$('#quiz1').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;S.quiz1=S.quiz1||{};S.quiz1[b.dataset.q]=+b.dataset.j;save();paintQ1(+b.dataset.q)});
+Q1.forEach((_,i)=>paintQ1(i));
+
+/* 칩 (하나/여러 개) */
+const SCENES=['팔벌려뛰기 후 인사하기','"안동 김씨 만세" 아부','묵찌빠 대결','뿅망치 맞고 웃기','뇌물 바친 친구만 벼슬','평안도 벼슬 취소','평안도 재산 절반','마음대로 걷는 세금','빌린 2냥 → 4냥 갚기','서원에 엽전 내기','관군에게 잡혀 감옥행'];
+$('[data-many="scene"]').innerHTML=SCENES.map(s=>`<button class="chip">${s}</button>`).join('');
+function paintChips(){
+  $$('[data-one]').forEach(g=>g.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',S[g.dataset.one]===c.textContent)));
+  $$('[data-many]').forEach(g=>g.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',(S[g.dataset.many]||[]).includes(c.textContent))));
+}
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.chip');if(!c)return;const g=c.parentElement,t=c.textContent;
+  if(g.dataset.one){S[g.dataset.one]=S[g.dataset.one]===t?'':t}
+  else if(g.dataset.many){const a=S[g.dataset.many]||[];S[g.dataset.many]=a.includes(t)?a.filter(x=>x!==t):[...a,t]}
+  else if(g.dataset.hint){const ta=$('#'+g.dataset.hint);ta.value=(ta.value&&!/\s$/.test(ta.value)?ta.value+' ':ta.value)+c.dataset.add;S[g.dataset.hint]=ta.value;count();ta.focus()}
+  else return;save();paintChips();
+});
+
+/* 지역 제비뽑기 (한글 뽑기표: 평안도5, 경상도3, 경기도3, 충청도3, 강원도3, 전라도3) */
+const DECK=[...Array(5).fill('평안도'),...['경상도','경기도','충청도','강원도','전라도'].flatMap(r=>Array(3).fill(r))];
+const REG=['경기도','충청도','전라도','경상도','강원도','평안도'];
+$('#region').innerHTML+=REG.map(r=>`<option>${r}</option>`).join('');
+function paintRegion(){const r=S.region||'';$('#region').value=r;const l=$('#lot');l.textContent=r||'?';l.classList.toggle('py',r==='평안도');
+  $('#drawMsg').textContent=r==='평안도'?'평안도라니! 지금까지 받은 벼슬은 취소, 청나라 사신 접대비로 재산 절반을 내놓아야 해.':r?r+' 사람이 되었어. 그래도 마음대로 걷는 세금은 피할 수 없지…':''}
+$('#region').onchange=e=>{S.region=e.target.value;save();paintRegion()};
+$('#drawBtn').onclick=()=>{const l=$('#lot');l.classList.add('spin');setTimeout(()=>{S.region=DECK[Math.floor(Math.random()*DECK.length)];save();paintRegion();l.classList.remove('spin')},450)};
+function coinMsg(){const v=S.coinEnd;const m=$('#coinMsg');if(v===''||v==null){m.textContent='';return}const d=+v-10;m.textContent=d<0?`엽전 ${-d}냥을 잃었어. 어디로 갔을까?`:d>0?`엽전이 ${d}냥 늘었네! 누구에게서 왔을까?`:'처음과 똑같아.'}
+
+/* 3단계 짝짓기 */
+const PAIRS=[
+ ['엽전을 뇌물로 바치면 벼슬을 받을 수 있다','매관매직 — 돈으로 벼슬을 사고팖'],
+ ['평안도 사람은 벼슬 취소, 재산 절반 내놓기','지역 차별 — 평안도(서북) 사람 차별'],
+ ['안동 김씨가 돌아다니며 마음대로 세금 걷기','삼정의 문란 — 전정·군정을 멋대로 걷음'],
+ ['2냥 빌려주고 이자 쳐서 4냥 갚게 하기','환곡의 문란 — 곡식을 빌려주고 높은 이자'],
+ ['서원에도 엽전 2개를 내야 한다','서원의 횡포 — 양반 서원이 백성을 괴롭힘'],
+ ['매복 게임: 관군에 맞선 홍경래군','농민 봉기 — 홍경래의 난(1811), 진주 농민 봉기(1862)']];
+let order=S.mOrder;if(!order||order.length!==PAIRS.length){order=PAIRS.map((_,i)=>i).sort(()=>Math.random()-.5);S.mOrder=order;save()}
+let pick=null;
+function paintMatch(){const done=S.matched||[];
+  $('#mL').innerHTML='<div class="colh">체험 속 장면</div>'+PAIRS.map((p,i)=>`<button class="m ${done.includes(i)?'done':''} ${pick===i?'sel':''}" data-l="${i}">${p[0]}${done.includes(i)?'<small>짝 완성!</small>':''}</button>`).join('');
+  $('#mR').innerHTML='<div class="colh">실제 역사</div>'+order.map(i=>`<button class="m ${done.includes(i)?'done':''}" data-r="${i}">${PAIRS[i][1]}</button>`).join('');
+  $('#mMsg').textContent=done.length===PAIRS.length?'모두 연결했어! 우리가 겪은 일이 진짜 조선 백성의 삶이었어.':`${done.length} / ${PAIRS.length} 연결`}
+document.querySelector('.match').addEventListener('click',e=>{const b=e.target.closest('.m');if(!b||b.classList.contains('done'))return;
+  if(b.dataset.l!=null){pick=+b.dataset.l;paintMatch();return}
+  if(pick==null){$('#mMsg').textContent='먼저 왼쪽 체험 장면을 골라 줘.';return}
+  if(+b.dataset.r===pick){S.matched=[...(S.matched||[]),pick];pick=null;save();paintMatch()}else{b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),400)}});
+
+/* 힌트 칩 */
+const HINTS={
+ q1:['몇몇 가문만 권력을 차지했다.','돈으로 벼슬을 사고팔았다.','관리들이 세금을 마음대로 걷었다.','평안도 사람들을 차별했다.','빌려준 곡식에 이자를 너무 많이 받았다.','백성의 목소리를 듣지 않았다.'],
+ q2:['시험으로 실력 있는 사람을 뽑는다.','뇌물을 주고받으면 엄하게 벌한다.','세금은 법으로 정한 만큼만 걷는다.','지역에 상관없이 똑같이 대한다.','백성이 억울함을 알릴 수 있게 한다.'],
+ q3:['전하, 소인은 ○○도에 사는 백성 ○○이옵니다.','요즘 백성들은 하루하루가 괴롭사옵니다.','첫째, ','둘째, ','부디 백성의 목소리를 들어 주시옵소서.']};
+$$('[data-hint]').forEach(g=>{g.innerHTML=HINTS[g.dataset.hint].map(h=>`<button class="chip" data-add="${esc(h)}">${esc(h.length>16?h.slice(0,15)+'…':h)}</button>`).join('')});
+
+/* 7단계 OX */
+const OX=[
+ ['세도정치 시기에는 왕이 강한 힘으로 나라를 다스렸다.',false,'왕은 힘이 약했고 외척 가문이 권력을 쥐었어.'],
+ ['돈을 받고 벼슬을 파는 일이 많았다.',true,'매관매직이 널리 퍼졌어.'],
+ ['홍경래의 난은 평안도 지역 차별과 수탈에 맞서 일어났다.',true,'1811년 평안도에서 일어났어.'],
+ ['환곡은 늘 공정하게 운영되어 백성에게 큰 도움이 되었다.',false,'높은 이자를 받는 등 백성을 괴롭히는 제도가 되었어.'],
+ ['1862년 진주에서 농민들이 봉기를 일으켰다.',true,'진주 농민 봉기 뒤 봉기가 전국으로 퍼졌어.']];
+$('#ox').innerHTML=OX.map((x,i)=>`<div class="card q"><p>${i+1}. ${x[0]}</p><div class="opts" style="grid-template-columns:1fr 1fr"><button class="opt" data-x="${i}" data-v="1" style="text-align:center;font-size:22px">O</button><button class="opt" data-x="${i}" data-v="0" style="text-align:center;font-size:22px">X</button></div><div class="fb" id="fx_${i}"></div></div>`).join('');
+function paintOX(){const a=S.ox||{};let sc=0,n=0;OX.forEach((x,i)=>{if(a[i]==null)return;n++;const ok=(a[i]===1)===x[1];if(ok)sc++;
+  $$(`#ox .opt[data-x="${i}"]`).forEach(b=>{b.classList.remove('right','wrong');const v=+b.dataset.v;if((v===1)===x[1])b.classList.add('right');else if(v===a[i])b.classList.add('wrong')});
+  $('#fx_'+i).textContent=(ok?'정답! ':'아쉬워. ')+x[2]});
+  $('#oxScore').textContent=n?`${OX.length}문제 중 ${sc}문제 맞혔어.`:'';S.oxScore=sc}
+$('#ox').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;S.ox=S.ox||{};S.ox[b.dataset.x]=+b.dataset.v;paintOX();save()});
+
+/* 완성 학습지 */
+function lines(){const who=`${S.grade||'_'}학년 ${S.cls||'_'}반 ${S.num||'_'}번 ${S.name||''}`;
+  return {who,rows:[['역할 · 지역',`${S.role||'-'} · ${S.region||'-'}`],['엽전 장부',`10냥 → ${S.coinEnd||'-'}냥 / 벼슬: ${S.rank||'-'}`],['억울했던 장면',(S.scene||[]).join(', ')||'-'],['그때 내 마음',S.feel||'-'],['1. 세도정치의 문제점',S.q1||'-'],['2. 나의 해결 방안',S.q2||'-'],['3. 상소문',S.q3||'-'],['확인 문제',`OX ${S.oxScore||0} / ${OX.length} · 짝짓기 ${(S.matched||[]).length} / ${PAIRS.length}`]]}}
+function renderSheet(){paintOX();const L=lines();
+  $('#sheet').innerHTML=`<header><h3>세도정치 체험 학습지</h3><span class="who">${esc(L.who)}</span></header>`+L.rows.map(r=>`<div class="blk"><h4>${esc(r[0])}</h4><p class="${r[0]==='3. 상소문'?'sangso':''}">${esc(r[1])}</p></div>`).join('')}
+$('#copyBtn').onclick=async()=>{const L=lines();const t=`[세도정치 체험 학습지] ${L.who}\n\n`+L.rows.map(r=>`■ ${r[0]}\n${r[1]}`).join('\n\n');
+  try{await navigator.clipboard.writeText(t);$('#actMsg').textContent='복사됐어! 선생님이 알려준 곳에 붙여넣기 해.'}catch(e){$('#actMsg').textContent='복사가 막혔어. 화면을 캡처해서 제출해 줘.'}};
+$('#resetBtn').onclick=()=>$('#dlg').classList.add('on');
+$('#no').onclick=()=>$('#dlg').classList.remove('on');
+$('#yes').onclick=()=>{S={grade:'5'};save();location.hash='';location.reload()};
+
+count();paintChips();paintRegion();coinMsg();paintMatch();paintOX();go(cur);
+
+/* 학습지 저장소 연결 */
+try{WSAuto.use({scores:()=>({ox:S.ox&&Object.keys(S.ox).length?(S.oxScore||0)+'/'+OX.length:null,match:(S.matched||[]).length+'/'+PAIRS.length})});}catch(e){console.warn(e)}
+}
+</script>
+</body>
+</html>

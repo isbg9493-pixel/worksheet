@@ -1,0 +1,80 @@
+{
+ "id": "soc-5-2-01-goryeo-app",
+ "type": "app",
+ "version": 1,
+ "subject": "사회",
+ "grade": 5,
+ "semester": 2,
+ "unit": "1. 옛사람들의 삶과 문화",
+ "lesson": "고려 복습",
+ "title": "고려 탐정단",
+ "goal": "자료를 보고 고려 사회와 사람들의 생활 모습 알아보기",
+ "defaultClass": 1,
+ "src": "apps/soc-5-2-01-goryeo-app/index.html",
+ "scores": [
+  {
+   "key": "quiz",
+   "label": "단서 퀴즈"
+  },
+  {
+   "key": "ox",
+   "label": "마무리 OX"
+  }
+ ],
+ "fields": [
+  {
+   "id": "app#0",
+   "label": "점검 · 자료로 추리해 말함",
+   "sec": "발표·경청 점검표",
+   "optional": true
+  },
+  {
+   "id": "app#1",
+   "label": "점검 · 근거를 들어 말함",
+   "sec": "발표·경청 점검표",
+   "optional": true
+  },
+  {
+   "id": "app#2",
+   "label": "점검 · 끝까지 들음",
+   "sec": "발표·경청 점검표",
+   "optional": true
+  },
+  {
+   "id": "app#3",
+   "label": "점검 · 새로 안 점",
+   "sec": "발표·경청 점검표",
+   "optional": true
+  },
+  {
+   "id": "memo",
+   "label": "친구 발표에서 새로 알게 된 점 메모",
+   "sec": "발표·경청 점검표",
+   "optional": true
+  },
+  {
+   "id": "s1",
+   "label": "과제 2 · 고른 자료 1",
+   "sec": "과제 2 · 두 자료를 골라 써 보기",
+   "optional": false
+  },
+  {
+   "id": "a1",
+   "label": "과제 2 · 자료 1로 알 수 있는 생활 모습",
+   "sec": "과제 2 · 두 자료를 골라 써 보기",
+   "optional": false
+  },
+  {
+   "id": "s2",
+   "label": "과제 2 · 고른 자료 2",
+   "sec": "과제 2 · 두 자료를 골라 써 보기",
+   "optional": false
+  },
+  {
+   "id": "a2",
+   "label": "과제 2 · 자료 2로 알 수 있는 생활 모습",
+   "sec": "과제 2 · 두 자료를 골라 써 보기",
+   "optional": false
+  }
+ ]
+}

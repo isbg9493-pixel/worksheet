@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>표준어와 방언 · 경상도 사투리 특강 학습지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --paper:#FBFCF8; --ink:#1E2A33; --sea:#1F5F8B; --sea-soft:#E3EEF5;
+  --camellia:#C8323C; --mustard:#E3A72F; --leaf:#5E8C6A; --line:#CFD8DC; --card:#FFFFFF; --muted:#5B6770;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#141B21; --ink:#E8EEF1; --sea:#7FB6DB; --sea-soft:#1D2C38;
+    --camellia:#F07A82; --mustard:#F2C35E; --leaf:#8FC39C; --line:#33424D; --card:#1B242B; --muted:#9AA8B1;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141B21; --ink:#E8EEF1; --sea:#7FB6DB; --sea-soft:#1D2C38;
+  --camellia:#F07A82; --mustard:#F2C35E; --leaf:#8FC39C; --line:#33424D; --card:#1B242B; --muted:#9AA8B1;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;line-height:1.7}
+h1,h2,h3{font-family:"Do Hyeon","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400;line-height:1.3;margin:0}
+main{max-width:760px;margin:0 auto;padding:0 18px 60px}
+
+header{padding:36px 0 24px;border-bottom:3px solid var(--sea)}
+.bubbles{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.bubble{padding:6px 14px;border-radius:18px 18px 18px 4px;font-size:15px;color:#fff}
+.b1{background:var(--sea)}.b2{background:var(--camellia)}.b3{background:var(--leaf)}.b4{background:#8A6BB0}.b5{background:#C0782B}
+h1{font-size:42px;color:var(--sea)}
+.sub{color:var(--muted);margin:6px 0 16px}
+.who{display:flex;flex-wrap:wrap;gap:10px}
+.who label{display:flex;align-items:center;gap:6px;font-size:15px}
+.who input{width:120px}
+
+section{padding:30px 0;border-bottom:1px dashed var(--line)}
+section h2{font-size:28px;display:flex;align-items:baseline;gap:10px}
+section h2 .n{font-size:18px;color:#fff;background:var(--camellia);border-radius:50%;width:32px;height:32px;
+  display:inline-flex;align-items:center;justify-content:center;flex:none}
+.guide{color:var(--muted);margin:6px 0 16px;font-size:15px}
+
+input[type=text],textarea,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{width:100%;min-height:80px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+button{font:inherit;cursor:pointer;border:none;border-radius:8px;padding:9px 16px;background:var(--sea);color:#fff}
+button.ghost{background:transparent;color:var(--sea);border:2px solid var(--sea)}
+button:disabled{opacity:.5;cursor:default}
+
+.video-box{background:var(--sea-soft);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.q{margin:14px 0}
+.q p{margin:0 0 6px}
+
+/* 영상 노트 빈칸 */
+.note{background:var(--card);border-left:6px solid var(--sea);border-radius:0 10px 10px 0;padding:12px 16px;margin:12px 0}
+.note:nth-of-type(2n){border-left-color:var(--camellia)}
+.note h3{font-size:21px;margin-bottom:4px}
+.note p{margin:6px 0}
+.note input{width:130px;text-align:center;padding:4px 8px}
+.note input::placeholder{color:var(--mustard);opacity:1;letter-spacing:2px}
+.fb{font-size:15px;margin-top:6px;min-height:1.2em}
+.ok{color:var(--leaf)}.no{color:var(--camellia)}
+
+/* 퀴즈 */
+.card{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+.region{display:inline-block;font-size:14px;padding:2px 10px;border-radius:10px;background:var(--sea-soft);color:var(--sea)}
+.word{font-family:"Do Hyeon",sans-serif;font-size:32px;margin:10px 0 14px;line-height:1.35}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choices button{background:var(--sea-soft);color:var(--ink)}
+.choices button.right{background:var(--leaf);color:#fff}
+.choices button.wrong{background:var(--camellia);color:#fff}
+.quiz-foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:15px}
+
+/* 분류 공통 */
+.sit{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);
+  border:2px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;flex-wrap:wrap}
+.sit .t{flex:1;min-width:180px}
+.sit .t b{font-family:"Do Hyeon",sans-serif;font-weight:400;font-size:21px}
+.toggle{display:flex;gap:4px;flex:none}
+.toggle button{padding:6px 10px;font-size:14px;background:var(--sea-soft);color:var(--ink)}
+.toggle button.on.a{background:var(--sea);color:#fff}
+.toggle button.on.b{background:var(--camellia);color:#fff}
+.sit .why{flex-basis:100%;font-size:14px;color:var(--muted);display:none}
+.sit.checked .why{display:block}
+
+.tip{background:var(--sea-soft);border-radius:10px;padding:10px 14px;font-size:15px;margin:10px 0}
+
+/* 억양 검증단 */
+.tone{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.tone .say{font-family:"Do Hyeon",sans-serif;font-size:24px}
+.tone .v{color:var(--muted);font-size:15px}
+.tone select{margin-top:6px}
+
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:480px}
+th,td{border:2px solid var(--line);padding:8px;vertical-align:top}
+th{background:var(--sea-soft);font-weight:400;font-family:"Do Hyeon",sans-serif;font-size:19px}
+td textarea{min-height:110px;border:none;padding:4px}
+
+.dict-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dict-form .full{grid-column:1/-1}
+.dict-list{list-style:none;padding:0;margin:14px 0 0}
+.dict-list li{background:var(--card);border:2px dashed var(--mustard);border-radius:10px;padding:10px 14px;margin:8px 0;position:relative}
+.dict-list b{font-family:"Do Hyeon",sans-serif;font-size:22px;font-weight:400;color:var(--camellia)}
+.dict-list .del{position:absolute;top:8px;right:8px;padding:2px 8px;font-size:13px;background:transparent;color:var(--muted);border:1px solid var(--line)}
+.dict-list .ex{color:var(--muted);font-size:15px;margin-top:4px}
+
+.stars{display:flex;flex-direction:column;gap:8px}
+.star-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.star-row span.s{display:flex;gap:2px}
+.star-row button{background:transparent;color:var(--line);font-size:26px;padding:0 3px}
+.star-row button.lit{color:var(--mustard)}
+
+.bottom{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.saved{font-size:14px;color:var(--muted);align-self:center}
+
+@media (max-width:520px){
+  h1{font-size:34px}
+  .choices,.dict-form{grid-template-columns:1fr}
+}
+@media print{
+  button{display:none!important}
+  body{background:#fff;color:#000}
+  section{break-inside:avoid}
+  .sit .why{display:block}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="bubbles" aria-hidden="true">
+    <span class="bubble b1">있다 아이가</span>
+    <span class="bubble b2">니 밥 뭇나?</span>
+    <span class="bubble b3">짜달시리</span>
+    <span class="bubble b4">보소~</span>
+    <span class="bubble b5">고속도로!</span>
+  </div>
+  <h1>표준어와 방언</h1>
+  <p class="sub">경상도 사투리 특강을 보고, 우리말이 지역마다 어떻게 다른지, 언제 어떤 말을 쓰면 좋을지 생각해 봐요.</p>
+  <div class="who">
+    <label>반 <input type="text" id="cls" data-save></label>
+    <label>번호 <input type="text" id="num" data-save></label>
+    <label>이름 <input type="text" id="name" data-save></label>
+  </div>
+</header>
+
+<!-- 1. 영상 노트 -->
+<section>
+  <h2><span class="n">1</span>특강 노트 채우기</h2>
+  <p class="guide">앞 화면의 영상을 다 함께 보며 빈칸을 채워요. 빈칸 속 노란 글자는 초성 힌트예요. 다 채우면 [확인]을 눌러요.</p>
+
+  <div class="note">
+    <h3>1강 · 미디어 사투리</h3>
+    <p>텔레비전이나 영화 속에서 사투리를 실제보다 <input type="text" id="n1" data-save placeholder="ㄱㅈ" aria-label="1강 빈칸"> 해서 표현하는 것을 ‘미디어 사투리’라고 해요.</p>
+    <p>요즘 부산의 젊은 가게 직원은 손님에게 “<input type="text" id="n2" data-save placeholder="ㅇㅅ ㅇㅅㅇ" aria-label="1강 인사 빈칸">”라고 인사해요.</p>
+    <div class="fb" id="n1fb"></div>
+  </div>
+
+  <div class="note">
+    <h3>2강 · 억양</h3>
+    <p>같은 경상도라도 경남과 <input type="text" id="n3" data-save placeholder="ㄱㅂ" aria-label="2강 빈칸"> 은 억양이 달라요.</p>
+    <p>‘연기’처럼 글자가 같은 낱말도 소리의 <input type="text" id="n4" data-save placeholder="ㄴㄴㅇ" aria-label="2강 높낮이 빈칸"> 로 뜻을 구별해요.</p>
+    <div class="fb" id="n2fb"></div>
+  </div>
+
+  <div class="note">
+    <h3>3강 · ‘-나’와 ‘-노’</h3>
+    <p>‘-나’로 묻는 말은 <input type="text" id="n5" data-save placeholder="ㅇ / ㅇㄴㅇ" aria-label="3강 나 빈칸"> 로 대답하는 질문이에요.</p>
+    <p>‘-노’로 묻는 말은 ‘무엇, 왜’에 대한 답을 하는 질문이에요. 단, <input type="text" id="n6" data-save placeholder="ㅎㅈㅁ" aria-label="3강 예외 빈칸"> 은 예외예요.</p>
+    <div class="fb" id="n3fb"></div>
+  </div>
+
+  <div class="note">
+    <h3>4강 · 포인트 표현</h3>
+    <p>“있다 아이가”는 서울말 “<input type="text" id="n7" data-save placeholder="ㅇㅈㅇ" aria-label="4강 있다아이가 빈칸">”와 같은 뜻이에요.</p>
+    <p>“짜달시리”는 ‘<input type="text" id="n8" data-save placeholder="ㅂㄹ" aria-label="4강 짜달시리 빈칸">, 그다지’라는 뜻이에요.</p>
+    <div class="fb" id="n4fb"></div>
+  </div>
+  <button id="checkNote">확인</button>
+</section>
+
+<!-- 2. 개념 -->
+<section>
+  <h2><span class="n">2</span>낱말 뜻 정리하기</h2>
+  <div class="note">
+    <h3>표준어</h3>
+    <p>한 나라에서 기준으로 정한 말로, 교양 있는 사람들이 두루 쓰는 현대 <input type="text" id="c1" data-save placeholder="ㅅㅇ" aria-label="표준어 빈칸"> 말이에요.</p>
+    <div class="fb" id="c1fb"></div>
+  </div>
+  <div class="note">
+    <h3>방언 (사투리)</h3>
+    <p><input type="text" id="c2" data-save placeholder="ㅈㅇ" aria-label="방언 빈칸"> 에 따라 서로 다르게 쓰는 말이에요. 경상도 사투리도 방언이에요.</p>
+    <div class="fb" id="c2fb"></div>
+  </div>
+  <button id="checkConcept">확인</button>
+</section>
+
+<!-- 3. 퀴즈 -->
+<section>
+  <h2><span class="n">3</span>특강 복습 퀴즈</h2>
+  <p class="guide">영상에서 배운 내용을 떠올리며 알맞은 답을 골라요.</p>
+  <div class="card" id="quiz"></div>
+</section>
+
+<!-- 4. 나/노 -->
+<section>
+  <h2><span class="n">4</span>‘-나’일까, ‘-노’일까?</h2>
+  <p class="guide">질문을 읽고, 예/아니요로 답하는 질문(-나)인지, 무엇·왜를 답하는 질문(-노)인지 골라요.</p>
+  <div id="naNo"></div>
+  <button id="checkNaNo">확인</button>
+  <div class="fb" id="naNoFb"></div>
+  <div class="q">
+    <p>‘-나’ 질문 하나, ‘-노’ 질문 하나를 직접 만들어 보세요.</p>
+    <textarea id="myNaNo" data-save placeholder="-나 질문: &#10;-노 질문: "></textarea>
+  </div>
+</section>
+
+<!-- 5. 억양 검증단 -->
+<section>
+  <h2><span class="n">5</span>우리가 억양 검증단!</h2>
+  <p class="guide">짝과 함께 소리 내어 읽어 보고, 영상 속 억양이 우리가 평소 쓰는 말과 같은지 판정해요.</p>
+  <div id="tones"></div>
+  <div class="tip">영상에서도 제작진이 억양을 헷갈려 했어요. 경남과 경북 억양이 섞이면 이상한 사투리가 된다고 했지요. 우리 판정이 영상과 달라도 괜찮아요!</div>
+  <div class="q">
+    <p>검증해 보니 어땠나요? 같은 경상도 안에서도 말이 달랐던 점을 적어 보세요.</p>
+    <textarea id="toneThink" data-save></textarea>
+  </div>
+</section>
+
+<!-- 6. 상황 판단 -->
+<section>
+  <h2><span class="n">6</span>이럴 땐 어떤 말이 좋을까?</h2>
+  <p class="guide">상황마다 표준어가 좋을지, 방언을 써도 좋을지 고른 뒤 [생각 비교하기]를 눌러요.</p>
+  <div id="sits"></div>
+  <button id="checkSit">생각 비교하기</button>
+  <div class="fb" id="sitFb"></div>
+</section>
+
+<!-- 7. 생각 나누기 -->
+<section>
+  <h2><span class="n">7</span>생각 나누기</h2>
+  <div class="q">
+    <p>① 미디어 사투리처럼 사투리를 과장해서 흉내 내면 그 지역 사람들은 어떤 기분이 들까요?</p>
+    <textarea id="t1" data-save></textarea>
+  </div>
+  <p style="margin:18px 0 6px">② 표준어와 방언이 각각 필요한 까닭을 써 보세요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>표준어가 필요한 까닭</th><th>방언이 소중한 까닭</th></tr></thead>
+      <tbody><tr>
+        <td><textarea id="g1" data-save aria-label="표준어가 필요한 까닭"></textarea></td>
+        <td><textarea id="g2" data-save aria-label="방언이 소중한 까닭"></textarea></td>
+      </tr></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 8. 말 사전 -->
+<section>
+  <h2><span class="n">8</span>우리 동네 말 사전</h2>
+  <p class="guide">우리 지역이나 가족이 쓰는 방언을 모아 사전을 만들어요.</p>
+  <div class="dict-form">
+    <input type="text" id="dWord" placeholder="방언 (예: 짜달시리)">
+    <input type="text" id="dMean" placeholder="표준어 뜻 (예: 별로, 그다지)">
+    <input type="text" id="dEx" class="full" placeholder="예문 (예: 짜달시리 비싸지도 않다.)">
+    <button id="dAdd" class="full">사전에 넣기</button>
+  </div>
+  <ul class="dict-list" id="dList"></ul>
+</section>
+
+<!-- 9. 돌아보기 -->
+<section>
+  <h2><span class="n">9</span>스스로 돌아보기</h2>
+  <div class="stars" id="stars"></div>
+  <div class="q">
+    <p>오늘 배운 내용을 한 문장으로 정리해 보세요.</p>
+    <textarea id="last" data-save style="min-height:70px"></textarea>
+  </div>
+  <div class="bottom">
+    <button id="printBtn">인쇄하기</button>
+    <button id="resetBtn" class="ghost">처음부터 다시</button>
+    <span class="saved" id="savedMsg"></span>
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "dialect-worksheet-v2";
+  var state = {};
+
+  /* ---------- 저장/불러오기 ---------- */
+  function load(){
+    try { var raw = localStorage.getItem(KEY); state = raw ? JSON.parse(raw) : {}; }
+    catch(e){ state = {}; }
+    ["fields","sits","nano","tones","stars"].forEach(function(k){ if (!state[k] || typeof state[k] !== "object") state[k] = {}; });
+    if (!Array.isArray(state.dict)) state.dict = [];
+  }
+  var saveTimer;
+  function save(){
+    try {
+      localStorage.setItem(KEY, JSON.stringify(state));
+      var m = document.getElementById("savedMsg");
+      m.textContent = "자동 저장됨";
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function(){ m.textContent = ""; }, 1500);
+    } catch(e){}
+  }
+  load();
+
+  document.querySelectorAll("[data-save]").forEach(function(el){
+    if (state.fields[el.id] != null) el.value = state.fields[el.id];
+    el.addEventListener("input", function(){ state.fields[el.id] = el.value; save(); });
+  });
+
+  function norm(s){ return (s || "").replace(/[\s.,!?'"“”‘’~]/g, ""); }
+  function val(id){ return norm(document.getElementById(id).value); }
+  function has(v, list){ return list.some(function(w){ return v.indexOf(w) > -1; }); }
+  function setFb(id, ok, okMsg, noMsg){
+    var f = document.getElementById(id);
+    f.textContent = ok ? okMsg : noMsg;
+    f.className = "fb " + (ok ? "ok" : "no");
+  }
+
+  /* ---------- 1. 특강 노트 ---------- */
+  document.getElementById("checkNote").addEventListener("click", function(){
+    var ok1 = has(val("n1"), ["과장","부풀"]) && has(val("n2"), ["어서오세요"]);
+    setFb("n1fb", ok1, "맞아요! 실제 젊은 부산 사람들은 “어서 오세요”라고 평범하게 인사해요.",
+      "다시 떠올려 봐요. 미디어는 사투리를 ○○해서 보여 줬고, 실제 알바생은 우리와 똑같이 인사했어요.");
+    var ok2 = has(val("n3"), ["경북","경상북도"]) && has(val("n4"), ["높낮이","억양","높이"]);
+    setFb("n2fb", ok2, "맞아요! 경북과 경남은 억양이 다르고, 억양으로 뜻을 구별하기도 해요.",
+      "다시 떠올려 봐요. ‘누나야’를 읽을 때 경북은 올라가고 경남은 내려갔어요.");
+    var ok3 = has(val("n5"), ["예","아니","yes","Yes","YES"]) && has(val("n6"), ["혼잣말"]);
+    setFb("n3fb", ok3, "맞아요! “니 밥 뭇나?”에는 ‘응/아니’, “니 뭐 뭇노?”에는 ‘김치찌개’처럼 대답해요.",
+      "다시 떠올려 봐요. “아, 왜 이래 잠오노?”처럼 혼자 하는 말은 어떤 경우였지요?");
+    var ok4 = has(val("n7"), ["있잖아"]) && has(val("n8"), ["별로"]);
+    setFb("n4fb", ok4, "맞아요! 말을 꺼내기 전에 쓰는 추임새가 “있다 아이가”예요.",
+      "다시 떠올려 봐요. 노래 제목으로도 나왔던 말이에요.");
+  });
+
+  /* ---------- 2. 개념 ---------- */
+  document.getElementById("checkConcept").addEventListener("click", function(){
+    var a1 = val("c1"), a2 = val("c2");
+    setFb("c1fb", a1 === "서울" || a1 === "서울말", "맞아요! 표준어는 현대 서울말을 바탕으로 해요.", "다시 생각해 봐요. 우리나라의 수도는 어디일까요?");
+    setFb("c2fb", has(a2, ["지역","지방"]), "맞아요! 지역에 따라 다르게 쓰는 말을 지역 방언이라고 해요.", "다시 생각해 봐요. 경상도, 전라도, 제주도처럼 무엇에 따라 말이 다를까요?");
+  });
+
+  /* ---------- 3. 퀴즈 (영상 내용) ---------- */
+  var QUIZ = [
+    { tag:"1강", q:"요즘 부산의 젊은 가게 직원이 손님에게 하는 인사는?", a:"어서 오세요", o:["어서 오세요","왜 오셨는교?","혼저옵서예","왔나?"] },
+    { tag:"1강", q:"식당에서 “예에!” 하고 부르는 말의 뜻은?", a:"여기 와 주세요", o:["네, 알겠어요","여기 와 주세요","맛있어요","안녕히 계세요"] },
+    { tag:"1강", q:"어린이가 어른께 “보소!”라고 말하면 어떻게 들릴까요?", a:"버릇없어 보일 수 있다", o:["아주 공손하다","버릇없어 보일 수 있다","노래처럼 들린다","칭찬하는 말이다"] },
+    { tag:"1강", q:"무거운 짐을 든 할머니를 도와드릴 때, 부산 어린이는 할머니를 어떻게 부를까요?", a:"할머니", o:["보소","예에","할머니","아요"] },
+    { tag:"1강", q:"“욕보이소”는 주로 누가 많이 쓰는 말일까요?", a:"어르신들", o:["어린이들","20~30대 젊은이들","어르신들","외국 사람들"] },
+    { tag:"2강", q:"“누나야”를 읽을 때, 억양이 끝에서 올라가는 쪽은?", a:"경북", o:["경북","경남","제주","서울"] },
+    { tag:"2강", q:"‘연기가 나다, 연기 수업, 연기되다’의 연기를 사투리에서 구별하는 방법은?", a:"억양(소리의 높낮이)을 다르게 한다", o:["글자를 다르게 쓴다","억양(소리의 높낮이)을 다르게 한다","손짓으로 구별한다","구별하지 않는다"] },
+    { tag:"3강", q:"“니 밥 뭇나?”에 알맞은 대답은?", a:"아니, 아직 안 먹었어.", o:["김치찌개 먹었어.","아니, 아직 안 먹었어.","학교에서 먹었어.","친구랑 먹었어."] },
+    { tag:"3강", q:"“니 뭐 뭇노?”에 알맞은 대답은?", a:"김치찌개 먹었어.", o:["응, 먹었어.","아니.","김치찌개 먹었어.","몰라."] },
+    { tag:"4강", q:"“있다 아이가”는 표준어로 무슨 뜻일까요?", a:"있잖아", o:["있지 않다","있잖아","아이가 있다","없어요"] },
+    { tag:"4강", q:"“짜달시리 비싸지도 않구먼”에서 ‘짜달시리’의 뜻은?", a:"별로, 그다지", o:["아주 짜게","별로, 그다지","엄청나게","빨리"] }
+  ];
+  var qi, score, answered, order;
+  function shuffle(arr){ var a = arr.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+  var box = document.getElementById("quiz");
+
+  function renderQuiz(){
+    if (qi >= order.length){
+      box.innerHTML = '<div class="word">' + score + ' / ' + order.length + '</div>' +
+        '<p>' + (score === order.length ? "모두 맞혔어요! 사투리 일타 강사 해도 되겠어요." : "잘했어요! 틀린 문제는 영상 내용을 다시 떠올려 봐요.") + '</p>' +
+        '<button type="button" id="qAgain">다시 풀기</button>';
+      document.getElementById("qAgain").addEventListener("click", startQuiz);
+      return;
+    }
+    var q = order[qi]; answered = false;
+    box.innerHTML = '<span class="region"></span><div class="word"></div><div class="choices"></div>' +
+      '<div class="fb"></div><div class="quiz-foot"><span class="cnt"></span><button type="button" class="next" disabled>다음 문제</button></div>';
+    box.querySelector(".region").textContent = q.tag;
+    box.querySelector(".word").textContent = q.q;
+    var cnt = box.querySelector(".cnt"), fb = box.querySelector(".fb"), next = box.querySelector(".next");
+    function count(){ cnt.textContent = (qi+1) + " / " + order.length + " · 맞힌 개수 " + score; }
+    count();
+    next.addEventListener("click", function(){ qi++; renderQuiz(); });
+    var wrap = box.querySelector(".choices");
+    shuffle(q.o).forEach(function(opt){
+      var b = document.createElement("button");
+      b.type = "button"; b.textContent = opt;
+      b.addEventListener("click", function(){
+        if (answered) return; answered = true;
+        if (opt === q.a){ b.classList.add("right"); score++; fb.textContent = "정답이에요!"; fb.className = "fb ok"; }
+        else {
+          b.classList.add("wrong");
+          wrap.querySelectorAll("button").forEach(function(x){ if (x.textContent === q.a) x.classList.add("right"); });
+          fb.textContent = "정답은 ‘" + q.a + "’예요."; fb.className = "fb no";
+        }
+        count(); next.disabled = false; next.focus();
+      });
+      wrap.appendChild(b);
+    });
+  }
+  function startQuiz(){ qi = 0; score = 0; order = shuffle(QUIZ); renderQuiz(); }
+  startQuiz();
+
+  /* ---------- 분류 활동 공통 함수 ---------- */
+  function buildSorter(wrapId, items, store, labelA, labelB){
+    var wrap = document.getElementById(wrapId);
+    items.forEach(function(s, i){
+      var row = document.createElement("div"); row.className = "sit";
+      row.innerHTML = '<span class="t"></span><span class="toggle">' +
+        '<button type="button" class="a" data-v="a"></button><button type="button" class="b" data-v="b"></button></span>' +
+        '<span class="why"></span>';
+      row.querySelector(".t").innerHTML = s.html || "";
+      if (!s.html) row.querySelector(".t").textContent = s.t;
+      row.querySelector(".a").textContent = labelA;
+      row.querySelector(".b").textContent = labelB;
+      row.querySelectorAll(".toggle button").forEach(function(b){
+        if (store[i] === b.dataset.v) b.classList.add("on");
+        b.addEventListener("click", function(){
+          row.querySelectorAll(".toggle button").forEach(function(x){ x.classList.remove("on"); });
+          b.classList.add("on"); store[i] = b.dataset.v; save();
+        });
+      });
+      wrap.appendChild(row);
+    });
+    return wrap;
+  }
+  function checkSorter(wrap, items, store, fbId, doneMsg){
+    var same = 0, empty = 0;
+    wrap.querySelectorAll(".sit").forEach(function(row, i){
+      var s = items[i], pick = store[i], why = row.querySelector(".why");
+      row.classList.add("checked");
+      if (!pick){ empty++; why.textContent = "아직 고르지 않았어요."; return; }
+      if (pick === s.a){ same++; why.textContent = "✔ " + s.why; }
+      else { why.textContent = "다시 생각해 봐요 → " + s.why; }
+    });
+    var fb = document.getElementById(fbId);
+    fb.className = "fb";
+    fb.textContent = empty ? "고르지 않은 것이 " + empty + "개 있어요." : doneMsg(same, items.length);
+  }
+
+  /* ---------- 4. -나 / -노 ---------- */
+  var NANO = [
+    { html:"<b>니 밥 뭇나?</b> (너 밥 먹었어?)", a:"a", why:"‘응/아니’로 대답하니까 -나 질문이에요." },
+    { html:"<b>니 뭐 뭇노?</b> (너 뭐 먹었어?)", a:"b", why:"‘무엇’을 먹었는지 대답하니까 -노 질문이에요." },
+    { html:"<b>니 이해 못 했나?</b> (너 이해 못 했어?)", a:"a", why:"‘응/아니’로 대답하니까 -나 질문이에요." },
+    { html:"<b>그럼 왜 못 했노?</b> (그럼 왜 못 했어?)", a:"b", why:"‘왜’에 대한 까닭을 말하니까 -노 질문이에요." },
+    { html:"<b>숙제 다 했나?</b> (숙제 다 했어?)", a:"a", why:"‘응/아니’로 대답하니까 -나 질문이에요." },
+    { html:"<b>어디 가노?</b> (어디 가?)", a:"b", why:"‘어디’를 대답하니까 -노 질문이에요." }
+  ];
+  var naNoWrap = buildSorter("naNo", NANO, state.nano, "-나 (예/아니요)", "-노 (무엇·왜)");
+  document.getElementById("checkNaNo").addEventListener("click", function(){
+    checkSorter(naNoWrap, NANO, state.nano, "naNoFb", function(s, n){
+      return n + "개 중 " + s + "개 맞혔어요! " + (s === n ? "‘-나’와 ‘-노’ 박사예요." : "틀린 것은 까닭을 읽어 봐요.");
+    });
+  });
+
+  /* ---------- 5. 억양 검증단 ---------- */
+  var TONES = [
+    { say:"누나야", v:"영상: 경북은 끝이 올라가고, 경남은 내려간다." },
+    { say:"고속도로", v:"영상: 경남은 ‘1-4-4-2’, 경북은 ‘4-4-3-2’ 높이로 읽는다." },
+    { say:"게에다가 깨 뿌려 먹자", v:"영상: 부산에서는 ‘개, 게, 깨’를 소리로 구별한다." }
+  ];
+  var toneWrap = document.getElementById("tones");
+  TONES.forEach(function(t, i){
+    var d = document.createElement("div"); d.className = "tone";
+    d.innerHTML = '<div class="say"></div><div class="v"></div>' +
+      '<label>우리 말과 비교하면 <select>' +
+      '<option value="">골라요</option><option>똑같아요</option><option>조금 달라요</option><option>많이 달라요</option>' +
+      '</select></label>';
+    d.querySelector(".say").textContent = t.say;
+    d.querySelector(".v").textContent = t.v;
+    var sel = d.querySelector("select");
+    sel.setAttribute("aria-label", t.say + " 억양 비교");
+    if (state.tones[i]) sel.value = state.tones[i];
+    sel.addEventListener("change", function(){ state.tones[i] = sel.value; save(); });
+    toneWrap.appendChild(d);
+  });
+
+  /* ---------- 6. 상황 판단 ---------- */
+  var SITS = [
+    { t:"뉴스에서 전국 사람들에게 소식을 전할 때", a:"a", why:"여러 지역 사람이 모두 정확히 알아들어야 하니 표준어가 알맞아요." },
+    { t:"할머니 댁에서 할머니와 이야기할 때", a:"b", why:"가족끼리는 방언으로 정답게 이야기할 수 있어요. 단, “보소!”처럼 버릇없게 들리는 말은 조심해요." },
+    { t:"학교 교과서나 안내문을 쓸 때", a:"a", why:"누구나 같은 뜻으로 읽을 수 있도록 표준어로 써요." },
+    { t:"같은 동네 친구와 놀 때", a:"b", why:"서로 잘 아는 사이라면 방언이 친근한 느낌을 줘요." },
+    { t:"다른 지역 학생들과 화상 발표를 할 때", a:"a", why:"‘-나’와 ‘-노’처럼 낯선 표현은 오해할 수 있어 표준어가 좋아요." },
+    { t:"우리 고장을 소개하는 연극에서 대사를 할 때", a:"b", why:"방언은 그 지역의 느낌과 문화를 생생하게 보여 줘요." }
+  ];
+  var sitWrap = buildSorter("sits", SITS, state.sits, "표준어", "방언도 좋아요");
+  document.getElementById("checkSit").addEventListener("click", function(){
+    checkSorter(sitWrap, SITS, state.sits, "sitFb", function(s, n){
+      return n + "개 중 " + s + "개가 선생님 생각과 같아요. 까닭이 다르다면 친구들과 이야기해 봐요.";
+    });
+  });
+
+  /* ---------- 8. 말 사전 ---------- */
+  function renderDict(){
+    var ul = document.getElementById("dList"); ul.innerHTML = "";
+    if (!state.dict.length){
+      var e = document.createElement("li"); e.style.cssText = "border:none;background:none;padding:0;color:var(--muted);font-size:15px";
+      e.textContent = "아직 넣은 낱말이 없어요. 첫 낱말을 넣어 봐요."; ul.appendChild(e); return;
+    }
+    state.dict.forEach(function(d, i){
+      var li = document.createElement("li");
+      var b = document.createElement("b"); b.textContent = d.w;
+      li.appendChild(b); li.appendChild(document.createTextNode(" : " + d.m));
+      if (d.e){ var ex = document.createElement("div"); ex.className = "ex"; ex.textContent = "“" + d.e + "”"; li.appendChild(ex); }
+      var del = document.createElement("button"); del.type = "button"; del.className = "del"; del.textContent = "지우기";
+      del.setAttribute("aria-label", d.w + " 지우기");
+      del.addEventListener("click", function(){ state.dict.splice(i,1); save(); renderDict(); });
+      li.appendChild(del); ul.appendChild(li);
+    });
+  }
+  document.getElementById("dAdd").addEventListener("click", function(){
+    var w = document.getElementById("dWord").value.trim();
+    var m = document.getElementById("dMean").value.trim();
+    var e = document.getElementById("dEx").value.trim();
+    if (!w || !m){ alert("방언과 표준어 뜻을 모두 써 주세요."); return; }
+    state.dict.push({ w:w, m:m, e:e }); save(); renderDict();
+    ["dWord","dMean","dEx"].forEach(function(id){ document.getElementById(id).value = ""; });
+    document.getElementById("dWord").focus();
+  });
+  renderDict();
+
+  /* ---------- 9. 별점 ---------- */
+  var CHECKS = ["표준어와 방언의 뜻을 말할 수 있어요.", "‘-나’와 ‘-노’의 쓰임을 구별할 수 있어요.", "상황에 알맞은 말을 고를 수 있어요.", "방언도 소중한 우리말임을 알게 되었어요."];
+  var starsWrap = document.getElementById("stars");
+  CHECKS.forEach(function(c, i){
+    var row = document.createElement("div"); row.className = "star-row";
+    var label = document.createElement("span"); label.textContent = c;
+    var s = document.createElement("span"); s.className = "s";
+    row.appendChild(label); row.appendChild(s);
+    function paint(){ s.querySelectorAll("button").forEach(function(b, idx){ b.classList.toggle("lit", idx < (state.stars[i]||0)); }); }
+    for (var k=1;k<=3;k++){
+      (function(k){
+        var b = document.createElement("button"); b.type = "button"; b.textContent = "★";
+        b.setAttribute("aria-label", "별 " + k + "개");
+        b.addEventListener("click", function(){ state.stars[i] = k; save(); paint(); });
+        s.appendChild(b);
+      })(k);
+    }
+    paint();
+    starsWrap.appendChild(row);
+  });
+
+  /* ---------- 인쇄 / 초기화 ---------- */
+  document.getElementById("printBtn").addEventListener("click", function(){ window.print(); });
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    if (!confirm("쓴 내용이 모두 지워져요. 처음부터 다시 할까요?")) return;
+    try { localStorage.removeItem(KEY); } catch(e){}
+    location.reload();
+  });
+
+/* 학습지 저장소 연결 */
+try{WSAuto.use({scores:()=>({quiz:order&&order.length&&answered?score+'/'+order.length:null})});}catch(e){console.warn(e)}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>분수의 곱셈 단계별 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#eef1f7; --card:#ffffff; --ink:#16263d; --ink-soft:#5b6b82; --line:#d5dced;
+    --lo:#2f8f6b; --mid:#2f6fb5; --hi:#8a4fb0;
+    --right:#2f8f6b; --wrong:#c4453c; --wrong-bg:#fdeceb; --right-bg:#e8f5ef;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#131824; --card:#1c2332; --ink:#e8edf7; --ink-soft:#9aa7bd; --line:#2f3a4f;
+      --lo:#5fc294; --mid:#6aa6e8; --hi:#b98ae0;
+      --right:#5fc294; --wrong:#e98a82; --wrong-bg:#3a2320; --right-bg:#1d3a2e;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#131824; --card:#1c2332; --ink:#e8edf7; --ink-soft:#9aa7bd; --line:#2f3a4f;
+    --lo:#5fc294; --mid:#6aa6e8; --hi:#b98ae0;
+    --right:#5fc294; --wrong:#e98a82; --wrong-bg:#3a2320; --right-bg:#1d3a2e;
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    line-height:1.7; -webkit-text-size-adjust:100%; padding:20px 16px 56px;
+  }
+  .wrap{max-width:620px;margin:0 auto}
+
+  header{padding:14px 4px 18px}
+  h1{
+    font-family:'Gowun Batang','Apple SD Gothic Neo',serif; font-weight:700;
+    font-size:clamp(25px,6.2vw,36px); letter-spacing:-.02em; margin:0 0 6px; line-height:1.3;
+  }
+  .sub{margin:0;color:var(--ink-soft);font-size:15px}
+
+  .stages{display:flex;align-items:center;gap:8px;margin:18px 0 10px}
+  .stage-pill{
+    flex:1;text-align:center;font-size:15px;padding:8px 4px;border-radius:8px;
+    border:2px solid var(--line);color:var(--ink-soft);background:var(--card);
+  }
+  .stage-pill.on{border-color:var(--ink);color:var(--ink)}
+  .stage-pill.done{border-color:var(--right);color:var(--right)}
+  .arrow{color:var(--ink-soft);font-size:15px;flex:0 0 auto}
+
+  .strip{
+    display:flex;gap:3px;margin:0 0 6px;
+    border:2px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--card);padding:3px;
+  }
+  .seg{flex:1;height:14px;border-radius:4px;background:var(--line);transition:background .25s ease}
+  @media (prefers-reduced-motion: reduce){.seg{transition:none}}
+  .seg.ok{background:var(--right)}
+  .seg.no{background:var(--wrong)}
+  .seg.now{background:var(--ink)}
+  .goal{margin:0 0 0 2px;font-size:13.5px;color:var(--ink-soft)}
+
+  .card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:22px 20px 24px;margin-top:14px}
+  .tag{display:inline-block;font-size:13px;padding:3px 12px;border-radius:999px;color:#fff;margin-bottom:12px}
+  .qno{color:var(--ink-soft);font-size:14px;margin-left:8px}
+  .q{font-family:'Gowun Batang','Apple SD Gothic Neo',serif;font-size:clamp(19px,4.6vw,23px);margin:0 0 20px;line-height:1.75}
+  .q .expr{font-size:1.15em}
+
+  .f{display:inline-flex;flex-direction:column;align-items:center;vertical-align:-0.42em;line-height:1.1;margin:0 .1em}
+  .f .n{border-bottom:2px solid currentColor;padding:0 .22em}
+  .f .d{padding:0 .22em}
+  .w{margin-right:.05em}
+
+  .opts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+  .opt{
+    width:100%;text-align:left;cursor:pointer;
+    font-family:'Gowun Batang','Apple SD Gothic Neo',serif;font-size:19px;
+    color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;
+    padding:13px 16px;display:flex;align-items:center;gap:12px;
+  }
+  .opt:hover:not(:disabled){border-color:var(--ink)}
+  .opt:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+  .opt:disabled{cursor:default}
+  .opt .key{
+    font-family:'Gowun Dodum',sans-serif;font-size:14px;color:var(--ink-soft);
+    border:2px solid var(--line);border-radius:50%;width:28px;height:28px;flex:0 0 28px;
+    display:grid;place-items:center;
+  }
+  .opt.correct{border-color:var(--right);background:var(--right-bg)}
+  .opt.chosen-wrong{border-color:var(--wrong);background:var(--wrong-bg)}
+
+  .fb{margin-top:18px;border-top:2px dashed var(--line);padding-top:16px}
+  .verdict{font-size:18px;margin:0 0 8px}
+  .verdict.ok{color:var(--right)}
+  .verdict.no{color:var(--wrong)}
+  .why{margin:0;color:var(--ink-soft);font-size:15.5px}
+  .why .f{color:var(--ink)}
+
+  .btn{
+    margin-top:18px;width:100%;font-family:'Gowun Dodum',sans-serif;font-size:17px;
+    background:var(--ink);color:var(--paper);border:none;border-radius:10px;padding:14px;cursor:pointer;
+  }
+  .btn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--ink)}
+  .btn:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+  .hide{display:none}
+
+  .result{text-align:center;padding:30px 20px 30px}
+  .score{font-family:'Gowun Batang',serif;font-size:54px;line-height:1.05;display:inline-flex;flex-direction:column;align-items:center;margin:6px 0 14px}
+  .score .n{border-bottom:4px solid currentColor;padding:0 .2em}
+  .score .d{padding:0 .2em}
+  .msg{font-size:20px;margin:0}
+  .advice{color:var(--ink-soft);font-size:15.5px;margin:0 0 4px}
+  .review{margin:22px 0 0;text-align:left;font-size:15px;color:var(--ink-soft);padding-left:18px}
+  .review li{margin-bottom:5px}
+  .review li.miss{color:var(--wrong)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>분수의 곱셈 단계별 퀴즈</h1>
+    <p class="sub">5학년 2학기 · 하 단계부터 차례로 올라갑니다</p>
+    <div class="stages" id="stages"></div>
+    <div class="strip" id="strip" aria-hidden="true"></div>
+    <p class="goal" id="goal"></p>
+  </header>
+  <main id="stage"></main>
+</div>
+
+<script>
+(function(){
+  function f(n,d){ return '<span class="f"><span class="n">'+n+'</span><span class="d">'+d+'</span></span>'; }
+  function m(w,n,d){ return '<span class="w">'+w+'</span>'+f(n,d); }
+
+  var LEVELS = [
+    {
+      key:'하', name:'하 · 기초 다지기', color:'var(--lo)',
+      qs:[
+        { q:'<span class="expr">'+f(2,7)+' × 3</span> 을 계산하면?',
+          opts:[ f(6,7), f(6,21), f(2,21), f(5,7) ], a:0,
+          why:'분자에만 자연수를 곱합니다. 2 × 3 = 6 이므로 '+f(6,7)+' 이고, 분모 7은 그대로예요.' },
+        { q:'<span class="expr">'+f(3,4)+' × 2</span> 를 계산하면?',
+          opts:[ m(1,1,2), f(6,8), f(3,8), m(1,1,4) ], a:0,
+          why:'3 × 2 = 6 이므로 '+f(6,4)+' 입니다. 2로 약분하면 '+f(3,2)+' = '+m(1,1,2)+' 예요.' },
+        { q:'<span class="expr">5 × '+f(1,6)+'</span> 을 계산하면?',
+          opts:[ f(5,6), f(5,30), f(1,30), m(1,1,6) ], a:0,
+          why:f(1,6)+' 이 5개 있다는 뜻이니까 '+f(5,6)+' 입니다. 분모는 몇 등분했는지를 나타내므로 바뀌지 않아요.' },
+        { q:'<span class="expr">2 × '+f(4,5)+'</span> 를 계산하면?',
+          opts:[ m(1,3,5), f(8,10), f(6,5), m(2,4,5) ], a:0,
+          why:'분자 4에 2를 곱해 '+f(8,5)+' 이고, 대분수로 바꾸면 '+m(1,3,5)+' 입니다.' },
+        { q:'우유가 '+f(1,4)+' L씩 든 컵이 3개 있습니다. 우유는 모두 몇 L일까요?',
+          opts:[ f(3,4), f(3,12), f(1,12), m(1,1,4) ], a:0,
+          why:f(1,4)+' 이 3묶음이므로 '+f(1,4)+' × 3 = '+f(3,4)+' L 입니다.' }
+      ]
+    },
+    {
+      key:'중', name:'중 · 실력 다지기', color:'var(--mid)',
+      qs:[
+        { q:'<span class="expr">'+f(3,4)+' × '+f(2,5)+'</span> 을 계산해 기약분수로 나타내면?',
+          opts:[ f(3,10), f(6,20), f(15,8), f(5,9) ], a:0,
+          why:'분자는 분자끼리, 분모는 분모끼리 곱하면 '+f(6,20)+' 입니다. 2로 약분해 '+f(3,10)+' 까지 만들어야 기약분수예요.' },
+        { q:'<span class="expr">'+m(1,2,3)+' × 4</span> 를 계산하면?',
+          opts:[ m(6,2,3), m(4,2,3), m(1,8,3), m(6,2,12) ], a:0,
+          why:'가분수로 바꾸면 '+f(5,3)+' 이고, '+f(5,3)+' × 4 = '+f(20,3)+' = '+m(6,2,3)+' 입니다. 자연수 부분만 곱하면 안 돼요.' },
+        { q:'<span class="expr">'+f(5,6)+' × '+f(3,10)+'</span> 을 계산해 기약분수로 나타내면?',
+          opts:[ f(1,4), f(15,60), f(50,18), f(8,16) ], a:0,
+          why:'곱하면 '+f(15,60)+' 이고 15로 약분하면 '+f(1,4)+' 입니다. 곱하기 전에 5와 10, 6과 3을 먼저 약분해도 결과는 같아요.' },
+        { q:'<span class="expr">'+m(1,3,4)+' × 2</span> 를 계산하면?',
+          opts:[ m(3,1,2), m(2,3,4), m(1,3,2), m(3,1,4) ], a:0,
+          why:f(7,4)+' × 2 = '+f(14,4)+' = '+f(7,2)+' = '+m(3,1,2)+' 입니다.' },
+        { q:'길이가 '+f(4,5)+' m인 리본의 '+f(2,3)+' 만큼을 잘라 썼습니다. 사용한 리본은 몇 m일까요?',
+          opts:[ f(8,15), f(2,3), f(6,8), f(12,10) ], a:0,
+          why:'"'+f(4,5)+' m의 '+f(2,3)+'"이므로 '+f(4,5)+' × '+f(2,3)+' = '+f(8,15)+' m 입니다.' }
+      ]
+    },
+    {
+      key:'상', name:'상 · 도전하기', color:'var(--hi)',
+      qs:[
+        { q:'<span class="expr">'+m(1,1,3)+' × '+m(2,2,5)+'</span> 을 계산하면?',
+          opts:[ m(3,1,5), m(2,2,15), f(16,15), m(3,2,15) ], a:0,
+          why:'둘 다 가분수로 바꾸면 '+f(4,3)+' × '+f(12,5)+' = '+f(48,15)+' = '+f(16,5)+' = '+m(3,1,5)+' 입니다. 자연수끼리, 분수끼리 따로 곱하는 방법은 틀려요.' },
+        { q:'<span class="expr">'+f(2,3)+' × '+f(6,7)+' × '+f(7,8)+'</span> 을 계산하면?',
+          opts:[ f(1,2), f(4,7), f(7,8), f(5,6) ], a:0,
+          why:'세 분수도 분자끼리, 분모끼리 한 번에 곱합니다. 3과 6, 7과 7, 2와 8을 미리 약분하면 '+f(1,2)+' 가 남아요.' },
+        { q:'주스 '+m(2,1,2)+' L 중에서 '+f(3,5)+' 만큼을 마셨습니다. 마신 주스는 몇 L일까요?',
+          opts:[ m(1,1,2), m(1,1,10), m(4,1,6), f(6,5) ], a:0,
+          why:f(5,2)+' × '+f(3,5)+' = '+f(15,10)+' = '+f(3,2)+' = '+m(1,1,2)+' L 입니다. 5끼리 약분하면 더 간단해요.' },
+        { q:'계산하지 않고 생각해 봅시다. 다음 중 <strong>결과가 8보다 작아지는</strong> 식은?',
+          opts:[ '8 × '+f(7,8), '8 × '+m(1,1,5), '8 × '+f(5,4), '8 × '+f(10,9) ], a:0,
+          why:'1보다 작은 수(진분수)를 곱하면 결과는 원래 수보다 작아집니다. '+f(7,8)+' 만 1보다 작고 나머지는 모두 1보다 커요.' },
+        { q:'텃밭 전체의 '+f(5,6)+' 가 채소밭이고, 채소밭의 '+f(2,5)+' 가 상추밭이며, 상추밭의 '+f(1,2)+' 에 어린 상추를 심었습니다. 어린 상추를 심은 곳은 텃밭 전체의 얼마일까요?',
+          opts:[ f(1,6), f(1,3), f(2,15), f(5,24) ], a:0,
+          why:'기준이 계속 바뀌므로 차례로 곱합니다. '+f(5,6)+' × '+f(2,5)+' × '+f(1,2)+' = '+f(1,6)+' 입니다.' }
+      ]
+    }
+  ];
+
+  var PASS = 4;
+  var li = 0, qi = 0, marks = [], order = [], picks = 0;
+  var stagesEl = document.getElementById('stages');
+  var stripEl = document.getElementById('strip');
+  var goalEl = document.getElementById('goal');
+  var stageEl = document.getElementById('stage');
+  var done = [false,false,false];
+
+  function shuffle(a){
+    a = a.slice();
+    for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+
+  function paintStages(){
+    var h = '';
+    for (var i=0;i<LEVELS.length;i++){
+      var cls = done[i] ? 'done' : (i === li ? 'on' : '');
+      h += '<div class="stage-pill '+cls+'">'+LEVELS[i].key+(done[i] ? ' 통과' : '')+'</div>';
+      if (i < LEVELS.length-1) h += '<span class="arrow">›</span>';
+    }
+    stagesEl.innerHTML = h;
+  }
+  function paintStrip(){
+    var h = '';
+    for (var i=0;i<5;i++){
+      var cls = marks[i] === true ? ' ok' : marks[i] === false ? ' no' : (i === qi ? ' now' : '');
+      h += '<div class="seg'+cls+'"></div>';
+    }
+    stripEl.innerHTML = h;
+    var got = marks.filter(function(x){return x===true;}).length;
+    goalEl.textContent = LEVELS[li].name + ' — 5문제 중 ' + PASS + '개를 맞히면 다음 단계 (현재 ' + got + '개)';
+  }
+
+  function startLevel(){
+    qi = 0; marks = [];
+    order = shuffle([0,1,2,3,4]);
+    paintStages(); paintStrip(); renderQ();
+  }
+
+  function renderQ(){
+    var lv = LEVELS[li];
+    var item = lv.qs[order[qi]];
+    var keys = ['㉮','㉯','㉰','㉱'];
+    var oo = shuffle([0,1,2,3]);
+    var h = '<section class="card">';
+    h += '<span class="tag" style="background:'+lv.color+'">'+lv.key+' 단계</span>';
+    h += '<span class="qno">'+(qi+1)+'번 / 5문제</span>';
+    h += '<p class="q">'+item.q+'</p><ul class="opts">';
+    for (var i=0;i<oo.length;i++){
+      h += '<li><button class="opt" data-i="'+oo[i]+'"><span class="key">'+keys[i]+'</span><span>'+item.opts[oo[i]]+'</span></button></li>';
+    }
+    h += '</ul><div class="fb hide" id="fb"></div></section>';
+    stageEl.innerHTML = h;
+    paintStrip();
+    var bs = stageEl.querySelectorAll('.opt');
+    for (var k=0;k<bs.length;k++) bs[k].addEventListener('click', onPick);
+  }
+
+  function onPick(e){
+    var chosen = parseInt(e.currentTarget.getAttribute('data-i'),10);
+    var item = LEVELS[li].qs[order[qi]];
+    var ok = (chosen === item.a);
+    marks[qi] = ok;
+
+    var bs = stageEl.querySelectorAll('.opt');
+    for (var i=0;i<bs.length;i++){
+      bs[i].disabled = true;
+      var bi = parseInt(bs[i].getAttribute('data-i'),10);
+      if (bi === item.a) bs[i].classList.add('correct');
+      if (bi === chosen && !ok) bs[i].classList.add('chosen-wrong');
+    }
+    var fb = document.getElementById('fb');
+    fb.className = 'fb';
+    fb.innerHTML = '<p class="verdict '+(ok?'ok':'no')+'">'+(ok?'맞았어요':'다시 볼까요')+'</p>'+
+      '<p class="why">'+item.why+'</p>'+
+      '<button class="btn" id="next">'+(qi===4 ? '단계 결과 보기' : '다음 문제')+'</button>';
+    paintStrip();
+    var nb = document.getElementById('next');
+    nb.addEventListener('click', function(){
+      if (qi === 4){ levelResult(); }
+      else { qi++; renderQ(); window.scrollTo({top:0,behavior:'smooth'}); }
+    });
+    nb.focus();
+  }
+
+  function levelResult(){
+    var lv = LEVELS[li];
+    var score = marks.filter(function(x){return x===true;}).length;
+    var passed = score >= PASS;
+    var review = '<ul class="review">';
+    for (var j=0;j<5;j++){
+      review += '<li class="'+(marks[j]?'':'miss')+'">'+(j+1)+'번 — '+(marks[j]?'정답':'오답')+'</li>';
+    }
+    review += '</ul>';
+
+    var msg, advice, btn;
+    if (passed){
+      done[li] = true;
+      if (li === LEVELS.length-1){
+        msg = '상 단계까지 모두 통과!';
+        advice = '진분수, 대분수, 세 분수의 곱셈과 문장제를 모두 해냈어요.';
+        btn = '<button class="btn ghost" id="act">처음부터 다시 풀기</button>';
+      } else {
+        msg = lv.key + ' 단계 통과!';
+        advice = '이제 ' + LEVELS[li+1].key + ' 단계로 올라갑니다.';
+        btn = '<button class="btn" id="act">' + LEVELS[li+1].key + ' 단계 시작하기</button>';
+      }
+    } else {
+      msg = PASS + '개를 맞혀야 통과예요';
+      advice = '틀린 문제의 풀이를 한 번 더 읽고 ' + lv.key + ' 단계를 다시 풀어 봅시다. 문제 순서는 새로 섞여요.';
+      btn = '<button class="btn" id="act">' + lv.key + ' 단계 다시 풀기</button>';
+    }
+
+    stageEl.innerHTML = '<section class="card result">'+
+      '<p class="msg" style="color:'+(passed?'var(--right)':'var(--ink)')+'">'+msg+'</p>'+
+      '<div class="score"><span class="n">'+score+'</span><span class="d">5</span></div>'+
+      '<p class="advice">'+advice+'</p>'+ btn + review + '</section>';
+    paintStages();
+
+    document.getElementById('act').addEventListener('click', function(){
+      if (passed){
+        if (li === LEVELS.length-1){ li = 0; done = [false,false,false]; }
+        else { li++; }
+      }
+      startLevel();
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  }
+
+  startLevel();
+
+/* 학습지 저장소 연결 */
+try{WSAuto.use({form:false,progress:()=>Math.round(done.filter(Boolean).length/LEVELS.length*100),scores:()=>({lv:done.filter(Boolean).length+'/'+LEVELS.length}),answers:()=>({lv:LEVELS.map((l,i)=>l.key+(done[i]?' 통과':' -')).join(' · ')}),fields:()=>[{id:'lv',label:'단계별 통과',sec:'퀴즈'}]});}catch(e){console.warn(e)}
+})();
+</script>
+</body>
+</html>

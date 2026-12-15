@@ -1,0 +1,82 @@
+{
+ "id": "mat-5-2-06-step-app",
+ "type": "app",
+ "version": 1,
+ "subject": "수학",
+ "grade": 5,
+ "semester": 2,
+ "unit": "6. 평균과 가능성",
+ "lesson": "평균 구하기",
+ "title": "평균, 방법대로 차근차근",
+ "goal": "평균을 구하는 방법을 단계별로 익히기",
+ "defaultClass": 1,
+ "src": "apps/mat-5-2-06-step-app/index.html",
+ "scores": [
+  {
+   "key": "step",
+   "label": "한 번에 성공한 단계"
+  }
+ ],
+ "fields": [
+  {
+   "id": "p1",
+   "label": "방법 고르기: 89, 91, 92, 88, 90의 평균을 구할 때 더 편한 방법은?",
+   "sec": "문제",
+   "optional": false
+  },
+  {
+   "id": "p2",
+   "label": "방법 고르기: 2, 6, 4의 평균을 구할 때 더 편한 방법은?",
+   "sec": "문제",
+   "optional": false
+  },
+  {
+   "id": "p3",
+   "label": "줄넘기 기록: 5일 동안 줄넘기한 기록이야. 하루 평균 몇 회 넘었을까?",
+   "sec": "문제",
+   "optional": false
+  },
+  {
+   "id": "p4",
+   "label": "읽은 책 수: 모둠 5명이 지난달 읽은 책 수야. 한 사람이 평균 몇 권 읽었을까?",
+   "sec": "문제",
+   "optional": false
+  },
+  {
+   "id": "p5",
+   "label": "키 재기: 우리 모둠 6명의 키(cm)야. 평균 키는?",
+   "sec": "문제",
+   "optional": false
+  },
+  {
+   "id": "p6",
+   "label": "운동 시간: 4일 동안 운동한 시간(분)이야. 하루 평균 몇 분 운동했을까?",
+   "sec": "문제",
+   "optional": false
+  },
+  {
+   "id": "p7",
+   "label": "우유 무게: 우유 4팩의 무게(g)를 재었어. 평균 무게는?",
+   "sec": "문제",
+   "optional": false
+  },
+  {
+   "id": "p8",
+   "label": "투호 점수: 6명이 투호 던지기를 했어. 평균 점수는?",
+   "sec": "문제",
+   "optional": false
+  },
+  {
+   "id": "p9",
+   "label": "읽은 쪽수: 5일 동안 하루에 읽은 책 쪽수야. 하루 평균 몇 쪽 읽었을까?",
+   "sec": "문제",
+   "optional": false
+  },
+  {
+   "id": "feel",
+   "label": "오늘의 느낌",
+   "sec": "마무리",
+   "optional": true
+  }
+ ]
+}

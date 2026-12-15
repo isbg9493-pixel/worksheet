@@ -33,6 +33,7 @@ engine/teacher.js     현황판 흐름
 engine/me.js          내 책장 흐름
 engine/keys.js        학생 책장 열쇠 (만들기·확인·기기 저장)
 engine/bridge.js      웹앱 연결 장치 (앱 HTML이 불러 씀: 학생 정보·임시저장·완성도·제출)
+engine/autobridge.js  웹앱 자동 연결 (localStorage 바꿔치기·입력칸 수집·이름 자동·제출 단추)
 engine/door.js        공용 로그인 화면 (책꽂이 색감 흐린 빛 배경 + 반투명 유리 카드, 화면 한가운데, 학생 열쇠/선생님 구글 전환)
 engine/shelf.css      책꽂이 디자인 (목록·내 책장 공용)
 engine/ws.css         디자인 시스템 (색은 json theme 또는 과목 색)
@@ -91,6 +92,14 @@ database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바
 새 블록이 필요하면 `T`에 render/cols(+paint/score/check)를 추가하고 이 표를 갱신.
 
 ## 웹앱 학습지 꽂기 (apps/)
+**빠른 길(자동 연결)**: 앱 `<head>` 맨 위에 `bridge.js` + `autobridge.js` 두 줄만 넣으면 앱 코드를 거의 안 고쳐도 됨.
+- autobridge가 앱의 localStorage·`window.claude.hot`를 학생별 상태로 바꿔치기(이어쓰기·공용 기기 안전), 입력칸 값 모으기, 이름·번호·반 칸 자동 채우기, 왼쪽 아래 '📤 선생님께 제출' 단추를 붙임.
+- 점수·버튼식 답은 앱 블록 안 맨 끝에 `WSAuto.use({ scores(){…}, answers(){…}, progress(){…}, fields(){…}, form:false, skip:'정규식', xfields:[…] })` 한 줄.
+- 입력칸 id는 `id` → `name` → `가까운 id 조상#순번`. json `fields`의 id는 이 규칙과 같아야 함 (앱 구조를 바꾸면 fields도 다시 뽑기).
+- 부모(sheet.js)가 iframe 만들기 전에 `sessionStorage['ws:boot:{앱id}']`에 학생 정보·상태를 놓아 둠 → 앱이 처음부터 바로 읽음.
+- 앱 안 학생 명단(실명 배열)은 반드시 지우고 넣기. 교과서·평가지 그림은 직접 그린 SVG로 바꾸기.
+
+**직접 연결(수작업)**:
 1. 앱 HTML을 `apps/{id}/index.html`에 넣는다. id는 학습지 id 규칙 + `-app` (예 `kor-5-2-06-46-app`). 외부 CDN 대신 `../../vendor/xlsx.mini.min.js` 등 저장소 안 파일을 쓴다.
 2. 맨 아래 앱 스크립트 앞에 `<script src="../../engine/bridge.js"></script>` 한 줄.
 3. 앱 코드에서 (자세한 사용법은 engine/bridge.js 머리말):

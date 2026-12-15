@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>평균 플래시 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 초등 5학년이 아이패드로 바로 푸는, 밝고 장난스러운 수학 카드
+   IDEA: 한 장씩 넘기는 노란 문제 카드 + 옆에 놓인 모눈 연습장
+   PICTURE: 문제 카드와 손글씨 메모장이 첫 화면의 전부
+   COLOUR and TYPE: 노랑 카드 #ffd84d, 파랑 #2b6cff, 맞음 초록·틀림 빨강 / Jua + Noto Sans KR
+   LAYOUT: 넓으면 카드 왼쪽·메모장 오른쪽, 좁으면 위아래로 */
+:root{color-scheme:light dark;--bg:light-dark(#eef3ff,#11151d);--ink:light-dark(#1b2233,#e8ecf5);--sub:light-dark(#5b6478,#9aa3b8);--card:#ffd84d;--cardink:#2a2200;--blue:#2b6cff;--ok:#12a150;--no:#e5383b;--paper:light-dark(#ffffff,#1b2130);--line:light-dark(#dfe6f5,#2a3245)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+h1{font:32px/1.05 Jua,sans-serif;margin:0}
+.score{font:20px Jua,sans-serif;background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:6px 16px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);background:var(--paper);font:14px Jua,sans-serif;color:var(--sub);cursor:pointer;display:grid;place-items:center}
+.dot.cur{border-color:var(--blue);color:var(--blue)}
+.dot.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.dot.no{background:var(--no);border-color:var(--no);color:#fff}
+.dot.done{background:var(--blue);border-color:var(--blue);color:#fff}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{background:var(--card);color:var(--cardink);border-radius:22px;padding:22px 22px 20px;box-shadow:0 6px 0 #d9ad12,0 14px 30px rgba(0,0,0,.12);animation:pop .28s ease}
+@keyframes pop{from{transform:translateY(8px) scale(.98);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+.tag{font:15px Jua,sans-serif;background:#fff3;border-radius:999px;padding:3px 12px;display:inline-block}
+.q{font:24px/1.4 Jua,sans-serif;margin:12px 0 16px;text-wrap:balance}
+.vis{display:flex;gap:14px;align-items:flex-end;justify-content:center;background:#fff8;border-radius:14px;padding:12px;margin-bottom:14px}
+.col{display:flex;flex-direction:column-reverse;align-items:center;gap:3px}
+.ap{width:20px;height:20px;border-radius:50%;background:#e5383b;box-shadow:inset -3px -3px 0 #b42326}
+.col b{font:15px Jua,sans-serif;margin-top:4px}
+.flat{border-top:3px dashed var(--blue)}
+.opts{display:grid;gap:8px}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:2px solid transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.opt{background:#fff;color:var(--cardink);text-align:left;padding:10px 14px;font-size:17px;border-color:#0001}
+.opt.sel{border-color:var(--blue);background:#e8f0ff}
+.opt.right{border-color:var(--ok);background:#dff6e8}
+.opt.wrong{border-color:var(--no);background:#ffe3e3}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ox .opt{font:40px Jua,sans-serif;text-align:center;min-height:80px}
+.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ans input{font:24px Jua,sans-serif;width:160px;padding:8px 12px;border-radius:12px;border:2px solid #0002;background:#fff;color:var(--cardink)}
+.ans span{font:20px Jua,sans-serif}
+textarea{width:100%;min-height:110px;font:17px/1.5 "Noto Sans KR",sans-serif;padding:10px;border-radius:12px;border:2px solid #0002;background:#fff;color:var(--cardink);resize:vertical}
+.check{background:var(--blue);color:#fff;font:20px Jua,sans-serif;padding:8px 22px;margin-top:14px}
+.check:disabled{opacity:.45;cursor:default}
+.fb{margin-top:14px;border-radius:14px;padding:12px 14px;background:#fff;font-size:16px;display:none}
+.fb.show{display:block}
+.fb strong{font:22px Jua,sans-serif;display:block}
+.fb.ok strong{color:var(--ok)}.fb.no strong{color:var(--no)}.fb.ex strong{color:var(--blue)}
+.memo{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:12px}
+.mtop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.mtop h2{font:20px Jua,sans-serif;margin:0}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tool{background:var(--bg);color:var(--ink);border-color:var(--line);padding:4px 12px;font-size:15px;min-width:44px}
+.tool.on{border-color:var(--blue);color:var(--blue);font-weight:700}
+.sw{width:18px;height:18px;border-radius:50%;display:inline-block;vertical-align:middle}
+.pad{position:relative;height:420px;border-radius:14px;overflow:hidden;background-color:#fff;background-image:linear-gradient(#e3eaf7 1px,transparent 1px),linear-gradient(90deg,#e3eaf7 1px,transparent 1px);background-size:24px 24px}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+.nb{background:var(--paper);color:var(--ink);border-color:var(--line);font:18px Jua,sans-serif;padding:6px 20px}
+.end{text-align:center;padding:30px 20px}
+.end .big{font:clamp(48px,10vw,80px)/1 Jua,sans-serif;margin:12px 0}
+.small{font-size:13px;color:var(--sub);margin-top:18px}
+@media(max-width:800px){.main{grid-template-columns:minmax(0,1fr)}.pad{height:300px}.q{font-size:21px}h1{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>평균, 평평하게 해!</h1><div class="score" id="score">0 / 12</div></header>
+  <div class="dots" id="dots"></div>
+  <div class="main">
+    <section id="cardBox"></section>
+    <section class="memo">
+      <div class="mtop"><h2>계산 연습장</h2>
+        <div class="tools">
+          <button class="tool on" data-c="#1b2233" aria-label="검정 펜"><span class="sw" style="background:#1b2233"></span></button>
+          <button class="tool" data-c="#e5383b" aria-label="빨강 펜"><span class="sw" style="background:#e5383b"></span></button>
+          <button class="tool" data-c="#2b6cff" aria-label="파랑 펜"><span class="sw" style="background:#2b6cff"></span></button>
+          <button class="tool" data-c="erase">지우개</button>
+          <button class="tool" id="undo">되돌리기</button>
+          <button class="tool" id="clear">전체 지우기</button>
+        </div>
+      </div>
+      <div class="pad" id="pad"><canvas id="cv"></canvas></div>
+    </section>
+  </div>
+  <div class="nav"><button class="nb" id="prev">← 이전</button><button class="nb" id="next">다음 →</button></div>
+  <p class="small">문제마다 연습장 메모가 따로 저장돼. 손가락이나 애플펜슬로 써 봐.</p>
+</div>
+<script>
+{
+const Q=[
+{t:'mc',g:'개념',q:'평균의 뜻으로 가장 알맞은 것은?',o:['자료 중 가장 큰 값','자료 중 가장 많이 나온 값','자료의 값들을 고르게(평평하게) 만들었을 때의 값','가장 큰 값과 가장 작은 값의 차'],a:2,ex:'평균은 높은 곳을 깎아 낮은 곳을 채워서 평평하게 만든 높이야.'},
+{t:'ox',g:'OX',q:'평균보다 큰 값들이 넘치는 양의 합과, 평균보다 작은 값들이 모자라는 양의 합은 같다.',a:'O',ex:'넘친 만큼 모자란 곳을 채워야 평평해지니까 둘은 꼭 같아.'},
+{t:'ox',g:'OX',q:'기준을 80으로 잡든 78로 잡든, 바르게 계산하면 평균은 똑같다.',a:'O',ex:'기준은 계산을 쉽게 하는 도구일 뿐! 어디서 재든 평평한 높이는 하나야.'},
+{t:'ox',g:'OX',q:'평균은 항상 자료 중 하나의 값과 같다.',a:'X',ex:'1과 2의 평균은 1.5야. 자료에 없는 값이 나올 수 있어.'},
+{t:'ox',g:'OX',q:'(평균) × (자료의 수) = (자료 값의 합)이다.',a:'O',ex:'평평하게 만든 높이 × 개수 = 전체 양!'},
+{t:'num',g:'평평하게 옮기기',q:'사과 상자 4개에 5개, 9개, 4개, 6개. 9개짜리 상자에서 몇 개를 빼서 나눠 주면 평평해질까?',vis:[5,9,4,6],a:3,u:'개',ex:'평평한 높이는 6개. 9에서 3개를 빼서 4개 상자에 2개, 5개 상자에 1개 주면 끝!'},
+{t:'num',g:'평평하게 옮기기',q:'평평해졌을 때 한 상자의 사과 수(평균)는?',vis:[5,9,4,6],a:6,u:'개',ex:'모두 6개씩이 돼. 확인: 24 ÷ 4 = 6'},
+{t:'num',g:'기준 잡기',q:'줄넘기 기록이 82, 78, 85, 79, 81회야. 기준을 80회로 잡고 평균을 구해 봐.',a:81,u:'회',ex:'차: +2, −2, +5, −1, +1 → 합 +5 → 5로 나누면 +1 → 80 + 1 = 81회'},
+{t:'num',g:'기준 잡기',q:'198, 203, 201, 197, 206의 평균은? (기준 200을 써 봐)',a:201,u:'',ex:'차: −2, +3, +1, −3, +6 → 합 +5 → 5로 나누면 +1 → 201'},
+{t:'num',g:'활용',q:'모둠 4명의 평균 키가 150cm야. 4명의 키를 모두 더하면?',a:600,u:'cm',ex:'150 × 4 = 600cm'},
+{t:'num',g:'활용',q:'단원평가 4번의 평균을 85점으로 만들고 싶어. 1~3회가 82점, 88점, 80점이면 4회에는 몇 점을 받아야 할까?',a:90,u:'점',ex:'기준 85: −3, +3, −5 → 5점 모자람 → 4회에 85 + 5 = 90점'},
+{t:'num',g:'활용',q:'평균 30kg인 5명 모둠에 36kg 친구가 들어왔어. 6명의 새 평균은?',a:31,u:'kg',ex:'36은 30보다 6 넘침 → 6명이 나눠 가지면 1씩 → 31kg'},
+{t:'text',g:'생각 말하기',q:"'모두 더해서 나누기'와 '평평하게 하기'는 왜 같은 답이 나올까? 내 말로 설명해 봐.",ex:'예시 답: 높은 곳에서 낮은 곳으로 옮겨도 전체 양(합)은 그대로야. 그 전체를 똑같이 나눈 높이가 바로 평평해진 높이라서 같은 답이 나와.'}
+];
+const N=Q.length,TOTAL=Q.filter(q=>q.t!=='text').length;
+const st=Q.map(()=>({v:null,done:false,ok:null}));
+const memos=Q.map(()=>[]);
+let cur=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function renderDots(){
+  $('dots').innerHTML=Q.map((q,i)=>{const s=st[i];let c='dot';if(i===cur)c+=' cur';if(s.done)c+=q.t==='text'?' done':(s.ok?' ok':' no');return `<button class="${c}" data-i="${i}" aria-label="${i+1}번">${i+1}</button>`}).join('')+`<button class="dot${cur===N?' cur':''}" data-i="${N}" aria-label="결과">★</button>`;
+  const sc=st.filter(s=>s.ok).length;$('score').textContent=`${sc} / ${TOTAL}`;
+}
+function visHTML(q){
+  return `<div class="vis">${q.vis.map(n=>{const k=q.flat||n;return `<div class="col">${'<i class="ap"></i>'.repeat(k)}<b>${q.flat?k:n}개</b></div>`}).join('')}</div>`;
+}
+function renderCard(){
+  if(cur===N){return renderEnd()}
+  const q=Q[cur],s=st[cur];
+  let body='';
+  if(q.vis)body+=visHTML(q);
+  if(q.t==='mc')body+=`<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-v="${i}">${'①②③④'[i]} ${esc(o)}</button>`).join('')}</div>`;
+  if(q.t==='ox')body+=`<div class="ox"><button class="opt" data-v="O">O</button><button class="opt" data-v="X">X</button></div>`;
+  if(q.t==='num')body+=`<div class="ans"><input id="inp" type="text" inputmode="decimal" autocomplete="off" placeholder="답"><span>${esc(q.u)}</span></div>`;
+  if(q.t==='text')body+=`<textarea id="inp" placeholder="여기에 써 봐"></textarea>`;
+  $('cardBox').innerHTML=`<div class="card"><span class="tag">${cur+1}번 · ${esc(q.g)}</span><div class="q">${esc(q.q)}</div>${body}<button class="check" id="chk">${q.t==='text'?'예시 답 보기':'정답 확인'}</button><div class="fb" id="fb"></div></div>`;
+  const inp=$('inp');
+  if(inp){if(s.v!=null)inp.value=s.v;inp.addEventListener('input',()=>{s.v=inp.value;upd()});inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&q.t==='num')check()})}
+  document.querySelectorAll('.card .opt').forEach(b=>b.addEventListener('click',()=>{if(s.done)return;s.v=b.dataset.v;paintOpts();upd()}));
+  $('chk').addEventListener('click',check);
+  paintOpts();upd();if(s.done)showFb();
+  $('prev').disabled=cur===0;
+}
+function paintOpts(){
+  const q=Q[cur],s=st[cur];
+  document.querySelectorAll('.card .opt').forEach(b=>{b.className='opt';const v=b.dataset.v;if(s.v===v)b.classList.add('sel');if(s.done){if(v===String(q.a))b.classList.add('right');else if(s.v===v)b.classList.add('wrong')}});
+}
+function upd(){const s=st[cur];const has=s.v!=null&&String(s.v).trim()!=='';$('chk').disabled=s.done||(!has&&Q[cur].t!=='text');const i=$('inp');if(i)i.disabled=s.done}
+function check(){
+  const q=Q[cur],s=st[cur];if(s.done)return;
+  if(q.t==='num'){const n=parseFloat(String(s.v||'').replace(/,/g,''));if(isNaN(n))return;s.ok=Math.abs(n-q.a)<1e-9}
+  else if(q.t==='text'){s.ok=null}
+  else s.ok=String(s.v)===String(q.a);
+  s.done=true;paintOpts();upd();showFb();renderDots();
+}
+function showFb(){
+  const q=Q[cur],s=st[cur],f=$('fb');
+  if(q.t==='text'){f.className='fb show ex';f.innerHTML=`<strong>이렇게 쓸 수 있어</strong>${esc(q.ex)}`;return}
+  const ans=q.t==='mc'?'①②③④'[q.a]:q.a+(q.u||'');
+  f.className='fb show '+(s.ok?'ok':'no');
+  f.innerHTML=`<strong>${s.ok?'정답! 👏':'아쉬워! 정답은 '+esc(ans)}</strong>${esc(q.ex)}`;
+}
+function renderEnd(){
+  const sc=st.filter(s=>s.ok).length,left=st.filter((s,i)=>!s.done&&Q[i].t!=='text').length;
+  const msg=sc===TOTAL?'완벽해! 평균 박사 인정!':sc>=9?'아주 잘했어! 틀린 문제만 다시 보자.':sc>=6?'좋아! 기준 잡기를 한 번 더 연습해 보자.':'영상을 한 번 더 보고 다시 도전!';
+  $('cardBox').innerHTML=`<div class="card end"><span class="tag">결과</span><div class="big">${sc} / ${TOTAL}</div><div class="q">${msg}</div>${left?`<p>아직 안 푼 문제 ${left}개가 있어. 위의 번호를 눌러 봐.</p>`:''}<button class="check" id="again">처음부터 다시</button></div>`;
+  $('again').addEventListener('click',()=>{st.forEach(s=>{s.v=null;s.done=false;s.ok=null});memos.forEach(m=>m.length=0);go(0)});
+}
+function go(i){cur=Math.max(0,Math.min(N,i));renderDots();renderCard();redraw();$('next').textContent=cur>=N-1?(cur===N?'다음 →':'결과 보기 →'):'다음 →';$('next').disabled=cur===N}
+$('dots').addEventListener('click',e=>{const b=e.target.closest('.dot');if(b)go(+b.dataset.i)});
+$('prev').addEventListener('click',()=>go(cur-1));
+$('next').addEventListener('click',()=>go(cur+1));
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+
+/* 연습장: 문제별로 선(stroke) 목록을 저장해서 크기가 바뀌어도 다시 그림 */
+const cv=$('cv'),ctx=cv.getContext('2d'),pad=$('pad');
+let color='#1b2233',erase=false,stroke=null;
+function size(){const r=pad.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);redraw()}
+function drawStroke(s){if(s.p.length<1)return;ctx.save();ctx.globalCompositeOperation=s.e?'destination-out':'source-over';ctx.strokeStyle=s.c;ctx.fillStyle=s.c;ctx.lineWidth=s.e?22:3;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(s.p[0][0],s.p[0][1]);if(s.p.length===1){ctx.arc(s.p[0][0],s.p[0][1],s.e?11:1.6,0,7);ctx.fill()}else{for(const [x,y] of s.p)ctx.lineTo(x,y);ctx.stroke()}ctx.restore()}
+function redraw(){ctx.clearRect(0,0,cv.width,cv.height);const m=memos[Math.min(cur,N-1)];if(cur===N)return;m.forEach(drawStroke)}
+function pt(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+cv.addEventListener('pointerdown',e=>{if(cur===N)return;cv.setPointerCapture(e.pointerId);stroke={c:color,e:erase,p:[pt(e)]};memos[cur].push(stroke);drawStroke(stroke)});
+cv.addEventListener('pointermove',e=>{if(!stroke)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of evs)stroke.p.push(pt(ev));redraw()});
+const end=()=>{stroke=null};
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+document.querySelectorAll('.tool[data-c]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tool[data-c]').forEach(x=>x.classList.remove('on'));b.classList.add('on');erase=b.dataset.c==='erase';if(!erase)color=b.dataset.c}));
+$('undo').addEventListener('click',()=>{if(cur<N){memos[cur].pop();redraw()}});
+$('clear').addEventListener('click',()=>{if(cur<N){memos[cur].length=0;redraw()}});
+const ro=new ResizeObserver(size);ro.observe(pad);
+go(0);
+
+/* 학습지 저장소 연결 */
+try{WSAuto.use({form:false,progress:()=>Math.round(st.filter(s=>s.done).length/st.length*100),scores:()=>({quiz:st.filter(s=>s.ok).length+'/'+TOTAL}),answers:()=>Object.fromEntries(st.map((s,i)=>{const q=Q[i];return ['q'+(i+1),s.done?String(q.t==='mc'&&q.o?q.o[s.v]:s.v)+(q.u||'')+(s.ok===true?' ✓':s.ok===false?' ✗':''):'']})),fields:()=>Q.map((q,i)=>({id:'q'+(i+1),label:String(q.q||q.g||('문제 '+(i+1))).replace(/<[^>]+>/g,'').slice(0,60),sec:'퀴즈'}))});}catch(e){console.warn(e)}
+}
+</script>
+</body>
+</html>
