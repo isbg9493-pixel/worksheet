@@ -28,12 +28,13 @@ async function init() {
   await openSheet();
 
   if (!hasFirebase) {
+    showTab('subs'); $('#mergeBox').hidden = false;
     $('#acctText').textContent = '서버 연결 전';
     offNote('아직 Firebase가 연결되지 않았어요. 지금은 "학생 엑셀 파일로 모으기"만 쓸 수 있어요.');
     return;
   }
   fb = await firebase();
-  if (!fb) { $('#acctText').textContent = '서버 연결 실패'; offNote('Firebase에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); return; }
+  if (!fb) { $('#loginCard').hidden = true; $('#acctText').textContent = '서버 연결 실패'; offNote('Firebase에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); return; }
   fb.A.onAuthStateChanged(fb.auth, u => { user = u; paintAcct(); startLive(); watchRoster(); watchStamps(); });
 }
 
@@ -47,6 +48,8 @@ function fillPicker(keep) {
 
 function offNote(msg) { const n = $('#offNote'); n.hidden = false; n.textContent = msg; }
 
+// 로그인 전에는 로그인 카드만. 선생님 계정이거나 서버 없는 파일 모드일 때만 나머지가 보임
+const allowed = () => !hasFirebase || isTeacher(user);
 function paintAcct() {
   const t = isTeacher(user);
   $('#loginCard').hidden = t; $('#logout').hidden = !(user && !user.isAnonymous);
@@ -55,7 +58,8 @@ function paintAcct() {
   $('#live').hidden = !t || !sheet;
   $('#keysPane').hidden = !t || cur !== 'keys';
   $('#setupPane').hidden = !t || cur !== 'setup';
-  $('#subsPane').hidden = cur !== 'subs';
+  $('#subsPane').hidden = !allowed() || cur !== 'subs';
+  $('#mergeBox').hidden = !allowed();
   if (t) checkRules();
   if (user && !user.isAnonymous && !t) offNote(`이 계정(${user.email})은 현황판을 볼 수 없어요. 보안 규칙에 적은 선생님 계정으로 로그인해 주세요.`);
   else if (t) $('#offNote').hidden = true;
@@ -64,7 +68,7 @@ function paintAcct() {
 function showTab(t) {
   cur = t; writeLS('ws:t:tab', t);
   $$('#tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
-  $('#subsPane').hidden = t !== 'subs';
+  $('#subsPane').hidden = t !== 'subs' || !allowed();
   $('#keysPane').hidden = t !== 'keys' || !isTeacher(user);
   $('#setupPane').hidden = t !== 'setup' || !isTeacher(user);
   if (t === 'keys') paintRoster();

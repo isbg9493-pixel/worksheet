@@ -119,7 +119,7 @@
     </div>
     <div class="box" id="kTable"></div>
   </div>
-  <div id="subsPane">
+  <div id="subsPane" hidden>
   <div class="box">
     <div class="chipsel" id="subPick"></div>
     <div class="row">
@@ -162,7 +162,7 @@
   </div>
   <div class="box" id="offNote" hidden></div>
 
-  <details class="box">
+  <details class="box" id="mergeBox" hidden>
     <summary class="jua" style="font-size:20px;min-height:44px;cursor:pointer">학생 엑셀 파일로 모으기 (서버 없이)</summary>
     <p>학생들이 '내 기기에 저장'으로 받은 xlsx 파일을 여러 개 골라 한 파일로 합쳐요. 다른 학습지 파일은 자동으로 빠져요.</p>
     <input type="file" id="files" accept=".xlsx" multiple class="t">
