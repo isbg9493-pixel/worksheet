@@ -2,6 +2,7 @@
 // 학생 파일: '학습지' 시트(사람이 읽는 표) + 'data' 시트(합치기용 1행 키 / 2행 값)
 // data 시트 형식은 모든 학습지가 같아야 함 → 바꾸지 말 것
 import { todayStr, timeStr, toast, pad2 } from './common.js';
+import { zipSync, unzipSync, strToU8, strFromU8 } from '../vendor/fflate.js';
 
 const X = () => { if (typeof XLSX === 'undefined') throw new Error('엑셀 도구를 불러오지 못했어요.'); return XLSX; };
 
@@ -13,7 +14,16 @@ export function saveWB(wb, name) {
 const scoreText = sc => sc.map(s => `${s.label} ${s.got}/${s.max}`).join(' · ');
 
 export function studentWorkbook(sheet, model, who, A) {
-  const x = X(), sc = model.scores(A), rate = model.doneRate(A);
+  return studentWBCore(sheet, model, who, { vals: model.cols.map(c => c.val(A)), marks: model.cols.map(c => c.mark ? c.mark(A) : ''), rate: model.doneRate(A), sc: model.scores(A) });
+}
+// 현황판용: 제출된 답(r.answers, r.scores)으로 같은 모양의 학생 파일
+export function studentWorkbookFromSub(sheet, model, r) {
+  const ans = r.answers || {}, vals = model.cols.map(c => ans[c.id] ?? '');
+  const sc = model.scores({}).map(d => { const [g, m] = String((r.scores || {})[d.key] || '0/0').split('/').map(Number); return { ...d, got: g || 0, max: m || 0 }; });
+  return studentWBCore(sheet, model, r, { vals, marks: model.cols.map((c, i) => c.mark && !c.filled && vals[i] ? c.mark(ans) : ''), rate: parseInt(r.done, 10) || 0, sc });
+}
+function studentWBCore(sheet, model, who, { vals, marks, rate, sc }, tableName = '학습지') {
+  const x = X();
   const rows = [
     [`${sheet.subject} ${sheet.grade}-${sheet.semester} ${sheet.unit} ${sheet.lesson} 「${sheet.title}」`],
     [`${sheet.grade}학년 ${who.cls}반 ${who.num}번 ${who.name}`, '', `저장: ${todayStr()}`],
@@ -21,15 +31,15 @@ export function studentWorkbook(sheet, model, who, A) {
     [],
     ['영역', '문항', '내 답', '정답']
   ];
-  model.cols.forEach(c => rows.push([c.sec, c.label, c.val(A), c.mark ? c.mark(A) : '']));
+  model.cols.forEach((c, i) => rows.push([c.sec, c.label, vals[i], marks[i] || '']));
   const ws = x.utils.aoa_to_sheet(rows);
   ws['!cols'] = [{ wch: 20 }, { wch: 44 }, { wch: 60 }, { wch: 6 }];
   ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }, { s: { r: 2, c: 0 }, e: { r: 2, c: 3 } }];
   const keys = ['sheetId', 'cls', 'num', 'name', 'done', ...model.cols.map(c => c.id), ...sc.map(s => 'sc_' + s.key)];
-  const vals = [sheet.id, who.cls, who.num, who.name, rate + '%', ...model.cols.map(c => c.val(A)), ...sc.map(s => `${s.got}/${s.max}`)];
+  const dv = [sheet.id, who.cls, who.num, who.name, rate + '%', ...vals, ...sc.map(s => `${s.got}/${s.max}`)];
   const wb = x.utils.book_new();
-  x.utils.book_append_sheet(wb, ws, '학습지');
-  x.utils.book_append_sheet(wb, x.utils.aoa_to_sheet([keys, vals]), 'data');
+  x.utils.book_append_sheet(wb, ws, tableName);
+  x.utils.book_append_sheet(wb, x.utils.aoa_to_sheet([keys, dv]), 'data');
   return wb;
 }
 export const studentFileName = (sheet, who) => `${sheet.lesson}_${sheet.title}_${who.cls}반${pad2(who.num)}번_${who.name}.xlsx`.replace(/[\\/:*?"<>|]/g, '');
@@ -76,3 +86,61 @@ export async function readStudentFiles(files, sheetId) {
   }
   return { recs, bad };
 }
+
+
+/* ---------- 이미지 엑셀: 맨 앞 '학습지' 시트에 학습지 사진(탭마다 1장)을 세로로 붙임 ----------
+   SheetJS 무료판은 그림을 못 넣어서, SheetJS로 만든 xlsx(zip)를 fflate로 열어
+   drawing·media 파일을 직접 끼워 넣음. 'data' 시트는 그대로 → 파일 합치기 그대로 됨 */
+const EMU = 9525, SHOW_W = 760, ROW_PX = 20;
+const xe = s => String(s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+export async function imageWorkbookBytes(wb, title, images) {
+  const x = X();
+  // 값 시트 이름 바꾸고, 맨 앞에 그림 시트
+  const old = wb.SheetNames.indexOf('학습지');
+  if (old >= 0) { wb.SheetNames[old] = '답 정리'; wb.Sheets['답 정리'] = wb.Sheets['학습지']; delete wb.Sheets['학습지']; }
+  const ws = x.utils.aoa_to_sheet([[title]]); ws['!cols'] = [{ wch: 12 }];
+  wb.SheetNames.unshift('학습지'); wb.Sheets['학습지'] = ws;
+  const files = unzipSync(new Uint8Array(x.write(wb, { type: 'array', bookType: 'xlsx' })));
+  // 첫 시트 파일 찾기 (workbook.xml → rels)
+  const wbx = strFromU8(files['xl/workbook.xml']), rels = strFromU8(files['xl/_rels/workbook.xml.rels']);
+  const rid = (wbx.match(/<sheet [^>]*r:id="([^"]+)"/) || [])[1];
+  const target = (rels.match(new RegExp(`<Relationship [^>]*Id="${rid}"[^>]*Target="([^"]+)"`)) || rels.match(new RegExp(`<Relationship [^>]*Target="([^"]+)"[^>]*Id="${rid}"`)) || [])[1];
+  const sheetPath = 'xl/' + String(target || 'worksheets/sheet1.xml').replace(/^\/?xl\//, '').replace(/^\//, '');
+  const sheetName = sheetPath.split('/').pop(), sheetRels = `xl/worksheets/_rels/${sheetName}.rels`;
+  // 그림 파일 + drawing.xml
+  let row = 2, anchors = '', drels = '';
+  for (let i = 0; i < images.length; i++) {
+    const im = images[i], n = i + 1, w = SHOW_W, h = Math.round(SHOW_W * im.h / im.w);
+    files[`xl/media/ws_image${n}.jpeg`] = [new Uint8Array(await im.blob.arrayBuffer()), { level: 0 }];
+    drels += `<Relationship Id="rIdImg${n}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/ws_image${n}.jpeg"/>`;
+    anchors += `<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${w * EMU}" cy="${h * EMU}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${n + 1}" name="학습지 ${n}" descr="${xe(im.name)}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rIdImg${n}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${w * EMU}" cy="${h * EMU}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
+    row += Math.ceil(h / ROW_PX) + 2;
+  }
+  files['xl/drawings/ws_drawing1.xml'] = strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${anchors}</xdr:wsDr>`);
+  files['xl/drawings/_rels/ws_drawing1.xml.rels'] = strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${drels}</Relationships>`);
+  // 시트 → drawing 연결
+  const relLine = '<Relationship Id="rIdWsDraw" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/ws_drawing1.xml"/>';
+  files[sheetRels] = strToU8(files[sheetRels] ? strFromU8(files[sheetRels]).replace('</Relationships>', relLine + '</Relationships>')
+    : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relLine}</Relationships>`);
+  let sx = strFromU8(files[sheetPath]);
+  if (!/xmlns:r=/.test(sx.slice(0, sx.indexOf('>', sx.indexOf('<worksheet'))))) sx = sx.replace('<worksheet', '<worksheet xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"');
+  const tag = '<drawing r:id="rIdWsDraw"/>';
+  sx = /<(legacyDrawing|tableParts|extLst)[ >]/.test(sx) ? sx.replace(/<(legacyDrawing|tableParts|extLst)([ >])/, tag + '<$1$2') : sx.replace('</worksheet>', tag + '</worksheet>');
+  files[sheetPath] = strToU8(sx);
+  // 콘텐츠 종류
+  let ct = strFromU8(files['[Content_Types].xml']);
+  if (!/Extension="jpeg"/i.test(ct)) ct = ct.replace('<Override', '<Default Extension="jpeg" ContentType="image/jpeg"/><Override');
+  ct = ct.replace('</Types>', '<Override PartName="/xl/drawings/ws_drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/></Types>');
+  files['[Content_Types].xml'] = strToU8(ct);
+  return zipSync(files, { level: 6 });
+}
+
+export function saveBytes(bytes, name, type = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+  try {
+    const url = URL.createObjectURL(new Blob([bytes], { type }));
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    return true;
+  } catch (e) { console.error(e); toast('파일을 만들지 못했어요. 다시 눌러 주세요.'); return false; }
+}
+export const zipFiles = entries => zipSync(Object.fromEntries(entries.map(([n, b]) => [n, [b, { level: 0 }]])));

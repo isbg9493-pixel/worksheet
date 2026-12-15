@@ -27,7 +27,8 @@ teacher.html          선생님 현황판 (구글 로그인, 실시간 제출, �
 me.html               학생 '내 책장' (제출한 학습지 모음, 도장·코멘트, 나의 성장)
 engine/common.js      유틸, 학습지 불러오기, Firebase 연결, 기기 임시저장, 화면 안 확인창
 engine/blocks.js      문항 블록 정의 + buildModel(학습지 → 칸 목록·채점)
-engine/export.js      xlsx 만들기(학생/반 전체), 학생 파일 읽기
+engine/export.js      xlsx 만들기(학생/반 전체), 사진 엑셀 조립(fflate로 drawing·media 끼워 넣기), 학생 파일 읽기
+engine/snap.js        학습지+답 → 탭별 사진(JPEG). 화면을 찍지 않고 json·답으로 캔버스에 직접 그림 (학생·현황판 공용)
 engine/sheet.js       학생 화면 흐름
 engine/teacher.js     현황판 흐름
 engine/me.js          내 책장 흐름
@@ -41,6 +42,7 @@ engine/ws.css         디자인 시스템 (색은 json theme 또는 과목 색)
 engine/subjects.js    과목 목록·순서·기본 색
 engine/firebase-config.js  Firebase 웹 설정 + 선생님 이메일 (비어 있으면 파일 제출 모드)
 vendor/xlsx.mini.min.js    SheetJS 0.18.5 mini (CDN 안 거침)
+vendor/fflate.js           fflate 0.8.2 (zip 읽기·쓰기, MIT) — 사진 엑셀·학생별 zip
 sheets/catalog.json   목록
 sheets/{id}.json      학습지 하나 = 파일 하나 (type:'app'이면 웹앱 학습지)
 apps/{id}/index.html  웹앱 학습지 HTML
@@ -94,6 +96,14 @@ database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바
 
 공통: `optional: true`면 완성도 계산에서 빠짐. `example`은 학생이 5글자 이상 써야 열림.
 새 블록이 필요하면 `T`에 render/cols(+paint/score/check)를 추가하고 이 표를 갱신.
+
+## 엑셀 파일 모양
+- **학생 파일** (학생 '저장하기', 현황판 '이 학생 사진 엑셀'·'학생별 사진 엑셀'): `학습지`(탭마다 사진 1장, 세로로) → `답 정리`(영역·문항·답·정답 표) → `data`(합치기용, 형식 고정). 넘버스로 열어 보는 용도.
+  - 사진은 서버에 저장하지 않음. 그 자리에서 답으로 다시 그림 → Firebase 용량 영향 없음. 한 명 약 1~2MB.
+  - 학생별 받기는 고른 학생 파일을 zip 하나로 (아이패드 사파리 여러 파일 다운로드 방지). 한 명이면 xlsx 그대로.
+  - 사진 만들기가 실패하면 학생 쪽은 예전처럼 값만 저장. 웹앱 학습지(type:'app')는 사진 없이 값만.
+  - 녹음은 엑셀에 못 넣음 → 사진에 '🎤 녹음 23초'로만 표시.
+- **반 전체 엑셀**: 값만 (채점 요약·전체 답·편지 모음). 그대로.
 
 ## 웹앱 학습지 꽂기 (apps/)
 **빠른 길(자동 연결)**: 앱 `<head>` 맨 위에 `bridge.js` + `autobridge.js` 두 줄만 넣으면 앱 코드를 거의 안 고쳐도 됨.

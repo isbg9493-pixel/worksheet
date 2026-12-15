@@ -4,7 +4,8 @@
 import { $, $$, esc, toast, ask, CONFIG, hasFirebase, firebase, isTeacher, loadCatalog, loadSheet, applyTheme, readLS, writeLS, timeStr } from './common.js';
 import { buildModel } from './blocks.js';
 import { SUBJECTS, subjectOf } from './subjects.js';
-import { classWorkbook, readStudentFiles, saveWB } from './export.js';
+import { classWorkbook, readStudentFiles, saveWB, studentWorkbookFromSub, imageWorkbookBytes, saveBytes, zipFiles, studentFileName } from './export.js';
+import { snapSheet } from './snap.js';
 import { newKey, showKey, shelfUrl } from './keys.js';
 import { renderDrawing } from './draw.js';
 import { playSrc, stopPlay } from './audio.js';
@@ -107,6 +108,7 @@ async function openSheet() {
   $('#live').hidden = !isTeacher(user);
   $('#gallery').hidden = !model.cols.some(c => c.draw);
   $('#audios').hidden = $('#wipeAudio').hidden = !model.cols.some(c => c.audio);
+  $('#imgMany').hidden = !!model.app;
   startLive();
 }
 
@@ -208,7 +210,7 @@ function paintDetail() {
     <div style="overflow-x:auto"><table class="ans"><thead><tr><th>영역</th><th>문항</th><th>답</th><th></th></tr></thead><tbody>
     ${model.cols.map(c => { const v = ans[c.id] ?? ''; const m = c.mark && !c.filled && v ? c.mark(ans) : ''; return `<tr><td>${esc(c.sec)}</td><td>${esc(c.label)}</td><td>${c.draw ? ((r.draws || {})[c.id] ? `<div data-dimg="${esc(c.id)}" style="max-width:420px"></div>` : '') : c.audio && v ? `<button type="button" class="aplayT" data-tplay="${esc(sel)}|${esc(c.id)}">▶ 듣기</button> ${esc(v)}` : esc(v)}</td><td class="${m === 'O' ? 'o' : m === 'X' ? 'x' : ''}">${m}</td></tr>`; }).join('')}
     </tbody></table></div>
-    <p><button class="btn alt" type="button" id="delSub">이 학생 제출 지우기</button></p>`;
+    <p>${model.app ? '' : '<button class="btn" type="button" id="imgOne">📥 이 학생 사진 엑셀</button> '}<button class="btn alt" type="button" id="delSub">이 학생 제출 지우기</button></p>`;
   $$('[data-dimg]', d).forEach(el => { const c = model.cols.find(x => x.id === el.dataset.dimg); renderDrawing(el, (r.draws || {})[c.id], c.ratio, c.bg); });
   d.dataset.pick = st ? st.stamp : STAMPS[0];
   $$('.stp', d).forEach(b => b.classList.toggle('on', b.dataset.stamp === d.dataset.pick));
@@ -397,6 +399,12 @@ function bind() {
       return;
     }
     if (e.target.closest('#delStamp') && r && r.key) { try { await fb.D.remove(fb.D.ref(fb.db, `stamps/${r.key}/${sheet.id}`)); toast('도장을 지웠어요.'); } catch (x) { toast(x.message); } return; }
+    if (e.target.closest('#imgOne') && r) {
+      const b = e.target.closest('#imgOne'); b.disabled = true; b.textContent = '사진 만드는 중…';
+      try { const { name, bytes } = await imageFile({ ...r, slot: sel }); if (saveBytes(bytes, name)) toast('사진 엑셀을 받았어요.'); }
+      catch (x) { console.warn(x); toast('만들지 못했어요: ' + (x.message || x)); }
+      b.disabled = false; b.textContent = '📥 이 학생 사진 엑셀'; return;
+    }
     if (e.target.closest('#delSub') && r) {
       if (!(await ask(`${r.cls}반 ${r.num}번 ${r.name}의 제출을 지울까요?\n학생 '내 책장'에서도 이 책이 빠져요. 학생 기기에 쓴 답은 남아 있어서 다시 낼 수 있어요.`, '지우기'))) return;
       const up = { [`subs/${sheet.id}/${sel}`]: null, [`live/${sheet.id}/${sel}`]: null, [`audio/${sheet.id}/${sel}`]: null };
@@ -408,6 +416,7 @@ function bind() {
   $('#xlsxAll').onclick = () => exportRecs(recs(), '전체');
   $('#gallery').onclick = showGallery;
   $('#audios').onclick = showAudios;
+  $('#imgMany').onclick = showImgPicker;
   $('#wipeAudio').onclick = async () => {
     if (!(await ask(`「${sheet.title}」 녹음을 모든 반 모두 지울까요?\n글로 쓴 답과 제출 기록은 그대로 남아요. 되돌릴 수 없어요.`, '녹음 지우기'))) return;
     stopPlay(); audioCache.clear();
@@ -443,6 +452,48 @@ function bind() {
     const cls = +$('#kCls').value;
     if (q) { const r = roster[cls][q.dataset.kqr]; bigQR(`${nameOf(cls, q.dataset.kqr, '')}의 책장 열쇠`, shelfUrl(r.key), `${showKey(r.key)} · 카메라로 찍으면 내 책장이 열려요 · 화면을 누르면 닫혀요`); }
     if (re) reissue(+re.dataset.reissue);
+  };
+}
+
+/* ---------- 학생별 사진 엑셀 ---------- */
+// 제출된 답으로 학습지를 다시 그려 사진으로 넣은 학생 파일 (서버에 새로 저장하는 것 없음)
+async function imageFile(r) {
+  const who = { cls: r.cls, num: r.num, name: nameOf(r.cls, r.num, r.name) };
+  const wb = studentWorkbookFromSub(sheet, model, { ...r, ...who });
+  const sc = model.scores({}).map(d => { const [g, m] = String((r.scores || {})[d.key] || '0/0').split('/').map(Number); return { ...d, got: g || 0, max: m || 0 }; });
+  const imgs = await snapSheet(sheet, model, { ans: r.answers || {}, draws: r.draws || {}, who, done: r.done, scores: sc });
+  return { name: studentFileName(sheet, who), bytes: await imageWorkbookBytes(wb, `${sheet.title} · ${who.cls}반 ${who.num}번 ${who.name}`, imgs) };
+}
+function showImgPicker() {
+  const cls = +$('#cls').value, list = recs().filter(r => +r.cls === cls).sort((a, b) => a.num - b.num);
+  if (!list.length) return toast('이 반에는 아직 제출이 없어요.');
+  const g = document.createElement('div'); g.className = 'gal';
+  g.innerHTML = `<div class="galbar"><b>${esc(sheet.title)} · ${cls}반 학생별 사진 엑셀</b><span><button class="btn alt" type="button" data-g="close">닫기</button></span></div>
+    <p class="hint">고른 학생마다 엑셀 파일을 하나씩 만들어 zip 하나로 받아요. 파일 앱에서 zip을 누르면 풀려요. (한 명 1~2MB)</p>
+    <p><label style="font-weight:700"><input type="checkbox" id="pkAll" checked> 전체 선택</label></p>
+    <div class="row" style="flex-wrap:wrap;gap:8px">${list.map(r => `<label class="pill open" style="background:var(--tint);color:var(--ink);font-family:inherit;font-size:16px"><input type="checkbox" data-pk="${esc(r.slot)}" checked> ${r.num}번 ${esc(nameOf(r.cls, r.num, r.name))}</label>`).join('')}</div>
+    <p style="margin-top:14px"><button class="btn hot" type="button" id="pkGo">📦 고른 학생 받기</button> <span class="hint" id="pkMsg"></span></p>`;
+  document.body.append(g);
+  const boxes = () => $$('[data-pk]', g);
+  $('#pkAll', g).onchange = e => boxes().forEach(b => b.checked = e.target.checked);
+  let busy = false;
+  g.onclick = async e => {
+    const b = e.target.closest('[data-g]'); if (b && b.dataset.g === 'close' && !busy) { g.remove(); return; }
+    if (!e.target.closest('#pkGo') || busy) return;
+    const pick = boxes().filter(x => x.checked).map(x => subs[x.dataset.pk] && { ...subs[x.dataset.pk], slot: x.dataset.pk }).filter(Boolean);
+    if (!pick.length) return toast('학생을 골라 주세요.');
+    busy = true; const go = $('#pkGo', g); go.disabled = true;
+    const out = [], bad = [];
+    for (let i = 0; i < pick.length; i++) {
+      $('#pkMsg', g).textContent = `${i + 1}/${pick.length}명 만드는 중…`;
+      try { const f = await imageFile(pick[i]); out.push([f.name, f.bytes]); } catch (x) { console.warn(x); bad.push(`${pick[i].num}번`); }
+    }
+    try {
+      if (out.length === 1) saveBytes(out[0][1], out[0][0]);
+      else if (out.length) saveBytes(zipFiles(out), `${sheet.lesson}_${sheet.title}_${cls}반_학생별_${out.length}명.zip`.replace(/[\\/:*?"<>|]/g, ''), 'application/zip');
+      $('#pkMsg', g).textContent = `${out.length}명 받았어요.` + (bad.length ? ` 못 만든 학생: ${bad.join(', ')}` : '');
+    } catch (x) { $('#pkMsg', g).textContent = '받지 못했어요: ' + (x.message || x); }
+    busy = false; go.disabled = false;
   };
 }
 

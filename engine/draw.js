@@ -37,6 +37,9 @@ function paintAll(canvas, strokes) {
   strokes.forEach(s => stroke(ctx, s, k));
 }
 
+// 다른 캔버스에 그림만 그리기 (학습지 이미지 만들기용, engine/snap.js)
+export function paintDrawing(canvas, data) { paintAll(canvas, parse(data)); }
+
 // 배경(무지·줄·모눈·원고지)은 CSS로 그림 → 지우개가 배경을 지우지 않음
 export const bgClass = bg => 'dbg-' + (['lines', 'grid', 'manu'].includes(bg) ? bg : 'plain');
 

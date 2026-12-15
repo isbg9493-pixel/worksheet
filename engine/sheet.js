@@ -6,7 +6,8 @@ import { buildModel, boxHTML } from './blocks.js';
 import { hasDrawing } from './draw.js';
 import { setAudioScope, collectAudio, stopRecording, stopPlay, isRecording, hasAudio, MAX_CHARS } from './audio.js';
 import { showDoor, closeDoor } from './door.js';
-import { studentWorkbook, studentFileName, saveWB } from './export.js';
+import { studentWorkbook, studentFileName, saveWB, imageWorkbookBytes, saveBytes } from './export.js';
+import { snapSheet } from './snap.js';
 
 const params = new URLSearchParams(location.search);
 const sheetId = params.get('id');
@@ -335,7 +336,7 @@ function paintDone() {
 async function doSubmit() {
   if (who.preview) return toast('선생님 미리보기라서 제출되지 않아요.');
   if (isRecording()) return toast('녹음을 먼저 멈춰 주세요.');
-  if (!fb || !who.key) { if (doSave()) { submittedAt = Date.now(); persist(); } return; }
+  if (!fb || !who.key) { if (await doSave()) { submittedAt = Date.now(); persist(); } return; }
   if (closed) return toast('지금은 제출이 닫혀 있어요.');
   const miss = model.req.filter(c => !model.filled(c, A)).length;
   if (miss && !(await ask(`아직 ${miss}개가 비어 있어요.\n그래도 제출할까요?`, '제출할래요', '더 쓸래요'))) return;
@@ -384,11 +385,31 @@ async function submitCore() {
     return { ok: false, msg: denied ? (closed ? '지금은 제출이 닫혀 있어요.' : '제출이 거절됐어요. 열쇠 카드가 맞는지 선생님께 확인해 주세요.') : '보내지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.' };
   }
 }
-function doSave() {
-  const wb = studentWorkbook(sheet, model, who, A);
-  const ok = saveWB(wb, studentFileName(sheet, who));
-  if (ok) toast('엑셀 파일로 저장했어요.');
-  return ok;
+// 엑셀 저장: 학습지 사진(탭마다 1장) + 답 정리 + data. 사진 만들기가 실패하면 예전처럼 값만 저장
+let saving = false;
+async function doSave() {
+  if (saving) return false;
+  saving = true;
+  const btn = $('#doSave'), old = btn && btn.textContent;
+  if (btn) { btn.disabled = true; btn.textContent = '학습지 사진 만드는 중…'; }
+  try {
+    const wb = studentWorkbook(sheet, model, who, A);
+    if (model.app) return saveWB(wb, studentFileName(sheet, who)) && (toast('엑셀 파일로 저장했어요.'), true);
+    try {
+      const ans = {}; model.cols.forEach(c => ans[c.id] = c.val(A));
+      const draws = {}; model.cols.filter(c => c.draw).forEach(c => draws[c.id] = A[c.id] || '');
+      const imgs = await snapSheet(sheet, model, { ans, draws, who, done: model.doneRate(A) + '%', scores: model.scores(A) });
+      const bytes = await imageWorkbookBytes(wb, `${sheet.title} · ${who.cls}반 ${who.num}번 ${who.name}`, imgs);
+      const ok = saveBytes(bytes, studentFileName(sheet, who));
+      if (ok) toast('학습지 사진이 든 엑셀 파일로 저장했어요.');
+      return ok;
+    } catch (e) {
+      console.warn('사진 엑셀 실패, 값만 저장', e);
+      const ok = saveWB(studentWorkbook(sheet, model, who, A), studentFileName(sheet, who));
+      if (ok) toast('엑셀 파일로 저장했어요. (사진은 넣지 못했어요)');
+      return ok;
+    }
+  } finally { saving = false; if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = old; } }
 }
 
 /* ---------- 상태 띠 ---------- */
