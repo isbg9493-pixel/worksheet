@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>웹학습지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/ws.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div>
+      <div class="unit" id="unit">학습지를 불러오는 중…</div>
+      <h1 id="title">웹학습지</h1>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="me" id="me" hidden><span id="meText"></span><button type="button" id="meChange">바꾸기</button></div>
+  </div>
+</header>
+<div class="status" id="status"></div>
+<nav class="tabsbar" id="nav" hidden><div class="tabs" id="tabs" role="tablist"></div><div class="bar"><i id="prog"></i></div></nav>
+<main id="main"></main>
+<script src="vendor/xlsx.mini.min.js"></script>
+<script type="module" src="engine/sheet.js"></script>
+</body>
+</html>

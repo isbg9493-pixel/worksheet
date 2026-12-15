@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>웹학습지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/ws.css">
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.item{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;min-height:150px}
+.item:hover{border-color:var(--main)}
+.item .meta{font-size:14px;color:var(--mute)}
+.item h3{font-size:26px;margin:2px 0;color:var(--main)}
+.empty{color:var(--mute)}
+footer{max-width:1100px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><div><div class="unit">수업 PPT를 보며 바로 쓰는</div><h1>웹학습지</h1><div class="sub">학습지를 골라 시작해요</div></div></div></header>
+<main>
+  <div class="filters chips" id="filters"></div>
+  <input class="t" id="q" placeholder="제목, 단원, 차시로 찾기" style="margin-bottom:16px">
+  <div class="list" id="list"><p class="empty">불러오는 중…</p></div>
+</main>
+<footer><a href="teacher.html">선생님 현황판</a></footer>
+<script type="module">
+import { $, esc, loadCatalog } from './engine/common.js';
+{
+  const all = (await loadCatalog()).slice().reverse();
+  let subj = '전체';
+  const subjects = ['전체', ...new Set(all.map(c => c.subject))];
+  const draw = () => {
+    const q = $('#q').value.trim();
+    const list = all.filter(c => (subj === '전체' || c.subject === subj) && (!q || `${c.title} ${c.unit} ${c.lesson} ${c.goal || ''}`.includes(q)));
+    $('#filters').innerHTML = subjects.map(s => `<button type="button" class="${s === subj ? 'sel' : ''}" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+    $('#list').innerHTML = list.length ? list.map(c => `<a class="item" href="sheet.html?id=${encodeURIComponent(c.id)}"><span class="meta">${esc(c.subject)} ${c.grade}-${c.semester} · ${esc(c.unit)} · ${esc(c.lesson)}</span><h3>${esc(c.title)}</h3><span>${esc(c.goal || '')}</span></a>`).join('') : '<p class="empty">찾는 학습지가 없어요.</p>';
+  };
+  $('#filters').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { subj = b.dataset.s; draw(); } };
+  $('#q').oninput = draw;
+  draw();
+}
+</script>
+</body>
+</html>

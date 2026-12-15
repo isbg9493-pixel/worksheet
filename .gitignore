@@ -1,0 +1,6 @@
+# 학생 데이터는 절대 커밋 금지
+*.xlsx
+*.xls
+*.csv
+exports/
+.DS_Store

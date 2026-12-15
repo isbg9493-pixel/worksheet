@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>선생님 현황판 · 웹학습지</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/ws.css">
+<style>
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row label{display:flex;align-items:center;gap:6px;font-weight:700}
+.row select,.row input{width:auto}
+.link{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.link code{background:var(--tint);padding:8px 10px;border-radius:10px;overflow-wrap:anywhere;flex:1 1 260px;font-size:14px}
+.pill{border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-family:Jua;font-size:18px;color:#fff}
+.pill.open{background:var(--ok)}.pill.shut{background:var(--no)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:14px}
+.tile{border:2px solid var(--line);background:var(--bg);border-radius:14px;padding:10px;text-align:left;min-height:84px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-family:Jua;font-size:24px;font-weight:400;line-height:1}
+.tile small{color:var(--mute);font-size:13px}
+.tile.on{background:var(--main);border-color:var(--main);color:#fffdf6}.tile.on small{color:#fffdf6;opacity:.85}
+.tile.sel{outline:4px solid var(--soft);outline-offset:1px}
+.big{font-family:Jua;font-size:40px;color:var(--main);line-height:1}
+.ans{width:100%;border-collapse:collapse;font-size:15px}
+.ans td,.ans th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.ans th{font-size:13px;color:var(--mute);font-weight:400}
+.ans td:nth-child(3){white-space:pre-wrap}
+.ans .o{color:var(--ok);font-weight:700}.ans .x{color:var(--no);font-weight:700}
+.qrwrap{position:fixed;inset:0;background:#fff;color:#111;z-index:25;display:grid;place-items:center;text-align:center;padding:20px}
+.qrwrap h2{font-size:clamp(28px,5vw,52px);margin:0 0 16px}
+#qrBox svg{width:min(70vh,80vw);height:auto;display:block;margin:auto}
+@media(max-width:600px){.ans{font-size:14px}.ans th:nth-child(1),.ans td:nth-child(1){display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div><div class="unit">웹학습지</div><h1>선생님 현황판</h1><div class="sub" id="sub">제출 현황 보기 · 반 전체 엑셀</div></div>
+  <div class="me" id="acct"><span id="acctText">확인 중…</span><button type="button" id="login" hidden>구글 로그인</button><button type="button" id="logout" hidden>로그아웃</button></div>
+</div></header>
+<main>
+  <div class="box">
+    <div class="row">
+      <label for="pick">학습지</label>
+      <select id="pick" style="flex:1 1 280px"></select>
+    </div>
+    <p class="hint" id="pickInfo"></p>
+  </div>
+
+  <div id="live" hidden>
+    <div class="box">
+      <h3>학생 접속 주소</h3>
+      <div class="link"><code id="url"></code><button class="btn alt" type="button" id="copy">복사</button><button class="btn" type="button" id="qr">QR 크게 보기</button></div>
+    </div>
+    <div class="box">
+      <div class="row" style="justify-content:space-between">
+        <div class="row">
+          <button class="pill open" type="button" id="toggle">제출 받는 중</button>
+          <label>반 <select id="cls"></select></label>
+          <label>인원 <input class="t" id="size" type="number" min="1" max="40" style="width:5em"></label>
+        </div>
+        <div><span class="big" id="count">0</span> <span id="countOf"></span></div>
+      </div>
+      <div class="board" id="board"></div>
+    </div>
+    <div class="box" id="detail" hidden></div>
+    <div class="box">
+      <h3>내보내기와 정리</h3>
+      <div class="row">
+        <button class="btn" type="button" id="xlsxCls">이 반 엑셀 받기</button>
+        <button class="btn alt" type="button" id="xlsxAll">모든 반 엑셀 받기</button>
+        <button class="btn alt" type="button" id="wipe">이 학습지 제출 전체 삭제</button>
+      </div>
+      <p class="hint">엑셀에는 채점 요약, 전체 답, 편지 모음(편지 활동이 있을 때) 시트가 들어가요. 학기가 끝나면 전체 삭제로 정리해 주세요.</p>
+    </div>
+  </div>
+
+  <div class="box" id="offNote" hidden></div>
+
+  <details class="box">
+    <summary class="jua" style="font-size:20px;min-height:44px;cursor:pointer">학생 엑셀 파일로 모으기 (서버 없이)</summary>
+    <p>학생들이 '내 기기에 저장'으로 받은 xlsx 파일을 여러 개 골라 한 파일로 합쳐요. 다른 학습지 파일은 자동으로 빠져요.</p>
+    <input type="file" id="files" accept=".xlsx" multiple class="t">
+    <p class="hint" id="mergeMsg"></p>
+    <button class="btn" type="button" id="merge" disabled>합친 엑셀 받기</button>
+  </details>
+  <p class="hint"><a href="./">학습지 목록으로</a></p>
+</main>
+<script src="vendor/xlsx.mini.min.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script type="module" src="engine/teacher.js"></script>
+</body>
+</html>
