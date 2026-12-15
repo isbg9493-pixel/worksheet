@@ -69,3 +69,14 @@ main{padding-top:8px}
 .row .go{color:var(--mute);font-size:22px}
 .empty{text-align:center;color:var(--mute);background:var(--card);border:3px dashed var(--line);border-radius:24px;padding:30px 16px}
 .empty svg{width:90px;display:block;margin:0 auto 8px}
+
+/* 대문 */
+.door{display:grid;place-items:center;min-height:60vh;padding:10px 0 40px}
+.door-in{width:min(100%,460px);background:var(--card);border:3px solid var(--line);border-radius:28px;padding:26px 22px;text-align:center;box-shadow:0 10px 0 -4px light-dark(#ecdcc2,#14110d);position:relative}
+.door-in::before{content:"";display:block;width:120px;height:14px;border-radius:7px;background:var(--wood);margin:-8px auto 16px;box-shadow:0 6px 0 var(--wood2)}
+.door h1{font-size:clamp(26px,5vw,34px);margin:0 0 4px}
+.door h2{font-size:20px;margin:0 0 8px;color:var(--mute)}
+.door-k,.door-t{display:flex;flex-direction:column;gap:10px;margin-top:18px;padding-top:16px;border-top:2px dashed var(--line);text-align:left}
+.door-k label{font-size:15px;color:var(--mute)}
+.door-k input{font-size:24px;letter-spacing:3px;text-align:center;border-radius:14px}
+.door .btn{width:100%}

@@ -22,9 +22,9 @@
 <main id="app"><p class="empty">책꽂이를 정리하는 중…</p></main>
 
 <script type="module">
-import { $, esc, loadCatalog, hasFirebase, firebase, authReady, isTeacher, toast, readLS, writeLS } from './engine/common.js';
+import { $, esc, ask, loadCatalog, hasFirebase, firebase, authReady, anonUser, isTeacher, toast, readLS, writeLS } from './engine/common.js';
 import { SUBJECTS, subjectOf } from './engine/subjects.js';
-import { getMe } from './engine/keys.js';
+import { getMe, setMe, clearMe, lookupKey, normKey, validKey } from './engine/keys.js';
 {
   const all = await loadCatalog();
   const num = s => parseInt(String(s || '').replace(/[^0-9]/g, ''), 10) || 0;
@@ -104,21 +104,74 @@ import { getMe } from './engine/keys.js';
     const se = e.target.closest('[data-sem]'); if (se) { st.sem = se.dataset.sem; return shelf(code); }
     const v = e.target.closest('[data-view]'); if (v) { st.view = v.dataset.view; writeLS('ws:view', st.view); return shelf(code); }
   });
-  addEventListener('hashchange', route);
-  route();
+  addEventListener('hashchange', () => { if (opened) route(); });
 
-  // 학생: 이 기기에 내 책장 열쇠가 있으면 바로가기
-  const me = hasFirebase ? getMe() : null;
-  if (me) $('#tbar').insertAdjacentHTML('afterbegin', `<a href="me.html" style="background:#c98b4f;color:#fff;border-color:#c98b4f">📚 ${esc(me.name)}의 책장</a>`);
+  /* ---------- 대문: 로그인해야 책꽂이가 열림 ----------
+     선생님 = 구글 로그인(현황판 계정) / 학생 = 책장 열쇠 / 파일 모드(서버 없음)는 바로 열림 */
+  let opened = false, fb = null;
+  const open = who => {
+    opened = true;
+    if (who.teacher) {
+      $('#tbar').innerHTML = `<span class="who">${esc(who.email)}</span><a href="teacher.html">현황판</a><button type="button" id="lo">로그아웃</button>`;
+      $('#lo').onclick = async () => { if (!(await ask('로그아웃할까요?', '로그아웃'))) return; await fb.A.signOut(fb.auth); location.hash = ''; gate(); toast('로그아웃했어요.'); };
+    } else if (who.me) {
+      $('#tbar').innerHTML = `<a href="me.html" style="background:#c98b4f;color:#fff;border-color:#c98b4f">📚 ${esc(who.me.name)}의 책장</a><button type="button" id="lo">내가 아니에요</button>`;
+      $('#lo').onclick = async () => { if (!(await ask(`${who.me.name}이(가) 아닌가요?\n이 기기에서 열쇠를 지울게요.`, '지우기'))) return; clearMe(); location.hash = ''; gate(); };
+    } else $('#tbar').innerHTML = '<a href="teacher.html">선생님 현황판</a>';
+    route();
+  };
+  function gate(msg = '') {
+    opened = false;
+    $('#tbar').innerHTML = '';
+    $('#app').innerHTML = `<section class="door">
+      <div class="door-in">
+        <h1>우리 반 학습지 책꽂이</h1>
+        <p class="hint">들어가려면 로그인해요.</p>
+        <form id="kf" class="door-k">
+          <h2>학생</h2>
+          <label for="kIn">책장 열쇠 카드의 QR을 찍거나, 열쇠 8글자를 써요.</label>
+          <input class="t" id="kIn" placeholder="예) ABCD-EFGH" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button class="btn hot" type="submit">열쇠로 들어가기</button>
+        </form>
+        <div class="door-t">
+          <h2>선생님</h2>
+          <button class="btn" type="button" id="gIn">구글 계정으로 로그인</button>
+        </div>
+        <p class="mark no" id="dErr">${esc(msg)}</p>
+      </div></section>`;
+    $('#kf').onsubmit = async e => {
+      e.preventDefault();
+      const k = normKey($('#kIn').value), err = m => { $('#dErr').textContent = m; };
+      if (!validKey(k)) return err('열쇠 8글자를 확인해 주세요.');
+      try {
+        await anonUser(fb);
+        const me = await lookupKey(fb, k);
+        if (!me) return err('없는 열쇠예요. 선생님께 확인해 주세요.');
+        setMe(me); open({ me });
+      } catch (x) { err('인터넷 연결을 확인하고 다시 해 주세요.'); }
+    };
+    $('#gIn').onclick = async () => {
+      const p = new fb.A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+      try {
+        const c = await fb.A.signInWithPopup(fb.auth, p);
+        if (isTeacher(c.user)) open({ teacher: true, email: c.user.email });
+        else { await fb.A.signOut(fb.auth); gate(`${c.user.email}은(는) 선생님 계정이 아니에요.`); }
+      } catch (x) { if (!/cancelled|closed/i.test(x.code || '')) $('#dErr').textContent = '로그인하지 못했어요: ' + (x.code || x.message); }
+    };
+  }
 
-  // 선생님으로 로그인돼 있으면 상단에 표시 + 로그아웃
-  if (hasFirebase) firebase().then(async fb => {
-    if (!fb) return;
-    const u = await authReady(fb);
-    if (!isTeacher(u)) return;
-    $('#tbar').innerHTML = (me ? `<a href="me.html">📚 ${esc(me.name)}의 책장</a>` : '') + `<span class="who">${esc(u.email)}</span><a href="teacher.html">현황판</a><button type="button" id="lo">로그아웃</button>`;
-    $('#lo').onclick = async () => { await fb.A.signOut(fb.auth); $('#tbar').innerHTML = '<a href="teacher.html">선생님 현황판</a>'; toast('로그아웃했어요.'); };
-  });
+  if (!hasFirebase) open({});
+  else {
+    $('#app').innerHTML = '<p class="empty">문을 여는 중…</p>';
+    fb = await firebase();
+    if (!fb) { $('#app').innerHTML = '<p class="empty">서버에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'; }
+    else {
+      const u = await authReady(fb), me = getMe();
+      if (isTeacher(u)) open({ teacher: true, email: u.email });
+      else if (me) open({ me });
+      else gate();
+    }
+  }
 }
 </script>
 </body>

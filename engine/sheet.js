@@ -129,6 +129,7 @@ function renderWork() {
   $('#me').hidden = false; $('#meText').textContent = who.preview ? '선생님 미리보기' : `${who.cls}반 ${who.num}번 ${who.name}`;
   $('#meShelf').hidden = !who.key;
   $('#meChange').textContent = who.preview ? '답 지우기' : '바꾸기';
+  $('#meBack').hidden = !who.preview;
   $('#nav').hidden = false;
   $('#tabs').innerHTML = tabs.map(t => `<button role="tab" type="button" data-tab="${t.id}">${esc(t.name)}<span class="dot" id="dot_${t.id}"></span></button>`).join('');
   $('#main').innerHTML = tabs.map((t, i) => `<section class="pane" id="p_${t.id}">${t === SUBMIT ? submitHTML() : `<h2>${esc(t.title || t.name)}</h2>${t.lead ? `<p class="lead">${esc(t.lead)}</p>` : ''}${(t.boxes || []).map(boxHTML).join('')}`}
@@ -171,6 +172,13 @@ function paintProgress() {
 
 /* ---------- 이벤트 (한 번만 연결) ---------- */
 function bindOnce() {
+  // 미리보기 → 왔던 곳(현황판·책꽂이)으로. 새 탭으로 열렸으면 그 주소로, 모르면 책꽂이로
+  $('#meBack').onclick = () => {
+    let ref = null; try { ref = document.referrer && new URL(document.referrer); } catch (e) { }
+    if (ref && ref.origin === location.origin && ref.pathname !== location.pathname) {
+      if (history.length > 1 && !window.opener) history.back(); else location.href = ref.href;
+    } else location.href = './';
+  };
   $('#meChange').onclick = async () => {
     if (who && who.preview) {
       if (!(await ask('미리보기에 쓴 답을 모두 지울까요?', '지우기'))) return;

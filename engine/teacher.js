@@ -1,7 +1,7 @@
 // 선생님 현황판
 // 상태 흐름: 로그인 확인 → [제출 현황] 학습지 고르기 → 실시간 번호판(열기/닫기) → 학생 답·도장 → 엑셀/삭제
 //                       → [학생 열쇠] 명단 입력 → 열쇠 발급/재발급 → QR 카드 인쇄
-import { $, $$, esc, toast, ask, hasFirebase, firebase, isTeacher, loadCatalog, loadSheet, applyTheme, readLS, writeLS, timeStr } from './common.js';
+import { $, $$, esc, toast, ask, CONFIG, hasFirebase, firebase, isTeacher, loadCatalog, loadSheet, applyTheme, readLS, writeLS, timeStr } from './common.js';
 import { buildModel } from './blocks.js';
 import { SUBJECTS, subjectOf } from './subjects.js';
 import { classWorkbook, readStudentFiles, saveWB } from './export.js';
@@ -54,7 +54,9 @@ function paintAcct() {
   $('#tabs').hidden = !t;
   $('#live').hidden = !t || !sheet;
   $('#keysPane').hidden = !t || cur !== 'keys';
+  $('#setupPane').hidden = !t || cur !== 'setup';
   $('#subsPane').hidden = cur !== 'subs';
+  if (t) checkRules();
   if (user && !user.isAnonymous && !t) offNote(`이 계정(${user.email})은 현황판을 볼 수 없어요. 보안 규칙에 적은 선생님 계정으로 로그인해 주세요.`);
   else if (t) $('#offNote').hidden = true;
 }
@@ -64,7 +66,9 @@ function showTab(t) {
   $$('#tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
   $('#subsPane').hidden = t !== 'subs';
   $('#keysPane').hidden = t !== 'keys' || !isTeacher(user);
+  $('#setupPane').hidden = t !== 'setup' || !isTeacher(user);
   if (t === 'keys') paintRoster();
+  if (t === 'setup') loadRules();
 }
 
 async function openSheet() {
@@ -226,9 +230,40 @@ function printCards() {
   window.print();
 }
 
+/* ---------- 설정: 보안 규칙 ---------- */
+let rulesText = '';
+const hashStr = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); };
+async function loadRules() {
+  try { rulesText = await (await fetch('database.rules.json', { cache: 'no-cache' })).text(); } catch (e) { rulesText = ''; }
+  $('#rText').value = rulesText;
+  $('#rInfo').textContent = rulesText ? `규칙 ${rulesText.split('\n').length}줄 준비됨` : '규칙 파일을 못 불러왔어요';
+  return rulesText;
+}
+async function checkRules() {
+  const t = rulesText || await loadRules();
+  $('#rulesBanner').hidden = !t || readLS('ws:t:rules') === hashStr(t);
+}
+function consoleLinks() {
+  const pid = CONFIG.firebase.projectId, inst = (CONFIG.firebase.databaseURL || '').replace(/^https:\/\//, '').split('.')[0];
+  const base = `https://console.firebase.google.com/project/${pid}`;
+  $('#rOpen').href = `${base}/database/${inst}/rules`;
+  $('#aData').href = `${base}/database/${inst}/data`;
+  $('#aMethods').href = `${base}/authentication/providers`;
+  $('#aDomains').href = `${base}/authentication/settings`;
+}
+
 /* ---------- 이벤트 ---------- */
 function bind() {
   $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); };
+  $('#rulesBanner').onclick = e => { if (e.target.closest('[data-tab-go]')) showTab('setup'); };
+  consoleLinks();
+  // 복사는 누르는 순간 바로 해야 아이패드 사파리가 허락함 → 규칙은 미리 불러 둠
+  $('#rCopy').onclick = () => {
+    if (!rulesText) { loadRules(); return toast('규칙을 불러오는 중이에요. 한 번 더 눌러 주세요.'); }
+    navigator.clipboard.writeText(rulesText).then(() => toast('규칙을 복사했어요. ②번으로 가서 붙여 넣어요.'))
+      .catch(() => { const d = $('#rText').closest('details'); d.open = true; $('#rText').focus(); $('#rText').select(); toast('자동 복사가 안 돼요. 아래 칸을 길게 눌러 복사해 주세요.'); });
+  };
+  $('#rDone').onclick = () => { if (!rulesText) return; writeLS('ws:t:rules', hashStr(rulesText)); $('#rulesBanner').hidden = true; toast('좋아요! 규칙 알림을 껐어요.'); };
   $('#login').onclick = async () => {
     if (!fb) return;
     const p = new fb.A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
