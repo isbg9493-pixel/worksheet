@@ -13,9 +13,14 @@ export const normKey = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, 
 export const validKey = k => /^[A-HJ-NP-Z2-9]{8}$/.test(k);
 export const showKey = k => k ? `${k.slice(0, 4)}-${k.slice(4)}` : '';
 
-export const getMe = () => { const m = readLS('ws:me'); return m && validKey(m.key) ? m : null; };
-export const setMe = m => writeLS('ws:me', m);
-export const clearMe = () => removeLS('ws:me');
+// 공용 기기 모드: 열쇠를 탭이 닫히면 사라지는 sessionStorage에만 둠 (+ 제출 후·오래 쉬면 자동으로 잊음)
+export const isShared = () => readLS('ws:shared') === '1';
+export const setShared = on => on ? writeLS('ws:shared', '1') : removeLS('ws:shared');
+const ss = { get() { try { return JSON.parse(sessionStorage.getItem('ws:me') || 'null'); } catch (e) { return null; } },
+  set(v) { try { sessionStorage.setItem('ws:me', JSON.stringify(v)); } catch (e) { } }, del() { try { sessionStorage.removeItem('ws:me'); } catch (e) { } } };
+export const getMe = () => { const m = readLS('ws:me') || ss.get(); return m && validKey(m.key) ? m : null; };
+export const setMe = m => { if (isShared()) { removeLS('ws:me'); ss.set(m); } else { ss.del(); writeLS('ws:me', m); } };
+export const clearMe = () => { removeLS('ws:me'); ss.del(); };
 
 // 열쇠 확인 → { key, cls, num, name } 또는 null
 export async function lookupKey(fb, key) {

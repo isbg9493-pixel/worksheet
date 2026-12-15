@@ -12,6 +12,7 @@ import { showDoor, closeDoor } from './door.js';
 const STAMPS = ['참 잘했어요', '최고예요', '정성 가득', '멋진 생각'];
 let fb = null, user = null, catalog = [], sheet = null, model = null, subj = null;
 let subs = {}, closed = false, unsub = [], sel = null, roster = {}, stampAll = {}, unRoster = null, unStamps = null, cur = 'subs';
+let liveAll = {}, pseudo = false, unCfg = null, idleT = null;
 
 init();
 
@@ -36,7 +37,7 @@ async function init() {
   }
   fb = await firebase();
   if (!fb) { $('#loginCard').hidden = true; $('#acctText').textContent = '서버 연결 실패'; offNote('Firebase에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); return; }
-  fb.A.onAuthStateChanged(fb.auth, u => { user = u; paintAcct(); startLive(); watchRoster(); watchStamps(); });
+  fb.A.onAuthStateChanged(fb.auth, u => { user = u; paintAcct(); startLive(); watchRoster(); watchStamps(); watchConfig(); armIdle(); });
 }
 
 function fillPicker(keep) {
@@ -114,7 +115,20 @@ function startLive() {
   const D = fb.D;
   unsub.push(D.onValue(D.ref(fb.db, `subs/${sheet.id}`), s => { subs = s.val() || {}; fillClassSelect($('#cls').value); paintBoard(); if (sel) paintDetail(); }, e => toast('제출 목록을 읽지 못했어요: ' + e.message)));
   unsub.push(D.onValue(D.ref(fb.db, `state/${sheet.id}/closed`), s => { closed = s.val() === true; paintToggle(); }, () => { }));
+  unsub.push(D.onValue(D.ref(fb.db, `live/${sheet.id}`), s => { liveAll = s.val() || {}; paintBoard(); }, () => { }));
 }
+// 1분마다 번호판 다시 그림 ('작성 중'이 오래되면 사라지게)
+setInterval(() => { if (sheet && isTeacher(user)) paintBoard(); }, 60000);
+function watchConfig() {
+  if (unCfg) unCfg(); unCfg = null;
+  if (!fb || !isTeacher(user)) return;
+  unCfg = fb.D.onValue(fb.D.ref(fb.db, 'config/pseudo'), s => { pseudo = s.val() === true; $('#pseudo').checked = pseudo; paintBoard(); if (cur === 'keys') paintRoster(); }, () => { });
+}
+
+/* ---------- 이름: 가명 모드면 이 기기에만 있는 명단에서 ---------- */
+const localNames = () => readLS('ws:t:names') || {};
+const saveLocalNames = (cls, map) => { const all = localNames(); all[cls] = { ...(all[cls] || {}), ...map }; writeLS('ws:t:names', all); };
+const nameOf = (cls, num, fb2) => (localNames()[cls] || {})[num] || ((roster[cls] || {})[num] || {}).name || (fb2 !== undefined ? fb2 : `${num}번`);
 function watchRoster() {
   if (unRoster) unRoster(); unRoster = null;
   if (!fb || !isTeacher(user)) return;
@@ -146,12 +160,35 @@ function paintBoard() {
   mine.forEach(r => byNum[r.num] = r);
   const nums = [...new Set([...Array.from({ length: Math.max(size, rosN.length ? Math.max(...rosN) : 0) }, (_, i) => i + 1), ...mine.map(r => +r.num)])].sort((a, b) => a - b);
   $('#board').innerHTML = nums.map(n => {
-    const r = byNum[n], nm = r ? r.name : (ros[n] && ros[n].name) || '';
-    if (!r) return `<div class="tile"><b>${n}</b>${esc(nm)}<small>미제출</small></div>`;
+    const r = byNum[n], nm = nameOf(cls, n, r ? r.name : '');
+    if (!r) {
+      const lv = liveAll[`${cls}-${n}`], fresh = lv && lv.at && Date.now() - lv.at < 15 * 60000;
+      const qr = ros[n] && ros[n].key ? ` data-qr="${n}"` : '';
+      return `<div class="tile${fresh ? ' live' : ''}${qr ? ' miss' : ''}"${qr} role="${qr ? 'button' : 'presentation'}"${qr ? ' tabindex="0"' : ''}><b>${n}</b>${esc(nm)}<small>${fresh ? `작성 중 · ${esc(lv.done)}` : '미제출'}</small></div>`;
+    }
     const st = stampOf(r);
     return `<button type="button" class="tile on${sel === r.slot ? ' sel' : ''}" data-slot="${esc(r.slot)}"><b>${n}</b>${esc(nm)}<small>${esc(r.done || '')} · ${r.count || 1}회 · ${esc(timeStr(r.lastAt))}</small>${st ? `<span class="tstamp">${esc(st.stamp)}</span>` : ''}</button>`;
   }).join('');
-  $('#count').textContent = mine.length; $('#countOf').textContent = `/ ${nums.length}명 제출`;
+  const writing = nums.filter(n => !byNum[n] && liveAll[`${cls}-${n}`] && Date.now() - liveAll[`${cls}-${n}`].at < 15 * 60000).length;
+  $('#count').textContent = mine.length; $('#countOf').textContent = `/ ${nums.length}명 제출${writing ? ` · 작성 중 ${writing}명` : ''}`;
+  paintRates(mine);
+}
+
+/* ---------- 문항별 정답률 (자동 채점 문항) ---------- */
+function paintRates(mine) {
+  const cols = model.cols.filter(c => c.mark && !c.filled);
+  if (!cols.length) { $('#ratesBox').hidden = true; return; }
+  $('#ratesBox').hidden = false;
+  let sec = '', low = 0;
+  const rows = cols.map(c => {
+    let o = 0, n = 0;
+    mine.forEach(r => { const m = c.mark(r.answers || {}); if (m) { n++; if (m === 'O') o++; } });
+    const pct = n ? Math.round(o / n * 100) : 0; if (n && pct < 60) low++;
+    const head = c.sec !== sec ? `<div class="rsec">${esc(sec = c.sec)}</div>` : '';
+    return `${head}<div class="rate${n && pct < 60 ? ' low' : ''}"><span>${esc(c.label.length > 34 ? c.label.slice(0, 34) + '…' : c.label)}</span><i><b style="width:${pct}%"></b></i><span class="n">${n ? `${pct}% · ${o}/${n}명` : '응답 없음'}</span></div>`;
+  }).join('');
+  $('#rates').innerHTML = rows;
+  $('#ratesSum').textContent = mine.length ? (low ? `· 60% 아래 ${low}문항` : '· 모두 60% 이상') : '';
 }
 
 function paintDetail() {
@@ -160,7 +197,7 @@ function paintDetail() {
   d.hidden = false;
   const ans = r.answers || {}, st = stampOf({ ...r });
   const sc = model.scores({}).map(s => `${esc(s.label)} ${esc((r.scores || {})[s.key] || '-')}`).join(' · ');
-  d.innerHTML = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${r.cls}반 ${r.num}번 ${esc(r.name)}</h3><button class="btn alt" type="button" id="closeDetail">닫기</button></div>
+  d.innerHTML = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${r.cls}반 ${r.num}번 ${esc(nameOf(r.cls, r.num, r.name))}</h3><button class="btn alt" type="button" id="closeDetail">닫기</button></div>
     <p class="hint">완성도 ${esc(r.done || '')} · ${r.count || 1}번 제출 · 처음 ${esc(timeStr(r.firstAt))} · 마지막 ${esc(timeStr(r.lastAt))}<br>${sc}</p>
     ${r.key ? `<div class="stampEd">
       <div class="row"><span class="jua" style="font-size:18px">도장</span>${STAMPS.map(s => `<button type="button" class="stp${st && st.stamp === s ? ' on' : ''}" data-stamp="${esc(s)}">${esc(s)}</button>`).join('')}</div>
@@ -179,8 +216,8 @@ function paintDetail() {
 function paintRoster() {
   const cls = +$('#kCls').value || 1, ros = roster[cls] || {};
   const nums = Object.keys(ros).map(Number).sort((a, b) => a - b);
-  if (!$('#kNames').dataset.touched) $('#kNames').value = nums.map(n => `${n} ${ros[n].name || ''}`.trim()).join('\n');
-  $('#kTable').innerHTML = nums.length ? `<table class="ans"><thead><tr><th>번호</th><th>이름</th><th>책장 열쇠</th><th></th></tr></thead><tbody>${nums.map(n => `<tr><td>${n}</td><td>${esc(ros[n].name || '')}</td><td><code>${esc(showKey(ros[n].key))}</code></td><td style="white-space:nowrap"><button class="btn alt sm" type="button" data-kqr="${n}">QR</button> <button class="btn alt sm" type="button" data-reissue="${n}">재발급</button></td></tr>`).join('')}</tbody></table>`
+  if (!$('#kNames').dataset.touched) $('#kNames').value = nums.map(n => `${n} ${nameOf(cls, n, '')}`.trim()).join('\n');
+  $('#kTable').innerHTML = nums.length ? `<table class="ans"><thead><tr><th>번호</th><th>이름</th><th>책장 열쇠</th><th></th></tr></thead><tbody>${nums.map(n => `<tr><td>${n}</td><td>${esc(nameOf(cls, n, ''))}${pseudo ? ' <span class="hint">(이 기기에만)</span>' : ''}</td><td><code>${esc(showKey(ros[n].key))}</code></td><td style="white-space:nowrap"><button class="btn alt sm" type="button" data-kqr="${n}">QR</button> <button class="btn alt sm" type="button" data-reissue="${n}">재발급</button></td></tr>`).join('')}</tbody></table>`
     : '<p class="hint">아직 열쇠가 없어요. 위에 명단을 쓰고 "열쇠 만들기"를 눌러 주세요.</p>';
   $('#kPrint').disabled = !nums.length;
 }
@@ -201,25 +238,29 @@ async function makeKeys() {
   if (!list.length) return toast('명단을 한 줄에 한 명씩 써 주세요.');
   const ros = roster[cls] || {}, up = {};
   let fresh = 0;
+  const local = {};
   list.forEach(({ num, name }) => {
     const key = (ros[num] && ros[num].key) || (fresh++, newKey());
-    name = name.slice(0, 20);
-    up[`roster/${cls}/${num}`] = { name, key };
-    up[`keys/${key}`] = { slot: `${cls}-${num}`, cls, num, name };
+    name = name.slice(0, 20); local[num] = name;
+    // 가명 모드: 서버에는 반·번호·열쇠만, 이름은 이 기기에만
+    up[`roster/${cls}/${num}`] = pseudo ? { key } : { name, key };
+    up[`keys/${key}`] = { slot: `${cls}-${num}`, cls, num, name: pseudo ? '' : name };
   });
+  saveLocalNames(cls, local);
   try { await fb.D.update(fb.D.ref(fb.db), up); $('#kNames').dataset.touched = ''; toast(`${list.length}명 저장 (새 열쇠 ${fresh}개)`); }
   catch (e) { toast('저장하지 못했어요: ' + e.message); }
 }
 
 async function reissue(num) {
   const cls = +$('#kCls').value, r = (roster[cls] || {})[num]; if (!r) return;
-  if (!(await ask(`${cls}반 ${num}번 ${r.name}의 열쇠를 새로 만들까요?\n예전 카드는 더 이상 못 써요. 책장에 꽂힌 책과 도장은 새 열쇠로 옮겨져요.`, '새로 만들기'))) return;
+  const nm = nameOf(cls, num, '');
+  if (!(await ask(`${cls}반 ${num}번 ${nm}의 열쇠를 새로 만들까요?\n예전 카드는 더 이상 못 써요. 책장에 꽂힌 책과 도장은 새 열쇠로 옮겨져요.`, '새로 만들기'))) return;
   const D = fb.D, old = r.key, nk = newKey();
   try {
     const [sh, stp, all] = await Promise.all([D.get(D.ref(fb.db, `shelves/${old}`)), D.get(D.ref(fb.db, `stamps/${old}`)), D.get(D.ref(fb.db, 'subs'))]);
     const up = {
-      [`keys/${old}`]: null, [`keys/${nk}`]: { slot: `${cls}-${num}`, cls, num, name: r.name },
-      [`roster/${cls}/${num}`]: { name: r.name, key: nk },
+      [`keys/${old}`]: null, [`keys/${nk}`]: { slot: `${cls}-${num}`, cls, num, name: pseudo ? '' : nm },
+      [`roster/${cls}/${num}`]: pseudo ? { key: nk } : { name: nm, key: nk },
       [`shelves/${old}`]: null, [`stamps/${old}`]: null
     };
     if (sh.val()) up[`shelves/${nk}`] = sh.val();
@@ -244,7 +285,7 @@ function bigQR(title, text, note) {
 function printCards() {
   const cls = +$('#kCls').value, ros = roster[cls] || {};
   const nums = Object.keys(ros).map(Number).sort((a, b) => a - b);
-  $('#printArea').innerHTML = nums.map(n => `<div class="kcard"><div class="kq">${qrSvg(shelfUrl(ros[n].key))}</div><div class="kt"><small>학습지 저장소</small><b>${esc(ros[n].name || n + '번')}</b><span>${cls}반 ${n}번</span><span class="kk">${esc(showKey(ros[n].key))}</span><small>아이패드 카메라로 QR을 찍으면<br>내 책장이 열려요</small></div></div>`).join('');
+  $('#printArea').innerHTML = nums.map(n => `<div class="kcard"><div class="kq">${qrSvg(shelfUrl(ros[n].key))}</div><div class="kt"><small>학습지 저장소</small><b>${esc(nameOf(cls, n, n + '번'))}</b><span>${cls}반 ${n}번</span><span class="kk">${esc(showKey(ros[n].key))}</span><small>아이패드 카메라로 QR을 찍으면<br>내 책장이 열려요</small></div></div>`).join('');
   document.body.classList.add('pk');
   window.print();
 }
@@ -262,6 +303,41 @@ async function checkRules() {
   const t = rulesText || await loadRules();
   $('#rulesBanner').hidden = !t || readLS('ws:t:rules') === hashStr(t);
 }
+/* ---------- 자동 잠금: 정해진 시간 동안 손대지 않으면 로그아웃 ---------- */
+function armIdle() {
+  clearTimeout(idleT);
+  const min = +(readLS('ws:t:idle') ?? 30);
+  if (!fb || !isTeacher(user) || !min) return;
+  idleT = setTimeout(async () => { doorMsg = `${min}분 동안 쓰지 않아서 잠갔어요.`; await fb.A.signOut(fb.auth); }, min * 60000);
+}
+
+/* ---------- 가명 모드 켜기/끄기 ---------- */
+async function togglePseudo(on) {
+  const D = fb.D;
+  const msg = on ? '가명 모드를 켤까요?\n서버에 있는 학생 이름을 모두 지우고 반·번호만 남겨요. 이름은 이 기기에만 저장돼요.\n(이미 낸 제출의 이름도 \'3번\'처럼 바뀌어요)'
+    : '가명 모드를 끌까요?\n이 기기에 있는 이름을 서버에 다시 저장해요.';
+  if (!(await ask(msg, on ? '켜기' : '끄기'))) { $('#pseudo').checked = pseudo; return; }
+  try {
+    const up = { 'config/pseudo': on };
+    Object.entries(roster).forEach(([cls, nums]) => {
+      const local = {};
+      Object.entries(nums || {}).forEach(([num, r]) => {
+        const nm = nameOf(cls, num, ''); if (nm) local[num] = nm;
+        if (!r.key) return;
+        up[`roster/${cls}/${num}/name`] = on ? null : (nm || null);
+        up[`keys/${r.key}/name`] = on ? '' : (nm || '');
+      });
+      saveLocalNames(cls, local);
+    });
+    if (on) {
+      const all = (await D.get(D.ref(fb.db, 'subs'))).val() || {};
+      Object.entries(all).forEach(([sid, slots]) => Object.entries(slots || {}).forEach(([slot, r]) => { up[`subs/${sid}/${slot}/name`] = `${r.num}번`; }));
+    }
+    await D.update(D.ref(fb.db), up);
+    toast(on ? '가명 모드를 켰어요. 서버에서 이름을 지웠어요.' : '가명 모드를 껐어요.');
+  } catch (e) { $('#pseudo').checked = pseudo; toast('바꾸지 못했어요: ' + e.message); }
+}
+
 function consoleLinks() {
   const pid = CONFIG.firebase.projectId, inst = (CONFIG.firebase.databaseURL || '').replace(/^https:\/\//, '').split('.')[0];
   const base = `https://console.firebase.google.com/project/${pid}`;
@@ -269,6 +345,11 @@ function consoleLinks() {
   $('#aData').href = `${base}/database/${inst}/data`;
   $('#aMethods').href = `${base}/authentication/providers`;
   $('#aDomains').href = `${base}/authentication/settings`;
+  $('#aKeys').href = `https://console.cloud.google.com/apis/credentials?project=${pid}`;
+  $('#aAppCheck').href = `${base}/appcheck`;
+  $('#tEmail').textContent = CONFIG.teacherEmail || '선생님 계정';
+  const site = new URL('./', location.href).origin;
+  $('#refs').textContent = [`${site}/*`, `https://${CONFIG.firebase.authDomain}/*`].join('\n');
 }
 
 /* ---------- 이벤트 ---------- */
@@ -276,6 +357,11 @@ function bind() {
   $('#tabs').onclick = e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab); };
   $('#rulesBanner').onclick = e => { if (e.target.closest('[data-tab-go]')) showTab('setup'); };
   consoleLinks();
+  $('#idleMin').value = String(readLS('ws:t:idle') ?? 30);
+  $('#idleMin').onchange = () => { writeLS('ws:t:idle', +$('#idleMin').value); armIdle(); toast(+$('#idleMin').value ? `${$('#idleMin').value}분 동안 손대지 않으면 잠가요.` : '자동 잠금을 껐어요.'); };
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, armIdle, { passive: true }));
+  $('#pseudo').onchange = () => togglePseudo($('#pseudo').checked);
+  $('#refCopy').onclick = () => navigator.clipboard.writeText($('#refs').textContent).then(() => toast('주소를 복사했어요. 한 줄씩 붙여 넣어요.')).catch(() => toast('주소를 길게 눌러 복사해 주세요.'));
   // 복사는 누르는 순간 바로 해야 아이패드 사파리가 허락함 → 규칙은 미리 불러 둠
   $('#rCopy').onclick = () => {
     if (!rulesText) { loadRules(); return toast('규칙을 불러오는 중이에요. 한 번 더 눌러 주세요.'); }
@@ -294,7 +380,10 @@ function bind() {
   };
   $('#copy').onclick = async () => { try { await navigator.clipboard.writeText($('#url').textContent); toast('주소를 복사했어요.'); } catch (e) { toast('복사하지 못했어요. 주소를 길게 눌러 복사해 주세요.'); } };
   $('#qr').onclick = () => bigQR(sheet.title, $('#url').textContent, '아이패드 카메라로 찍어서 들어와요 · 화면을 누르면 닫혀요');
-  $('#board').onclick = e => { const t = e.target.closest('[data-slot]'); if (!t) return; sel = t.dataset.slot; paintBoard(); paintDetail(); $('#detail').scrollIntoView({ behavior: 'smooth' }); };
+  $('#board').onclick = e => {
+    const m = e.target.closest('[data-qr]');
+    if (m) { const cls = +$('#cls').value, r = (roster[cls] || {})[m.dataset.qr]; if (r && r.key) bigQR(`${nameOf(cls, m.dataset.qr, '')}의 책장 열쇠`, shelfUrl(r.key), `${showKey(r.key)} · 카메라로 찍으면 바로 들어가요 · 화면을 누르면 닫혀요`); return; }
+    const t = e.target.closest('[data-slot]'); if (!t) return; sel = t.dataset.slot; paintBoard(); paintDetail(); $('#detail').scrollIntoView({ behavior: 'smooth' }); };
   $('#detail').onclick = async e => {
     const d = $('#detail'), r = subs[sel];
     if (e.target.closest('#closeDetail')) { sel = null; d.hidden = true; paintBoard(); return; }
@@ -308,7 +397,7 @@ function bind() {
     if (e.target.closest('#delStamp') && r && r.key) { try { await fb.D.remove(fb.D.ref(fb.db, `stamps/${r.key}/${sheet.id}`)); toast('도장을 지웠어요.'); } catch (x) { toast(x.message); } return; }
     if (e.target.closest('#delSub') && r) {
       if (!(await ask(`${r.cls}반 ${r.num}번 ${r.name}의 제출을 지울까요?\n학생 '내 책장'에서도 이 책이 빠져요. 학생 기기에 쓴 답은 남아 있어서 다시 낼 수 있어요.`, '지우기'))) return;
-      const up = { [`subs/${sheet.id}/${sel}`]: null };
+      const up = { [`subs/${sheet.id}/${sel}`]: null, [`live/${sheet.id}/${sel}`]: null };
       if (r.key) { up[`shelves/${r.key}/${sheet.id}`] = null; up[`stamps/${r.key}/${sheet.id}`] = null; }
       try { await fb.D.update(fb.D.ref(fb.db), up); sel = null; toast('지웠어요.'); } catch (x) { toast('지우지 못했어요: ' + x.message); }
     }
@@ -321,7 +410,7 @@ function bind() {
     if (!(await ask(`「${sheet.title}」 제출 ${list.length}개를 현황판에서 모두 지울까요?\n먼저 엑셀로 받아 두는 걸 권해요.`, '다음'))) return;
     const alsoShelf = await ask("학생들 '내 책장'에 꽂힌 이 학습지도 같이 지울까요?\n남겨 두면 학생은 계속 자기 책장에서 볼 수 있어요.", '책장도 지우기', '책장은 남기기');
     if (!(await ask('정말 지울까요? 되돌릴 수 없어요.', '모두 지우기'))) return;
-    const up = { [`subs/${sheet.id}`]: null };
+    const up = { [`subs/${sheet.id}`]: null, [`live/${sheet.id}`]: null };
     if (alsoShelf) list.filter(r => r.key).forEach(r => { up[`shelves/${r.key}/${sheet.id}`] = null; up[`stamps/${r.key}/${sheet.id}`] = null; });
     try { await fb.D.update(fb.D.ref(fb.db), up); toast('지웠어요.'); } catch (x) { toast('지우지 못했어요: ' + x.message); }
   };
@@ -342,7 +431,7 @@ function bind() {
   $('#kTable').onclick = e => {
     const q = e.target.closest('[data-kqr]'), re = e.target.closest('[data-reissue]');
     const cls = +$('#kCls').value;
-    if (q) { const r = roster[cls][q.dataset.kqr]; bigQR(`${r.name || q.dataset.kqr + '번'}의 책장 열쇠`, shelfUrl(r.key), `${showKey(r.key)} · 카메라로 찍으면 내 책장이 열려요 · 화면을 누르면 닫혀요`); }
+    if (q) { const r = roster[cls][q.dataset.kqr]; bigQR(`${nameOf(cls, q.dataset.kqr, '')}의 책장 열쇠`, shelfUrl(r.key), `${showKey(r.key)} · 카메라로 찍으면 내 책장이 열려요 · 화면을 누르면 닫혀요`); }
     if (re) reissue(+re.dataset.reissue);
   };
 }
@@ -353,7 +442,7 @@ function showGallery() {
   const cls = +$('#cls').value, list = recs().filter(r => +r.cls === cls).sort((a, b) => a.num - b.num);
   const g = document.createElement('div'); g.className = 'gal';
   g.innerHTML = `<div class="galbar"><b>${esc(sheet.title)} · ${cls}반 그림 모아 보기</b><span><button class="btn" type="button" data-g="print">인쇄 · PDF로 저장</button> <button class="btn alt" type="button" data-g="close">닫기</button></span></div>
-    ${dcols.map(c => `<h3 class="galq">${esc(c.label)}</h3><div class="galgrid">${list.filter(r => (r.draws || {})[c.id]).map(r => `<figure><div data-g-img="${esc(r.slot)}|${esc(c.id)}"></div><figcaption>${r.num}번 ${esc(r.name)}</figcaption></figure>`).join('') || '<p class="hint">아직 그림을 낸 학생이 없어요.</p>'}</div>`).join('')}`;
+    ${dcols.map(c => `<h3 class="galq">${esc(c.label)}</h3><div class="galgrid">${list.filter(r => (r.draws || {})[c.id]).map(r => `<figure><div data-g-img="${esc(r.slot)}|${esc(c.id)}"></div><figcaption>${r.num}번 ${esc(nameOf(r.cls, r.num, r.name))}</figcaption></figure>`).join('') || '<p class="hint">아직 그림을 낸 학생이 없어요.</p>'}</div>`).join('')}`;
   document.body.append(g);
   $$('[data-g-img]', g).forEach(el => { const [slot, id] = el.dataset.gImg.split('|'), c = dcols.find(x => x.id === id); renderDrawing(el, (subs[slot].draws || {})[id], c.ratio, c.bg); });
   g.onclick = e => {
@@ -367,6 +456,6 @@ addEventListener('afterprint', () => document.body.classList.remove('pg', 'pk'))
 function exportRecs(list, tag) {
   if (!list.length) return toast('받을 제출이 없어요.');
   const defs = model.scores({}).map(s => ({ key: s.key, label: s.label }));
-  const wb = classWorkbook(sheet, model, list, defs);
+  const wb = classWorkbook(sheet, model, list.map(r => ({ ...r, name: nameOf(r.cls, r.num, r.name) })), defs);
   if (saveWB(wb, `${sheet.lesson}_${sheet.title}_${tag}.xlsx`.replace(/[\\/:*?"<>|]/g, ''))) toast('엑셀 파일을 받았어요.');
 }

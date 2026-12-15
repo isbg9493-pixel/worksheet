@@ -9,9 +9,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="engine/ws.css">
 <style>
-.tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.tbar a,.tbar button{border:0;border-radius:12px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;background:rgba(255,255,255,.16);color:#fffdf6;text-decoration:none;font-size:15px}
-.tbar .who{font-size:14px;opacity:.9}
 .login{text-align:center;padding:28px 18px}.login h2{color:var(--main);font-size:30px;margin:0 0 6px}
 .chipsel{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .chipsel button{border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 14px;min-height:40px;font-family:Jua;font-size:16px}
@@ -42,6 +39,19 @@
 .tabs2 button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 18px;min-height:44px;font-family:Jua;font-size:18px}
 .tabs2 button[aria-selected=true]{background:var(--main);border-color:var(--main);color:#fff}
 .tile{position:relative}
+.tile.live{background:light-dark(#fff6d6,#3a3214);border-color:#e0b100}
+.tile.live small{color:#9a7400}
+.tile.miss{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:10px 0 0}
+.lg{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid var(--line);background:var(--bg);vertical-align:-2px;margin-right:4px}
+.lg.on{background:var(--main);border-color:var(--main)}.lg.live{background:#fff6d6;border-color:#e0b100}
+.addr summary{cursor:pointer;min-height:36px;display:flex;align-items:center;margin-top:8px}
+.rate{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 6.5em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.rate i{display:block;height:14px;border-radius:999px;background:var(--tint);overflow:hidden}.rate i b{display:block;height:100%;background:var(--main)}
+.rate.low i b{background:#d62828}
+.rate .n{text-align:right;color:var(--mute);font-size:14px}
+.rsec{font-family:Jua;color:var(--main);margin:14px 0 4px}
+.refs{background:var(--tint);border-radius:10px;padding:8px 10px;font-size:13px;white-space:pre-wrap;margin:8px 0 0}
 .steps{margin:0;padding-left:1.2em;display:grid;gap:12px}
 .steps li{padding-left:4px}
 .steps a.btn,.row a.btn{text-decoration:none;display:inline-flex;align-items:center}
@@ -79,7 +89,7 @@
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <div><div class="unit">웹학습지</div><h1>선생님 현황판</h1><div class="sub" id="sub">제출 현황 보기 · 반 전체 엑셀</div></div>
+  <div><div class="unit">학습지 저장소</div><h1>선생님 현황판</h1><div class="sub" id="sub">제출 현황 보기 · 반 전체 엑셀</div></div>
   <div class="tbar"><span class="who" id="acctText">확인 중…</span><a href="./" id="toList" hidden>학습지 목록</a><button type="button" id="logout" hidden>로그아웃</button></div>
 </div></header>
 <main>
@@ -101,6 +111,28 @@
         <li><button class="btn alt" type="button" id="rDone">④ 게시했어요</button> <span class="hint">누르면 '규칙이 바뀌었어요' 알림이 사라져요</span></li>
       </ol>
       <details><summary class="hint" style="cursor:pointer;min-height:36px">규칙 내용 직접 보기 (복사가 안 될 때 길게 눌러 전체 선택)</summary><textarea id="rText" readonly rows="12" style="font-family:monospace;font-size:13px"></textarea></details>
+    </div>
+    <div class="box">
+      <h3>개인정보 · 잠금</h3>
+      <label class="row" style="gap:10px;align-items:flex-start"><input type="checkbox" id="pseudo" style="width:24px;height:24px;margin-top:3px"><span><b>가명 모드</b> · 학생 이름을 서버에 저장하지 않아요.<br><span class="hint">서버에는 반·번호만 남고, 이름은 이 기기에만 저장돼서 현황판에서만 붙여 보여요. 학생 화면에는 '3번'처럼 보여요. 다른 기기에서 현황판을 열면 '학생 책장 열쇠' 탭에 명단을 한 번 다시 붙여 넣어 주세요.</span></span></label>
+      <div class="row" style="margin-top:14px"><label for="idleMin">현황판 자동 잠금</label><select id="idleMin" style="width:auto"><option value="0">끄기</option><option value="15">15분</option><option value="30">30분</option><option value="60">60분</option></select><span class="hint">손대지 않으면 로그아웃돼요</span></div>
+    </div>
+    <div class="box">
+      <h3>API 키 사용처 제한 (권장)</h3>
+      <p class="hint" style="margin-top:0">Firebase 웹 키는 공개라서, 우리 사이트에서만 쓰이게 묶어 두면 더 안전해요.</p>
+      <ol class="steps">
+        <li><a class="btn alt" id="aKeys" target="_blank" rel="noopener">구글 클라우드 '사용자 인증 정보' 열기</a> <span class="hint">프로젝트가 안 보이면 오른쪽 위 계정이 <b id="tEmail"></b>인지 확인</span></li>
+        <li>'API 키' 목록에서 <b>Browser key (auto created by Firebase)</b>를 눌러요.</li>
+        <li>'애플리케이션 제한사항' → <b>웹사이트</b>를 고르고 아래 주소를 하나씩 추가해요. <button class="btn sm" type="button" id="refCopy">주소 복사</button><pre id="refs" class="refs"></pre></li>
+        <li>'API 제한사항'은 <b>키 제한하지 않음</b> 그대로 두고 <b>저장</b>. (5분쯤 뒤 적용, 로그인이 안 되면 주소를 다시 확인)</li>
+      </ol>
+      <details style="margin-top:12px"><summary class="hint" style="cursor:pointer;min-height:36px">더 단단하게: App Check (선택, 순서가 중요해요)</summary>
+        <ol class="steps" style="margin-top:8px">
+          <li>구글 클라우드 <b>reCAPTCHA</b>에서 키 만들기: 플랫폼 <b>웹</b>, 도메인에 위 사이트 주소(https 없이), <b>체크박스 사용 끔</b>. (예전 reCAPTCHA v3 '클래식' 키는 이제 새로 못 만들어요)</li>
+          <li>만든 키(사이트 키)를 저한테 알려 주면 <code>firebase-config.js</code>의 <code>appCheckKey</code>에 넣어 올려요.</li>
+          <li><a class="btn alt sm" id="aAppCheck" target="_blank" rel="noopener">Firebase App Check 열기</a> → 웹 앱 등록 → 제공업체 <b>reCAPTCHA Enterprise</b> → 같은 키 입력.</li>
+          <li>며칠 동안 '확인된 요청' 비율을 보고, 거의 100%면 그때 <b>Realtime Database → 시행</b>을 켜요. 먼저 켜면 앱이 멈춰요.</li>
+        </ol></details>
     </div>
     <div class="box">
       <h3>다른 Firebase 설정 바로가기</h3>
@@ -131,11 +163,6 @@
 
   <div id="live" hidden>
     <div class="box">
-      <h3>학생 접속 주소</h3>
-      <div class="link"><code id="url"></code><button class="btn alt" type="button" id="copy">복사</button><button class="btn" type="button" id="qr">QR 크게 보기</button><a class="btn" id="preview" target="_blank" rel="noopener" style="background:var(--accent);text-decoration:none;display:inline-flex;align-items:center">학습지 열어 보기</a></div>
-      <p class="hint" style="margin-bottom:0">'학습지 열어 보기'는 선생님 미리보기예요. 학생 화면과 똑같이 보이고, 써 봐도 제출되지 않아요. TV 컴퓨터처럼 로그인 안 된 기기에서도 이 주소로 열면 돼요.</p>
-    </div>
-    <div class="box">
       <div class="row" style="justify-content:space-between">
         <div class="row">
           <button class="pill open" type="button" id="toggle">제출 받는 중</button>
@@ -145,8 +172,21 @@
         <div><span class="big" id="count">0</span> <span id="countOf"></span></div>
       </div>
       <div class="board" id="board"></div>
+      <p class="hint legend"><span class="lg on"></span>제출 <span class="lg live"></span>작성 중 <span class="lg"></span>미제출 (열쇠가 있으면 눌러서 QR)</p>
     </div>
     <div class="box" id="detail" hidden></div>
+    <div class="box">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">학생 접속</h3>
+        <div class="row"><button class="btn" type="button" id="qr">QR 크게 보기</button><a class="btn" id="preview" target="_blank" rel="noopener" style="background:var(--accent)">학습지 열어 보기</a><button class="btn alt" type="button" id="copy">주소 복사</button></div>
+      </div>
+      <details class="addr"><summary class="hint">주소 보기 · 도움말</summary><div class="link"><code id="url"></code></div>
+      <p class="hint" style="margin-bottom:0">'학습지 열어 보기'는 선생님 미리보기예요. 학생 화면과 똑같고 제출되지 않아요. TV 컴퓨터처럼 로그인 안 된 기기에서도 그 주소로 열면 돼요.</p></details>
+    </div>
+    <div class="box" id="ratesBox">
+      <details id="ratesD"><summary class="jua" style="font-size:20px;min-height:40px;cursor:pointer">문항별 정답률 <span class="hint" id="ratesSum"></span></summary><div id="rates"></div></details>
+    </div>
+
     <div class="box">
       <h3>내보내기와 정리</h3>
       <div class="row">

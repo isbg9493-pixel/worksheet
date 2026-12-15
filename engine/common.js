@@ -78,6 +78,12 @@ export function firebase() {
         import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-database.js')
       ]);
       const app = appM.initializeApp(CONFIG.firebase);
+      if (CONFIG.appCheckKey) {
+        try {
+          const ac = await import(base + 'firebase-app-check.js');
+          ac.initializeAppCheck(app, { provider: new ac.ReCaptchaEnterpriseProvider(CONFIG.appCheckKey), isTokenAutoRefreshEnabled: true });
+        } catch (e) { console.warn('App Check 시작 실패', e); }
+      }
       return { app, auth: authM.getAuth(app), db: dbM.getDatabase(app), A: authM, D: dbM };
     } catch (e) { console.warn('Firebase 연결 실패', e); return null; }
   })();

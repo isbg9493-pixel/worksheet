@@ -1,7 +1,7 @@
 // 학생용 학습지 화면
 // 상태 흐름: 불러오기 → 입장(서버 모드: 책장 열쇠 / 파일 모드: 반·번호·이름) → 작성(탭) → 제출(subs + 내 책장 shelves) → 완료(내 기기에 저장)
 import { $, $$, esc, toast, ask, loadSheet, applyTheme, draftKey, readLS, writeLS, removeLS, cleanupDrafts, firebase, anonUser, authReady, isTeacher, hasFirebase, timeStr } from './common.js';
-import { getMe, setMe, clearMe, lookupKey, normKey, validKey, showKey } from './keys.js';
+import { getMe, setMe, clearMe, lookupKey, normKey, validKey, showKey, isShared } from './keys.js';
 import { buildModel, boxHTML } from './blocks.js';
 import { hasDrawing } from './draw.js';
 import { showDoor, closeDoor } from './door.js';
@@ -44,7 +44,7 @@ async function init() {
       if (!who && isTeacher(pre)) return enterAs(TEACHER);
       await anonUser(fb);
       fb.D.onValue(fb.D.ref(fb.db, `state/${sheet.id}/closed`), s => { closed = s.val() === true; paintSubmit(); paintStatus(); }, () => { });
-      if (who) checkRemote();
+      if (who) { checkRemote(); pushLive(true); }
     } catch (e) { console.warn(e); banner('제출 서버 로그인에 실패했어요. 인터넷 연결을 확인해 주세요.'); }
   });
 }
@@ -119,7 +119,8 @@ async function enterAs({ cls, num, name, key, preview }) {
   persist();
   renderWork();
   remote = null; stamp = null; paintSubmit.done = false;
-  if (fb) checkRemote(); else paintStatus();
+  if (fb) { checkRemote(); pushLive(true); } else paintStatus();
+  armIdle();
 }
 
 function persist() {
@@ -135,6 +136,7 @@ function renderWork() {
   $('#meShelf').hidden = !who.key;
   $('#meChange').textContent = who.preview ? '답 지우기' : '바꾸기';
   $('#meBack').hidden = !who.preview;
+  $('#meHome').hidden = !!who.preview;
   $('#nav').hidden = false;
   $('#tabs').innerHTML = tabs.map(t => `<button role="tab" type="button" data-tab="${t.id}">${esc(t.name)}<span class="dot" id="dot_${t.id}"></span></button>`).join('');
   $('#main').innerHTML = tabs.map((t, i) => `<section class="pane" id="p_${t.id}">${t === SUBMIT ? submitHTML() : `<h2>${esc(t.title || t.name)}</h2>${t.lead ? `<p class="lead">${esc(t.lead)}</p>` : ''}${(t.boxes || []).map(boxHTML).join('')}`}
@@ -150,7 +152,9 @@ function show(id, scroll = true) {
   cur = id; A._tab = id; persist();
   $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'p_' + id));
   $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+  const tb = document.querySelector(`[data-tab="${id}"]`); if (tb) tb.scrollIntoView({ inline: 'center', block: 'nearest', behavior: scroll ? 'smooth' : 'auto' });
   if (id === SUBMIT.id) paintSubmit();
+  pushLive();
   if (scroll) window.scrollTo({ top: $('#nav').offsetTop, behavior: 'smooth' });
 }
 
@@ -225,7 +229,30 @@ function bindOnce() {
   document.addEventListener('ws-clear', async e => { if (await ask('그림을 모두 지울까요?', '지우기')) e.detail(); });
   document.addEventListener('ws-full', () => toast('그림이 너무 커서 마지막 선은 저장하지 못했어요.'));
 }
-function changed() { persist(); paintAll(); }
+function changed() { persist(); paintAll(); pushLive(); }
+
+/* ---------- 작성 중 신호: 선생님 번호판에 '작성 중 40%' (15초에 한 번까지만) ---------- */
+let liveAt = 0, liveTimer = null, liveLast = '';
+function pushLive(force) {
+  if (!fb || !who || !who.key || who.preview) return;
+  const done = model.doneRate(A) + '%', now = Date.now();
+  if (!force && done === liveLast && now - liveAt < 60000) return;
+  const send = () => {
+    liveAt = Date.now(); liveLast = model.doneRate(A) + '%';
+    fb.D.set(fb.D.ref(fb.db, `live/${sheet.id}/${who.cls}-${who.num}`), { key: who.key, done: liveLast, at: fb.D.serverTimestamp() }).catch(() => { });
+  };
+  clearTimeout(liveTimer);
+  if (force || now - liveAt > 15000) send(); else liveTimer = setTimeout(send, 15000 - (now - liveAt));
+}
+
+/* ---------- 공용 기기: 10분 동안 손대지 않으면 열쇠를 잊고 처음으로 ---------- */
+let idleT = null;
+function armIdle() {
+  clearTimeout(idleT);
+  if (!who || !who.key || !isShared()) return;
+  idleT = setTimeout(() => { persist(); clearMe(); who = null; dKey = null; showGate(); toast('오래 쉬어서 열쇠를 뺐어요. 다시 들어와 주세요.'); }, 10 * 60 * 1000);
+}
+['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, armIdle, { passive: true }));
 
 /* ---------- 제출 ---------- */
 function submitHTML() {
@@ -251,8 +278,10 @@ function paintDone() {
     <p>${remote ? `${remote.count}번째 제출 · ${esc(timeStr(remote.lastAt))}` : ''}</p>
     <p><button class="btn hot" type="button" id="doSave">📥 내 아이패드에 저장하기</button></p>
     <p class="hint">저장한 파일은 '파일' 앱의 다운로드 폴더에 들어가요.<br>고치고 싶으면 앞 탭에서 고친 뒤 다시 제출하면 돼요.</p>
-    <p>${who.key ? '<a class="btn" href="me.html">📚 내 책장 보러 가기</a> ' : ''}<button class="btn alt" type="button" id="again">다시 제출 화면 보기</button></p></div>`;
+    <p>${who.key ? '<a class="btn" href="me.html">📚 내 책장 보러 가기</a> ' : ''}<button class="btn alt" type="button" id="again">다시 제출 화면 보기</button></p>
+    ${who.key && isShared() ? '<p><button class="btn hot" type="button" id="bye" style="background:#3b2f22">다 했어요 · 열쇠 빼기</button></p><p class="hint">같이 쓰는 아이패드라서, 다 했으면 꼭 눌러 주세요.</p>' : ''}</div>`;
   $('#again').onclick = () => { paintSubmit.done = false; paintSubmit(); };
+  const bye = $('#bye'); if (bye) bye.onclick = () => { clearMe(); location.href = './'; };
 }
 
 async function doSubmit() {

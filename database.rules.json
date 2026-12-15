@@ -29,7 +29,7 @@
         ".read": "auth != null && root.child('keys').child($key).exists()",
         "$sheet": {
           ".write": "auth != null && root.child('keys').child($key).exists() && root.child('state').child($sheet).child('closed').val() !== true && newData.exists()",
-          ".validate": "!newData.exists() || (newData.hasChildren(['title','answers','count','lastAt']) && newData.child('count').isNumber())",
+          ".validate": "!newData.exists() || ($sheet.matches(/^[a-z0-9-]{3,60}$/) && newData.hasChildren(['title','answers','count','lastAt']) && newData.child('count').isNumber())",
           "answers": {
             "$q": {
               ".validate": "newData.isString() && newData.val().length <= 3000"
@@ -60,7 +60,7 @@
         ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
         "$slot": {
           ".write": "auth != null && root.child('state').child($sheet).child('closed').val() !== true && newData.exists() && newData.child('key').isString() && root.child('keys').child(newData.child('key').val()).child('slot').val() === $slot && (!data.exists() || data.child('key').val() === newData.child('key').val())",
-          ".validate": "!newData.exists() || (newData.hasChildren(['key','cls','num','name','answers','count','lastAt']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('count').isNumber())",
+          ".validate": "!newData.exists() || ($sheet.matches(/^[a-z0-9-]{3,60}$/) && newData.hasChildren(['key','cls','num','name','answers','count','lastAt']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('count').isNumber())",
           "answers": {
             "$q": {
               ".validate": "newData.isString() && newData.val().length <= 3000"
@@ -72,6 +72,24 @@
             }
           }
         }
+      }
+    },
+    "live": {
+      ".read": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+      "$sheet": {
+        ".read": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+        ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+        "$slot": {
+          ".write": "auth != null && newData.exists() && newData.child('key').isString() && root.child('keys').child(newData.child('key').val()).child('slot').val() === $slot && (!data.exists() || data.child('key').val() === newData.child('key').val())",
+          ".validate": "!newData.exists() || ($sheet.matches(/^[a-z0-9-]{3,60}$/) && newData.hasChildren(['key','done','at']) && newData.child('done').isString() && newData.child('done').val().length <= 5)"
+        }
+      }
+    },
+    "config": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+      "pseudo": {
+        ".validate": "newData.isBoolean()"
       }
     }
   }

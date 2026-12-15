@@ -5,6 +5,10 @@ export default {
   // 선생님 구글 계정 (보안 규칙의 TEACHER_EMAIL과 똑같이)
   teacherEmail: 'isbg9493@gmail.com',
 
+  // (선택) App Check: 구글 클라우드 reCAPTCHA Enterprise '웹' 키(체크박스 끔). 비워 두면 꺼짐.
+  // 키를 넣고 며칠 지켜본 뒤에만 Firebase 콘솔에서 '시행(Enforce)'을 켜요. (README 참고)
+  appCheckKey: '',
+
   firebase: {
     apiKey: 'AIzaSyBet_L1CgC7gucC1UXO4sYbRAfKvPju4y4',
     authDomain: 'worksheet-2643c.firebaseapp.com',

@@ -93,12 +93,16 @@ roster/{반}/{번호}                 { name, key }  선생님만
 subs/{sheetId}/{반-번호}           { key, uid, cls, num, name, v, answers{문항id: 문자열, _sheet}, draws{문항id: 선 좌표}, scores{키:'x/y'}, done, count, firstAt, lastAt }  현황판용
 shelves/{열쇠}/{sheetId}           { title, subject, grade, semester, unit, lesson, stars[{q,v}], answers, draws, scores, done, count, firstAt, lastAt }  내 책장용
 stamps/{열쇠}/{sheetId}            { stamp, comment, at }  선생님만 쓰기
+live/{sheetId}/{반-번호}           { key, done:'40%', at }  학생이 쓰는 중 신호(15초에 한 번까지), 현황판 '작성 중' 표시(15분 지나면 안 보임)
+config/pseudo                     true면 가명 모드 (선생님만 쓰기)
 ```
 - 학생: 익명 로그인 + **책장 열쇠**. 제출은 subs와 shelves 두 군데에 씀.
   - subs 쓰기 조건: `keys/{보낸 key}.slot === 경로의 반-번호` 이고, 기존 제출이 있으면 같은 key여야 함, 제출 닫힘이 아니어야 함.
   - shelves/stamps: 열쇠를 아는 사람만 읽기. 열쇠 = 비밀번호 역할.
 - 선생님: 구글 로그인, 규칙의 이메일과 같아야 전체 읽기·삭제·열기/닫기·도장·열쇠 관리 가능.
 - 열쇠 재발급: 옛 열쇠 삭제 → 새 열쇠로 shelves·stamps 옮기고 subs의 key도 바꿈 (teacher.js reissue).
+- 모든 $sheet 경로는 규칙에서 학습지 id 형식(`^[a-z0-9-]{3,60}$`)을 검사.
+- **가명 모드**: 켜면 roster·keys·subs에서 이름을 지우고(subs는 'n번') 이름은 선생님 기기 `ws:t:names`에만. 현황판·엑셀·그림 모아 보기는 `nameOf()`로 기기 명단을 붙여 보여 줌. 새 기기에서는 열쇠 탭에 명단을 다시 붙여 넣으면 됨.
 - 학습지 문항이 바뀌어도 shelves에 학습지 정보(title 등)를 같이 보관해서 책장은 그대로 보임.
 
 ## 로그인 주의
@@ -114,6 +118,8 @@ stamps/{열쇠}/{sheetId}            { stamp, comment, at }  선생님만 쓰기
 - `ws:{sheetId}:{반}-{번호}` → { name, v, A, savedAt, submittedAt }
 - 제출 30일 지난 것, 90일 손 안 댄 것은 자동 삭제 (공용 아이패드 대비)
 - `ws:me` 이 기기의 학생 열쇠 { key, cls, num, name } ('내가 아니에요'로 지움)
+- **공용 기기 모드** `ws:shared=1`(로그인 화면 체크박스): 열쇠는 sessionStorage에만, 제출 후 '다 했어요 · 열쇠 빼기', 10분 쉬면 자동으로 열쇠 뺌
+- `ws:t:idle` 현황판 자동 잠금 분(기본 30, 0=끔), `ws:t:names` 가명 모드 이름
 - `ws:lastcls` 마지막 반, `ws:view`·`ws:sort` 목록 보기 설정, `ws:t:*` 현황판 설정
 
 ## 점검 체크리스트 (배포 전)
@@ -121,6 +127,7 @@ stamps/{열쇠}/{sheetId}            { stamp, comment, at }  선생님만 쓰기
 - [ ] 같은 번호 다른 이름 입장 시 확인창
 - [ ] 정답 확인 버튼(낱말/짝/순서)
 - [ ] 제출(서버) 또는 파일 저장, 파일명 `차시_제목_반번호_이름.xlsx`
-- [ ] 현황판: 번호판, 학생 답, 도장, 열기/닫기, 반 엑셀, 파일 합치기
+- [ ] 현황판: 번호판(제출·작성 중·미제출 QR), 문항별 정답률, 학생 답, 도장, 열기/닫기, 반 엑셀, 파일 합치기, 자동 잠금
+- [ ] 공용 기기 모드: 체크 → 제출 → 열쇠 빼기 / 가명 모드: 켜기 → 서버 이름 사라짐, 현황판엔 보임
 - [ ] 열쇠: 명단 → 발급 → 카드 인쇄 → QR로 내 책장 → 재발급 후 책 옮겨짐
 - [ ] 아이패드 사파리 세로/가로

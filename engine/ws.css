@@ -1,11 +1,12 @@
 /* 웹학습지 디자인 시스템 — 과목 색은 학습지 json의 theme(main/accent/soft)로 바뀜 */
 :root{color-scheme:light dark;
   --main:#2f6b3a;--accent:#d9481f;--soft:#f6c431;
-  --bg:light-dark(#fffdf6,#121a15);--card:light-dark(#fff,#1b2620);--ink:light-dark(#1d2a22,#eef3ea);
-  --mute:light-dark(#5b6b60,#a9b9ad);--line:light-dark(#e6e1cf,#2f4237);--tint:light-dark(#f2f6ee,#1f2d24);
+  --bg:light-dark(#fbf3e4,#1b1712);--card:light-dark(#fffdf8,#26211a);--ink:light-dark(#3b2f22,#f3eadb);
+  --mute:light-dark(#8a7660,#b9a88f);--line:light-dark(#ecdcc2,#3a3226);--tint:light-dark(#f6ead3,#2e281f);
+  --wood:light-dark(#c98b4f,#7a5232);--wood2:light-dark(#a96d36,#5c3d24);
   --ok:light-dark(#1f7a3d,#7ddc95);--no:light-dark(#c0392b,#ff8b7d)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,-apple-system,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg) radial-gradient(light-dark(#efe0c4,#2a241c) 1.2px,transparent 1.3px) 0 0/22px 22px;color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,-apple-system,sans-serif;overflow-x:clip}
 h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;line-height:1.15}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
@@ -13,14 +14,20 @@ button{cursor:pointer}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* 머리 */
-.top{background:var(--main);color:#fffdf6}
-.top-in{max-width:1100px;margin:auto;padding:20px 18px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
-.top .unit{font-size:15px;opacity:.85}
-.top h1{font-size:clamp(30px,5.5vw,48px);margin:6px 0 4px;color:#fffdf6}
-.top .sub{color:var(--soft);font-family:Jua;font-size:clamp(18px,2.6vw,22px)}
-.me{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border-radius:14px;padding:8px 12px}
-.me button,.me a{border:0;background:#fffdf6;color:#1d2a22;border-radius:10px;padding:6px 12px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none;font-size:15px}
+/* 머리: 책꽂이 톤 카드 + 왼쪽에 과목 색 책등 띠 */
+.top{padding:14px 14px 0;color:var(--ink)}
+.top-in{max-width:1100px;margin:auto;padding:16px 20px 16px 30px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;background:var(--card);border:3px solid var(--line);border-radius:26px;position:relative;overflow:hidden;box-shadow:0 8px 0 -3px var(--line)}
+.top-in::before{content:"";position:absolute;left:0;top:0;bottom:0;width:12px;background:var(--main);box-shadow:inset -3px 0 0 rgba(0,0,0,.12)}
+.top-in::after{content:"";position:absolute;left:0;width:12px;top:22%;height:5px;background:var(--soft)}
+.top .unit{font-size:14.5px;color:var(--mute)}
+.top h1{font-size:clamp(28px,5vw,44px);margin:4px 0 2px;color:var(--main)}
+.top .sub{color:var(--ink);opacity:.8;font-family:Jua;font-size:clamp(16px,2.4vw,20px)}
+.me{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--tint);border-radius:16px;padding:6px 8px}
+.me>span{padding:0 6px;font-family:Jua;color:var(--ink)}
+.me button,.me a{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:5px 12px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none;font-size:15px}
+.tbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tbar .who{font-size:13.5px;color:var(--mute)}
+.tbar a,.tbar button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;display:inline-flex;align-items:center;text-decoration:none;font-size:15px}
 .stamp-mini{display:inline-block;border:2px solid #d62828;color:#d62828;border-radius:999px;padding:0 10px;font-family:Jua;transform:rotate(-4deg);margin-right:6px;background:#fff}
 .status{max-width:1100px;margin:auto;padding:0 18px}
 .banner{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:light-dark(#fff1e8,#3a2318);border:2px solid var(--accent);font-size:15px}
@@ -28,7 +35,8 @@ button{cursor:pointer}
 
 /* 탭 */
 nav.tabsbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
-.tabs{max-width:1100px;margin:auto;display:flex;gap:6px;overflow-x:auto;padding:8px 14px}
+.tabs{max-width:1100px;margin:auto;display:flex;gap:6px;overflow-x:auto;padding:8px 14px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 18px,#000 calc(100% - 18px),transparent)}
+.tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;min-height:44px;font-family:Jua;font-size:17px}
 .tabs button[aria-selected=true]{background:var(--main);border-color:var(--main);color:#fffdf6}
 .tabs .dot{margin-left:6px;font-size:13px;opacity:.8;font-family:"Gowun Dodum"}
@@ -39,7 +47,7 @@ main{max-width:1100px;margin:auto;padding:20px 16px 70px}
 .pane{display:none}.pane.on{display:block}
 .pane>h2{font-size:clamp(26px,4.4vw,38px);margin:8px 0 4px;color:var(--main)}
 .lead{color:var(--mute);margin:0 0 18px}
-.box{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin:0 0 16px}
+.box{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:18px;margin:0 0 18px;box-shadow:0 6px 0 -3px var(--line)}
 .box h3{font-size:22px;margin:0 0 12px}
 .tag{display:inline-block;background:var(--soft);color:#1d2a22;border-radius:8px;padding:1px 8px;font-size:14px;margin-right:6px;font-family:"Gowun Dodum";vertical-align:2px}
 .hint{color:var(--mute);font-size:14px;font-weight:400}
@@ -66,7 +74,7 @@ textarea{min-height:96px;resize:vertical}
 .word input{max-width:12em}
 .word .pg{font-size:13px;color:var(--mute);white-space:nowrap}
 .chk{margin-top:12px}
-.btn{border:0;border-radius:12px;padding:10px 18px;min-height:44px;background:var(--main);color:#fffdf6;font-family:Jua;font-size:18px}
+.btn{border:0;border-radius:14px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14);padding:10px 18px;min-height:44px;background:var(--main);color:#fffdf6;font-family:Jua;font-size:18px}
 .btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 .btn.hot{background:var(--accent);color:#fff;font-size:22px;padding:14px 26px}
 .btn:disabled{opacity:.5;cursor:default}
@@ -154,6 +162,9 @@ body.d2-on{overflow:hidden}
 .d2-field input::placeholder{color:var(--d-mute);letter-spacing:0;text-transform:none;font-size:17px}
 .d2-field:focus-within{border-bottom-color:#c98b4f}
 .d2-static span{font-size:17px;color:var(--d-ink)}
+.d2-chk{display:flex;align-items:center;gap:8px;text-align:left;font-size:14.5px;margin:0 0 14px;color:var(--d-ink);cursor:pointer}
+.d2-chk input{width:22px;height:22px;accent-color:#2f6b3a;flex:none}
+.d2-chk small{color:var(--d-mute)}
 .d2-help{margin:4px 0 14px;font-size:13.5px;color:var(--d-mute);text-align:left}
 .d2-btn{border:0;border-radius:16px;min-height:54px;width:100%;color:#fff;font-family:Jua,sans-serif;font-size:19px;letter-spacing:2px;background:linear-gradient(90deg,#a96d36 0%,#c98b4f 45%,#2f6b3a 100%);box-shadow:0 8px 18px rgba(120,80,30,.28),inset 0 -3px 0 rgba(0,0,0,.12);cursor:pointer}
 .d2-btn:disabled{opacity:.7;cursor:default}
@@ -161,3 +172,19 @@ body.d2-on{overflow:hidden}
 .d2-err{min-height:1.4em;margin:14px 0 0;color:light-dark(#c0392b,#ff9b8d);font-size:15px}
 @media (max-height:620px){.d2-av{width:72px;height:72px;margin-bottom:8px}.d2-av svg{width:46px;height:46px}.d2-card{padding:24px 22px 18px}.d2-s,.d2-t{margin-top:14px}}
 @media (min-width:700px) and (min-height:700px){.d2-card{width:min(100%,430px);padding:40px 34px 30px}.d2-av{width:118px;height:118px}.d2-av svg{width:76px;height:76px}}
+
+/* 폰: 머리띠를 짧게 */
+@media (max-width:600px){
+  .top{padding:10px 10px 0}
+  .top-in{padding:12px 14px 12px 24px;gap:8px;border-radius:20px}
+  .top-in::before{width:9px}.top-in::after{width:9px}
+  .top .unit{font-size:12px}
+  .top h1{font-size:25px;margin:2px 0 0}
+  .top .sub{display:none}
+  .me{width:100%;padding:4px;gap:4px}
+  .me>span{font-size:14px;flex:1 1 auto}
+  .me button,.me a{min-height:36px;padding:3px 10px;font-size:14px}
+  .banner{font-size:14px;padding:8px 12px}
+  main{padding:14px 12px 60px}
+  .box{padding:14px;border-radius:20px}
+}

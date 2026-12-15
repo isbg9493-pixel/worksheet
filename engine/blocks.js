@@ -168,7 +168,7 @@ export function buildModel(sheet) {
     blocks.forEach(({ b, t, tab }) => {
       if (!t.score) return;
       const s = t.score(b, A); if (!s) return;
-      if (b.type === 'choice') { const x = byTab[tab] || (byTab[tab] = { label: (sheet.tabs.find(v => v.id === tab).name) + ' 고르기', got: 0, max: 0, key: 'ch_' + tab }); x.got += s.got; x.max += s.max; }
+      if (b.type === 'choice') { const x = byTab[tab] || (byTab[tab] = { label: (sheet.tabs.find(v => v.id === tab).name).split(' ')[0] + ' 고르기', got: 0, max: 0, key: 'ch_' + tab }); x.got += s.got; x.max += s.max; }
       else out.push({ label: b.label || ({ words: '낱말 찾기', match: '낱말 짝', order: '순서' }[b.type]), got: s.got, max: s.max, key: b.id });
     });
     return [...Object.values(byTab), ...out];
