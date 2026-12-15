@@ -3,7 +3,7 @@
 // - apiKey나 databaseURL이 비어 있으면 '파일 제출 모드'로 동작해요(제출 = 엑셀 저장).
 export default {
   // 선생님 구글 계정 (보안 규칙의 TEACHER_EMAIL과 똑같이)
-  teacherEmail: '',
+  teacherEmail: 'isbg9493@gmail.com',
 
   firebase: {
     apiKey: 'AIzaSyBet_L1CgC7gucC1UXO4sYbRAfKvPju4y4',
