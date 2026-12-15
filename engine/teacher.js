@@ -7,6 +7,7 @@ import { SUBJECTS, subjectOf } from './subjects.js';
 import { classWorkbook, readStudentFiles, saveWB } from './export.js';
 import { newKey, showKey, shelfUrl } from './keys.js';
 import { renderDrawing } from './draw.js';
+import { playSrc, stopPlay } from './audio.js';
 import { showDoor, closeDoor } from './door.js';
 
 const STAMPS = ['참 잘했어요', '최고예요', '정성 가득', '멋진 생각'];
@@ -105,6 +106,7 @@ async function openSheet() {
   $('#size').value = readLS('ws:t:size') || 18;
   $('#live').hidden = !isTeacher(user);
   $('#gallery').hidden = !model.cols.some(c => c.draw);
+  $('#audios').hidden = $('#wipeAudio').hidden = !model.cols.some(c => c.audio);
   startLive();
 }
 
@@ -204,7 +206,7 @@ function paintDetail() {
       <div class="row" style="margin-top:8px"><input class="t" id="cmt" maxlength="100" placeholder="한 줄 코멘트 (학생 책장에 보여요)" value="${esc(st ? st.comment || '' : '')}" style="flex:1 1 260px"><button class="btn" type="button" id="saveStamp">도장 찍기</button>${st ? '<button class="btn alt" type="button" id="delStamp">도장 지우기</button>' : ''}</div>
     </div>` : '<p class="hint">열쇠 없이 낸 제출이라 도장을 찍을 수 없어요.</p>'}
     <div style="overflow-x:auto"><table class="ans"><thead><tr><th>영역</th><th>문항</th><th>답</th><th></th></tr></thead><tbody>
-    ${model.cols.map(c => { const v = ans[c.id] ?? ''; const m = c.mark && !c.filled && v ? c.mark(ans) : ''; return `<tr><td>${esc(c.sec)}</td><td>${esc(c.label)}</td><td>${c.draw ? ((r.draws || {})[c.id] ? `<div data-dimg="${esc(c.id)}" style="max-width:420px"></div>` : '') : esc(v)}</td><td class="${m === 'O' ? 'o' : m === 'X' ? 'x' : ''}">${m}</td></tr>`; }).join('')}
+    ${model.cols.map(c => { const v = ans[c.id] ?? ''; const m = c.mark && !c.filled && v ? c.mark(ans) : ''; return `<tr><td>${esc(c.sec)}</td><td>${esc(c.label)}</td><td>${c.draw ? ((r.draws || {})[c.id] ? `<div data-dimg="${esc(c.id)}" style="max-width:420px"></div>` : '') : c.audio && v ? `<button type="button" class="aplayT" data-tplay="${esc(sel)}|${esc(c.id)}">▶ 듣기</button> ${esc(v)}` : esc(v)}</td><td class="${m === 'O' ? 'o' : m === 'X' ? 'x' : ''}">${m}</td></tr>`; }).join('')}
     </tbody></table></div>
     <p><button class="btn alt" type="button" id="delSub">이 학생 제출 지우기</button></p>`;
   $$('[data-dimg]', d).forEach(el => { const c = model.cols.find(x => x.id === el.dataset.dimg); renderDrawing(el, (r.draws || {})[c.id], c.ratio, c.bg); });
@@ -397,7 +399,7 @@ function bind() {
     if (e.target.closest('#delStamp') && r && r.key) { try { await fb.D.remove(fb.D.ref(fb.db, `stamps/${r.key}/${sheet.id}`)); toast('도장을 지웠어요.'); } catch (x) { toast(x.message); } return; }
     if (e.target.closest('#delSub') && r) {
       if (!(await ask(`${r.cls}반 ${r.num}번 ${r.name}의 제출을 지울까요?\n학생 '내 책장'에서도 이 책이 빠져요. 학생 기기에 쓴 답은 남아 있어서 다시 낼 수 있어요.`, '지우기'))) return;
-      const up = { [`subs/${sheet.id}/${sel}`]: null, [`live/${sheet.id}/${sel}`]: null };
+      const up = { [`subs/${sheet.id}/${sel}`]: null, [`live/${sheet.id}/${sel}`]: null, [`audio/${sheet.id}/${sel}`]: null };
       if (r.key) { up[`shelves/${r.key}/${sheet.id}`] = null; up[`stamps/${r.key}/${sheet.id}`] = null; }
       try { await fb.D.update(fb.D.ref(fb.db), up); sel = null; toast('지웠어요.'); } catch (x) { toast('지우지 못했어요: ' + x.message); }
     }
@@ -405,12 +407,20 @@ function bind() {
   $('#xlsxCls').onclick = () => exportRecs(recs().filter(r => +r.cls === +$('#cls').value), `${$('#cls').value}반`);
   $('#xlsxAll').onclick = () => exportRecs(recs(), '전체');
   $('#gallery').onclick = showGallery;
+  $('#audios').onclick = showAudios;
+  $('#wipeAudio').onclick = async () => {
+    if (!(await ask(`「${sheet.title}」 녹음을 모든 반 모두 지울까요?\n글로 쓴 답과 제출 기록은 그대로 남아요. 되돌릴 수 없어요.`, '녹음 지우기'))) return;
+    stopPlay(); audioCache.clear();
+    try { await fb.D.remove(fb.D.ref(fb.db, `audio/${sheet.id}`)); toast('녹음을 지웠어요. 저장 공간이 비었어요.'); } catch (x) { toast('지우지 못했어요: ' + x.message); }
+  };
+  // 녹음 ▶ 듣기 (상세 보기·녹음 모아 듣기 공용). 누를 때 그 녹음 하나만 내려받음
+  document.addEventListener('click', e => { const b = e.target.closest('[data-tplay]'); if (b) playStudent(b); });
   $('#wipe').onclick = async () => {
     const list = recs(); if (!list.length) return toast('지울 제출이 없어요.');
     if (!(await ask(`「${sheet.title}」 제출 ${list.length}개를 현황판에서 모두 지울까요?\n먼저 엑셀로 받아 두는 걸 권해요.`, '다음'))) return;
     const alsoShelf = await ask("학생들 '내 책장'에 꽂힌 이 학습지도 같이 지울까요?\n남겨 두면 학생은 계속 자기 책장에서 볼 수 있어요.", '책장도 지우기', '책장은 남기기');
     if (!(await ask('정말 지울까요? 되돌릴 수 없어요.', '모두 지우기'))) return;
-    const up = { [`subs/${sheet.id}`]: null, [`live/${sheet.id}`]: null };
+    const up = { [`subs/${sheet.id}`]: null, [`live/${sheet.id}`]: null, [`audio/${sheet.id}`]: null };
     if (alsoShelf) list.filter(r => r.key).forEach(r => { up[`shelves/${r.key}/${sheet.id}`] = null; up[`stamps/${r.key}/${sheet.id}`] = null; });
     try { await fb.D.update(fb.D.ref(fb.db), up); toast('지웠어요.'); } catch (x) { toast('지우지 못했어요: ' + x.message); }
   };
@@ -434,6 +444,36 @@ function bind() {
     if (q) { const r = roster[cls][q.dataset.kqr]; bigQR(`${nameOf(cls, q.dataset.kqr, '')}의 책장 열쇠`, shelfUrl(r.key), `${showKey(r.key)} · 카메라로 찍으면 내 책장이 열려요 · 화면을 누르면 닫혀요`); }
     if (re) reissue(+re.dataset.reissue);
   };
+}
+
+/* ---------- 녹음 듣기 ---------- */
+const audioCache = new Map();
+let playingBtn = null;
+function resetBtn() { if (playingBtn) { playingBtn.textContent = '▶ 듣기'; playingBtn.classList.remove('on'); playingBtn = null; } }
+async function playStudent(btn) {
+  if (playingBtn === btn) { stopPlay(); return; }
+  stopPlay();
+  const [slot, id] = btn.dataset.tplay.split('|'), r = subs[slot];
+  const ck = `${sheet.id}|${slot}|${id}|${r && r.lastAt}`;
+  btn.textContent = '불러오는 중…';
+  try {
+    let src = audioCache.get(ck);
+    if (!src) { src = (await fb.D.get(fb.D.ref(fb.db, `audio/${sheet.id}/${slot}/items/${id}`))).val(); if (src) audioCache.set(ck, src); }
+    if (!src) { btn.textContent = '▶ 듣기'; return toast('녹음 파일이 없어요. (지웠거나 학생 기기에서 보내지 못한 녹음)'); }
+    playingBtn = btn; btn.classList.add('on');
+    await playSrc(src, resetBtn);
+    btn.textContent = '■ 멈추기';
+  } catch (e) { resetBtn(); btn.textContent = '▶ 듣기'; toast('재생하지 못했어요: ' + (e.message || e)); }
+}
+function showAudios() {
+  const acols = model.cols.filter(c => c.audio);
+  const cls = +$('#cls').value, list = recs().filter(r => +r.cls === cls).sort((a, b) => a.num - b.num);
+  const g = document.createElement('div'); g.className = 'gal';
+  g.innerHTML = `<div class="galbar"><b>${esc(sheet.title)} · ${cls}반 녹음 모아 듣기</b><span><button class="btn alt" type="button" data-g="close">닫기</button></span></div>
+    <p class="hint">▶를 누른 녹음만 내려받아요.</p>
+    ${acols.map(c => `<h3 class="galq">${esc(c.label)}</h3><table class="ans"><tbody>${list.filter(r => (r.answers || {})[c.id]).map(r => `<tr><td>${r.num}번 ${esc(nameOf(r.cls, r.num, r.name))}</td><td><button type="button" class="aplayT" data-tplay="${esc(r.slot)}|${esc(c.id)}">▶ 듣기</button> ${esc(r.answers[c.id])}</td></tr>`).join('') || '<tr><td class="hint">아직 녹음을 낸 학생이 없어요.</td></tr>'}</tbody></table>`).join('')}`;
+  document.body.append(g);
+  g.onclick = e => { const b = e.target.closest('[data-g]'); if (b && b.dataset.g === 'close') { stopPlay(); g.remove(); } };
 }
 
 /* ---------- 그림 모아 보기 ---------- */

@@ -31,6 +31,7 @@ engine/export.js      xlsx 만들기(학생/반 전체), 학생 파일 읽기
 engine/sheet.js       학생 화면 흐름
 engine/teacher.js     현황판 흐름
 engine/me.js          내 책장 흐름
+engine/audio.js       녹음 칸 (녹음·재생, 기기 IndexedDB 보관, 제출용 dataURL 만들기)
 engine/keys.js        학생 책장 열쇠 (만들기·확인·기기 저장)
 engine/bridge.js      웹앱 연결 장치 (앱 HTML이 불러 씀: 학생 정보·임시저장·완성도·제출)
 engine/autobridge.js  웹앱 자동 연결 (localStorage 바꿔치기·입력칸 수집·이름 자동·제출 단추)
@@ -85,8 +86,11 @@ database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바
 | postit | id, people[], optional | id_char/_body 2칸 |
 | stars | items[{id,q}] | 항목마다 1칸 (★ 1~3) |
 | draw | id, q, hint?, bg?(plain·lines·grid·manu), ratio?(세로/가로, 기본 0.5), optional? | 1칸. 엑셀에는 '(그림)'만, 그림은 현황판·그림 모아 보기·내 책장에서 봄 |
+| audio | id, q, hint?, max?(초, 최대 60), optional? | 1칸. 엑셀에는 '(녹음 23초)'만, 소리는 현황판 ▶ 듣기·녹음 모아 듣기에서 |
 
 그리기 칸(engine/draw.js): 펜슬은 그리기·손가락은 스크롤, '손가락으로 그리기' 켜면 손가락도 그림. 선 좌표 문자열(가로 1000 기준)로 저장, 최대 120,000자. 제출 시 `draws{문항id: 문자열}`로 subs·shelves에 따로 저장(answers 3000자 제한과 분리).
+
+녹음 칸(engine/audio.js): 소리 파일은 기기 IndexedDB `ws-audio`(열쇠 `{dKey}|{문항id}`, 45일 지나면 자동 삭제), 학생 답 A에는 길이(초)만. 제출 때 dataURL로 `audio/{sheetId}/{반-번호}`에 따로 씀(subs에 섞지 않음 → 현황판 실시간 구독이 가벼움). 현황판은 ▶ 누를 때 그 녹음 하나만 내려받음. 한 개 최대 1,400,000자(규칙과 같게). 학기 끝나면 현황판 '녹음만 지우기'로 용량 비우기.
 
 공통: `optional: true`면 완성도 계산에서 빠짐. `example`은 학생이 5글자 이상 써야 열림.
 새 블록이 필요하면 `T`에 render/cols(+paint/score/check)를 추가하고 이 표를 갱신.
@@ -121,6 +125,7 @@ roster/{반}/{번호}                 { name, key }  선생님만
 subs/{sheetId}/{반-번호}           { key, uid, cls, num, name, v, answers{문항id: 문자열, _sheet}, draws{문항id: 선 좌표}, scores{키:'x/y'}, done, count, firstAt, lastAt }  현황판용
 shelves/{열쇠}/{sheetId}           { title, subject, grade, semester, unit, lesson, stars[{q,v}], answers, draws, scores, done, count, firstAt, lastAt }  내 책장용
 stamps/{열쇠}/{sheetId}            { stamp, comment, at }  선생님만 쓰기
+audio/{sheetId}/{반-번호}          { key, items{문항id: 'data:audio/…'}, secs{문항id: 초}, at }  녹음 (학생 쓰기, 선생님만 읽기)
 live/{sheetId}/{반-번호}           { key, done:'40%', at }  학생이 쓰는 중 신호(15초에 한 번까지), 현황판 '작성 중' 표시(15분 지나면 안 보임)
 config/pseudo                     true면 가명 모드 (선생님만 쓰기)
 ```

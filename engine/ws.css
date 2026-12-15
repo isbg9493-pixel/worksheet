@@ -192,3 +192,18 @@ body.d2-on{overflow:hidden}
 /* 웹앱 학습지 액자 */
 .appwrap{background:var(--card);border:3px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 6px 0 -3px var(--line)}
 .appwrap iframe{display:block;width:100%;height:max(620px,calc(100dvh - 200px));border:0;background:#fff}
+
+/* 녹음 칸 (engine/audio.js) */
+.abox .arow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.abox .arow button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;min-height:48px;padding:6px 16px;font-family:Jua;font-size:18px;display:inline-flex;align-items:center;gap:8px}
+.abox .arec{border-color:var(--accent)!important;color:var(--accent)!important}
+.abox .arec i{width:14px;height:14px;border-radius:50%;background:var(--accent);display:inline-block}
+.abox .arec.on{background:var(--accent)!important;color:#fff!important}
+.abox .arec.on i{border-radius:3px;background:#fff;animation:ablink 1s steps(2) infinite}
+.abox .aplay{border-color:var(--main)!important;color:var(--main)!important}
+.abox .atime{font-size:16px;color:var(--ink)}
+.abox.done .atime::before{content:"✔ ";color:var(--main)}
+.abox .abar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:8px}
+.abox .abar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s linear}
+@keyframes ablink{50%{opacity:.3}}
+.aplayT{border:2px solid var(--main);background:var(--bg);color:var(--main);border-radius:12px;min-height:40px;padding:4px 14px;font-family:Jua;font-size:17px}

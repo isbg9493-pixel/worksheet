@@ -3,6 +3,7 @@
 // A는 학생 답 저장소(객체). 값은 모두 문자열(순서 맞추기만 배열).
 import { esc, $, $$ } from './common.js';
 import { mountDraw, toolbarHTML, hasDrawing, bgClass } from './draw.js';
+import { audioHTML, mountAudio, hasAudio, secText } from './audio.js';
 
 export const norm = s => String(s ?? '').replace(/\s/g, '').replace(/[.。!?]+$/, '');
 
@@ -141,6 +142,17 @@ export const T = {
     paint: (b, A) => {
       const root = document.querySelector(`[data-draw="${b.id}"]`); if (!root) return;
       mountDraw(root, { value: A[b.id] || '', ratio: b.ratio || 0.5, onChange: v => root.dispatchEvent(new CustomEvent('ws-draw', { bubbles: true, detail: { id: b.id, v } })) });
+    }
+  },
+
+  /* 녹음 칸: A[id] = 녹음 길이(초). 소리 파일은 기기 IndexedDB(engine/audio.js), 제출 때 audio/{sheet}/{반-번호}로 따로 감 */
+  audio: {
+    render: b => audioHTML(b),
+    cols: b => [{ id: b.id, label: b.label || b.q, req: !b.optional, val: A => hasAudio(A[b.id]) ? `(녹음 ${secText(A[b.id])})` : '', mark: null, audio: true }],
+    paint: (b, A) => {
+      const root = document.querySelector(`[data-audio="${b.id}"]`); if (!root) return;
+      const fire = (name, detail) => root.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
+      mountAudio(root, { id: b.id, value: A[b.id] || '', onChange: v => fire('ws-audio', { id: b.id, v }), onClear: fn => fire('ws-aclear', fn), onMsg: m => fire('ws-msg', m) });
     }
   },
 

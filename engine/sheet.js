@@ -4,6 +4,7 @@ import { $, $$, esc, toast, ask, loadSheet, applyTheme, draftKey, readLS, writeL
 import { getMe, setMe, clearMe, lookupKey, normKey, validKey, showKey, isShared } from './keys.js';
 import { buildModel, boxHTML } from './blocks.js';
 import { hasDrawing } from './draw.js';
+import { setAudioScope, collectAudio, stopRecording, stopPlay, isRecording, hasAudio, MAX_CHARS } from './audio.js';
 import { showDoor, closeDoor } from './door.js';
 import { studentWorkbook, studentFileName, saveWB } from './export.js';
 
@@ -111,6 +112,7 @@ function showGate() {
 async function enterAs({ cls, num, name, key, preview }) {
   closeDoor();
   dKey = preview ? `ws:${sheet.id}:preview` : draftKey(sheet.id, cls, num);
+  stopRecording(); stopPlay(); setAudioScope(dKey);
   let d = readLS(dKey);
   if (d && d.name && d.name !== name) {
     const keep = await ask(`이 기기에 ${cls}반 ${num}번 답이 '${d.name}' 이름으로 저장돼 있어요.\n이어서 쓸까요, 새로 시작할까요?`, '이어서 쓰기', '새로 시작');
@@ -236,7 +238,7 @@ function bindOnce() {
       removeLS(dKey); A = {}; return enterAs(TEACHER);
     }
     if (who && who.key && !(await ask(`${who.name}이(가) 아닌가요?\n이 기기에서 열쇠를 지우고 다른 열쇠로 들어가요. 쓰던 답은 그대로 남아요.`, '다른 열쇠로', '취소'))) return;
-    persist(); if (who && who.key) clearMe(); who = null; dKey = null; showGate();
+    stopRecording(); stopPlay(); persist(); if (who && who.key) clearMe(); who = null; dKey = null; showGate();
   };
   document.addEventListener('click', e => {
     const tb = e.target.closest('[data-tab],[data-go]'); if (tb) return show(tb.dataset.tab || tb.dataset.go);
@@ -269,6 +271,10 @@ function bindOnce() {
   // 그리기 칸
   document.addEventListener('ws-draw', e => { if (!who) return; A[e.detail.id] = e.detail.v; persist(); paintProgress(); if (cur === SUBMIT.id) paintSubmit(); });
   document.addEventListener('ws-clear', async e => { if (await ask('그림을 모두 지울까요?', '지우기')) e.detail(); });
+  // 녹음 칸
+  document.addEventListener('ws-audio', e => { if (!who) return; A[e.detail.id] = e.detail.v; persist(); paintAll(); pushLive(); });
+  document.addEventListener('ws-aclear', async e => { if (await ask('녹음을 지울까요?', '지우기')) e.detail(); });
+  document.addEventListener('ws-msg', e => toast(e.detail));
   document.addEventListener('ws-full', () => toast('그림이 너무 커서 마지막 선은 저장하지 못했어요.'));
 }
 function changed() { persist(); paintAll(); pushLive(); }
@@ -292,7 +298,7 @@ let idleT = null;
 function armIdle() {
   clearTimeout(idleT);
   if (!who || !who.key || !isShared()) return;
-  idleT = setTimeout(() => { persist(); clearMe(); who = null; dKey = null; showGate(); toast('오래 쉬어서 열쇠를 뺐어요. 다시 들어와 주세요.'); }, 10 * 60 * 1000);
+  idleT = setTimeout(() => { stopRecording(); stopPlay(); persist(); clearMe(); who = null; dKey = null; showGate(); toast('오래 쉬어서 열쇠를 뺐어요. 다시 들어와 주세요.'); }, 10 * 60 * 1000);
 }
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, armIdle, { passive: true }));
 
@@ -328,14 +334,28 @@ function paintDone() {
 
 async function doSubmit() {
   if (who.preview) return toast('선생님 미리보기라서 제출되지 않아요.');
+  if (isRecording()) return toast('녹음을 먼저 멈춰 주세요.');
   if (!fb || !who.key) { if (doSave()) { submittedAt = Date.now(); persist(); } return; }
   if (closed) return toast('지금은 제출이 닫혀 있어요.');
   const miss = model.req.filter(c => !model.filled(c, A)).length;
   if (miss && !(await ask(`아직 ${miss}개가 비어 있어요.\n그래도 제출할까요?`, '제출할래요', '더 쓸래요'))) return;
   const btn = $('#doSubmit'); btn.disabled = true; btn.textContent = '보내는 중…';
   const r = await submitCore();
-  if (r.ok) { paintSubmit.done = true; paintDone(); paintStatus(); toast('제출했어요! 내 책장에 꽂혔어요.'); }
+  if (r.ok) { paintSubmit.done = true; paintDone(); paintStatus(); toast(r.msg || '제출했어요! 내 책장에 꽂혔어요.'); }
   else { toast(r.msg); btn.disabled = false; btn.textContent = '다시 제출하기'; }
+}
+
+// 녹음: audio/{sheet}/{반-번호} 에 따로 (현황판에서 ▶ 누를 때만 내려받음). 실패해도 답 제출은 된 것으로 침
+async function submitAudio(D) {
+  const ids = model.cols.filter(c => c.audio && hasAudio(A[c.id])).map(c => c.id);
+  if (!ids.length) return '';
+  try {
+    const { out, missing } = await collectAudio(ids);
+    const items = {}, secs = {};
+    Object.entries(out).forEach(([id, url]) => { if (url.length <= MAX_CHARS) { items[id] = url; secs[id] = +A[id] || 0; } else missing.push(id); });
+    if (Object.keys(items).length) await D.set(D.ref(fb.db, `audio/${sheet.id}/${who.cls}-${who.num}`), { key: who.key, items, secs, at: D.serverTimestamp() });
+    return missing.length ? `녹음 ${missing.length}개는 이 기기에 없어서 보내지 못했어요.` : '';
+  } catch (e) { console.warn(e); return '녹음은 보내지 못했어요. 다시 제출해 주세요.'; }
 }
 
 // 제출 공통: 현황판(subs) + 내 책장(shelves). 학습지·웹앱 둘 다 씀
@@ -356,7 +376,8 @@ async function submitCore() {
     await D.set(shelfRef, { title: sheet.title, subject: sheet.subject, grade: sheet.grade, semester: sheet.semester, unit: sheet.unit, lesson: sheet.lesson, stars, ...(model.app ? { app: true } : {}), ...common });
     remote = { count, lastAt: Date.now() };
     submittedAt = Date.now(); persist();
-    return { ok: true, count };
+    const aMsg = await submitAudio(D);
+    return { ok: true, count, msg: aMsg };
   } catch (e) {
     console.warn(e);
     const denied = /permission/i.test(String(e && (e.code || e.message)));

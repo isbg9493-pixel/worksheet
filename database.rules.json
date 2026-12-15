@@ -85,6 +85,37 @@
         }
       }
     },
+    "audio": {
+      ".read": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+      "$sheet": {
+        ".read": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+        ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+        "$slot": {
+          ".write": "auth != null && root.child('state').child($sheet).child('closed').val() !== true && newData.exists() && newData.child('key').isString() && root.child('keys').child(newData.child('key').val()).child('slot').val() === $slot",
+          ".validate": "!newData.exists() || ($sheet.matches(/^[a-z0-9-]{3,60}$/) && newData.hasChildren(['key','items','at']))",
+          "items": {
+            "$a": {
+              ".validate": "newData.isString() && newData.val().beginsWith('data:audio/') && newData.val().length <= 1400000"
+            }
+          },
+          "secs": {
+            "$a": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 120"
+            }
+          },
+          "key": {
+            ".validate": "newData.isString()"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "config": {
       ".read": "auth != null",
       ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
