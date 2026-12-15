@@ -29,7 +29,7 @@ engine/sheet.js       학생 화면 흐름
 engine/teacher.js     현황판 흐름
 engine/me.js          내 책장 흐름
 engine/keys.js        학생 책장 열쇠 (만들기·확인·기기 저장)
-engine/door.js        공용 로그인 화면 (흐린 빛 배경 + 유리 카드, 화면 한가운데, 학생 열쇠/선생님 구글 전환)
+engine/door.js        공용 로그인 화면 (책꽂이 색감 흐린 빛 배경 + 반투명 유리 카드, 화면 한가운데, 학생 열쇠/선생님 구글 전환)
 engine/shelf.css      책꽂이 디자인 (목록·내 책장 공용)
 engine/ws.css         디자인 시스템 (색은 json theme 또는 과목 색)
 engine/subjects.js    과목 목록·순서·기본 색
