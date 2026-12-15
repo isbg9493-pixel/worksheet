@@ -14,7 +14,7 @@ GitHub Pages(정적) + Firebase Realtime DB(제출 보관) 구조. 현재는 광
 
 ## 절대 규칙
 1. **학생 이름·답이 들어간 파일은 절대 커밋하지 않는다.** (xlsx, json 덤프, 스크린샷 모두) 테스트 데이터는 가짜 이름만.
-2. **교과서 지문 전문을 넣지 않는다.** 저장소와 사이트가 공개라서. 문항, 낱말 뜻, 한두 문장 인용까지만.
+2. **교과서 지문 전문을 넣지 않는다.** 저장소와 사이트가 공개라서. 문항, 낱말 뜻, 한두 문장 인용까지만. 노래 가사(광고·방송 랩 포함)도 옮겨 적지 않는다 — 영상(자막)으로 보여 주고, 예시 랩은 직접 지은 것만.
 3. 수업 PPT 자체(이미지 포함)를 저장소에 올리지 않는다. (출판사·원저작자 저작권, 타 사이트 업로드 금지 조건)
 4. 학생 xlsx의 `data` 시트 형식(1행 키 / 2행 값, `sheetId·cls·num·name·done·문항id…·sc_점수키`)은 바꾸지 않는다. 오프라인 합치기가 이 형식에 기대고 있음.
 5. 문항 id는 한 번 배포하면 바꾸지 않는다. 문항을 고치면 json의 `version`을 1 올린다. (기기 임시저장은 id로 답을 찾음)
@@ -32,6 +32,7 @@ engine/snap.js        학습지+답 → 탭별 사진(JPEG). 화면을 찍지 �
 engine/sheet.js       학생 화면 흐름
 engine/teacher.js     현황판 흐름
 engine/me.js          내 책장 흐름
+engine/beat.js        쿵짝 박자 연습기 (beat 블록)
 engine/audio.js       녹음 칸 (녹음·재생, 기기 IndexedDB 보관, 제출용 dataURL 만들기)
 engine/keys.js        학생 책장 열쇠 (만들기·확인·기기 저장)
 engine/bridge.js      웹앱 연결 장치 (앱 HTML이 불러 씀: 학생 정보·임시저장·완성도·제출)
@@ -89,6 +90,7 @@ database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바
 | stars | items[{id,q}] | 항목마다 1칸 (★ 1~3) |
 | draw | id, q, hint?, bg?(plain·lines·grid·manu), ratio?(세로/가로, 기본 0.5), optional? | 1칸. 엑셀에는 '(그림)'만, 그림은 현황판·그림 모아 보기·내 책장에서 봄 |
 | video | yt(유튜브 주소나 id), start?·end?(초), title? | 없음. 학습지 안에서 바로 재생(youtube-nocookie) + '유튜브에서 열기'. 엑셀은 학습지·답 정리 시트에 누르면 열리는 링크 |
+| beat | q?, hint?, bpm?(60~110, 기본 80) | 없음. 쿵짝 박자 연습기 (engine/beat.js, WebAudio라 인터넷 없이 소리, 1·2·3·4 박 불빛) |
 | audio | id, q, hint?, max?(초, 최대 60), optional? | 1칸. 엑셀에는 '(녹음 23초)'만, 소리는 현황판 ▶ 듣기·녹음 모아 듣기에서 |
 
 그리기 칸(engine/draw.js): 펜슬은 그리기·손가락은 스크롤, '손가락으로 그리기' 켜면 손가락도 그림. 선 좌표 문자열(가로 1000 기준)로 저장, 최대 120,000자. 제출 시 `draws{문항id: 문자열}`로 subs·shelves에 따로 저장(answers 3000자 제한과 분리).

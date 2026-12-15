@@ -4,6 +4,7 @@
 import { esc, $, $$ } from './common.js';
 import { mountDraw, toolbarHTML, hasDrawing, bgClass } from './draw.js';
 import { audioHTML, mountAudio, hasAudio, secText } from './audio.js';
+import { beatHTML, mountBeat } from './beat.js';
 
 // 유튜브 주소·id → { id, embed, link, title, range }
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -180,6 +181,13 @@ export const T = {
         <p class="hint">재생이 안 되면 <a href="${esc(v.link)}" target="_blank" rel="noopener">유튜브에서 열기</a></p></div>`;
     },
     cols: () => []
+  },
+
+  /* 쿵짝 박자 연습기: q?, hint?, bpm?(60~110, 기본 80). 답 칸 없음 */
+  beat: {
+    render: b => beatHTML(b),
+    cols: () => [],
+    paint: () => document.querySelectorAll('[data-beat]').forEach(mountBeat)
   },
 
   /* 별점 자기평가 */
