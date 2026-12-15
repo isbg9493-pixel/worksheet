@@ -75,6 +75,7 @@ async function openSheet() {
   $('#pickInfo').textContent = `${sheet.unit} · ${sheet.goal || ''} · 문항 ${model.cols.length}개`;
   const url = new URL('sheet.html', location.href); url.search = '?id=' + sheet.id; url.hash = '';
   $('#url').textContent = url.href;
+  const pv = new URL(url.href); pv.searchParams.set('preview', '1'); $('#preview').href = pv.href;
   fillClassSelect(readLS('ws:t:cls') || sheet.defaultClass || 1);
   $('#size').value = readLS('ws:t:size') || 18;
   $('#live').hidden = !isTeacher(user);

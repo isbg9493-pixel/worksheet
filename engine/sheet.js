@@ -1,13 +1,15 @@
 // 학생용 학습지 화면
 // 상태 흐름: 불러오기 → 입장(서버 모드: 책장 열쇠 / 파일 모드: 반·번호·이름) → 작성(탭) → 제출(subs + 내 책장 shelves) → 완료(내 기기에 저장)
-import { $, $$, esc, toast, ask, loadSheet, applyTheme, draftKey, readLS, writeLS, cleanupDrafts, firebase, anonUser, hasFirebase, timeStr } from './common.js';
+import { $, $$, esc, toast, ask, loadSheet, applyTheme, draftKey, readLS, writeLS, removeLS, cleanupDrafts, firebase, anonUser, authReady, isTeacher, hasFirebase, timeStr } from './common.js';
 import { getMe, setMe, clearMe, lookupKey, normKey, validKey, showKey } from './keys.js';
 import { buildModel, boxHTML } from './blocks.js';
 import { studentWorkbook, studentFileName, saveWB } from './export.js';
 
-const sheetId = new URLSearchParams(location.search).get('id');
+const params = new URLSearchParams(location.search);
+const sheetId = params.get('id');
+const TEACHER = { cls: 0, num: 0, name: '선생님', preview: true };
 let sheet, model, who = null, A = {}, dKey = null, submittedAt = null, stamp = null;
-let fb = null, closed = false, remote = null, cur = null;
+let fb = null, closed = false, remote = null, cur = null, exOpen = false;
 
 const SUBMIT = { id: '_submit', name: '제출' };
 
@@ -28,12 +30,16 @@ async function init() {
   $('#sub').textContent = sheet.goal || '';
   model = buildModel(sheet);
   bindOnce();
+  // 선생님 미리보기: ?preview=1 이거나, 이 기기에 선생님이 로그인돼 있으면 (아래 firebase 확인 후)
   const me = hasFirebase ? getMe() : null;
-  if (me) enterAs(me); else showGate();
+  if (params.get('preview') === '1') enterAs(TEACHER);
+  else if (me) enterAs(me); else showGate();
   firebase().then(async f => {
     if (!f) { if (hasFirebase) banner('제출 서버에 연결하지 못했어요. 다 쓰면 파일로 저장해서 내요.'); return; }
     fb = f;
     try {
+      const pre = await authReady(fb);
+      if (!who && isTeacher(pre)) return enterAs(TEACHER);
       await anonUser(fb);
       fb.D.onValue(fb.D.ref(fb.db, `state/${sheet.id}/closed`), s => { closed = s.val() === true; paintSubmit(); paintStatus(); }, () => { });
       if (who) checkRemote();
@@ -93,8 +99,8 @@ function showGate() {
   (lastCls ? $('#gNum') : $('#gCls')).focus();
 }
 
-async function enterAs({ cls, num, name, key }) {
-  dKey = draftKey(sheet.id, cls, num);
+async function enterAs({ cls, num, name, key, preview }) {
+  dKey = preview ? `ws:${sheet.id}:preview` : draftKey(sheet.id, cls, num);
   let d = readLS(dKey);
   if (d && d.name && d.name !== name) {
     const keep = await ask(`이 기기에 ${cls}반 ${num}번 답이 '${d.name}' 이름으로 저장돼 있어요.\n이어서 쓸까요, 새로 시작할까요?`, '이어서 쓰기', '새로 시작');
@@ -102,7 +108,7 @@ async function enterAs({ cls, num, name, key }) {
   }
   A = d && d.A ? d.A : {};
   submittedAt = d ? d.submittedAt || null : null;
-  who = { cls, num, name, key: key || null };
+  who = { cls, num, name, key: key || null, preview: !!preview };
   model.blocks.forEach(({ b, t }) => t.init && t.init(b, A));
   persist();
   renderWork();
@@ -119,8 +125,9 @@ function persist() {
 /* ---------- 작성 화면 ---------- */
 function renderWork() {
   const tabs = [...sheet.tabs, SUBMIT];
-  $('#me').hidden = false; $('#meText').textContent = `${who.cls}반 ${who.num}번 ${who.name}`;
+  $('#me').hidden = false; $('#meText').textContent = who.preview ? '선생님 미리보기' : `${who.cls}반 ${who.num}번 ${who.name}`;
   $('#meShelf').hidden = !who.key;
+  $('#meChange').textContent = who.preview ? '답 지우기' : '바꾸기';
   $('#nav').hidden = false;
   $('#tabs').innerHTML = tabs.map(t => `<button role="tab" type="button" data-tab="${t.id}">${esc(t.name)}<span class="dot" id="dot_${t.id}"></span></button>`).join('');
   $('#main').innerHTML = tabs.map((t, i) => `<section class="pane" id="p_${t.id}">${t === SUBMIT ? submitHTML() : `<h2>${esc(t.title || t.name)}</h2>${t.lead ? `<p class="lead">${esc(t.lead)}</p>` : ''}${(t.boxes || []).map(boxHTML).join('')}`}
@@ -147,7 +154,7 @@ function paintAll() {
 }
 function paintEx() {
   $$('[data-exb]').forEach(b => {
-    const ok = String(A[b.dataset.exb] || '').trim().length >= 5, p = b.nextElementSibling;
+    const ok = (who && who.preview) || String(A[b.dataset.exb] || '').trim().length >= 5, p = b.nextElementSibling;
     b.disabled = !ok;
     if (!ok) { p.hidden = true; b.textContent = '예시 답 보기 (먼저 써 보세요)'; }
     else b.textContent = p.hidden ? '예시 답 보기' : '예시 답 접기';
@@ -164,6 +171,10 @@ function paintProgress() {
 /* ---------- 이벤트 (한 번만 연결) ---------- */
 function bindOnce() {
   $('#meChange').onclick = async () => {
+    if (who && who.preview) {
+      if (!(await ask('미리보기에 쓴 답을 모두 지울까요?', '지우기'))) return;
+      removeLS(dKey); A = {}; return enterAs(TEACHER);
+    }
     if (who && who.key && !(await ask(`${who.name}이(가) 아닌가요?\n이 기기에서 열쇠를 지우고 다른 열쇠로 들어가요. 쓰던 답은 그대로 남아요.`, '다른 열쇠로', '취소'))) return;
     persist(); if (who && who.key) clearMe(); who = null; dKey = null; showGate();
   };
@@ -212,7 +223,7 @@ function paintSubmit() {
     <ul class="todo">${miss.length ? sheet.tabs.map(t => { const m = miss.filter(c => c.tab === t.id); return m.length ? `<li><button class="btn alt" type="button" data-go="${t.id}" style="font-size:16px;min-height:40px;padding:6px 12px">${esc(t.name)}</button> ${m.length}개 남음</li>` : ''; }).join('') : '<li class="y">✔ 모든 문항을 다 했어요!</li>'}</ul>
     ${online && closed ? '<p class="banner">지금은 제출이 닫혀 있어요. 선생님이 열어 주면 낼 수 있어요.</p>' : ''}
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-      <button class="btn hot" type="button" id="doSubmit" ${online && closed ? 'disabled' : ''}>${online ? (remote ? '고쳐서 다시 제출하기' : '제출하기') : '엑셀로 저장해서 내기'}</button>
+      <button class="btn hot" type="button" id="doSubmit" ${(online && closed) || who.preview ? 'disabled' : ''}>${who.preview ? '미리보기는 제출 안 돼요' : online ? (remote ? '고쳐서 다시 제출하기' : '제출하기') : '엑셀로 저장해서 내기'}</button>
       ${online ? '<button class="btn alt" type="button" id="doSave">내 기기에 저장만 하기</button>' : ''}
     </div>
     <p class="hint">${online ? '제출하면 선생님 화면에 바로 보여요.' : '저장된 파일을 선생님께 내요.'}${remote ? ` · 지금까지 ${remote.count}번 제출 (마지막 ${esc(timeStr(remote.lastAt))})` : ''}</p>`;
@@ -227,6 +238,7 @@ function paintDone() {
 }
 
 async function doSubmit() {
+  if (who.preview) return toast('선생님 미리보기라서 제출되지 않아요.');
   if (!fb || !who.key) { if (doSave()) { submittedAt = Date.now(); persist(); } return; }
   if (closed) return toast('지금은 제출이 닫혀 있어요.');
   const miss = model.req.filter(c => !model.filled(c, A)).length;
@@ -265,7 +277,7 @@ function doSave() {
 
 /* ---------- 상태 띠 ---------- */
 async function checkRemote() {
-  if (!fb || !who || !who.key) return paintStatus();
+  if (!fb || !who || !who.key || who.preview) return paintStatus();
   try {
     await anonUser(fb);
     const [a, b] = await Promise.all([
@@ -280,6 +292,11 @@ async function checkRemote() {
 function banner(html, ok) { $('#status').innerHTML = `<p class="banner${ok ? ' ok' : ''}">${html}</p>`; }
 function paintStatus() {
   if (!who) return;
+  if (who.preview) {
+    $('#status').innerHTML = `<p class="banner ok">선생님 미리보기 · 학생 화면과 똑같아요. 써 봐도 제출되지 않아요. <button class="btn alt" type="button" id="exAll" style="font-size:15px;min-height:36px;padding:4px 12px;margin-left:6px">${exOpen ? '예시 답 모두 접기' : '예시 답 모두 펼치기'}</button></p>`;
+    $('#exAll').onclick = () => { exOpen = !exOpen; $$('[data-exb]').forEach(b => { b.nextElementSibling.hidden = !exOpen; }); paintEx(); paintStatus(); };
+    return;
+  }
   const st = stamp ? `<span class="stamp-mini">${esc(stamp.stamp)}</span>${stamp.comment ? ` 선생님: “${esc(stamp.comment)}”` : ''}` : '';
   if (fb && closed) return banner('지금은 이 학습지 제출이 닫혀 있어요. 쓰는 건 계속할 수 있어요.' + (st ? '<br>' + st : ''));
   if (remote) return banner(`제출 완료 · ${remote.count}번 제출 (마지막 ${esc(timeStr(remote.lastAt))}) · 고쳐서 다시 낼 수 있어요.${st ? '<br>' + st : ''}`, true);

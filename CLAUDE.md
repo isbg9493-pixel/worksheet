@@ -94,6 +94,7 @@ stamps/{열쇠}/{sheetId}            { stamp, comment, at }  선생님만 쓰기
 - 서버 모드(firebase-config 있음)에서 학생 입장은 **책장 열쇠**로만. 기기에 `ws:me`가 있으면 자동 입장. 파일 모드에서만 반·번호·이름 입장.
 - 학생 화면은 `anonUser()`로 익명 로그인하되, 반드시 `authReady()`로 저장된 로그인을 다 불러온 뒤 판단한다. (안 그러면 선생님 구글 로그인을 익명이 덮어씀)
 - 선생님 로그아웃은 현황판·목록 상단 버튼.
+- **선생님 미리보기**: 선생님 구글 로그인이 된 기기에서 학습지를 열면 열쇠 없이 자동으로 미리보기. 로그인 안 된 기기(TV 컴퓨터 등)는 `sheet.html?id=…&preview=1`. 미리보기는 제출 안 됨, 예시 답 바로 열림, 임시저장 키 `ws:{id}:preview`.
 
 ## 기기 임시저장 (localStorage)
 - `ws:{sheetId}:{반}-{번호}` → { name, v, A, savedAt, submittedAt }
