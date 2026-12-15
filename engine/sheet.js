@@ -3,6 +3,7 @@
 import { $, $$, esc, toast, ask, loadSheet, applyTheme, draftKey, readLS, writeLS, removeLS, cleanupDrafts, firebase, anonUser, authReady, isTeacher, hasFirebase, timeStr } from './common.js';
 import { getMe, setMe, clearMe, lookupKey, normKey, validKey, showKey } from './keys.js';
 import { buildModel, boxHTML } from './blocks.js';
+import { hasDrawing } from './draw.js';
 import { studentWorkbook, studentFileName, saveWB } from './export.js';
 
 const params = new URLSearchParams(location.search);
@@ -206,6 +207,10 @@ function bindOnce() {
   };
   document.addEventListener('input', onField);
   document.addEventListener('change', onField);
+  // 그리기 칸
+  document.addEventListener('ws-draw', e => { if (!who) return; A[e.detail.id] = e.detail.v; persist(); paintProgress(); if (cur === SUBMIT.id) paintSubmit(); });
+  document.addEventListener('ws-clear', async e => { if (await ask('그림을 모두 지울까요?', '지우기')) e.detail(); });
+  document.addEventListener('ws-full', () => toast('그림이 너무 커서 마지막 선은 저장하지 못했어요.'));
 }
 function changed() { persist(); paintAll(); }
 
@@ -251,8 +256,9 @@ async function doSubmit() {
     const count = ((prev && prev.count) || 0) + 1;
     const answers = { _sheet: sheet.id }; model.cols.forEach(c => { const v = c.val(A); if (v) answers[c.id] = String(v).slice(0, 3000); });
     const scores = {}; model.scores(A).forEach(s => scores[s.key] = `${s.got}/${s.max}`);
+    const draws = {}; model.cols.filter(c => c.draw && hasDrawing(A[c.id])).forEach(c => draws[c.id] = A[c.id]);
     const stars = []; model.blocks.filter(v => v.b.type === 'stars').forEach(({ b }) => b.items.forEach(it => stars.push({ q: it.q, v: +A[it.id] || 0 })));
-    const common = { answers, scores, done: model.doneRate(A) + '%', count, firstAt: (prev && prev.firstAt) || D.serverTimestamp(), lastAt: D.serverTimestamp(), v: sheet.version || 1 };
+    const common = { answers, draws, scores, done: model.doneRate(A) + '%', count, firstAt: (prev && prev.firstAt) || D.serverTimestamp(), lastAt: D.serverTimestamp(), v: sheet.version || 1 };
     // 1) 선생님 현황판용
     await D.set(D.ref(fb.db, `subs/${sheet.id}/${who.cls}-${who.num}`), { key: who.key, uid: u.uid, cls: who.cls, num: who.num, name: who.name, ...common });
     // 2) 내 책장용 (학습지 정보까지 같이 보관 → 책장에서 바로 보여 줌)

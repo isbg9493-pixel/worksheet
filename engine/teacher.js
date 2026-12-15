@@ -6,6 +6,7 @@ import { buildModel } from './blocks.js';
 import { SUBJECTS, subjectOf } from './subjects.js';
 import { classWorkbook, readStudentFiles, saveWB } from './export.js';
 import { newKey, showKey, shelfUrl } from './keys.js';
+import { renderDrawing } from './draw.js';
 
 const STAMPS = ['참 잘했어요', '최고예요', '정성 가득', '멋진 생각'];
 let fb = null, user = null, catalog = [], sheet = null, model = null, subj = null;
@@ -79,6 +80,7 @@ async function openSheet() {
   fillClassSelect(readLS('ws:t:cls') || sheet.defaultClass || 1);
   $('#size').value = readLS('ws:t:size') || 18;
   $('#live').hidden = !isTeacher(user);
+  $('#gallery').hidden = !model.cols.some(c => c.draw);
   startLive();
 }
 
@@ -142,9 +144,10 @@ function paintDetail() {
       <div class="row" style="margin-top:8px"><input class="t" id="cmt" maxlength="100" placeholder="한 줄 코멘트 (학생 책장에 보여요)" value="${esc(st ? st.comment || '' : '')}" style="flex:1 1 260px"><button class="btn" type="button" id="saveStamp">도장 찍기</button>${st ? '<button class="btn alt" type="button" id="delStamp">도장 지우기</button>' : ''}</div>
     </div>` : '<p class="hint">열쇠 없이 낸 제출이라 도장을 찍을 수 없어요.</p>'}
     <div style="overflow-x:auto"><table class="ans"><thead><tr><th>영역</th><th>문항</th><th>답</th><th></th></tr></thead><tbody>
-    ${model.cols.map(c => { const v = ans[c.id] ?? ''; const m = c.mark && !c.filled && v ? c.mark(ans) : ''; return `<tr><td>${esc(c.sec)}</td><td>${esc(c.label)}</td><td>${esc(v)}</td><td class="${m === 'O' ? 'o' : m === 'X' ? 'x' : ''}">${m}</td></tr>`; }).join('')}
+    ${model.cols.map(c => { const v = ans[c.id] ?? ''; const m = c.mark && !c.filled && v ? c.mark(ans) : ''; return `<tr><td>${esc(c.sec)}</td><td>${esc(c.label)}</td><td>${c.draw ? ((r.draws || {})[c.id] ? `<div data-dimg="${esc(c.id)}" style="max-width:420px"></div>` : '') : esc(v)}</td><td class="${m === 'O' ? 'o' : m === 'X' ? 'x' : ''}">${m}</td></tr>`; }).join('')}
     </tbody></table></div>
     <p><button class="btn alt" type="button" id="delSub">이 학생 제출 지우기</button></p>`;
+  $$('[data-dimg]', d).forEach(el => { const c = model.cols.find(x => x.id === el.dataset.dimg); renderDrawing(el, (r.draws || {})[c.id], c.ratio, c.bg); });
   d.dataset.pick = st ? st.stamp : STAMPS[0];
   $$('.stp', d).forEach(b => b.classList.toggle('on', b.dataset.stamp === d.dataset.pick));
 }
@@ -219,6 +222,7 @@ function printCards() {
   const cls = +$('#kCls').value, ros = roster[cls] || {};
   const nums = Object.keys(ros).map(Number).sort((a, b) => a - b);
   $('#printArea').innerHTML = nums.map(n => `<div class="kcard"><div class="kq">${qrSvg(shelfUrl(ros[n].key))}</div><div class="kt"><small>우리 반 학습지 책꽂이</small><b>${esc(ros[n].name || n + '번')}</b><span>${cls}반 ${n}번</span><span class="kk">${esc(showKey(ros[n].key))}</span><small>아이패드 카메라로 QR을 찍으면<br>내 책장이 열려요</small></div></div>`).join('');
+  document.body.classList.add('pk');
   window.print();
 }
 
@@ -264,6 +268,7 @@ function bind() {
   };
   $('#xlsxCls').onclick = () => exportRecs(recs().filter(r => +r.cls === +$('#cls').value), `${$('#cls').value}반`);
   $('#xlsxAll').onclick = () => exportRecs(recs(), '전체');
+  $('#gallery').onclick = showGallery;
   $('#wipe').onclick = async () => {
     const list = recs(); if (!list.length) return toast('지울 제출이 없어요.');
     if (!(await ask(`「${sheet.title}」 제출 ${list.length}개를 현황판에서 모두 지울까요?\n먼저 엑셀로 받아 두는 걸 권해요.`, '다음'))) return;
@@ -294,6 +299,23 @@ function bind() {
     if (re) reissue(+re.dataset.reissue);
   };
 }
+
+/* ---------- 그림 모아 보기 ---------- */
+function showGallery() {
+  const dcols = model.cols.filter(c => c.draw);
+  const cls = +$('#cls').value, list = recs().filter(r => +r.cls === cls).sort((a, b) => a.num - b.num);
+  const g = document.createElement('div'); g.className = 'gal';
+  g.innerHTML = `<div class="galbar"><b>${esc(sheet.title)} · ${cls}반 그림 모아 보기</b><span><button class="btn" type="button" data-g="print">인쇄 · PDF로 저장</button> <button class="btn alt" type="button" data-g="close">닫기</button></span></div>
+    ${dcols.map(c => `<h3 class="galq">${esc(c.label)}</h3><div class="galgrid">${list.filter(r => (r.draws || {})[c.id]).map(r => `<figure><div data-g-img="${esc(r.slot)}|${esc(c.id)}"></div><figcaption>${r.num}번 ${esc(r.name)}</figcaption></figure>`).join('') || '<p class="hint">아직 그림을 낸 학생이 없어요.</p>'}</div>`).join('')}`;
+  document.body.append(g);
+  $$('[data-g-img]', g).forEach(el => { const [slot, id] = el.dataset.gImg.split('|'), c = dcols.find(x => x.id === id); renderDrawing(el, (subs[slot].draws || {})[id], c.ratio, c.bg); });
+  g.onclick = e => {
+    const b = e.target.closest('[data-g]'); if (!b) return;
+    if (b.dataset.g === 'close') g.remove();
+    if (b.dataset.g === 'print') { document.body.classList.add('pg'); window.print(); }
+  };
+}
+addEventListener('afterprint', () => document.body.classList.remove('pg', 'pk'));
 
 function exportRecs(list, tag) {
   if (!list.length) return toast('받을 제출이 없어요.');

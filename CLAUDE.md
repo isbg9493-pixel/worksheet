@@ -3,6 +3,12 @@
 수업 PPT를 교사가 진행하는 동안 학생이 아이패드로 바로 쓰는 웹 학습지 모음.
 GitHub Pages(정적) + Firebase Realtime DB(제출 보관) 구조. 현재는 광호 선생님 1인용, 나중에 나눔용으로 확장 예정.
 
+## 작업 방식 (광호 선생님 요청)
+- **수업 PPT를 받으면**: 묻지 않고 그 차시에 맞는 학습지를 만들어 이 앱에 바로 넣는다. (`sheets/{id}.json` 작성 → `catalog.json` 추가 → 로컬 테스트 → main에 커밋·푸시)
+  - PPT의 흐름(복습 → 활동 → 정리)을 탭으로, 발문·낱말·정답·예시 답을 블록으로 옮긴다. 그림·도식 활동은 `draw` 블록.
+  - 과목·학년·학기·단원·차시는 PPT 표지에서 읽는다. 애매하면 가장 그럴듯하게 정하고 답할 때 알려 준다.
+  - 끝나면 학습지 주소와 선생님 미리보기 주소(`&preview=1`)를 알려 준다.
+
 ## 절대 규칙
 1. **학생 이름·답이 들어간 파일은 절대 커밋하지 않는다.** (xlsx, json 덤프, 스크린샷 모두) 테스트 데이터는 가짜 이름만.
 2. **교과서 지문 전문을 넣지 않는다.** 저장소와 사이트가 공개라서. 문항, 낱말 뜻, 한두 문장 인용까지만.
@@ -70,6 +76,9 @@ database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바
 | letter | id, people[], ph? | id_to/_hello/_body/_bye 4칸, 반 엑셀에 '편지 모음' 시트 |
 | postit | id, people[], optional | id_char/_body 2칸 |
 | stars | items[{id,q}] | 항목마다 1칸 (★ 1~3) |
+| draw | id, q, hint?, bg?(plain·lines·grid·manu), ratio?(세로/가로, 기본 0.5), optional? | 1칸. 엑셀에는 '(그림)'만, 그림은 현황판·그림 모아 보기·내 책장에서 봄 |
+
+그리기 칸(engine/draw.js): 펜슬은 그리기·손가락은 스크롤, '손가락으로 그리기' 켜면 손가락도 그림. 선 좌표 문자열(가로 1000 기준)로 저장, 최대 120,000자. 제출 시 `draws{문항id: 문자열}`로 subs·shelves에 따로 저장(answers 3000자 제한과 분리).
 
 공통: `optional: true`면 완성도 계산에서 빠짐. `example`은 학생이 5글자 이상 써야 열림.
 새 블록이 필요하면 `T`에 render/cols(+paint/score/check)를 추가하고 이 표를 갱신.
@@ -79,8 +88,8 @@ database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바
 state/{sheetId}/closed            true면 제출 닫힘 (없으면 열림)
 keys/{열쇠}                        { slot:'반-번호', cls, num, name }  열쇠를 아는 사람만 한 건 읽기, 목록 불가
 roster/{반}/{번호}                 { name, key }  선생님만
-subs/{sheetId}/{반-번호}           { key, uid, cls, num, name, v, answers{문항id: 문자열, _sheet}, scores{키:'x/y'}, done, count, firstAt, lastAt }  현황판용
-shelves/{열쇠}/{sheetId}           { title, subject, grade, semester, unit, lesson, stars[{q,v}], answers, scores, done, count, firstAt, lastAt }  내 책장용
+subs/{sheetId}/{반-번호}           { key, uid, cls, num, name, v, answers{문항id: 문자열, _sheet}, draws{문항id: 선 좌표}, scores{키:'x/y'}, done, count, firstAt, lastAt }  현황판용
+shelves/{열쇠}/{sheetId}           { title, subject, grade, semester, unit, lesson, stars[{q,v}], answers, draws, scores, done, count, firstAt, lastAt }  내 책장용
 stamps/{열쇠}/{sheetId}            { stamp, comment, at }  선생님만 쓰기
 ```
 - 학생: 익명 로그인 + **책장 열쇠**. 제출은 subs와 shelves 두 군데에 씀.

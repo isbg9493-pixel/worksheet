@@ -34,6 +34,11 @@
             "$q": {
               ".validate": "newData.isString() && newData.val().length <= 3000"
             }
+          },
+          "draws": {
+            "$d": {
+              ".validate": "newData.isString() && newData.val().length <= 120000"
+            }
           }
         }
       }
@@ -59,6 +64,11 @@
           "answers": {
             "$q": {
               ".validate": "newData.isString() && newData.val().length <= 3000"
+            }
+          },
+          "draws": {
+            "$d": {
+              ".validate": "newData.isString() && newData.val().length <= 120000"
             }
           }
         }

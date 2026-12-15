@@ -4,6 +4,7 @@ import { $, esc, toast, ask, firebase, anonUser, hasFirebase, loadSheet, timeStr
 import { getMe, setMe, clearMe, lookupKey, normKey, validKey } from './keys.js';
 import { SUBJECTS, subjectOf } from './subjects.js';
 import { buildModel } from './blocks.js';
+import { renderDrawing } from './draw.js';
 
 let fb = null, me = null, shelf = {}, stamps = {}, openId = null;
 const app = () => $('#app');
@@ -109,8 +110,10 @@ async function openBook(id) {
     $('#ans2').innerHTML = model.cols.map(c => {
       const v = ans[c.id] || '', m = c.mark && !c.filled && v ? c.mark(ans) : '';
       const head = c.sec !== sec ? `<div class="sec">${esc(sec = c.sec)}</div>` : '';
+      if (c.draw) return `${head}<div class="a"><span class="l">${esc(c.label)}</span>${(b.draws || {})[c.id] ? `<div data-dimg="${esc(c.id)}"></div>` : '<span class="v none">비어 있음</span>'}</div>`;
       return `${head}<div class="a"><span class="l">${esc(c.label)}</span><span class="v${v ? '' : ' none'}">${v ? esc(v) : '비어 있음'} ${m === 'O' ? '<span class="o">○</span>' : m === 'X' ? '<span class="xx">✕</span>' : ''}</span></div>`;
     }).join('');
+    document.querySelectorAll('#ans2 [data-dimg]').forEach(el => { const c = model.cols.find(x => x.id === el.dataset.dimg); renderDrawing(el, b.draws[c.id], c.ratio, c.bg); });
   } catch (e) {
     $('#ans2').innerHTML = Object.entries(ans).filter(([k]) => k !== '_sheet').map(([k, v]) => `<div class="a"><span class="l">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('') || '<p class="hint">답이 없어요.</p>';
   }

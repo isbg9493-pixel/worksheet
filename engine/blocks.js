@@ -2,6 +2,7 @@
 // 블록마다: render(b) → HTML, cols(b) → 엑셀/제출 칸 목록, paint(b, A) → 표시 갱신, score(b, A) → 자동 채점
 // A는 학생 답 저장소(객체). 값은 모두 문자열(순서 맞추기만 배열).
 import { esc, $, $$ } from './common.js';
+import { mountDraw, toolbarHTML, hasDrawing, bgClass } from './draw.js';
 
 export const norm = s => String(s ?? '').replace(/\s/g, '').replace(/[.。!?]+$/, '');
 
@@ -131,6 +132,16 @@ export const T = {
   postit: {
     render: b => `<div class="postit"><div class="q"><label for="${b.id}_char">${esc(b.q || '내가 된 인물')}</label>${peopleSelect(b.id + '_char', b.people, '인물')}</div><div class="q"><label for="${b.id}_body">답장</label><textarea id="${b.id}_body" data-k="${b.id}_body"></textarea></div></div>`,
     cols: b => [{ id: b.id + '_char', label: '답장 인물', req: !b.optional, val: A => txt(A, b.id + '_char'), mark: null }, { id: b.id + '_body', label: '포스트잇 답장', req: !b.optional, val: A => txt(A, b.id + '_body'), mark: null }]
+  },
+
+  /* 그리기 칸: A[id] = 선 좌표 문자열. ratio = 세로/가로 (기본 0.5), bg = plain|lines|grid|manu */
+  draw: {
+    render: b => `<div class="q dbox" data-draw="${b.id}"><span class="lab">${esc(b.q)}${hint(b.hint)}</span>${toolbarHTML()}<div class="dpad ${bgClass(b.bg)}"><canvas aria-label="${esc(b.q)} 그리기 칸"></canvas></div><p class="hint dnote">펜슬로 그려요. 손가락으로는 화면이 움직여요.</p></div>`,
+    cols: b => [{ id: b.id, label: b.label || b.q, req: !b.optional, val: A => hasDrawing(A[b.id]) ? '(그림)' : '', mark: null, draw: true, ratio: b.ratio || 0.5, bg: b.bg || 'plain' }],
+    paint: (b, A) => {
+      const root = document.querySelector(`[data-draw="${b.id}"]`); if (!root) return;
+      mountDraw(root, { value: A[b.id] || '', ratio: b.ratio || 0.5, onChange: v => root.dispatchEvent(new CustomEvent('ws-draw', { bubbles: true, detail: { id: b.id, v } })) });
+    }
   },
 
   /* 별점 자기평가 */

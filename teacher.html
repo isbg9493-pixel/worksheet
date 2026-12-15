@@ -48,9 +48,21 @@
 .stp.on{background:#d62828;border-color:#d62828;color:#fff}
 .btn.sm{font-size:15px;min-height:36px;padding:4px 12px}
 #printArea{display:none}
+.gal{position:fixed;inset:0;z-index:12;background:var(--bg);overflow:auto;padding:16px}
+.galbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:-16px;background:var(--bg);padding:8px 0;z-index:1}
+.galbar b{font-family:Jua;font-weight:400;font-size:22px}
+.galq{font-size:20px;margin:16px 0 8px}
+.galgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.galgrid figure{margin:0;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px}
+.galgrid figcaption{font-family:Jua;margin-top:6px}
 @media print{
-  body>*:not(#printArea){display:none!important}
-  #printArea{display:grid!important;grid-template-columns:1fr 1fr;gap:6mm;padding:6mm}
+  body.pg>*:not(.gal){display:none!important}
+  body.pg .gal{position:static;overflow:visible;padding:0}
+  body.pg .galbar span{display:none}
+  body.pg .galgrid{grid-template-columns:repeat(3,1fr)}
+  body.pg figure{break-inside:avoid}
+  body.pk>*:not(#printArea){display:none!important}
+  body.pk #printArea{display:grid!important;grid-template-columns:1fr 1fr;gap:6mm;padding:6mm}
   .kcard{border:1.5px dashed #999;border-radius:6mm;padding:5mm;display:flex;gap:5mm;align-items:center;break-inside:avoid;height:58mm;color:#222;background:#fff}
   .kq{width:42mm;flex:none}.kq svg{width:42mm;height:42mm}
   .kt{display:flex;flex-direction:column;gap:1mm;font-family:"Gowun Dodum",sans-serif}
@@ -119,9 +131,10 @@
       <div class="row">
         <button class="btn" type="button" id="xlsxCls">이 반 엑셀 받기</button>
         <button class="btn alt" type="button" id="xlsxAll">모든 반 엑셀 받기</button>
+        <button class="btn alt" type="button" id="gallery" hidden>그림 모아 보기</button>
         <button class="btn alt" type="button" id="wipe">이 학습지 제출 전체 삭제</button>
       </div>
-      <p class="hint">엑셀에는 채점 요약, 전체 답, 편지 모음(편지 활동이 있을 때) 시트가 들어가요. 학기가 끝나면 전체 삭제로 정리해 주세요.</p>
+      <p class="hint">엑셀에는 채점 요약, 전체 답, 편지 모음(편지 활동이 있을 때) 시트가 들어가요. 그리기 칸은 엑셀에 '(그림)'으로만 표시되니 '그림 모아 보기'에서 보거나 PDF로 저장해 주세요. 학기가 끝나면 전체 삭제로 정리해 주세요.</p>
     </div>
   </div>
 

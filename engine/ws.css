@@ -107,3 +107,18 @@ textarea{min-height:96px;resize:vertical}
 .dlg-box{background:var(--card);border-radius:18px;padding:22px;max-width:440px;width:100%}
 .dlg-box p{margin:0 0 18px;white-space:pre-line}
 .dlg-btns{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+
+/* 그리기 칸 */
+.dtools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.dtools button{border:2px solid var(--line);background:var(--bg);border-radius:12px;min-width:44px;min-height:44px;padding:4px 10px;font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+.dtools button.on{border-color:var(--main);background:var(--tint);box-shadow:inset 0 0 0 2px var(--main)}
+.dtools i{width:22px;height:22px;border-radius:50%;display:block}
+.dtools .dot{background:var(--ink);border-radius:50%}.dtools .dot.s{width:8px;height:8px}.dtools .dot.l{width:16px;height:16px}
+.dtools .dsep{width:1px;height:28px;background:var(--line);margin:0 2px}
+.dpad,.dview{position:relative;width:100%;border:2px solid var(--line);border-radius:14px;overflow:hidden;background-color:#fff}
+.dpad canvas,.dview canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.dpad{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dbg-lines{background-image:repeating-linear-gradient(transparent 0 35px,#d6dee8 35px 36px)}
+.dbg-grid{background-image:linear-gradient(#e3e8ef 1px,transparent 1px),linear-gradient(90deg,#e3e8ef 1px,transparent 1px);background-size:24px 24px}
+.dbg-manu{background-image:linear-gradient(#f3c4b8 1.5px,transparent 1.5px),linear-gradient(90deg,#f3c4b8 1.5px,transparent 1.5px);background-size:40px 40px}
+.dnote{margin:6px 0 0}
