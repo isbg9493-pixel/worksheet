@@ -2,7 +2,7 @@
 // 상태 흐름: 불러오기 → 입장(서버 모드: 책장 열쇠 / 파일 모드: 반·번호·이름) → 작성(탭) → 제출(subs + 내 책장 shelves) → 완료(내 기기에 저장)
 import { $, $$, esc, toast, ask, loadSheet, applyTheme, draftKey, readLS, writeLS, removeLS, cleanupDrafts, firebase, anonUser, authReady, isTeacher, hasFirebase, timeStr } from './common.js';
 import { getMe, setMe, clearMe, lookupKey, normKey, validKey, showKey, isShared } from './keys.js';
-import { buildModel, boxHTML } from './blocks.js';
+import { buildModel, boxHTML, sheetVideos } from './blocks.js';
 import { hasDrawing } from './draw.js';
 import { setAudioScope, collectAudio, stopRecording, stopPlay, isRecording, hasAudio, MAX_CHARS } from './audio.js';
 import { showDoor, closeDoor } from './door.js';
@@ -399,7 +399,7 @@ async function doSave() {
       const ans = {}; model.cols.forEach(c => ans[c.id] = c.val(A));
       const draws = {}; model.cols.filter(c => c.draw).forEach(c => draws[c.id] = A[c.id] || '');
       const imgs = await snapSheet(sheet, model, { ans, draws, who, done: model.doneRate(A) + '%', scores: model.scores(A) });
-      const bytes = await imageWorkbookBytes(wb, `${sheet.title} · ${who.cls}반 ${who.num}번 ${who.name}`, imgs);
+      const bytes = await imageWorkbookBytes(wb, `${sheet.title} · ${who.cls}반 ${who.num}번 ${who.name}`, imgs, sheetVideos(sheet));
       const ok = saveBytes(bytes, studentFileName(sheet, who));
       if (ok) toast('학습지 사진이 든 엑셀 파일로 저장했어요.');
       return ok;

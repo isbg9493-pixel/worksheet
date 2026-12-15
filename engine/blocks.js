@@ -5,6 +5,21 @@ import { esc, $, $$ } from './common.js';
 import { mountDraw, toolbarHTML, hasDrawing, bgClass } from './draw.js';
 import { audioHTML, mountAudio, hasAudio, secText } from './audio.js';
 
+// 유튜브 주소·id → { id, embed, link, title, range }
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+export function ytInfo(b) {
+  const raw = String(b.yt || b.url || '').trim();
+  const m = raw.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/) || raw.match(/^([\w-]{11})$/);
+  if (!m) return null;
+  const id = m[1], start = Math.max(0, parseInt(b.start, 10) || 0), end = parseInt(b.end, 10) || 0;
+  const q = new URLSearchParams({ rel: '0', playsinline: '1', modestbranding: '1' });
+  if (start) q.set('start', start); if (end > start) q.set('end', end);
+  return { id, embed: `https://www.youtube-nocookie.com/embed/${id}?${q}`, link: `https://youtu.be/${id}${start ? `?t=${start}` : ''}`,
+    title: b.title || '수업 영상', range: start || end ? `${mmss(start)}${end > start ? `~${mmss(end)}` : '부터'}` : '' };
+}
+// 학습지 안 모든 영상 (엑셀 링크용)
+export const sheetVideos = sheet => (sheet.tabs || []).flatMap(t => (t.boxes || []).flatMap(bx => (bx.items || []).filter(b => b.type === 'video').map(ytInfo).filter(Boolean)));
+
 export const norm = s => String(s ?? '').replace(/\s/g, '').replace(/[.。!?]+$/, '');
 
 // 학습지 id를 씨앗으로 한 고정 섞기 (모든 기기에서 같은 순서)
@@ -154,6 +169,17 @@ export const T = {
       const fire = (name, detail) => root.dispatchEvent(new CustomEvent(name, { bubbles: true, detail }));
       mountAudio(root, { id: b.id, value: A[b.id] || '', onChange: v => fire('ws-audio', { id: b.id, v }), onClear: fn => fire('ws-aclear', fn), onMsg: m => fire('ws-msg', m) });
     }
+  },
+
+  /* 유튜브 영상: yt(영상 id 또는 주소), start?·end?(초), title?. 답 칸 없음 (엑셀엔 링크로) */
+  video: {
+    render: b => {
+      const v = ytInfo(b); if (!v) return `<div class="note">영상 주소가 올바르지 않아요.</div>`;
+      return `<div class="q vbox"><span class="lab">▶ ${esc(v.title)}${v.range ? ` <span class="hint">${esc(v.range)}</span>` : ''}</span>
+        <div class="vframe"><iframe src="${esc(v.embed)}" title="${esc(v.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <p class="hint">재생이 안 되면 <a href="${esc(v.link)}" target="_blank" rel="noopener">유튜브에서 열기</a></p></div>`;
+    },
+    cols: () => []
   },
 
   /* 별점 자기평가 */

@@ -3,6 +3,7 @@
 // data 시트 형식은 모든 학습지가 같아야 함 → 바꾸지 말 것
 import { todayStr, timeStr, toast, pad2 } from './common.js';
 import { zipSync, unzipSync, strToU8, strFromU8 } from '../vendor/fflate.js';
+import { sheetVideos } from './blocks.js';
 
 const X = () => { if (typeof XLSX === 'undefined') throw new Error('엑셀 도구를 불러오지 못했어요.'); return XLSX; };
 
@@ -32,7 +33,11 @@ function studentWBCore(sheet, model, who, { vals, marks, rate, sc }, tableName =
     ['영역', '문항', '내 답', '정답']
   ];
   model.cols.forEach((c, i) => rows.push([c.sec, c.label, vals[i], marks[i] || '']));
+  // 수업 영상 링크 (넘버스·엑셀에서 눌러 열기)
+  const vids = sheetVideos(sheet), vStart = rows.length + 1;
+  if (vids.length) { rows.push([]); vids.forEach(v => rows.push(['수업 영상', v.title + (v.range ? ` (${v.range})` : ''), v.link])); }
   const ws = x.utils.aoa_to_sheet(rows);
+  vids.forEach((v, i) => { const a = x.utils.encode_cell({ r: vStart + i, c: 2 }); if (ws[a]) ws[a].l = { Target: v.link, Tooltip: '유튜브에서 열기' }; });
   ws['!cols'] = [{ wch: 20 }, { wch: 44 }, { wch: 60 }, { wch: 6 }];
   ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }, { s: { r: 2, c: 0 }, e: { r: 2, c: 3 } }];
   const keys = ['sheetId', 'cls', 'num', 'name', 'done', ...model.cols.map(c => c.id), ...sc.map(s => 'sc_' + s.key)];
@@ -93,12 +98,14 @@ export async function readStudentFiles(files, sheetId) {
    drawing·media 파일을 직접 끼워 넣음. 'data' 시트는 그대로 → 파일 합치기 그대로 됨 */
 const EMU = 9525, SHOW_W = 760, ROW_PX = 20;
 const xe = s => String(s).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
-export async function imageWorkbookBytes(wb, title, images) {
+export async function imageWorkbookBytes(wb, title, images, links = []) {
   const x = X();
   // 값 시트 이름 바꾸고, 맨 앞에 그림 시트
   const old = wb.SheetNames.indexOf('학습지');
   if (old >= 0) { wb.SheetNames[old] = '답 정리'; wb.Sheets['답 정리'] = wb.Sheets['학습지']; delete wb.Sheets['학습지']; }
-  const ws = x.utils.aoa_to_sheet([[title]]); ws['!cols'] = [{ wch: 12 }];
+  const ws = x.utils.aoa_to_sheet([[title], ...links.map(v => ['▶ ' + v.title + (v.range ? ` (${v.range})` : ''), '', '', '', '', '', v.link])]);
+  links.forEach((v, i) => ['A', 'G'].forEach(col => { const c = ws[`${col}${i + 2}`]; if (c) c.l = { Target: v.link, Tooltip: '유튜브에서 열기' }; }));
+  ws['!cols'] = [{ wch: 12 }];
   wb.SheetNames.unshift('학습지'); wb.Sheets['학습지'] = ws;
   const files = unzipSync(new Uint8Array(x.write(wb, { type: 'array', bookType: 'xlsx' })));
   // 첫 시트 파일 찾기 (workbook.xml → rels)
@@ -108,7 +115,7 @@ export async function imageWorkbookBytes(wb, title, images) {
   const sheetPath = 'xl/' + String(target || 'worksheets/sheet1.xml').replace(/^\/?xl\//, '').replace(/^\//, '');
   const sheetName = sheetPath.split('/').pop(), sheetRels = `xl/worksheets/_rels/${sheetName}.rels`;
   // 그림 파일 + drawing.xml
-  let row = 2, anchors = '', drels = '';
+  let row = 2 + links.length + (links.length ? 1 : 0), anchors = '', drels = '';
   for (let i = 0; i < images.length; i++) {
     const im = images[i], n = i + 1, w = SHOW_W, h = Math.round(SHOW_W * im.h / im.w);
     files[`xl/media/ws_image${n}.jpeg`] = [new Uint8Array(await im.blob.arrayBuffer()), { level: 0 }];

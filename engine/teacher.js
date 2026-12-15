@@ -2,7 +2,7 @@
 // 상태 흐름: 로그인 확인 → [제출 현황] 학습지 고르기 → 실시간 번호판(열기/닫기) → 학생 답·도장 → 엑셀/삭제
 //                       → [학생 열쇠] 명단 입력 → 열쇠 발급/재발급 → QR 카드 인쇄
 import { $, $$, esc, toast, ask, CONFIG, hasFirebase, firebase, isTeacher, loadCatalog, loadSheet, applyTheme, readLS, writeLS, timeStr } from './common.js';
-import { buildModel } from './blocks.js';
+import { buildModel, sheetVideos } from './blocks.js';
 import { SUBJECTS, subjectOf } from './subjects.js';
 import { classWorkbook, readStudentFiles, saveWB, studentWorkbookFromSub, imageWorkbookBytes, saveBytes, zipFiles, studentFileName } from './export.js';
 import { snapSheet } from './snap.js';
@@ -462,7 +462,7 @@ async function imageFile(r) {
   const wb = studentWorkbookFromSub(sheet, model, { ...r, ...who });
   const sc = model.scores({}).map(d => { const [g, m] = String((r.scores || {})[d.key] || '0/0').split('/').map(Number); return { ...d, got: g || 0, max: m || 0 }; });
   const imgs = await snapSheet(sheet, model, { ans: r.answers || {}, draws: r.draws || {}, who, done: r.done, scores: sc });
-  return { name: studentFileName(sheet, who), bytes: await imageWorkbookBytes(wb, `${sheet.title} · ${who.cls}반 ${who.num}번 ${who.name}`, imgs) };
+  return { name: studentFileName(sheet, who), bytes: await imageWorkbookBytes(wb, `${sheet.title} · ${who.cls}반 ${who.num}번 ${who.name}`, imgs, sheetVideos(sheet)) };
 }
 function showImgPicker() {
   const cls = +$('#cls').value, list = recs().filter(r => +r.cls === cls).sort((a, b) => a.num - b.num);

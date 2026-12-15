@@ -4,7 +4,7 @@
 // ans  = { 칸id: 문자열 }  (model.cols의 val(A) 결과와 같은 모양. 현황판의 subs.answers 그대로)
 // draws = { 칸id: 선 좌표 }
 // 결과: [{ name:'탭 이름', blob: JPEG, w, h }]  (탭마다 1장, 너무 길면 나눠서 여러 장)
-import { T } from './blocks.js';
+import { T, ytInfo } from './blocks.js';
 import { paintDrawing, bgClass } from './draw.js';
 import { subjectOf } from './subjects.js';
 import { todayStr } from './common.js';
@@ -108,6 +108,13 @@ function blockPiece(m, b, ans, draws, x, w, theme) {
   if (b.type === 'note') {
     const p = textPiece(m, b.text, { size: 19, x: x + 22, w: w - 36, color: C.ink });
     return { h: p.h + 22, paint(ctx, y) { rr(ctx, x, y, w, p.h + 22, 10, C.tint); ctx.fillStyle = theme.soft; ctx.fillRect(x, y, 6, p.h + 22); p.paint(ctx, y + 11); } };
+  }
+  if (b.type === 'video') {
+    const v = ytInfo(b); if (!v) return null;
+    const a = textPiece(m, `▶ ${v.title}${v.range ? `  (${v.range})` : ''}`, { size: 21, bold: true, x: x + 70, w: w - 90, color: C.ink });
+    const l = textPiece(m, v.link + '  · 엑셀 맨 위 링크를 눌러 봐요', { size: 17, x: x + 70, w: w - 90, color: C.mute });
+    const h = a.h + l.h + 26;
+    return { h, paint(ctx, y) { rr(ctx, x, y, w, h, 14, '#fff', C.line, 2); rr(ctx, x + 14, y + h / 2 - 20, 42, 40, 10, '#e02424'); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(x + 30, y + h / 2 - 10); ctx.lineTo(x + 30, y + h / 2 + 10); ctx.lineTo(x + 46, y + h / 2); ctx.fill(); a.paint(ctx, y + 13); l.paint(ctx, y + 13 + a.h); } };
   }
   if (b.type === 'cards') {
     const cw = (w - 12) / 2, cards = b.items.map(c => stack([textPiece(m, c.title, { size: 22, head: true, color: theme.main, x: 0, w: cw - 32 }), textPiece(m, c.text, { size: 18, x: 0, w: cw - 32 })], 4));

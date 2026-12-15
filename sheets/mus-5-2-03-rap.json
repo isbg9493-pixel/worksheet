@@ -1,6 +1,6 @@
 {
   "id": "mus-5-2-03-rap",
-  "version": 2,
+  "version": 3,
   "subject": "음악",
   "grade": 5,
   "semester": 2,
@@ -40,6 +40,13 @@
           "tag": "영상 보며",
           "items": [
             {
+              "type": "video",
+              "yt": "PnaKtFPlKoo",
+              "start": 1078,
+              "end": 1129,
+              "title": "존박·곽진언, 맥도날드에서 랩으로 주문하기"
+            },
+            {
               "type": "area",
               "id": "op_v1",
               "q": "줄 끝 소리가 비슷해서 손뼉을 친 곳이 있었나요? 기억나는 말을 써요.",
@@ -51,6 +58,11 @@
           "title": "영상 ② 충주시의 ‘충주 버전’",
           "tag": "비교하기",
           "items": [
+            {
+              "type": "video",
+              "yt": "21Qy2mi8m8w",
+              "title": "충주시 ‘랩으로 주문하기’"
+            },
             {
               "type": "choice",
               "id": "op_keep",
