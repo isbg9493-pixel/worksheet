@@ -45,7 +45,7 @@ import { showDoor, closeDoor } from './engine/door.js';
   /* ---------- 첫 화면: 책꽂이 ---------- */
   function home() {
     const heights = [200, 186, 204, 192, 198, 182, 206];
-    const books = SUBJECTS.map((s, i) => `<button type="button" class="book" data-go="${s.code}" style="--c:${s.main};--s:${s.soft};height:${heights[i % 7]}px" aria-label="${s.name} 책장 열기, 학습지 ${bySub(s.name).length}개"><span class="n">${s.name}</span><span class="c">${bySub(s.name).length}</span></button>`).join('');
+    const books = SUBJECTS.map((s, i) => `<button type="button" class="book" data-go="${s.code}" style="--c:${s.main};--s:${s.soft};height:${Math.max(heights[i % 7], 80 + s.name.length * 32)}px" aria-label="${s.name} 책장 열기, 학습지 ${bySub(s.name).length}개"><span class="n">${s.name}</span><span class="c">${bySub(s.name).length}</span></button>`).join('');
     const recent = all.slice().sort((a, b) => String(b.added || '').localeCompare(String(a.added || ''))).slice(0, 4);
     $('#app').innerHTML = `
       <section class="shelfbox"><h2>과목 책을 골라요</h2><div class="shelf">${books}<button type="button" class="book all" data-go="all" style="height:176px" aria-label="모든 학습지 보기"><span class="n" style="--c:#7a5232">모두</span><span class="c">${all.length}</span></button><div class="deco">${PLANT}</div></div></section>

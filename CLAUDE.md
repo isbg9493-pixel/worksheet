@@ -42,7 +42,8 @@ database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바
 
 ## 학습지 id 규칙
 `과목-학년-학기-단원(2자리)-차시` 예) `kor-5-2-06-46`
-과목은 `engine/subjects.js`에 정한 7개: kor 국어, soc 사회, mat 수학, sci 과학, eng 영어, mus 음악, art 미술.
+과목(책)은 `engine/subjects.js`에 정한 9개: kor 국어, soc 사회, mat 수학, sci 과학, eng 영어, mus 음악, art 미술, cre 창체, prj 프로젝트.
+프로젝트는 여러 교과를 묶은 융합 수업용: id 예) `prj-5-2-xmas-03` (단원 자리에 프로젝트 이름 영문 짧게, 차시 자리에 회차). json `unit`에 프로젝트 이름, `lesson`에 '3회차'처럼.
 학습지 json의 `subject`는 한글 과목명. `theme`를 빼면 과목 기본 색을 씀. 과목을 늘릴 때는 subjects.js에 한 줄 추가.
 
 ## 새 학습지 추가 순서
