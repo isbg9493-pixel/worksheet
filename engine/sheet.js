@@ -36,17 +36,20 @@ async function init() {
   // 선생님 미리보기: ?preview=1 이거나, 이 기기에 선생님이 로그인돼 있으면 (아래 firebase 확인 후)
   const me = hasFirebase ? getMe() : null;
   if (params.get('preview') === '1') enterAs(TEACHER);
-  else if (me) enterAs(me); else showGate();
+  else if (me) enterAs(me);
+  else if (hasFirebase) $('#main').innerHTML = '<p class="banner ok" style="text-align:center">학습지를 여는 중…</p>';  // 로그인 확인이 끝날 때까지 기다림 (로그인 창 깜빡임 방지)
+  else showGate();
   firebase().then(async f => {
-    if (!f) { if (hasFirebase) banner('제출 서버에 연결하지 못했어요. 다 쓰면 파일로 저장해서 내요.'); return; }
+    if (!f) { if (hasFirebase) { if (!who) showGate(); banner('제출 서버에 연결하지 못했어요. 다 쓰면 파일로 저장해서 내요.'); } return; }
     fb = f;
     try {
       const pre = await authReady(fb);
       if (!who && isTeacher(pre)) return enterAs(TEACHER);
+      if (!who) showGate();
       await anonUser(fb);
       fb.D.onValue(fb.D.ref(fb.db, `state/${sheet.id}/closed`), s => { closed = s.val() === true; paintSubmit(); paintStatus(); }, () => { });
       if (who) { checkRemote(); pushLive(true); }
-    } catch (e) { console.warn(e); banner('제출 서버 로그인에 실패했어요. 인터넷 연결을 확인해 주세요.'); }
+    } catch (e) { console.warn(e); if (!who) showGate(); banner('제출 서버 로그인에 실패했어요. 인터넷 연결을 확인해 주세요.'); }
   });
 }
 
