@@ -1,5 +1,6 @@
 // 공용 도구: 화면 유틸, 학습지 불러오기, Firebase 연결, 기기 임시저장
 import CONFIG from './firebase-config.js';
+import { subjectOf } from './subjects.js';
 
 export { CONFIG };
 export const $ = (s, r = document) => r.querySelector(s);
@@ -34,7 +35,9 @@ export async function loadCatalog() {
   if (!r.ok) return [];
   return r.json();
 }
-export function applyTheme(t = {}) {
+export function applyTheme(t, subject) {
+  const sub = subjectOf(subject);
+  t = { main: sub.main, accent: sub.accent, soft: sub.soft, ...(t || {}) };
   const s = document.documentElement.style;
   if (t.main) s.setProperty('--main', t.main);
   if (t.accent) s.setProperty('--accent', t.accent);
@@ -80,8 +83,15 @@ export function firebase() {
   })();
   return fbPromise;
 }
+// 저장된 로그인(선생님 구글 계정 포함)을 다 불러온 뒤에 판단해야 덮어쓰지 않음
+export async function authReady(fb) {
+  if (fb.auth.authStateReady) await fb.auth.authStateReady();
+  else await new Promise(r => { const u = fb.A.onAuthStateChanged(fb.auth, () => { u(); r(); }); });
+  return fb.auth.currentUser;
+}
 export async function anonUser(fb) {
-  if (fb.auth.currentUser) return fb.auth.currentUser;
+  const now = await authReady(fb);
+  if (now) return now;
   const c = await fb.A.signInAnonymously(fb.auth);
   return c.user;
 }

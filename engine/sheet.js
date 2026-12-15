@@ -20,7 +20,7 @@ async function init() {
     $('#main').innerHTML = `<div class="gate"><h2>학습지를 열 수 없어요</h2><p>${esc(e.message)}</p><a class="btn" href="./">학습지 목록으로</a></div>`;
     return;
   }
-  applyTheme(sheet.theme);
+  applyTheme(sheet.theme, sheet.subject);
   document.title = `${sheet.title} · 웹학습지`;
   $('#unit').textContent = `${sheet.subject} ${sheet.grade}-${sheet.semester} · ${sheet.unit} · ${sheet.lesson}${sheet.pages ? ` (${sheet.pages})` : ''}`;
   $('#title').textContent = sheet.title;

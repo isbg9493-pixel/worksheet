@@ -20,7 +20,8 @@ engine/blocks.js      문항 블록 정의 + buildModel(학습지 → 칸 목록
 engine/export.js      xlsx 만들기(학생/반 전체), 학생 파일 읽기
 engine/sheet.js       학생 화면 흐름
 engine/teacher.js     현황판 흐름
-engine/ws.css         디자인 시스템 (색은 json theme로 바뀜)
+engine/ws.css         디자인 시스템 (색은 json theme 또는 과목 색)
+engine/subjects.js    과목 목록·순서·기본 색
 engine/firebase-config.js  Firebase 웹 설정 + 선생님 이메일 (비어 있으면 파일 제출 모드)
 vendor/xlsx.mini.min.js    SheetJS 0.18.5 mini (CDN 안 거침)
 sheets/catalog.json   목록
@@ -30,7 +31,8 @@ database.rules.json   Realtime DB 보안 규칙 (TEACHER_EMAIL 자리)
 
 ## 학습지 id 규칙
 `과목-학년-학기-단원(2자리)-차시` 예) `kor-5-2-06-46`
-과목 코드: kor 국어, mat 수학, soc 사회, sci 과학, eng 영어, mor 도덕, mus 음악, art 미술, pe 체육, prac 실과, cre 창체
+과목은 `engine/subjects.js`에 정한 7개: kor 국어, soc 사회, mat 수학, sci 과학, eng 영어, mus 음악, art 미술.
+학습지 json의 `subject`는 한글 과목명. `theme`를 빼면 과목 기본 색을 씀. 과목을 늘릴 때는 subjects.js에 한 줄 추가.
 
 ## 새 학습지 추가 순서
 1. PPT에서 흐름(복습 → 활동 → 정리)과 문항, 정답, 예시 답을 뽑는다.
@@ -76,6 +78,10 @@ subs/{sheetId}/{반}-{번호} : { uid, cls, num, name, v, answers{문항id: 문�
 - 학생: 익명 로그인. 자기 칸만 읽기/쓰기, 처음 쓴 uid만 덮어쓰기 가능, 닫힘이면 쓰기 불가.
 - 선생님: 구글 로그인, 이메일이 규칙의 TEACHER_EMAIL과 같아야 전체 읽기·삭제·열기/닫기 가능.
 - 다른 기기에서 다시 내야 하면 현황판에서 그 학생 제출을 지워 잠금 해제.
+
+## 로그인 주의
+- 학생 화면은 `anonUser()`로 익명 로그인하되, 반드시 `authReady()`로 저장된 로그인을 다 불러온 뒤 판단한다. (안 그러면 선생님 구글 로그인을 익명이 덮어씀)
+- 선생님 로그아웃은 현황판·목록 상단 버튼.
 
 ## 기기 임시저장 (localStorage)
 - `ws:{sheetId}:{반}-{번호}` → { name, v, A, savedAt, submittedAt }

@@ -2,21 +2,22 @@
 // 상태 흐름: 로그인 확인 → 학습지 고르기 → 실시간 제출 현황(열기/닫기, 번호판, 학생 답) → 엑셀/삭제
 import { $, $$, esc, toast, ask, CONFIG, hasFirebase, firebase, isTeacher, loadCatalog, loadSheet, applyTheme, readLS, writeLS, timeStr } from './common.js';
 import { buildModel } from './blocks.js';
+import { SUBJECTS, subjectOf } from './subjects.js';
 import { classWorkbook, readStudentFiles, saveWB } from './export.js';
 
-let fb = null, user = null, catalog = [], sheet = null, model = null;
+let fb = null, user = null, catalog = [], sheet = null, model = null, subj = null;
 let subs = {}, closed = false, unsub = [], selKey = null;
 
 init();
 
 async function init() {
   catalog = await loadCatalog();
-  $('#pick').innerHTML = catalog.length
-    ? catalog.map(c => `<option value="${esc(c.id)}">${esc(`${c.subject} ${c.grade}-${c.semester} ${c.lesson} · ${c.title}`)}</option>`).join('')
-    : '<option value="">학습지가 없어요</option>';
   const last = readLS('ws:t:sheet');
-  if (catalog.some(c => c.id === last)) $('#pick').value = last;
+  const lastC = catalog.find(c => c.id === last) || catalog[catalog.length - 1];
+  subj = lastC ? subjectOf(lastC.subject).name : SUBJECTS[0].name;
+  fillPicker(lastC && lastC.id);
   $('#pick').onchange = () => { writeLS('ws:t:sheet', $('#pick').value); openSheet(); };
+  $('#subPick').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; subj = b.dataset.s; fillPicker(); writeLS('ws:t:sheet', $('#pick').value); openSheet(); };
   bind();
   await openSheet();
 
@@ -30,28 +31,38 @@ async function init() {
   fb.A.onAuthStateChanged(fb.auth, u => { user = u; paintAcct(); startLive(); });
 }
 
+function fillPicker(keep) {
+  const n = name => catalog.filter(c => subjectOf(c.subject).name === name).length;
+  $('#subPick').innerHTML = SUBJECTS.map(x => `<button type="button" data-s="${x.name}" class="${x.name === subj ? 'sel' : ''}" style="--c:${x.main}">${x.name} ${n(x.name)}</button>`).join('');
+  const list = catalog.filter(c => subjectOf(c.subject).name === subj).slice().reverse();
+  $('#pick').innerHTML = list.length ? list.map(c => `<option value="${esc(c.id)}">${esc(`${c.grade}-${c.semester} ${c.unit} · ${c.lesson} · ${c.title}`)}</option>`).join('') : '<option value="">이 과목은 아직 학습지가 없어요</option>';
+  if (keep && list.some(c => c.id === keep)) $('#pick').value = keep;
+}
+
 function offNote(msg) { const n = $('#offNote'); n.hidden = false; n.textContent = msg; }
 
 function paintAcct() {
   const t = isTeacher(user);
-  $('#login').hidden = t; $('#logout').hidden = !(user && !user.isAnonymous);
-  $('#acctText').textContent = t ? user.email : (user && !user.isAnonymous ? `${user.email} (선생님 계정 아님)` : '로그인이 필요해요');
-  $('#live').hidden = !t;
+  $('#loginCard').hidden = t; $('#logout').hidden = !(user && !user.isAnonymous);
+  $('#acctText').textContent = t ? user.email : (user && !user.isAnonymous ? `${user.email} (선생님 계정 아님)` : '로그인 전');
+  $('#live').hidden = !t || !sheet;
   if (user && !user.isAnonymous && !t) offNote(`이 계정(${user.email})은 현황판을 볼 수 없어요. firebase-config.js와 보안 규칙에 적은 선생님 계정으로 로그인해 주세요.`);
   else if (t) $('#offNote').hidden = true;
 }
 
 async function openSheet() {
   const id = $('#pick').value; selKey = null; $('#detail').hidden = true;
-  if (!id) return;
+  unsub.forEach(f => f()); unsub = []; subs = {};
+  if (!id) { sheet = null; $('#live').hidden = true; $('#pickInfo').textContent = ''; applyTheme(null, subj); return; }
   try { sheet = await loadSheet(id); } catch (e) { toast(e.message); return; }
-  model = buildModel(sheet); applyTheme(sheet.theme);
+  model = buildModel(sheet); applyTheme(sheet.theme, sheet.subject);
   $('#pickInfo').textContent = `${sheet.unit} · ${sheet.goal || ''} · 문항 ${model.cols.length}개`;
   const url = new URL('sheet.html', location.href); url.search = '?id=' + sheet.id;
   $('#url').textContent = url.href;
   const cls = readLS('ws:t:cls') || sheet.defaultClass || 1;
   fillClassSelect(cls);
   $('#size').value = readLS('ws:t:size') || 18;
+  $('#live').hidden = !isTeacher(user);
   startLive();
 }
 
@@ -110,7 +121,7 @@ function bind() {
       else if (!/cancelled|closed/i.test(e.code || '')) toast('로그인하지 못했어요: ' + (e.code || e.message));
     }
   };
-  $('#logout').onclick = () => fb && fb.A.signOut(fb.auth);
+  $('#logout').onclick = async () => { if (!fb) return; if (!(await ask('로그아웃할까요?', '로그아웃'))) return; await fb.A.signOut(fb.auth); toast('로그아웃했어요.'); };
   $('#cls').onchange = () => { writeLS('ws:t:cls', $('#cls').value); selKey = null; $('#detail').hidden = true; paintBoard(); };
   $('#size').oninput = () => { writeLS('ws:t:size', $('#size').value); paintBoard(); };
   $('#toggle').onclick = async () => {

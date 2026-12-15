@@ -8,39 +8,76 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="engine/ws.css">
 <style>
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+:root{--main:#1d2a22}
+.top{background:light-dark(#1d2a22,#0c120e)}
+.tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbar a,.tbar button{border:0;border-radius:12px;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;background:rgba(255,255,255,.14);color:#fffdf6;text-decoration:none;font-size:15px}
+.tbar .who{font-size:14px;opacity:.85}
+.subs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}@media(min-width:880px){.subs{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.sub-t{border:0;border-radius:18px;padding:14px 12px;min-height:104px;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;background:var(--c);opacity:.92}
+.sub-t .m{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);font-family:Jua;font-size:22px}
+.sub-t b{font-family:Jua;font-weight:400;font-size:22px;line-height:1}
+.sub-t small{opacity:.85;font-size:13px}
+.sub-t.sel{opacity:1;outline:4px solid var(--c);outline-offset:3px}
+.sub-t.all{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.sub-t.all .m{background:var(--tint)}
+.sub-t.all.sel{outline-color:var(--ink)}
+.sec h2{display:flex;align-items:center;gap:10px;font-size:26px;margin:22px 0 10px}
+.sec h2 i{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c);font-size:18px}
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.item{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;min-height:150px}
-.item:hover{border-color:var(--main)}
+.item{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--line);border-left:10px solid var(--c);border-radius:16px;padding:14px 16px;min-height:132px}
+.item:hover,.item:focus-visible{border-color:var(--c)}
 .item .meta{font-size:14px;color:var(--mute)}
-.item h3{font-size:26px;margin:2px 0;color:var(--main)}
-.empty{color:var(--mute)}
-footer{max-width:1100px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:14px}
+.item h3{font-size:24px;margin:2px 0;color:var(--c)}
+.empty{color:var(--mute);background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:18px}
 </style>
 </head>
 <body>
-<header class="top"><div class="top-in"><div><div class="unit">수업 PPT를 보며 바로 쓰는</div><h1>웹학습지</h1><div class="sub">학습지를 골라 시작해요</div></div></div></header>
+<header class="top"><div class="top-in">
+  <div><div class="unit">수업 PPT를 보며 바로 쓰는</div><h1>웹학습지</h1><div class="sub" style="color:#f6c431">과목을 고르고 오늘 학습지를 열어요</div></div>
+  <div class="tbar" id="tbar"><a href="teacher.html">선생님 현황판</a></div>
+</div></header>
 <main>
-  <div class="filters chips" id="filters"></div>
-  <input class="t" id="q" placeholder="제목, 단원, 차시로 찾기" style="margin-bottom:16px">
-  <div class="list" id="list"><p class="empty">불러오는 중…</p></div>
+  <div class="subs" id="subs"></div>
+  <input class="t" id="q" type="search" placeholder="제목, 단원, 차시로 찾기" style="margin-bottom:6px">
+  <div id="out"><p class="empty">불러오는 중…</p></div>
 </main>
-<footer><a href="teacher.html">선생님 현황판</a></footer>
 <script type="module">
-import { $, esc, loadCatalog } from './engine/common.js';
+import { $, esc, loadCatalog, hasFirebase, firebase, authReady, isTeacher, toast } from './engine/common.js';
+import { SUBJECTS, subjectOf } from './engine/subjects.js';
 {
   const all = (await loadCatalog()).slice().reverse();
-  let subj = '전체';
-  const subjects = ['전체', ...new Set(all.map(c => c.subject))];
-  const draw = () => {
-    const q = $('#q').value.trim();
-    const list = all.filter(c => (subj === '전체' || c.subject === subj) && (!q || `${c.title} ${c.unit} ${c.lesson} ${c.goal || ''}`.includes(q)));
-    $('#filters').innerHTML = subjects.map(s => `<button type="button" class="${s === subj ? 'sel' : ''}" data-s="${esc(s)}">${esc(s)}</button>`).join('');
-    $('#list').innerHTML = list.length ? list.map(c => `<a class="item" href="sheet.html?id=${encodeURIComponent(c.id)}"><span class="meta">${esc(c.subject)} ${c.grade}-${c.semester} · ${esc(c.unit)} · ${esc(c.lesson)}</span><h3>${esc(c.title)}</h3><span>${esc(c.goal || '')}</span></a>`).join('') : '<p class="empty">찾는 학습지가 없어요.</p>';
+  let pick = '전체';
+  const count = n => all.filter(c => subjectOf(c.subject).name === n).length;
+  const tiles = () => {
+    $('#subs').innerHTML = `<button type="button" class="sub-t all${pick === '전체' ? ' sel' : ''}" data-s="전체"><span class="m">전</span><span><b>전체</b><br><small>${all.length}개</small></span></button>` +
+      SUBJECTS.map(s => `<button type="button" class="sub-t${pick === s.name ? ' sel' : ''}" data-s="${s.name}" style="--c:${s.main}"><span class="m">${s.mark}</span><span><b>${s.name}</b><br><small>${count(s.name) ? count(s.name) + '개' : '준비 중'}</small></span></button>`).join('');
   };
-  $('#filters').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { subj = b.dataset.s; draw(); } };
+  const card = c => { const s = subjectOf(c.subject); return `<a class="item" style="--c:${s.main}" href="sheet.html?id=${encodeURIComponent(c.id)}"><span class="meta">${esc(s.name)} ${c.grade}-${c.semester} · ${esc(c.unit)} · ${esc(c.lesson)}</span><h3>${esc(c.title)}</h3><span>${esc(c.goal || '')}</span></a>`; };
+  const draw = () => {
+    tiles();
+    const q = $('#q').value.trim();
+    const hit = c => !q || `${c.title} ${c.unit} ${c.lesson} ${c.goal || ''}`.includes(q);
+    const groups = (pick === '전체' ? SUBJECTS : SUBJECTS.filter(s => s.name === pick))
+      .map(s => ({ s, list: all.filter(c => subjectOf(c.subject).name === s.name && hit(c)) }));
+    const extra = all.filter(c => !SUBJECTS.some(s => s.name === subjectOf(c.subject).name) && hit(c));
+    if (pick === '전체' && extra.length) groups.push({ s: subjectOf('기타'), list: extra });
+    const shown = groups.filter(g => g.list.length || pick !== '전체');
+    $('#out').innerHTML = shown.length ? shown.map(g => `<section class="sec" style="--c:${g.s.main}"><h2><i>${g.s.mark}</i>${esc(g.s.name)}</h2>${g.list.length ? `<div class="list">${g.list.map(card).join('')}</div>` : `<p class="empty">${q ? '찾는 학습지가 없어요.' : '아직 학습지가 없어요.'}</p>`}</section>`).join('')
+      : `<p class="empty" style="margin-top:16px">찾는 학습지가 없어요.</p>`;
+  };
+  $('#subs').onclick = e => { const b = e.target.closest('[data-s]'); if (b) { pick = b.dataset.s; draw(); } };
   $('#q').oninput = draw;
   draw();
+
+  // 선생님으로 로그인돼 있으면 상단에 표시 + 로그아웃
+  if (hasFirebase) firebase().then(async fb => {
+    if (!fb) return;
+    const u = await authReady(fb);
+    if (!isTeacher(u)) return;
+    $('#tbar').innerHTML = `<span class="who">${esc(u.email)}</span><a href="teacher.html">선생님 현황판</a><button type="button" id="out1">로그아웃</button>`;
+    $('#out1').onclick = async () => { await fb.A.signOut(fb.auth); $('#tbar').innerHTML = '<a href="teacher.html">선생님 현황판</a>'; toast('로그아웃했어요.'); };
+  });
 }
 </script>
 </body>
