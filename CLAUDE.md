@@ -14,19 +14,23 @@ GitHub Pages(정적) + Firebase Realtime DB(제출 보관) 구조. 현재는 광
 ```
 index.html            학습지 목록 (sheets/catalog.json)
 sheet.html            학생 화면 (?id=학습지id)
-teacher.html          선생님 현황판 (구글 로그인, 실시간 제출, 반 전체 xlsx, 파일 합치기)
+teacher.html          선생님 현황판 (구글 로그인, 실시간 제출, 도장·코멘트, 반 전체 xlsx, 학생 열쇠·카드 인쇄, 파일 합치기)
+me.html               학생 '내 책장' (제출한 학습지 모음, 도장·코멘트, 나의 성장)
 engine/common.js      유틸, 학습지 불러오기, Firebase 연결, 기기 임시저장, 화면 안 확인창
 engine/blocks.js      문항 블록 정의 + buildModel(학습지 → 칸 목록·채점)
 engine/export.js      xlsx 만들기(학생/반 전체), 학생 파일 읽기
 engine/sheet.js       학생 화면 흐름
 engine/teacher.js     현황판 흐름
+engine/me.js          내 책장 흐름
+engine/keys.js        학생 책장 열쇠 (만들기·확인·기기 저장)
+engine/shelf.css      책꽂이 디자인 (목록·내 책장 공용)
 engine/ws.css         디자인 시스템 (색은 json theme 또는 과목 색)
 engine/subjects.js    과목 목록·순서·기본 색
 engine/firebase-config.js  Firebase 웹 설정 + 선생님 이메일 (비어 있으면 파일 제출 모드)
 vendor/xlsx.mini.min.js    SheetJS 0.18.5 mini (CDN 안 거침)
 sheets/catalog.json   목록
 sheets/{id}.json      학습지 하나 = 파일 하나
-database.rules.json   Realtime DB 보안 규칙 (TEACHER_EMAIL 자리)
+database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바꾸면 Firebase 콘솔 규칙 탭에 다시 붙여넣기)
 ```
 
 ## 학습지 id 규칙
@@ -72,26 +76,36 @@ database.rules.json   Realtime DB 보안 규칙 (TEACHER_EMAIL 자리)
 
 ## 데이터 구조 (Firebase Realtime DB)
 ```
-state/{sheetId}/closed : true면 제출 닫힘 (없으면 열림)
-subs/{sheetId}/{반}-{번호} : { uid, cls, num, name, v, answers{문항id: 문자열, _sheet}, scores{키:'x/y'}, done, count, firstAt, lastAt }
+state/{sheetId}/closed            true면 제출 닫힘 (없으면 열림)
+keys/{열쇠}                        { slot:'반-번호', cls, num, name }  열쇠를 아는 사람만 한 건 읽기, 목록 불가
+roster/{반}/{번호}                 { name, key }  선생님만
+subs/{sheetId}/{반-번호}           { key, uid, cls, num, name, v, answers{문항id: 문자열, _sheet}, scores{키:'x/y'}, done, count, firstAt, lastAt }  현황판용
+shelves/{열쇠}/{sheetId}           { title, subject, grade, semester, unit, lesson, stars[{q,v}], answers, scores, done, count, firstAt, lastAt }  내 책장용
+stamps/{열쇠}/{sheetId}            { stamp, comment, at }  선생님만 쓰기
 ```
-- 학생: 익명 로그인. 자기 칸만 읽기/쓰기, 처음 쓴 uid만 덮어쓰기 가능, 닫힘이면 쓰기 불가.
-- 선생님: 구글 로그인, 이메일이 규칙의 TEACHER_EMAIL과 같아야 전체 읽기·삭제·열기/닫기 가능.
-- 다른 기기에서 다시 내야 하면 현황판에서 그 학생 제출을 지워 잠금 해제.
+- 학생: 익명 로그인 + **책장 열쇠**. 제출은 subs와 shelves 두 군데에 씀.
+  - subs 쓰기 조건: `keys/{보낸 key}.slot === 경로의 반-번호` 이고, 기존 제출이 있으면 같은 key여야 함, 제출 닫힘이 아니어야 함.
+  - shelves/stamps: 열쇠를 아는 사람만 읽기. 열쇠 = 비밀번호 역할.
+- 선생님: 구글 로그인, 규칙의 이메일과 같아야 전체 읽기·삭제·열기/닫기·도장·열쇠 관리 가능.
+- 열쇠 재발급: 옛 열쇠 삭제 → 새 열쇠로 shelves·stamps 옮기고 subs의 key도 바꿈 (teacher.js reissue).
+- 학습지 문항이 바뀌어도 shelves에 학습지 정보(title 등)를 같이 보관해서 책장은 그대로 보임.
 
 ## 로그인 주의
+- 서버 모드(firebase-config 있음)에서 학생 입장은 **책장 열쇠**로만. 기기에 `ws:me`가 있으면 자동 입장. 파일 모드에서만 반·번호·이름 입장.
 - 학생 화면은 `anonUser()`로 익명 로그인하되, 반드시 `authReady()`로 저장된 로그인을 다 불러온 뒤 판단한다. (안 그러면 선생님 구글 로그인을 익명이 덮어씀)
 - 선생님 로그아웃은 현황판·목록 상단 버튼.
 
 ## 기기 임시저장 (localStorage)
 - `ws:{sheetId}:{반}-{번호}` → { name, v, A, savedAt, submittedAt }
 - 제출 30일 지난 것, 90일 손 안 댄 것은 자동 삭제 (공용 아이패드 대비)
-- `ws:lastcls` 마지막 반, `ws:t:*` 현황판 설정
+- `ws:me` 이 기기의 학생 열쇠 { key, cls, num, name } ('내가 아니에요'로 지움)
+- `ws:lastcls` 마지막 반, `ws:view`·`ws:sort` 목록 보기 설정, `ws:t:*` 현황판 설정
 
 ## 점검 체크리스트 (배포 전)
 - [ ] 입장 → 작성 → 새로고침 후 이어쓰기
 - [ ] 같은 번호 다른 이름 입장 시 확인창
 - [ ] 정답 확인 버튼(낱말/짝/순서)
 - [ ] 제출(서버) 또는 파일 저장, 파일명 `차시_제목_반번호_이름.xlsx`
-- [ ] 현황판: 번호판, 학생 답, 열기/닫기, 반 엑셀, 파일 합치기
+- [ ] 현황판: 번호판, 학생 답, 도장, 열기/닫기, 반 엑셀, 파일 합치기
+- [ ] 열쇠: 명단 → 발급 → 카드 인쇄 → QR로 내 책장 → 재발급 후 책 옮겨짐
 - [ ] 아이패드 사파리 세로/가로

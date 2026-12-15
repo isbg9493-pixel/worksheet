@@ -38,6 +38,27 @@
 .qrwrap{position:fixed;inset:0;background:#fff;color:#111;z-index:25;display:grid;place-items:center;text-align:center;padding:20px}
 .qrwrap h2{font-size:clamp(28px,5vw,52px);margin:0 0 16px}
 #qrBox svg{width:min(70vh,80vw);height:auto;display:block;margin:auto}
+.tabs2{display:flex;gap:6px;margin:0 0 14px;flex-wrap:wrap}
+.tabs2 button{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 18px;min-height:44px;font-family:Jua;font-size:18px}
+.tabs2 button[aria-selected=true]{background:var(--main);border-color:var(--main);color:#fff}
+.tile{position:relative}
+.tstamp{position:absolute;top:6px;right:6px;border:2px solid #d62828;color:#d62828;background:#fff;border-radius:999px;font-family:Jua;font-size:11px;padding:0 6px;transform:rotate(-8deg)}
+.stampEd{background:var(--tint);border-radius:16px;padding:12px;margin:0 0 12px}
+.stp{border:2px solid #f2b8b8;background:var(--card);color:#d62828;border-radius:999px;padding:6px 14px;min-height:40px;font-family:Jua;font-size:16px}
+.stp.on{background:#d62828;border-color:#d62828;color:#fff}
+.btn.sm{font-size:15px;min-height:36px;padding:4px 12px}
+#printArea{display:none}
+@media print{
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:grid!important;grid-template-columns:1fr 1fr;gap:6mm;padding:6mm}
+  .kcard{border:1.5px dashed #999;border-radius:6mm;padding:5mm;display:flex;gap:5mm;align-items:center;break-inside:avoid;height:58mm;color:#222;background:#fff}
+  .kq{width:42mm;flex:none}.kq svg{width:42mm;height:42mm}
+  .kt{display:flex;flex-direction:column;gap:1mm;font-family:"Gowun Dodum",sans-serif}
+  .kt b{font-family:Jua;font-size:22pt;font-weight:400}
+  .kt .kk{font-family:monospace;font-size:13pt;letter-spacing:1pt}
+  .kt small{font-size:8.5pt;color:#555}
+  @page{size:A4;margin:8mm}
+}
 @media(max-width:600px){.ans{font-size:14px}.ans th:nth-child(1),.ans td:nth-child(1){display:none}}
 </style>
 </head>
@@ -52,6 +73,20 @@
     <p>제출 현황은 선생님 구글 계정으로 로그인해야 볼 수 있어요. 한 번 로그인하면 로그아웃하기 전까지 유지돼요.</p>
     <button class="btn hot" type="button" id="login">구글 계정으로 로그인</button>
   </div>
+  <div class="tabs2" id="tabs" role="tablist" hidden><button type="button" role="tab" data-tab="subs">제출 현황</button><button type="button" role="tab" data-tab="keys">학생 책장 열쇠</button></div>
+  <div id="keysPane" hidden>
+    <div class="box">
+      <h3>학생 책장 열쇠 만들기</h3>
+      <p class="hint" style="margin-top:0">학생마다 '내 책장' 열쇠를 하나씩 줘요. 카드의 QR을 한 번 찍으면 그 아이패드에서 자동으로 들어와지고, 기기가 바뀌어도 다시 찍으면 책장이 그대로예요.</p>
+      <div class="row"><label>반 <input class="t" id="kCls" type="number" min="1" max="20" style="width:5em"></label></div>
+      <label class="jua" for="kNames" style="display:block;margin:12px 0 6px;font-size:18px">명단 <span class="hint">한 줄에 한 명, "번호 이름" 또는 이름만 (이름만 쓰면 1번부터 차례대로)</span></label>
+      <textarea id="kNames" rows="8" placeholder="1 김하늘&#10;2 이바다&#10;3 박구름"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn" type="button" id="kMake">열쇠 만들기 · 이름 고치기</button><button class="btn alt" type="button" id="kPrint" disabled>열쇠 카드 인쇄</button></div>
+      <p class="hint">이미 열쇠가 있는 번호는 열쇠를 그대로 두고 이름만 고쳐요. 카드를 잃어버리면 '재발급'을 누르면 돼요.</p>
+    </div>
+    <div class="box" id="kTable"></div>
+  </div>
+  <div id="subsPane">
   <div class="box">
     <div class="chipsel" id="subPick"></div>
     <div class="row">
@@ -89,6 +124,7 @@
     </div>
   </div>
 
+  </div>
   <div class="box" id="offNote" hidden></div>
 
   <details class="box">
@@ -99,6 +135,7 @@
     <button class="btn" type="button" id="merge" disabled>합친 엑셀 받기</button>
   </details>
 </main>
+<div id="printArea"></div>
 <script src="vendor/xlsx.mini.min.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script type="module" src="engine/teacher.js"></script>
