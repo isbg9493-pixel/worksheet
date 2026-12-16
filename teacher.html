@@ -104,11 +104,12 @@
     <div class="box">
       <h3>보안 규칙 고치기</h3>
       <p class="hint" style="margin-top:0">기능이 늘어나서 규칙이 바뀌면 여기서 바로 고쳐요. 순서대로 누르기만 하면 돼요.</p>
+      <p id="rState" style="font-weight:700"></p>
       <ol class="steps">
         <li><button class="btn" type="button" id="rCopy">① 규칙 복사하기</button> <span class="hint" id="rInfo"></span></li>
         <li><a class="btn" id="rOpen" target="_blank" rel="noopener">② Firebase 규칙 화면 열기</a> <span class="hint">새 탭에서 열려요</span></li>
         <li>규칙 칸의 내용을 <b>모두 지우고</b> 붙여 넣은 뒤 오른쪽 위 <b>게시</b>를 눌러요.</li>
-        <li><button class="btn alt" type="button" id="rDone">④ 게시했어요</button> <span class="hint">누르면 '규칙이 바뀌었어요' 알림이 사라져요</span></li>
+        <li><button class="btn alt" type="button" id="rDone">④ 게시했어요</button> <span class="hint">게시됐는지 서버에서 확인하고 알림을 꺼요 (다른 기기도 같이)</span></li>
       </ol>
       <details><summary class="hint" style="cursor:pointer;min-height:36px">규칙 내용 직접 보기 (복사가 안 될 때 길게 눌러 전체 선택)</summary><textarea id="rText" readonly rows="12" style="font-family:monospace;font-size:13px"></textarea></details>
     </div>

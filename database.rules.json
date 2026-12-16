@@ -122,6 +122,11 @@
       "pseudo": {
         ".validate": "newData.isBoolean()"
       }
+    },
+    "_rv": {
+      "$v": {
+        ".read": "auth != null && $v === 'r20261216a'"
+      }
     }
   }
 }

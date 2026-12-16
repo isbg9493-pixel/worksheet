@@ -303,9 +303,20 @@ async function loadRules() {
   $('#rInfo').textContent = rulesText ? `규칙 ${rulesText.split('\n').length}줄 준비됨` : '규칙 파일을 못 불러왔어요';
   return rulesText;
 }
+/* 규칙이 게시됐는지 서버에 직접 물어본다(2026-12-16). 예전엔 [④ 게시했어요]를 누른 기기에만 기억해서
+   다른 기기·다른 브라우저에서는 게시했는데도 알림이 다시 떴다. database.rules.json 의 _rv/{RULES_VER} 는
+   그 판 규칙이 게시돼 있을 때만 읽힌다 → 읽히면 최신, 거절되면 옛 규칙. 규칙을 바꾸면 둘을 같이 올린다. */
+const RULES_VER = 'r20261216a';
+async function rulesLive() {
+  if (!fb || !fb.D) return null;
+  try { await fb.D.get(fb.D.ref(fb.db, '_rv/' + RULES_VER)); return true; } catch (e) { return /permission/i.test(String(e && (e.code || e.message))) ? false : null; }
+}
 async function checkRules() {
   const t = rulesText || await loadRules();
-  $('#rulesBanner').hidden = !t || readLS('ws:t:rules') === hashStr(t);
+  const live = await rulesLive();
+  // 서버에 못 물어볼 때(연결 안 됨)만 예전처럼 이 기기 기억으로
+  $('#rulesBanner').hidden = !t || (live === null ? readLS('ws:t:rules') === hashStr(t) : live);
+  const st = $('#rState'); if (st) st.textContent = live === true ? '✅ 최신 규칙이 게시돼 있어요.' : live === false ? '⚠️ 아직 옛 규칙이에요. 아래 순서대로 게시해 주세요.' : '';
 }
 /* ---------- 자동 잠금: 정해진 시간 동안 손대지 않으면 로그아웃 ---------- */
 function armIdle() {
@@ -372,7 +383,13 @@ function bind() {
     navigator.clipboard.writeText(rulesText).then(() => toast('규칙을 복사했어요. ②번으로 가서 붙여 넣어요.'))
       .catch(() => { const d = $('#rText').closest('details'); d.open = true; $('#rText').focus(); $('#rText').select(); toast('자동 복사가 안 돼요. 아래 칸을 길게 눌러 복사해 주세요.'); });
   };
-  $('#rDone').onclick = () => { if (!rulesText) return; writeLS('ws:t:rules', hashStr(rulesText)); $('#rulesBanner').hidden = true; toast('좋아요! 규칙 알림을 껐어요.'); };
+  $('#rDone').onclick = async () => {
+    if (!rulesText) return;
+    const live = await rulesLive();
+    if (live === false) { toast('아직 옛 규칙으로 보여요. 붙여 넣은 뒤 [게시]를 눌렀는지 확인해 주세요. (게시 뒤 몇 초 걸릴 수 있어요)'); return checkRules(); }
+    writeLS('ws:t:rules', hashStr(rulesText)); $('#rulesBanner').hidden = true;
+    toast(live ? '확인했어요! 최신 규칙이 게시돼 있어요. 다른 기기에서도 알림이 안 떠요.' : '좋아요! 규칙 알림을 껐어요.'); checkRules();
+  };
   $('#login').onclick = () => { if (fb) googleLogin(); };
 
   $('#logout').onclick = async () => { if (!fb) return; if (!(await ask('로그아웃할까요?', '로그아웃'))) return; await fb.A.signOut(fb.auth); toast('로그아웃했어요.'); };
