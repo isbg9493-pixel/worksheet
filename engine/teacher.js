@@ -307,7 +307,7 @@ async function loadRules() {
 /* 규칙이 게시됐는지 서버에 직접 물어본다(2026-12-16). 예전엔 [④ 게시했어요]를 누른 기기에만 기억해서
    다른 기기·다른 브라우저에서는 게시했는데도 알림이 다시 떴다. database.rules.json 의 _rv/{RULES_VER} 는
    그 판 규칙이 게시돼 있을 때만 읽힌다 → 읽히면 최신, 거절되면 옛 규칙. 규칙을 바꾸면 둘을 같이 올린다. */
-const RULES_VER = 'r20261216b';
+const RULES_VER = 'r20261216c';
 async function rulesLive() {
   if (!fb || !fb.D) return null;
   try { await fb.D.get(fb.D.ref(fb.db, '_rv/' + RULES_VER)); return true; } catch (e) { return /permission/i.test(String(e && (e.code || e.message))) ? false : null; }
@@ -465,6 +465,17 @@ function bind() {
   $('#kCls').oninput = () => { $('#kNames').dataset.touched = ''; paintRoster(); };
   $('#kNames').oninput = () => { $('#kNames').dataset.touched = '1'; };
   $('#kMake').onclick = makeKeys;
+  // 📋 체크보드 명단 가져오기(engine/hub-roster.js): 명단 칸에 채우기만 — 확인하고 [열쇠 만들기]를 눌러야 저장된다
+  $('#kHub').onclick = async () => {
+    if (!window.HubRoster) return toast('명단 가져오기 도구를 불러오지 못했어요. 새로 고쳐 주세요.');
+    const b = $('#kHub'); b.disabled = true;
+    try {
+      const r = await window.HubRoster.fetch({ key: 'ws:t:hub', mine: true });
+      if (!r.list.length) toast('체크보드에 명단이 아직 없어요.');
+      else { $('#kNames').value = r.list.map(x => `${x.no} ${x.name}`).join('\n'); $('#kNames').dataset.touched = '1'; toast(`체크보드${r.className ? ` "${r.className}"` : ''} 명단 ${r.list.length}명을 채웠어요. 반을 확인하고 [열쇠 만들기]를 눌러 주세요.`); }
+    } catch (e) { const m = window.HubRoster.why(e); if (m) toast(m); }
+    b.disabled = false;
+  };
   $('#kPrint').onclick = printCards;
   $('#kTable').onclick = e => {
     const q = e.target.closest('[data-kqr]'), re = e.target.closest('[data-reissue]');

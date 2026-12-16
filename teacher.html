@@ -147,7 +147,7 @@
       <div class="row"><label>반 <input class="t" id="kCls" type="number" min="1" max="20" style="width:5em"></label></div>
       <label class="jua" for="kNames" style="display:block;margin:12px 0 6px;font-size:18px">명단 <span class="hint">한 줄에 한 명, "번호 이름" 또는 이름만 (이름만 쓰면 1번부터 차례대로)</span></label>
       <textarea id="kNames" rows="8" placeholder="1 김하늘&#10;2 이바다&#10;3 박구름"></textarea>
-      <div class="row" style="margin-top:10px"><button class="btn" type="button" id="kMake">열쇠 만들기 · 이름 고치기</button><button class="btn alt" type="button" id="kPrint" disabled>열쇠 카드 인쇄</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn" type="button" id="kMake">열쇠 만들기 · 이름 고치기</button><button class="btn alt" type="button" id="kHub">📋 체크보드 명단 가져오기</button><button class="btn alt" type="button" id="kPrint" disabled>열쇠 카드 인쇄</button></div>
       <p class="hint">이미 열쇠가 있는 번호는 열쇠를 그대로 두고 이름만 고쳐요. 카드를 잃어버리면 '재발급'을 누르면 돼요.</p>
     </div>
     <div class="box" id="kTable"></div>
@@ -217,6 +217,7 @@
 <div id="printArea"></div>
 <script src="vendor/xlsx.mini.min.js"></script>
 <script src="vendor/qrcode.js"></script>
+<script src="engine/hub-roster.js"></script>
 <script type="module" src="engine/teacher.js"></script>
 </body>
 </html>
