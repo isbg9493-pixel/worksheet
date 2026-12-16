@@ -47,7 +47,7 @@ try:
         check(t.locator('#door2').count() == 0 and t.locator('#tabs [data-tab]').count() >= 3, '선생님 계정이면 문 없이 현황판')
         check(t.locator('#rulesBanner').is_hidden(), '규칙이 최신이면 알림 띠 없음')
         t.click('[data-tab=keys]'); time.sleep(.3); t.fill('#kCls', '1')
-        t.once('dialog', lambda d: d.accept('KEY.classcheck-x.asia-southeast1')); t.click('#kHub'); time.sleep(1.0)
+        t.evaluate("window.__AK_AUTO = () => 'KEY.classcheck-x.asia-southeast1'"); t.click('#kHub'); time.sleep(1.0); t.evaluate('window.__AK_AUTO = null')   # 앱 안 입력 창(appkit.js)에 연결 코드
         check(t.input_value('#kNames') == '1 가나다\n2 라마바\n3 사아자', '📋 체크보드 명단 가져오기 → 명단 칸에 채움')
         check('roster' not in DB(t), '가져오기만으로는 저장되지 않음')
         t.click('#kMake'); time.sleep(.8)

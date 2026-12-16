@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="학습지">
+<meta name="theme-color" content="#2f6b3a">
 <title>웹학습지</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -22,6 +26,7 @@
 <div class="status" id="status"></div>
 <nav class="tabsbar" id="nav" hidden><div class="tabs" id="tabs" role="tablist"></div><div class="bar"><i id="prog"></i></div></nav>
 <main id="main"></main>
+<script src="engine/appkit.js"></script>
 <script src="vendor/xlsx.mini.min.js"></script>
 <script type="module" src="engine/sheet.js"></script>
 </body>

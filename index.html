@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="학습지">
+<meta name="theme-color" content="#2f6b3a">
 <title>학습지 저장소</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
@@ -21,6 +25,7 @@
 
 <main id="app"><p class="empty">책꽂이를 정리하는 중…</p></main>
 
+<script src="engine/appkit.js"></script>
 <script type="module">
 import { $, esc, ask, loadCatalog, hasFirebase, firebase, authReady, anonUser, isTeacher, toast, readLS, writeLS } from './engine/common.js';
 import { SUBJECTS, subjectOf } from './engine/subjects.js';

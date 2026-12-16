@@ -21,10 +21,12 @@
     return next();
   }
   function saved(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
-  function fetchRoster(o) {
+  async function fetchRoster(o) {
     o = o || {};
     var key = o.key || 'hub_roster_code';
-    var code = window.prompt('체크보드 연결 코드를 넣어 주세요.\n(체크보드 설정·연결 안내에 나오는 apiKey.프로젝트.지역 모양의 글자 — 한 번 넣으면 이 기기가 기억해요)', saved(key) || (o.mine ? DEFAULT : ''));
+    var ask = ['체크보드 연결 코드를 넣어 주세요.\n(체크보드 설정·연결 안내에 나오는 apiKey.프로젝트.지역 모양의 글자 — 한 번 넣으면 이 기기가 기억해요)', saved(key) || (o.mine ? DEFAULT : '')];
+    // 앱 안 입력 창(appkit.js)이 있으면 그것으로, 없는 앱이면 브라우저 기본 창
+    var code = await (window.AK ? AK.prompt(ask[0], ask[1]) : Promise.resolve(window.prompt(ask[0], ask[1])));
     if (code === null) return Promise.reject(new Error('CANCEL'));
     code = String(code).trim();
     return load().then(function (m) {
