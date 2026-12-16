@@ -142,7 +142,7 @@ subs/{sheetId}/{반-번호}           { key, uid, cls, num, name, v, answers{문
 shelves/{열쇠}/{sheetId}           { title, subject, grade, semester, unit, lesson, stars[{q,v}], answers, draws, scores, done, count, firstAt, lastAt }  내 책장용
 stamps/{열쇠}/{sheetId}            { stamp, comment, at }  선생님만 쓰기
 audio/{sheetId}/{반-번호}          { key, items{문항id: 'data:audio/…'}, secs{문항id: 초}, at }  녹음 (학생 쓰기, 선생님만 읽기)
-live/{sheetId}/{반-번호}           { key, done:'40%', at }  학생이 쓰는 중 신호(15초에 한 번까지), 현황판 '작성 중' 표시(15분 지나면 안 보임)
+live/{sheetId}/{반-번호}           { key, done:'40%', at, q?(지금 문항 id), qs?(그 문항에 머문 초) }  학생이 쓰는 중 신호(15초에 한 번까지), 현황판 '작성 중' 표시(15분 지나면 안 보임)
 drafts/{열쇠}/{sheetId}           { A:쓰던 답 JSON 문자열(≤100만 자), v, at }  서버 임시저장. 쓰는 중 3초마다·화면 나갈 때 올림. 다른 기기에서 열쇠로 들어오면 이 기기 것보다 새로우면 불러옴. 열쇠를 아는 사람만 읽기·쓰기
 config/pseudo                     true면 가명 모드 (선생님만 쓰기)
 ```
@@ -188,3 +188,8 @@ config/pseudo                     true면 가명 모드 (선생님만 쓰기)
 - 새 버전 알림은 이 저장소에서는 꺼져 있다(파일 주소에 ?v= 를 쓰지 않아서 견줄 버전이 없음).
 - 🏠 `icons/` + `manifest.webmanifest`(display browser — 사파리로 열림. 선생님 구글 로그인 팝업이 홈 화면 앱 모드에서 불안해서 일부러).
 - 시험(e2e)은 `window.__AK_AUTO` 로 입력 창에 글을 넣는다.
+
+## 🧭 지금 머무는 문항 (2026-12-16, sheet.js `noteQ`·`pushLive` · teacher.js `stuckList`·`paintStuck`)
+- 학생 화면이 '작성 중' 신호(live)에 **지금 문항 id(q)와 거기 머문 초(qs)** 를 같이 보낸다 — 마지막으로 누르거나 쓴 칸(`data-k`·`data-chips`). 답 내용은 보내지 않는다. 규칙 변경 없음(live 는 다른 칸을 막지 않음).
+- 현황판 번호판 위 `#stuck`: 아직 안 낸 학생들의 신호를 문항별로 모아 **2명 이상이거나 혼자라도 2분 넘게** 머무는 문항 3개까지(이름표 = 문항 글 22자, title 에 영역·번호). 머문 시간 = qs + 신호 뒤 지난 시간(막힌 학생은 안 쓰니 신호가 안 옴 → 그 침묵도 셈), 10분 넘게 조용하면 뺀다. 3명 이상·3분 이상은 주황. 20초마다 다시 계산.
+- 한계: 웹앱 학습지(type app)·그리기·별점·순서 블록은 문항을 알 수 없다(입력칸·고르기만). 문항을 바꿔 가며 훑는 학생은 마지막 칸으로 잡힌다.

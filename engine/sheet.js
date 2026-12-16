@@ -321,13 +321,25 @@ function changed() { persist(); paintAll(); pushLive(); }
 
 /* ---------- 작성 중 신호: 선생님 번호판에 '작성 중 40%' (15초에 한 번까지만) ---------- */
 let liveAt = 0, liveTimer = null, liveLast = '';
+/* 🧭 지금 어느 문항에 있는지(2026-12-16): 마지막으로 누르거나 쓴 칸(data-k = 문항 id)과 거기 머문 시간을 신호에 같이 보낸다
+   → 현황판이 '여러 명이 오래 머무는 문항'을 보여 줘서 수업 중에 바로 짚어 줄 수 있다. 답 내용은 보내지 않는다(문항 id 와 시간만). */
+let curQ = '', curSince = 0, liveQ = '';
+function noteQ(e) {
+  const el = e.target && e.target.closest && e.target.closest('[data-k],[data-chips]'); if (!el) return;   // 입력칸(data-k)·고르기 단추 묶음(data-chips)
+  const k = el.dataset.k || el.dataset.chips; if (!k || k === curQ) return;
+  curQ = k; curSince = Date.now(); pushLive();
+}
+document.addEventListener('focusin', noteQ, true);
+document.addEventListener('pointerdown', noteQ, true);
 function pushLive(force) {
   if (!fb || !who || !who.key || who.preview) return;
   const done = model.doneRate(A) + '%', now = Date.now();
-  if (!force && done === liveLast && now - liveAt < 60000) return;
+  if (!force && done === liveLast && curQ === liveQ && now - liveAt < 60000) return;
   const send = () => {
-    liveAt = Date.now(); liveLast = model.doneRate(A) + '%';
-    fb.D.set(fb.D.ref(fb.db, `live/${sheet.id}/${who.cls}-${who.num}`), { key: who.key, done: liveLast, at: fb.D.serverTimestamp() }).catch(() => { });
+    liveAt = Date.now(); liveLast = model.doneRate(A) + '%'; liveQ = curQ;
+    const v = { key: who.key, done: liveLast, at: fb.D.serverTimestamp() };
+    if (curQ) { v.q = curQ.slice(0, 60); v.qs = Math.max(0, Math.round((Date.now() - curSince) / 1000)); }   // q = 문항 id, qs = 그 문항에 머문 초
+    fb.D.set(fb.D.ref(fb.db, `live/${sheet.id}/${who.cls}-${who.num}`), v).catch(() => { });
   };
   clearTimeout(liveTimer);
   if (force || now - liveAt > 15000) send(); else liveTimer = setTimeout(send, 15000 - (now - liveAt));

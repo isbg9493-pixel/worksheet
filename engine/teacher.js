@@ -175,8 +175,35 @@ function paintBoard() {
   }).join('');
   const writing = nums.filter(n => !byNum[n] && liveAll[`${cls}-${n}`] && Date.now() - liveAll[`${cls}-${n}`].at < 15 * 60000).length;
   $('#count').textContent = mine.length; $('#countOf').textContent = `/ ${nums.length}명 제출${writing ? ` · 작성 중 ${writing}명` : ''}`;
+  paintStuck(cls, byNum);
   paintRates(mine);
 }
+/* 🧭 지금 머무는 문항(2026-12-16): 아직 안 낸 학생들의 '작성 중' 신호에 담긴 문항 id(q)·머문 초(qs)를 모아,
+   여러 명이 있거나 오래 머무는 문항을 번호판 위에 보여 준다. 머문 시간 = 신호 때까지 머문 시간 + 신호 뒤 지난 시간
+   (막힌 학생은 아무것도 안 쓰니 신호가 안 온다 → 그 침묵도 머문 시간으로 센다). 10분 넘게 조용하면 자리를 뜬 것으로 보고 뺀다. */
+function stuckList(cls, byNum) {
+  const now = Date.now(), by = {};
+  Object.keys(liveAll).forEach(slot => {
+    const lv = liveAll[slot], [c, n] = slot.split('-').map(Number);
+    if (c !== cls || byNum[n] || !lv || !lv.q || !lv.at || now - lv.at > 10 * 60000) return;
+    const sec = (Number(lv.qs) || 0) + Math.max(0, (now - lv.at) / 1000);
+    (by[lv.q] = by[lv.q] || []).push({ n, sec });
+  });
+  const col = id => model && model.cols.find(c => c.id === id);
+  return Object.keys(by).map(q => {
+    const a = by[q], avg = a.reduce((x, y) => x + y.sec, 0) / a.length, c = col(q);
+    return { q, label: c ? String(c.label || q) : q, sec: c ? c.sec : '', who: a.map(x => x.n).sort((x, y) => x - y), n: a.length, avg };
+  }).filter(x => x.n >= 2 || x.avg >= 120).sort((x, y) => (y.n - x.n) || (y.avg - x.avg)).slice(0, 3);   // 2명 이상이거나 혼자라도 2분 넘게
+}
+function paintStuck(cls, byNum) {
+  const el = $('#stuck'); if (!el) return;
+  const list = stuckList(cls, byNum);
+  el.hidden = !list.length;
+  const mins = s => s < 60 ? '1분 안쪽' : Math.round(s / 60) + '분';
+  el.innerHTML = list.length ? '🧭 <b>지금 머무는 문항</b> ' + list.map(x =>
+    `<span class="stk${x.n >= 3 || x.avg >= 180 ? ' hot' : ''}" title="${esc(x.sec || '')} · ${x.who.join('·')}번"><b>${esc(x.label.length > 22 ? x.label.slice(0, 22) + '…' : x.label)}</b> ${x.n}명 · 평균 ${mins(x.avg)}</span>`).join('') : '';
+}
+setInterval(() => { if (sheet && !$('#live').hidden && $('#board')) { const cls = +$('#cls').value, byNum = {}; recs().filter(r => +r.cls === cls).forEach(r => byNum[r.num] = r); paintStuck(cls, byNum); } }, 20000);   // 조용히 머무는 시간도 늘어나게
 
 /* ---------- 문항별 정답률 (자동 채점 문항) ---------- */
 function paintRates(mine) {

@@ -48,6 +48,8 @@
 .tile.miss{cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:10px 0 0}
 .lg{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid var(--line);background:var(--bg);vertical-align:-2px;margin-right:4px}
+.stuck{margin:10px 0 0;padding:8px 10px;border-radius:10px;background:#fff8e1;border:1.5px solid #f0d58a;font-size:14.5px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.stuck .stk{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:3px 10px}.stuck .stk.hot{border-color:#e07b39;background:#fff1e6}
 .lg.on{background:var(--main);border-color:var(--main)}.lg.live{background:#fff6d6;border-color:#e0b100}
 .addr summary{cursor:pointer;min-height:36px;display:flex;align-items:center;margin-top:8px}
 .rate{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 6.5em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
@@ -176,6 +178,7 @@
         </div>
         <div><span class="big" id="count">0</span> <span id="countOf"></span></div>
       </div>
+      <p class="stuck" id="stuck" hidden></p>
       <div class="board" id="board"></div>
       <p class="hint legend"><span class="lg on"></span>제출 <span class="lg live"></span>작성 중 <span class="lg"></span>미제출 (열쇠가 있으면 눌러서 QR)</p>
     </div>
