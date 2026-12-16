@@ -73,7 +73,11 @@ try:
         check(s.locator('#door2').count() == 0 and '가나다라' in s.inner_text('#meText'), '맞는 열쇠 → 이름이 보임')
         s.click('[data-chips="rev_char"] button[data-v="인물"]'); s.fill('#main textarea >> nth=0', '재미있었던 장면을 가짜로 적어 봄'); time.sleep(.5)
         check('sel' in s.get_attribute('[data-chips="rev_char"] button[data-v="인물"]', 'class'), '고르기 칸 선택')
-        time.sleep(.4); lv = (DB(s).get('live', {}).get(SHEET, {}) or {}).get('1-1') or {}
+        lv = {}
+        for _ in range(36):   # 작성 중 신호는 15초에 한 번까지만 보낸다 → 그만큼 기다림
+            lv = (DB(s).get('live', {}).get(SHEET, {}) or {}).get('1-1') or {}
+            if lv.get('q'): break
+            time.sleep(.5)
         check(bool(lv.get('q')) and isinstance(lv.get('qs'), (int, float)) and 'answers' not in lv, '🧭 작성 중 신호에 지금 문항(q)·머문 초(qs)만 — 답은 안 보냄')
         s.reload(); time.sleep(1.5)
         check(s.locator('#door2').count() == 0 and 'sel' in s.get_attribute('[data-chips="rev_char"] button[data-v="인물"]', 'class') and '가짜로' in s.input_value('#main textarea >> nth=0'), '새로고침 → 자동 입장·이어쓰기')
