@@ -125,7 +125,7 @@
     },
     "_rv": {
       "$v": {
-        ".read": "auth != null && $v === 'r20261216a'"
+        ".read": "auth != null && $v === 'r20261216b'"
       }
     },
     "drafts": {
