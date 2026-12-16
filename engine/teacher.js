@@ -261,12 +261,13 @@ async function reissue(num) {
   if (!(await ask(`${cls}반 ${num}번 ${nm}의 열쇠를 새로 만들까요?\n예전 카드는 더 이상 못 써요. 책장에 꽂힌 책과 도장은 새 열쇠로 옮겨져요.`, '새로 만들기'))) return;
   const D = fb.D, old = r.key, nk = newKey();
   try {
-    const [sh, stp, all] = await Promise.all([D.get(D.ref(fb.db, `shelves/${old}`)), D.get(D.ref(fb.db, `stamps/${old}`)), D.get(D.ref(fb.db, 'subs'))]);
+    const [sh, stp, all, dr] = await Promise.all([D.get(D.ref(fb.db, `shelves/${old}`)), D.get(D.ref(fb.db, `stamps/${old}`)), D.get(D.ref(fb.db, 'subs')), D.get(D.ref(fb.db, `drafts/${old}`))]);
     const up = {
       [`keys/${old}`]: null, [`keys/${nk}`]: { slot: `${cls}-${num}`, cls, num, name: pseudo ? '' : nm },
       [`roster/${cls}/${num}`]: pseudo ? { key: nk } : { name: nm, key: nk },
-      [`shelves/${old}`]: null, [`stamps/${old}`]: null
+      [`shelves/${old}`]: null, [`stamps/${old}`]: null, [`drafts/${old}`]: null
     };
+    if (dr.val()) up[`drafts/${nk}`] = dr.val();
     if (sh.val()) up[`shelves/${nk}`] = sh.val();
     if (stp.val()) up[`stamps/${nk}`] = stp.val();
     Object.entries(all.val() || {}).forEach(([sid, slots]) => { const s = slots[`${cls}-${num}`]; if (s && s.key === old) up[`subs/${sid}/${cls}-${num}/key`] = nk; });
@@ -448,6 +449,7 @@ function bind() {
     if (!(await ask('정말 지울까요? 되돌릴 수 없어요.', '모두 지우기'))) return;
     const up = { [`subs/${sheet.id}`]: null, [`live/${sheet.id}`]: null, [`audio/${sheet.id}`]: null };
     if (alsoShelf) list.filter(r => r.key).forEach(r => { up[`shelves/${r.key}/${sheet.id}`] = null; up[`stamps/${r.key}/${sheet.id}`] = null; });
+    try { const dr = await fb.D.get(fb.D.ref(fb.db, 'drafts')); Object.entries(dr.val() || {}).forEach(([k, v]) => { if (v && v[sheet.id]) up[`drafts/${k}/${sheet.id}`] = null; }); } catch (x) { }
     try { await fb.D.update(fb.D.ref(fb.db), up); toast('지웠어요.'); } catch (x) { toast('지우지 못했어요: ' + x.message); }
   };
   let merged = [];

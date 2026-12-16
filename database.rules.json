@@ -127,6 +127,17 @@
       "$v": {
         ".read": "auth != null && $v === 'r20261216a'"
       }
+    },
+    "drafts": {
+      ".read": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+      "$key": {
+        ".read": "auth != null && root.child('keys').child($key).exists()",
+        "$sheet": {
+          ".write": "auth != null && root.child('keys').child($key).exists()",
+          ".validate": "!newData.exists() || ($sheet.matches(/^[a-z0-9-]{3,60}$/) && newData.hasChildren(['A','v','at']) && newData.child('A').isString() && newData.child('A').val().length <= 1000000 && newData.child('at').isNumber())"
+        }
+      }
     }
   }
 }

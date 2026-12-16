@@ -13,6 +13,7 @@ const params = new URLSearchParams(location.search);
 const sheetId = params.get('id');
 const TEACHER = { cls: 0, num: 0, name: '선생님', preview: true };
 let sheet, model, who = null, A = {}, dKey = null, submittedAt = null, stamp = null;
+let pendingMe = null;
 let fb = null, closed = false, remote = null, cur = null, exOpen = false;
 
 const SUBMIT = { id: '_submit', name: '제출' };
@@ -38,14 +39,18 @@ async function init() {
   // 선생님 미리보기: ?preview=1 이거나, 이 기기에 선생님이 로그인돼 있으면 (아래 firebase 확인 후)
   const me = hasFirebase ? getMe() : null;
   if (params.get('preview') === '1') enterAs(TEACHER);
-  else if (me) enterAs(me);
+  else if (me) {   // 서버 임시저장(다른 기기에서 쓰던 답)을 먼저 확인하고 들어감. 서버가 늦으면 6초 뒤 이 기기 것으로
+    pendingMe = me; $('#main').innerHTML = '<p class="banner ok" style="text-align:center">학습지를 여는 중…</p>';
+    setTimeout(() => { if (pendingMe && !who) { const m = pendingMe; pendingMe = null; enterAs(m); } }, 6000);
+  }
   else if (hasFirebase) $('#main').innerHTML = '<p class="banner ok" style="text-align:center">학습지를 여는 중…</p>';  // 로그인 확인이 끝날 때까지 기다림 (로그인 창 깜빡임 방지)
   else showGate();
   firebase().then(async f => {
-    if (!f) { if (hasFirebase) { if (!who) showGate(); banner('제출 서버에 연결하지 못했어요. 다 쓰면 파일로 저장해서 내요.'); } return; }
+    if (!f) { if (pendingMe && !who) { const m = pendingMe; pendingMe = null; enterAs(m); } if (hasFirebase) { if (!who) showGate(); banner('제출 서버에 연결하지 못했어요. 다 쓰면 파일로 저장해서 내요.'); } return; }
     fb = f;
     try {
       const pre = await authReady(fb);
+      if (pendingMe && !who) { const m = pendingMe; pendingMe = null; await enterAs(m); }
       if (!who && isTeacher(pre)) return enterAs(TEACHER);
       if (!who) showGate();
       await anonUser(fb);
@@ -112,9 +117,17 @@ function showGate() {
 
 async function enterAs({ cls, num, name, key, preview }) {
   closeDoor();
+  draftLast = '';
   dKey = preview ? `ws:${sheet.id}:preview` : draftKey(sheet.id, cls, num);
   stopRecording(); stopPlay(); setAudioScope(dKey);
   let d = readLS(dKey);
+  // 다른 기기에서 쓰던 답: 서버 임시저장(drafts)이 이 기기 것보다 새로우면 그걸로 이어 씀
+  if (fb && key && !preview) {
+    const sv = await fetchDraft(key);
+    if (sv && (!d || !d.savedAt || sv.at > d.savedAt + 2000)) {
+      try { d = { name, v: sv.v, A: JSON.parse(sv.A), savedAt: sv.at, submittedAt: d ? d.submittedAt : null }; toast('다른 기기에서 쓰던 답을 불러왔어요.'); } catch (e) { }
+    }
+  }
   if (d && d.name && d.name !== name) {
     const keep = await ask(`이 기기에 ${cls}반 ${num}번 답이 '${d.name}' 이름으로 저장돼 있어요.\n이어서 쓸까요, 새로 시작할까요?`, '이어서 쓰기', '새로 시작');
     if (!keep) d = null;
@@ -134,7 +147,33 @@ function persist() {
   if (!dKey || !who) return;
   const ok = writeLS(dKey, { name: who.name, v: sheet.version || 1, A, savedAt: Date.now(), submittedAt });
   if (!ok && !persist.warned) { persist.warned = true; toast('이 기기에 임시 저장이 안 돼요. 다 쓰면 꼭 제출해 주세요.'); }
+  pushDraft();
 }
+
+/* ---------- 서버 임시저장 (drafts/{열쇠}/{학습지}) — 다른 기기에서 열쇠로 들어와도 이어 쓰기 ---------- */
+let draftTimer = null, draftLast = '';
+function pushDraft(now) {
+  if (!fb || !who || !who.key || who.preview) return;
+  clearTimeout(draftTimer);
+  const send = () => {
+    if (!fb || !who || !who.key || who.preview) return;
+    const body = JSON.stringify(A);
+    if (body === draftLast || body.length > 1000000) return;
+    draftLast = body;
+    fb.D.set(fb.D.ref(fb.db, `drafts/${who.key}/${sheet.id}`), { A: body, v: sheet.version || 1, at: Date.now() }).catch(e => { draftLast = ''; console.warn('draft', e.message); });
+  };
+  if (now) send(); else draftTimer = setTimeout(send, 3000);
+}
+async function fetchDraft(key) {
+  try {
+    await anonUser(fb);
+    const snap = await Promise.race([fb.D.get(fb.D.ref(fb.db, `drafts/${key}/${sheet.id}`)), new Promise(r => setTimeout(() => r(null), 4000))]);
+    const v = snap && snap.val();
+    return v && typeof v.A === 'string' && typeof v.at === 'number' ? v : null;
+  } catch (e) { console.warn('draft', e.message); return null; }
+}
+addEventListener('pagehide', () => pushDraft(true));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushDraft(true); });
 
 /* ---------- 작성 화면 ---------- */
 function renderWork() {
@@ -239,7 +278,7 @@ function bindOnce() {
       removeLS(dKey); A = {}; return enterAs(TEACHER);
     }
     if (who && who.key && !(await ask(`${who.name}이(가) 아닌가요?\n이 기기에서 열쇠를 지우고 다른 열쇠로 들어가요. 쓰던 답은 그대로 남아요.`, '다른 열쇠로', '취소'))) return;
-    stopRecording(); stopPlay(); persist(); if (who && who.key) clearMe(); who = null; dKey = null; showGate();
+    stopRecording(); stopPlay(); persist(); pushDraft(true); if (who && who.key) clearMe(); who = null; dKey = null; showGate();
   };
   document.addEventListener('click', e => {
     const tb = e.target.closest('[data-tab],[data-go]'); if (tb) return show(tb.dataset.tab || tb.dataset.go);
@@ -299,7 +338,7 @@ let idleT = null;
 function armIdle() {
   clearTimeout(idleT);
   if (!who || !who.key || !isShared()) return;
-  idleT = setTimeout(() => { stopRecording(); stopPlay(); persist(); clearMe(); who = null; dKey = null; showGate(); toast('오래 쉬어서 열쇠를 뺐어요. 다시 들어와 주세요.'); }, 10 * 60 * 1000);
+  idleT = setTimeout(() => { stopRecording(); stopPlay(); persist(); pushDraft(true); clearMe(); who = null; dKey = null; showGate(); toast('오래 쉬어서 열쇠를 뺐어요. 다시 들어와 주세요.'); }, 10 * 60 * 1000);
 }
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, armIdle, { passive: true }));
 
