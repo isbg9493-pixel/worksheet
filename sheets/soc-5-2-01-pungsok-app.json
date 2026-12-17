@@ -1,0 +1,88 @@
+{
+ "id": "soc-5-2-01-pungsok-app",
+ "type": "app",
+ "version": 1,
+ "subject": "사회",
+ "grade": 5,
+ "semester": 2,
+ "unit": "1. 옛사람들의 삶과 문화",
+ "lesson": "조선 후기 서민 문화",
+ "title": "조선 화가의 풍속화 화실",
+ "goal": "조선 후기 서민들의 모습과, 조선 옷차림 그대로 오늘날을 만난 모습을 풍속화 두 점으로 그리기",
+ "defaultClass": 1,
+ "src": "apps/soc-5-2-01-pungsok-app/index.html",
+ "std": [
+  "6사05-02",
+  "6미02-02",
+  "6미02-05"
+ ],
+ "scores": [],
+ "fields": [
+  {
+   "id": "idea",
+   "label": "작품 둘 아이디어 한 문장",
+   "sec": "작품 둘",
+   "optional": false
+  },
+  {
+   "id": "done-know",
+   "label": "1 풍속화 알기",
+   "sec": "단계 표시",
+   "optional": true
+  },
+  {
+   "id": "done-mix",
+   "label": "2 옛날과 오늘 섞기",
+   "sec": "단계 표시",
+   "optional": true
+  },
+  {
+   "id": "done-setup",
+   "label": "3 화실 차리기",
+   "sec": "단계 표시",
+   "optional": true
+  },
+  {
+   "id": "done-work1",
+   "label": "4 작품 하나",
+   "sec": "단계 표시",
+   "optional": true
+  },
+  {
+   "id": "done-work2",
+   "label": "5 작품 둘",
+   "sec": "단계 표시",
+   "optional": true
+  },
+  {
+   "id": "done-submit",
+   "label": "6 체크보드 제출",
+   "sec": "단계 표시",
+   "optional": true
+  },
+  {
+   "id": "c1",
+   "label": "서민 생활 모습이 드러남",
+   "sec": "스스로 살펴보기",
+   "optional": true
+  },
+  {
+   "id": "c2",
+   "label": "조선 옷차림 그대로",
+   "sec": "스스로 살펴보기",
+   "optional": true
+  },
+  {
+   "id": "c3",
+   "label": "오늘날의 것이 한눈에 보임",
+   "sec": "스스로 살펴보기",
+   "optional": true
+  },
+  {
+   "id": "c4",
+   "label": "밑그림 지움·제목과 낙관",
+   "sec": "스스로 살펴보기",
+   "optional": true
+  }
+ ]
+}
