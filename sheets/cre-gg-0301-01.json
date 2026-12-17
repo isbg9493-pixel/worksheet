@@ -1,6 +1,6 @@
 {
   "id": "cre-gg-0301-01",
-  "version": 1,
+  "version": 2,
   "subject": "창체",
   "grade": 5,
   "semester": 1,
@@ -16,19 +16,8 @@
       "id": "open",
       "name": "보기 전",
       "title": "3·1절, 그냥 쉬는 날일까?",
-      "lead": "영상을 보기 전에 내 생각을 먼저 적어 봐요. 틀려도 괜찮아요!",
+      "lead": "영상을 보기 전에 내 생각을 먼저 적어 봐요. 틀려도 괜찮아요! 영상은 다음 장면부터 문제 바로 위에 있어요.",
       "boxes": [
-        {
-          "title": "오늘 볼 영상",
-          "tag": "영상",
-          "items": [
-            {
-              "type": "video",
-              "yt": "zbVzKWAjjoY",
-              "title": "최태성 선생님의 3·1절 이야기"
-            }
-          ]
-        },
         {
           "title": "예상해 봐요",
           "tag": "보기 전",
@@ -64,6 +53,11 @@
           "title": "보면서 확인해요",
           "tag": "보면서",
           "items": [
+            {
+              "type": "video",
+              "yt": "zbVzKWAjjoY",
+              "title": "3·1절이 될 뻔한 3·3절, 3·2절 — 이 장면을 찾아 봐요"
+            },
             {
               "type": "choice",
               "id": "s1_day",
@@ -147,6 +141,11 @@
           "tag": "보면서",
           "items": [
             {
+              "type": "video",
+              "yt": "zbVzKWAjjoY",
+              "title": "‘대한민국’이라는 이름이 태어나다 — 이 장면을 찾아 봐요"
+            },
+            {
               "type": "choice",
               "id": "s2_gov",
               "q": "3·1 운동의 영향으로 만들어진 것은? (수능에도 자주 나와요!)",
@@ -201,6 +200,11 @@
           "title": "보면서 정리해요",
           "tag": "보면서",
           "items": [
+            {
+              "type": "video",
+              "yt": "zbVzKWAjjoY",
+              "title": "반만년 역사를 둘로 나누는 사건 — 이 장면을 찾아 봐요"
+            },
             {
               "type": "words",
               "id": "s3_change",
@@ -279,6 +283,11 @@
           "title": "보면서 확인해요",
           "tag": "보면서",
           "items": [
+            {
+              "type": "video",
+              "yt": "zbVzKWAjjoY",
+              "title": "절망 속에서도 꽃은 핀다 — 이 장면을 찾아 봐요"
+            },
             {
               "type": "choice",
               "id": "s4_num",
