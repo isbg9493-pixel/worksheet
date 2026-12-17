@@ -18,11 +18,11 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.75;word-break:keep-all;-webkit-text-size-adjust:100%}
 h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.3;margin:0}
 p{margin:0}img{max-width:100%;display:block}
-main{max-width:980px;margin:0 auto;padding:28px 20px 80px;display:flex;flex-direction:column;gap:56px}
+main{max-width:980px;margin:0 auto;padding:14px 20px 90px;display:flex;flex-direction:column;gap:56px}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:3px solid var(--chija);outline-offset:2px}
-.step{display:flex;flex-direction:column;gap:22px}
-.step>header{display:flex;gap:16px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.step{display:flex;flex-direction:column;gap:16px}
+.step>header{display:flex;gap:16px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
 .step>header .no{font-family:var(--display);font-weight:700;font-size:34px;color:var(--jjok);font-variant-numeric:tabular-nums}
 .step>header h2{font-size:28px}
 .box{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
@@ -32,8 +32,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .done input{width:24px;height:24px;accent-color:var(--chija)}
 .step[hidden],.top[hidden]{display:none}
 .pager{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:18px}
-.pager button{background:var(--sheet);border:2px solid var(--ink);border-radius:999px;padding:12px 22px;font-size:18px}
-.pager button.next{background:var(--jjok);border-color:var(--jjok);color:#fff;margin-left:auto}
+.pager button{background:var(--sheet);border:2px solid var(--ink);border-radius:999px;padding:12px 22px;font-size:18px;cursor:pointer;box-shadow:0 4px 0 var(--ink)}.pager button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.pager button.next{background:var(--jjok);border-color:var(--jjok);color:#fff;margin-left:auto;box-shadow:0 4px 0 #173556}
+.tapbtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:700;background:var(--stamp);color:#fff;border:0;border-radius:999px;padding:10px 18px;box-shadow:0 4px 0 #7d2019;cursor:pointer;text-decoration:none;align-self:flex-start}
+.tapbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #7d2019}
+.tapbtn.ok{background:var(--jjok);box-shadow:0 4px 0 #173556}.tapbtn.ok:active{box-shadow:0 1px 0 #173556}
+.nudge{animation:nudge 1.6s ease-in-out 4}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.done{box-shadow:0 4px 0 #0b1219}.done:active{transform:translateY(3px);box-shadow:0 1px 0 #0b1219}
+.done:has(input:not(:checked))::after{content:"👆 눌러서 표시";font-size:13px;font-weight:700;background:var(--chija);color:var(--ink);padding:3px 10px;border-radius:999px;animation:nudge 1.6s ease-in-out 4}
+.done:has(input:checked){background:var(--jjok)}.done:has(input:checked)::after{content:"✓ 표시했어요";font-size:13px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -64,7 +72,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <main>
 
 <style>
-.top{padding-top:8px;display:flex;flex-direction:column;gap:22px}
+.top{padding-top:0;display:flex;flex-direction:column;gap:22px}
 .top .where{color:var(--jjok);font-size:16px;letter-spacing:.04em}
 .top h1{font-size:clamp(34px,6vw,50px)}
 .top h1 span{box-shadow:inset 0 -.38em var(--chija)}
@@ -80,7 +88,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <section class="top">
   <p class="where">5학년 2학기 사회 · 조선 후기 서민 문화</p>
   <h1>오늘은 내가 조선의 화가.<br><span>풍속화 두 점</span>을 그려요</h1>
-  <p>한 화면에 한 단계씩 나와요. 단계를 마치면 맨 아래 <b>다 했어요</b>에 표시하고 <b>다음</b>을 눌러요. 위쪽 띠의 번호를 누르면 그 단계로 바로 가요.</p>
+  <p>한 화면에 한 덩어리씩 나와요. 단계를 마치면 맨 아래 <b>다 했어요</b>에 표시하고 <b>다음</b>을 눌러요. 위쪽 띠의 번호를 누르면 그 단계로 바로 가요.<br><b>그림자가 있는 단추와 👆 표시는 눌러요.</b></p>
   <div class="goals">
     <div class="goal"><small>작품 하나</small><strong>조선 후기 서민들의 모습</strong><p>김홍도의 풍속화를 밑그림 삼아 서민들이 일하고 놀고 배우는 모습을 그려요.</p></div>
     <div class="goal"><small>작품 둘</small><strong>조선 옷차림 그대로, 오늘날을 만난다면</strong><p>한복과 갓은 그대로 두고 오늘날의 물건·음식·문화를 그림 속에 넣어요.</p></div>
@@ -105,17 +113,20 @@ figcaption{font-size:14px;color:var(--soft);text-align:center}
 .flow{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:center}
 .flow div{background:var(--jjok-pale);border-radius:6px;padding:12px 14px;font-size:16px;line-height:1.5}
 .flow i{font-style:normal;color:var(--jjok);font-size:22px}
-details{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:14px 18px}
-details summary{cursor:pointer;font-weight:700}
-details p{margin-top:8px;color:var(--jjok)}
-.look{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:18px;align-items:start}
+details{background:var(--sheet);border:2px solid var(--line);border-radius:8px;box-shadow:0 3px 0 var(--line);overflow:hidden}
+details summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px 12px 18px;cursor:pointer;font-weight:700}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"👆 답 보기";flex:none;font-size:13px;color:#fff;background:var(--jjok);padding:5px 11px;border-radius:999px;animation:nudge 1.6s ease-in-out 4}
+details[open]{border-color:var(--jjok)}details[open] summary::after{content:"답 닫기 ▲";background:var(--soft);animation:none}
+details p{margin:0;padding:0 18px 14px;color:var(--jjok)}
+.look{display:grid;grid-template-columns:minmax(0,250px) 1fr;gap:18px;align-items:start}
 .look>div{display:flex;flex-direction:column;gap:10px}
 @media (max-width:640px){.pair,.look{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.flow i{transform:rotate(90deg);justify-self:center}}
 </style>
-<section class="step" id="know">
+<section class="step" id="know" data-t1="오늘 할 일">
   <header><span class="no">1</span><h2>풍속화 알기</h2></header>
 
-  <div class="box">
+  <div class="box" data-cut="조선 후기 서민 문화">
     <h3>조선 후기, 서민이 문화의 주인공이 되다</h3>
     <div class="flow">
       <div>모내기법이 퍼지고 장사가 활발해졌어요.</div><i>→</i>
@@ -126,7 +137,7 @@ details p{margin-top:8px;color:var(--jjok)}
     <p><b>풍속화</b>는 백성들의 여러 생활 모습을 자세하고 재미있게 그린 그림이에요. 사진이 없던 때라서, 풍속화는 그 시대 사람들이 어떻게 살았는지 알려 주는 귀한 자료예요.</p>
   </div>
 
-  <div class="pair">
+  <div class="pair" data-cut="두 화가">
     <div class="box">
       <h3>김홍도</h3>
       <p>씨름, 서당, 무동처럼 <b>서민들이 일하고 놀고 배우는 모습</b>을 많이 그렸어요. 배경은 거의 그리지 않고 사람의 표정과 몸짓을 익살스럽게 살렸어요.</p>
@@ -146,12 +157,12 @@ details p{margin-top:8px;color:var(--jjok)}
     </div>
   </div>
 
-  <div class="box">
+  <div class="box" data-cut="그림 읽기">
     <h3>그림 읽기 연습: 씨름</h3>
     <div class="look">
       <img src="../../img/soc-5-2-01-pungsok-app/k-ssireum.jpg" alt="김홍도의 씨름 전체 모습">
       <div>
-        <p>그림을 30초 동안 살펴본 뒤 물음을 눌러 답을 확인해요.</p>
+        <p>그림을 30초 동안 살펴본 뒤 <b>물음 상자를 눌러</b> 답을 확인해요.</p>
         <details><summary>씨름에 관심 없는 사람이 한 명 있어요. 누구일까요?</summary><p>왼쪽의 엿장수예요. 목판을 메고 엿 팔 생각에 딴 곳을 보고 있어요.</p></details>
         <details><summary>누가 이길 것 같나요? 왜 그렇게 생각했나요?</summary><p>상대를 번쩍 들어 올린 사람이 유리해 보여요. 오른쪽 아래 구경꾼들이 놀라 몸을 뒤로 젖힌 것을 보면 그쪽으로 넘어질 것 같아요.</p></details>
         <details><summary>갓과 신발을 벗어 둔 사람들은 무엇을 기다릴까요?</summary><p>다음 차례 선수들이에요. 긴장해서 무릎을 끌어안고 앉아 있어요.</p></details>
@@ -170,25 +181,25 @@ details p{margin-top:8px;color:var(--jjok)}
 .vs ul{margin:0;padding-left:20px}
 @media (max-width:560px){.vs{grid-template-columns:1fr}}
 </style>
-<section class="step" id="mix">
+<section class="step" id="mix" data-t1="새로운 시도">
   <header><span class="no">2</span><h2>옛날과 오늘 섞기</h2></header>
   <div class="box">
     <h3>풍속화의 새로운 시도</h3>
     <p>요즘 화가들은 풍속화에 오늘날의 모습을 섞어 그리기도 해요. 한국화가 <b>김현정</b> 작가는 한복을 곱게 입은 사람이 햄버거를 먹고, 배달 오토바이를 타고, 마트에서 카트를 미는 모습을 그렸어요.</p>
     <p class="note">김현정 작가의 그림은 아래 단추를 누르거나 선생님 화면으로 함께 봐요. 보면서 생각해요. <b>무엇이 옛날 그대로이고, 무엇이 오늘날의 것일까?</b></p>
-    <a class="btn" href="https://brunch.co.kr/@artistjunga/139" target="_blank" rel="noopener">김현정 작가의 작품 이야기 보러 가기</a>
+    <a class="tapbtn ok" href="https://brunch.co.kr/@artistjunga/139" target="_blank" rel="noopener">↗ 김현정 작가의 작품 이야기 보러 가기 (새 창)</a>
   </div>
 <style>
 .exs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .exs figure{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 10px 12px;gap:8px}
-.exs svg{width:100%;height:auto;display:block}
+.exs svg{width:100%;height:auto;max-height:230px;display:block}
 .exs figcaption{font-size:15px;color:var(--ink);line-height:1.5;text-align:left}
 .exs figcaption b{display:block;font-family:var(--display);font-size:18px;text-align:center;margin-bottom:4px}
 .exs .k{color:var(--jjok)}.exs .n{color:var(--stamp)}
 .btn{align-self:flex-start;display:inline-block;background:var(--jjok);color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px}
 @media (max-width:560px){.exs{grid-template-columns:1fr}}
 </style>
-  <div class="box">
+  <div class="box" data-cut="예시 그림">
     <h3>예시 그림: 이렇게 섞어요</h3>
     <p>세 그림에서 <b class="k" style="color:var(--jjok)">옛날 그대로인 것</b>과 <b style="color:var(--stamp)">오늘날의 것</b>을 하나씩 찾아봐요.</p>
     <div class="exs">
@@ -256,7 +267,7 @@ details p{margin-top:8px;color:var(--jjok)}
     </div>
     <p class="help">이 세 장은 발상을 보여 주려고 간단히 그린 예시예요. 똑같이 따라 그리지 말고 나만의 조합을 찾아요.</p>
   </div>
-  <div class="vs">
+  <div class="vs" data-cut="무엇을 바꿀까">
     <div class="box"><h3>그대로 두는 것</h3><ul><li>한복, 갓, 댕기 머리, 짚신 같은 <b>옷차림</b></li><li>먹으로 그린 듯한 <b>검은 선</b></li><li>옅고 맑은 <b>색</b></li></ul></div>
     <div class="box"><h3>오늘날로 바꾸는 것</h3><ul><li>손에 든 <b>물건</b></li><li>먹고 있는 <b>음식</b></li><li>즐기는 놀이와 <b>문화</b></li></ul></div>
   </div>
@@ -269,7 +280,22 @@ details p{margin-top:8px;color:var(--jjok)}
 .how>li{counter-increment:h;background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:16px 18px 16px 62px;position:relative}
 .how>li::before{content:counter(h);position:absolute;left:16px;top:16px;width:32px;height:32px;border-radius:50%;background:var(--jjok);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:700}
 .how b.t{display:block;font-family:var(--display);font-size:20px}
-kbd{font:inherit;background:var(--jjok-pale);color:var(--jjok);padding:1px 9px;border-radius:5px;white-space:nowrap}
+kbd{font:inherit;font-weight:700;color:var(--jjok);background:none;border:1.5px dashed #8aa6c4;padding:0 6px;border-radius:5px;white-space:nowrap}
+.howtop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.legend{margin:0;font-size:15px;color:var(--soft)}
+.hb-dots{display:flex;gap:6px;flex-wrap:wrap}
+.hb-dots button{width:36px;height:36px;border-radius:50%;border:2px solid var(--jjok);background:var(--sheet);color:var(--jjok);font-weight:700;cursor:pointer;box-shadow:0 2px 0 #8aa6c4}
+.hb-dots button.on{background:var(--jjok);color:#fff}.hb-dots button.seen:not(.on){background:var(--jjok-pale)}
+.howbot{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.howbot .hb-prev,.howbot .hb-all{font:inherit;background:var(--sheet);border:2px solid var(--line);border-radius:999px;padding:9px 16px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.howbot .hb-all{margin-left:auto;font-size:15px}
+.howbot .hb-prev[disabled]{opacity:.4;box-shadow:none;cursor:default}
+.howbot .tapbtn[disabled]{background:var(--soft);box-shadow:none;cursor:default;animation:none}
+.how>li[hidden]{display:none}
+.part{display:flex;flex-direction:column;gap:22px}.part[hidden]{display:none}
+.parts{display:flex;flex-wrap:wrap;gap:8px}
+.parts button{font:inherit;font-size:16px;font-weight:700;background:var(--sheet);color:var(--jjok);border:2px solid var(--jjok);border-radius:999px;padding:7px 16px;cursor:pointer;box-shadow:0 3px 0 #8aa6c4}
+.parts button.on{background:var(--jjok);color:#fff;box-shadow:0 3px 0 #173556}.parts button:active{transform:translateY(2px);box-shadow:none}
 .help{color:var(--soft);font-size:16px}
 .seal-ex{margin-top:12px;max-width:520px}.seal-ex svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}.seal-ex figcaption{text-align:left;font-size:15px}
 
@@ -288,38 +314,49 @@ kbd{font:inherit;background:var(--jjok-pale);color:var(--jjok);padding:1px 9px;b
 </section>
 
 <style>
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
-.card{background:var(--sheet);border:2px solid var(--line);border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:center}
-.card img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#fff;border-radius:3px;pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:10px}
+.card{position:relative;background:var(--sheet);border:2px solid var(--line);border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:center;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.card:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.card i{position:absolute;top:10px;right:10px;font-style:normal;font-size:12px;font-weight:700;background:var(--stamp);color:#fff;border-radius:999px;padding:3px 8px}
+.chosen{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:var(--sheet);border:2px solid var(--jjok);border-radius:8px;padding:12px 16px}
+.chosen span{font-size:15px;color:var(--soft)}.chosen b{font-family:var(--display);font-size:22px}
+.sheet-bg{position:fixed;inset:0;z-index:20;background:#1d2a36d9;display:flex;align-items:center;justify-content:center;padding:14px}
+.sheet-bg[hidden]{display:none}
+.sheet-bg .picked{position:relative;width:100%;max-width:980px;max-height:calc(100dvh - 28px);overflow:auto}
+.picked .x{position:absolute;top:10px;right:10px;font:inherit;font-weight:700;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:8px 14px;cursor:pointer;z-index:1}
+.card img{width:100%;aspect-ratio:1/.8;object-fit:contain;background:#fff;border-radius:3px;pointer-events:none}
 .card span{font-family:var(--display);font-weight:700;font-size:17px}
 .card em{font-style:normal;font-size:13px;color:var(--soft)}
 .card[aria-pressed="true"]{border-color:var(--jjok);background:var(--jjok-pale)}
 .picked{display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:20px;align-items:start;background:var(--sheet);border:2px solid var(--jjok);border-radius:6px;padding:18px}
-.picked img{width:100%;background:#fff;border:1px solid var(--line);border-radius:4px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.picked img{width:100%;max-height:calc(100dvh - 80px);object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:4px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .picked>div{display:flex;flex-direction:column;gap:12px}
 .picked h3{font-size:26px}
 .picked .q{color:var(--jjok)}
 .save{background:var(--ink);color:#fff;border-radius:6px;padding:14px 16px;font-size:16px;line-height:1.6}
 .save b{color:var(--chija)}
-@media (max-width:640px){.picked{grid-template-columns:1fr}}
+@media (max-width:640px){.picked{grid-template-columns:1fr}.picked img{max-height:55dvh}}
 </style>
-<section class="step" id="work1">
+<section class="step" id="work1" data-t1="도안 고르기">
   <header><span class="no">4</span><h2>작품 하나 · 조선 후기 서민들의 모습</h2></header>
-  <p>김홍도의 풍속화 14장 가운데 하나를 골라요. 밑그림으로 깔고 그 위에 펜슬로 따라 그릴 거예요. 누르면 아래에 크게 보여요.</p>
+  <p>김홍도의 풍속화 14장 가운데 하나를 골라요. <b>👆 그림을 누르면 크게 열려요.</b> 큰 그림을 길게 눌러 복사한 뒤 키노트에 붙여 따라 그려요.</p>
+  <div class="chosen"><span>지금 고른 도안</span><b id="c-title">씨름</b><button type="button" class="tapbtn ok" id="c-open">🔍 크게 보고 복사하기</button></div>
 
   <div class="grid" id="grid"></div>
 
-  <div class="picked" aria-live="polite">
+  <div class="sheet-bg" id="sheetBg" hidden><div class="picked" role="dialog" aria-modal="true" aria-labelledby="p-title">
+    <button type="button" class="x" id="p-close">✕ 닫기</button>
     <img id="p-img" src="../../img/soc-5-2-01-pungsok-app/d-ssireum.jpg" alt="고른 도안: 씨름">
     <div>
       <h3 id="p-title">씨름</h3>
       <p id="p-desc">단옷날 씨름판이에요. 두 사람이 힘을 겨루고 구경꾼들이 둥글게 둘러앉았어요.</p>
       <p class="q" id="p-q">찾아보기: 엿장수는 어디에 있나요?</p>
-      <p class="save">왼쪽 큰 그림을 <b>손가락으로 길게</b> 눌러요 → <b>복사하기</b>를 눌러요.<br>복사하기가 없으면 <b>사진 앱에 저장</b>을 눌러도 돼요.</p>
+      <p class="save">큰 그림을 <b>손가락으로 길게</b> 눌러요 → <b>복사하기</b>를 눌러요.<br>복사하기가 없으면 <b>사진 앱에 저장</b>을 눌러도 돼요.</p>
+      <button type="button" class="tapbtn ok" id="p-ok">✓ 복사했어요 · 닫기</button>
     </div>
-  </div>
+  </div></div>
 
-  <ol class="how">
+  <ol class="how" data-cut="따라 그리기">
     <li><b class="t">밑그림 붙이기</b>키노트 1번 슬라이드의 빈 곳을 손가락으로 한 번 누르고 <kbd>붙여넣기</kbd>를 눌러요. 사진 앱에 저장했다면 <kbd>+</kbd> → <kbd>사진 또는 비디오</kbd>에서 골라요. 모서리의 점을 끌어 슬라이드에 꽉 차게 키워요.</li>
     <li><b class="t">흐리게 만들기</b>밑그림을 누른 채로 위쪽 <kbd>붓 모양</kbd> → <kbd>스타일</kbd> → <kbd>불투명도</kbd>를 30~40%로 낮춰요. 선이 겨우 보일 만큼이 좋아요.</li>
     <li><b class="t">움직이지 않게 잠그기</b>같은 붓 모양 메뉴에서 <kbd>정렬</kbd> → <kbd>잠금</kbd>을 눌러요. 이제 그리다가 밑그림이 밀리지 않아요.</li>
@@ -357,13 +394,13 @@ kbd{font:inherit;background:var(--jjok-pale);color:var(--jjok);padding:1px 9px;b
 .slot small{color:var(--soft);font-size:14px}
 .slot strong{font-family:var(--display);font-size:24px;line-height:1.3}
 .draw .plus{align-self:center;font-family:var(--display);font-size:30px;color:var(--stamp)}
-.go{align-self:flex-start;background:var(--stamp);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-size:18px}
+.go{align-self:flex-start;background:var(--stamp);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-size:18px;font-weight:700;box-shadow:0 4px 0 #7d2019;cursor:pointer}.go:active{transform:translateY(3px);box-shadow:0 1px 0 #7d2019}
 .mine{display:flex;flex-direction:column;gap:8px}
 .mine input{font:inherit;font-size:19px;padding:12px 14px;border:2px solid var(--jjok);border-radius:6px;background:#fff;color:var(--ink);width:100%}
 .ex{margin:0;padding-left:20px;color:var(--soft)}
 @media (max-width:520px){.draw{grid-template-columns:1fr}.draw .plus{justify-self:center}}
 </style>
-<section class="step" id="work2">
+<section class="step" id="work2" data-t1="아이디어">
   <header><span class="no">5</span><h2>작품 둘 · 조선 옷차림 그대로, 오늘날을 만난다면</h2></header>
   <p>약속은 하나예요. <b>옷차림은 조선 시대 그대로</b> 두고 <b>오늘날의 물건, 음식, 문화</b>를 그림에 넣어요.</p>
 
@@ -374,11 +411,11 @@ kbd{font:inherit;background:var(--jjok-pale);color:var(--jjok);padding:1px 9px;b
       <span class="plus">+</span>
       <div class="slot"><small id="pick-kind">오늘날의 음식</small><strong id="pick-b">마라탕</strong></div>
     </div>
-    <button class="go" id="go" type="button">다시 뽑기</button>
+    <button class="go nudge" id="go" type="button">🎲 눌러서 뽑기</button>
     <p class="help">뽑은 것을 꼭 그릴 필요는 없어요. 생각을 여는 열쇠로만 써요.</p>
   </div>
 
-  <div class="box mine">
+  <div class="box mine" data-cut="내 아이디어">
     <h3>내 아이디어 한 문장</h3>
     <label for="idea">한복을 입은 누가, 오늘날의 무엇을, 어떻게 하고 있나요?</label>
     <input id="idea" type="text" maxlength="80" placeholder="예: 갓 쓴 선비들이 배구 경기를 하는 모습" autocomplete="off">
@@ -389,14 +426,16 @@ kbd{font:inherit;background:var(--jjok-pale);color:var(--jjok);padding:1px 9px;b
     </ul>
   </div>
 
-  <ol class="how">
-    <li><b class="t">사람 고르기</b>위쪽 띠의 <kbd>4 작품 하나</kbd>를 눌러 도안에서 내 아이디어에 맞는 사람 한두 명을 고르고 복사한 뒤 <kbd>5 작품 둘</kbd>로 돌아와요. 다른 도안을 골라도 돼요. 2번 슬라이드에 붙여넣고 <kbd>불투명도</kbd> 낮추기, <kbd>잠금</kbd>까지 똑같이 해요.</li>
+  <ol class="how" data-cut="그리기 순서">
+    <li><b class="t">사람 고르기</b>내 아이디어에 맞는 사람이 있는 도안을 열어 복사해요. 다른 도안을 골라도 돼요. 2번 슬라이드에 붙여넣고 <kbd>불투명도</kbd> 낮추기, <kbd>잠금</kbd>까지 4단계처럼 해요.
+      <p><button type="button" class="tapbtn ok" id="w2-open">🔍 도안 크게 보기</button> <button type="button" class="tapbtn" data-goto="work1">🖼️ 다른 도안 고르러 4단계로</button></p>
+      <p class="help">사람을 새로 만들고 싶으면 모두의 풍속도에서 조선 시대 캐릭터를 꾸민 뒤 화면을 찍어 밑그림으로 써도 돼요. 열리지 않으면 도안을 써요.</p>
+      <p><a class="tapbtn ok" href="https://pungsokdo.com" target="_blank" rel="noopener">↗ 모두의 풍속도 열기 (새 창)</a></p></li>
     <li><b class="t">사람만 따라 그리기</b>고른 사람의 얼굴, 머리 모양, 옷을 검은 선으로 따라 그려요. 원래 손에 들고 있던 옛날 물건은 그리지 않아요.</li>
     <li><b class="t">오늘날의 것 보태 그리기</b>빈 손과 빈 자리에 오늘날의 물건, 음식, 문화를 직접 그려 넣어요. 모양이 기억나지 않으면 실제 물건을 보고 그려요. 상표 이름은 내가 재미있게 지어서 써요.</li>
     <li><b class="t">색칠하고 밑그림 지우기</b>옷은 옅은 색으로, 오늘날의 물건은 조금 더 진한 색으로 칠하면 눈에 잘 띄어요. 밑그림은 <kbd>잠금 해제</kbd> → <kbd>삭제</kbd>.</li>
     <li><b class="t">제목과 낙관 넣기</b>보는 사람이 웃을 만한 제목을 붙여요. 예: 서당 마라탕 회식, 주막 컵라면</li>
   </ol>
-  <p class="help">사람을 새로 만들고 싶으면 <a href="https://pungsokdo.com" target="_blank" rel="noopener">모두의 풍속도</a>에서 조선 시대 캐릭터를 꾸민 뒤 화면을 찍어 밑그림으로 써도 돼요. 열리지 않으면 도안을 써요.</p>
   <label class="done"><input type="checkbox" id="done-work2" data-s="work2">작품 둘 다 그렸어요</label>
 </section>
 
@@ -408,7 +447,7 @@ kbd{font:inherit;background:var(--jjok-pale);color:var(--jjok);padding:1px 9px;b
 .fin .seal{flex:none;width:74px;height:74px;border:3px solid #fff;background:var(--stamp);color:#fff;font-family:var(--display);font-weight:700;display:grid;place-items:center;line-height:1.15;text-align:center;font-size:20px;border-radius:6px}
 .fin[hidden]{display:none}
 </style>
-<section class="step" id="submit">
+<section class="step" id="submit" data-t1="스스로 살펴보기">
   <header><span class="no">6</span><h2>제출하기</h2></header>
   <div class="box">
     <h3>내기 전에 스스로 살펴봐요</h3>
@@ -419,7 +458,7 @@ kbd{font:inherit;background:var(--jjok-pale);color:var(--jjok);padding:1px 9px;b
       <li><label><input type="checkbox" id="c4">두 작품 모두 밑그림을 지웠고 제목과 낙관이 있어요.</label></li>
     </ul>
   </div>
-  <ol class="how">
+  <ol class="how" data-cut="내보내고 내기">
     <li><b class="t">그림 파일로 꺼내기</b>키노트 위쪽의 <kbd>공유</kbd> 단추(또는 <kbd>···</kbd>)를 누르고 <kbd>내보내기</kbd> → <kbd>이미지</kbd>를 골라요. 슬라이드 범위는 <kbd>전체</kbd>로 두고 <kbd>내보내기</kbd> → <kbd>이미지 저장</kbd>을 누르면 사진 앱에 두 장이 들어가요.</li>
     <li><b class="t">체크보드 열기</b>우리 반 체크보드에 들어가 내 이름을 누르고 <kbd>과제 제출</kbd>을 열어요.</li>
     <li><b class="t">사진 두 장 올리기</b>사진 앱에 저장된 작품 하나와 작품 둘을 골라 올려요. 올린 뒤 체크 표시가 바뀌었는지 확인해요.</li>
@@ -457,12 +496,12 @@ var A=["씨름꾼","훈장님","서당 아이들","엿장수","대장장이","�
 var B={"오늘날의 물건":["스마트폰","무선 이어폰","아이패드","전동 킥보드","로봇 청소기","셀카봉","게임기","드론"],
 "오늘날의 음식":["마라탕","탕후루","떡볶이","치킨","버블티","컵라면","햄버거","피자"],
 "오늘날의 문화":["배구 경기","춤 챌린지","영상 통화","배달 주문","캠핑","노래방","네 컷 사진 찍기","게임 대회"]};
-var KEY="pungsok-class-v1",state={sel:"ssireum",idea:"",chk:{},step:"know"};
+var KEY="pungsok-class-v1",state={sel:"ssireum",idea:"",chk:{},step:"know",how:{}};
 var STEPS=["know","mix","setup","work1","work2","submit"],NAMES=["풍속화 알기","옛날과 오늘 섞기","화실 차리기","작품 하나","작품 둘","제출"];
 function $(i){return document.getElementById(i)}
 function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object")return s}catch(e){}return {}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
-function merge(s){if(!s)return;if(typeof s.sel==="string")state.sel=s.sel;if(typeof s.idea==="string")state.idea=s.idea;if(STEPS.indexOf(s.step)>=0)state.step=s.step;if(s.chk&&typeof s.chk==="object")for(var k in s.chk)state.chk[k]=!!s.chk[k]}
+function merge(s){if(!s)return;if(typeof s.sel==="string")state.sel=s.sel;if(typeof s.idea==="string")state.idea=s.idea;if(STEPS.indexOf(s.step)>=0)state.step=s.step;if(typeof s.part==="number")state.part=s.part;if(s.how&&typeof s.how==="object")for(var hk in s.how)if(typeof s.how[hk]==="number")state.how[hk]=s.how[hk];if(s.chk&&typeof s.chk==="object")for(var k in s.chk)state.chk[k]=!!s.chk[k]}
 
 var grid=$("grid");
 D.forEach(function(d){
@@ -470,15 +509,17 @@ D.forEach(function(d){
   var im=document.createElement("img");im.src="../../img/soc-5-2-01-pungsok-app/d-"+d[0]+".jpg";im.alt="";im.loading="lazy";
   var s=document.createElement("span");s.textContent=d[1];
   var e=document.createElement("em");e.textContent="따라 그리기 "+d[2];
-  b.appendChild(im);b.appendChild(s);b.appendChild(e);
-  b.addEventListener("click",function(){state.sel=d[0];save();render()});
+  var t=document.createElement("i");t.textContent="👆 크게";
+  b.appendChild(im);b.appendChild(s);b.appendChild(e);b.appendChild(t);
+  b.setAttribute("aria-label",d[1]+" 도안 크게 보기");
+  b.addEventListener("click",function(){state.sel=d[0];save();render();openSheet(b)});
   grid.appendChild(b);
 });
 
 function render(){
   var d=D.filter(function(x){return x[0]===state.sel})[0]||D[0];
   $("p-img").src="../../img/soc-5-2-01-pungsok-app/d-"+d[0]+".jpg";$("p-img").alt="고른 도안: "+d[1];
-  $("p-title").textContent=d[1];$("p-desc").textContent=d[3];$("p-q").textContent="찾아보기: "+d[4];
+  $("p-title").textContent=d[1];$("c-title").textContent=d[1];$("p-desc").textContent=d[3];$("p-q").textContent="찾아보기: "+d[4];
   Array.prototype.forEach.call(grid.children,function(b){b.setAttribute("aria-pressed",b.dataset.k===d[0]?"true":"false")});
   if($("idea").value!==state.idea&&document.activeElement!==$("idea"))$("idea").value=state.idea;
   var boxes=document.querySelectorAll('input[type="checkbox"]'),n=0,steps=0;
@@ -489,32 +530,89 @@ function render(){
   });
   $("fin").hidden=n<steps;
   STEPS.forEach(function(s){$(s).hidden=s!==state.step;var a=document.querySelector('.bar a[data-s="'+s+'"]');if(a){a.classList.toggle("cur",s===state.step);if(s===state.step){a.setAttribute("aria-current","step");try{a.scrollIntoView({block:"nearest",inline:"nearest"})}catch(e){}}else a.removeAttribute("aria-current")}});
-  document.querySelector(".top").hidden=state.step!=="know";
+  var pts=PARTS[state.step]||[],pi=Math.max(0,Math.min(state.part||0,pts.length-1));
+  pts.forEach(function(pt,i){pt.hidden=i!==pi});
+  Array.prototype.forEach.call($(state.step).querySelectorAll(".parts button"),function(b,i){b.classList.toggle("on",i===pi);b.setAttribute("aria-pressed",i===pi?"true":"false")});
 }
-function go(s){if(STEPS.indexOf(s)<0)return;state.step=s;save();render();window.scrollTo(0,0)}
-STEPS.forEach(function(s,i){var d=document.createElement("div");d.className="pager";
-  if(i>0){var p=document.createElement("button");p.type="button";p.textContent="← "+i+" "+NAMES[i-1];p.addEventListener("click",function(){go(STEPS[i-1])});d.appendChild(p)}
-  if(i<STEPS.length-1){var n=document.createElement("button");n.type="button";n.className="next";n.textContent="다음: "+(i+2)+" "+NAMES[i+1]+" →";n.addEventListener("click",function(){go(STEPS[i+1])});d.appendChild(n)}
-  $(s).appendChild(d)});
+function go(s,pi){if(STEPS.indexOf(s)<0)return;state.step=s;state.part=pi||0;save();render();window.scrollTo(0,0)}
+/* 한 화면에 한 덩어리: 단계 안을 data-cut 표시로 '쪽'(part)으로 나누고, 쪽마다 이전/다음 (긴 스크롤 없이) */
+document.body.appendChild($("sheetBg"));
+(function(){var t=document.querySelector(".top"),hd=$("know").querySelector("header");hd.parentNode.insertBefore(t,hd.nextSibling)})();   // 시작 안내는 1단계 첫 쪽   // 크게 보기 창은 어느 단계에서 열어도 보이게 맨 밖으로
+var PARTS={},SCREENS=[];
+STEPS.forEach(function(s,si){
+  var sec=$(s),kids=Array.prototype.slice.call(sec.children).filter(function(el){return el.tagName!=="HEADER"}),parts=[],cur=null;
+  kids.forEach(function(el){if(!cur||el.dataset.cut){cur=document.createElement("div");cur.className="part";cur.dataset.t=el.dataset.cut||sec.dataset.t1||NAMES[si];parts.push(cur);sec.appendChild(cur)}cur.appendChild(el)});
+  PARTS[s]=parts;
+  if(parts.length>1){var hd=sec.querySelector("header"),nav=document.createElement("div");nav.className="parts";nav.setAttribute("role","group");nav.setAttribute("aria-label",(si+1)+"단계 안 쪽 고르기");
+    parts.forEach(function(pt,i){var b=document.createElement("button");b.type="button";b.textContent=(si+1)+"-"+(i+1)+" "+pt.dataset.t;b.addEventListener("click",function(){go(s,i)});nav.appendChild(b)});
+    hd.parentNode.insertBefore(nav,hd.nextSibling)}
+  parts.forEach(function(pt,i){SCREENS.push({s:s,i:i,label:parts.length>1?(si+1)+"-"+(i+1)+" "+pt.dataset.t:(si+1)+" "+NAMES[si]})});
+});
+SCREENS.forEach(function(sc,k){var d=document.createElement("div"),pv=SCREENS[k-1],nx=SCREENS[k+1];d.className="pager";
+  if(pv){var b=document.createElement("button");b.type="button";b.textContent="← "+pv.label;b.addEventListener("click",function(){go(pv.s,pv.i)});d.appendChild(b)}
+  if(nx){var n=document.createElement("button");n.type="button";n.className="next";n.textContent="다음: "+nx.label+" →";n.addEventListener("click",function(){go(nx.s,nx.i)});d.appendChild(n)}
+  PARTS[sc.s][sc.i].appendChild(d)});
 document.addEventListener("change",function(e){var t=e.target;if(t.type==="checkbox"&&t.id){state.chk[t.id]=t.checked;save();render()}});
 $("idea").addEventListener("input",function(){state.idea=this.value;save()});
+
+/* 도안 크게 보기 창: 연 단추로 돌아가기, 바깥·Esc·닫기 */
+var opener=null;
+function openSheet(from){opener=from||null;$("sheetBg").hidden=false;document.documentElement.style.overflow="hidden";setTimeout(function(){try{$("p-close").focus()}catch(e){}},0)}
+function closeSheet(){if($("sheetBg").hidden)return;$("sheetBg").hidden=true;document.documentElement.style.overflow="";if(opener)try{opener.focus()}catch(e){}}
+$("c-open").addEventListener("click",function(){openSheet(this)});
+$("w2-open").addEventListener("click",function(){openSheet(this)});
+$("p-close").addEventListener("click",closeSheet);$("p-ok").addEventListener("click",closeSheet);
+$("sheetBg").addEventListener("click",function(e){if(e.target===this)closeSheet()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
+Array.prototype.forEach.call(document.querySelectorAll("[data-goto]"),function(b){b.addEventListener("click",function(){go(b.dataset.goto,0)})});
 
 var last="";
 $("go").addEventListener("click",function(){
   var kinds=Object.keys(B),k,a,b;
   do{k=kinds[Math.floor(Math.random()*kinds.length)];a=A[Math.floor(Math.random()*A.length)];b=B[k][Math.floor(Math.random()*B[k].length)]}while(a+b===last);
   last=a+b;$("pick-a").textContent=a;$("pick-kind").textContent=k;$("pick-b").textContent=b;
+  this.classList.remove("nudge");this.textContent="🎲 다시 뽑기";
 });
 
 Array.prototype.forEach.call(document.querySelectorAll(".bar a"),function(a){
-  a.addEventListener("click",function(e){e.preventDefault();go(a.dataset.s)});
+  a.addEventListener("click",function(e){e.preventDefault();go(a.dataset.s,0)});
 });
 
 merge(load());render();
 if(window.WS&&WS.inFrame){$("ws-send").hidden=false;
   try{WSAuto.use({progress:function(){var k=["know","mix","setup","work1","work2","submit"],n=0;k.forEach(function(s){if(state.chk["done-"+s])n++});return Math.round(n/k.length*100)}})}catch(e){}}
+/* 따라 하기 순서는 한 장씩: 번호 동그라미·이전/다음으로 넘기고, [모두 펼쳐 보기]로 한꺼번에 (state.how[단계] = 보는 순서, -1 = 모두) */
+var HOW={};
+Array.prototype.forEach.call(document.querySelectorAll("ol.how"),function(ol){
+  var id=ol.closest(".step").id,items=Array.prototype.filter.call(ol.children,function(li){return !li.hidden});
+  if(items.length<2)return;
+  var top=document.createElement("div");top.className="howtop";
+  top.innerHTML='<p class="legend"><kbd>점선 상자</kbd> 글자는 키노트에서 누를 단추 이름이에요. 여기서 누르는 게 아니에요.</p><div class="hb-dots" role="group" aria-label="순서 고르기"></div>';
+  var bot=document.createElement("div");bot.className="howbot";
+  bot.innerHTML='<button type="button" class="hb-prev">◀ 이전 순서</button><button type="button" class="tapbtn ok nudge hb-next"></button><button type="button" class="hb-all"></button>';
+  ol.parentNode.insertBefore(top,ol);ol.parentNode.insertBefore(bot,ol.nextSibling);
+  var dots=top.querySelector(".hb-dots"),seen={};
+  items.forEach(function(li,i){var b=document.createElement("button");b.type="button";b.textContent=i+1;b.setAttribute("aria-label",(i+1)+"번째 순서 보기");b.addEventListener("click",function(){set(i)});dots.appendChild(b)});
+  function set(i){state.how[id]=i;save();paint()}
+  function paint(){
+    var cur=typeof state.how[id]==="number"?state.how[id]:0,all=cur<0;if(cur>=items.length)cur=items.length-1;
+    if(!all)seen[cur]=1;
+    items.forEach(function(li,i){li.hidden=!all&&i!==cur});
+    Array.prototype.forEach.call(dots.children,function(b,i){b.classList.toggle("on",!all&&i===cur);b.classList.toggle("seen",!!seen[i]);b.setAttribute("aria-pressed",!all&&i===cur?"true":"false")});
+    dots.style.visibility=all?"hidden":"";
+    var pv=bot.querySelector(".hb-prev"),nx=bot.querySelector(".hb-next"),al=bot.querySelector(".hb-all");
+    pv.hidden=all;nx.hidden=all;pv.disabled=cur<=0;
+    nx.disabled=cur>=items.length-1;nx.textContent=cur>=items.length-1?"✓ 마지막 순서예요":"다음 순서 ("+(cur+2)+"/"+items.length+") ▶";
+    nx.classList.toggle("nudge",cur<items.length-1);
+    al.textContent=all?"👉 한 장씩 보기":"📜 모두 펼쳐 보기";
+  }
+  bot.querySelector(".hb-prev").addEventListener("click",function(){set(Math.max(0,(state.how[id]||0)-1))});
+  bot.querySelector(".hb-next").addEventListener("click",function(){set(Math.min(items.length-1,(state.how[id]||0)+1))});
+  bot.querySelector(".hb-all").addEventListener("click",function(){set(state.how[id]<0?0:-1)});
+  HOW[id]=paint;paint();
+});
 var hot=window.claude&&window.claude.hot;
-if(hot){try{hot.snapshot(function(){return state});hot.ready(function(d){merge(d);render()})}catch(e){}}
+if(hot){try{hot.snapshot(function(){return state});hot.ready(function(d){merge(d);render();for(var k in HOW)HOW[k]()})}catch(e){}}
 })();
 </script>
 </body>
