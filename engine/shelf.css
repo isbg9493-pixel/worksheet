@@ -113,3 +113,9 @@ main{padding-top:8px}
 .vfoot{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 16px}
 .vbtns{display:flex;gap:8px;flex-wrap:wrap}.vbtns .ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .vref{margin-top:10px}.vref a{color:var(--c)}
+.nowbox{background:color-mix(in srgb,var(--s) 22%,var(--card));border:2px solid var(--s);border-radius:18px;padding:12px 16px 4px;margin:0 0 16px}
+.nowbox>h2{font-family:Jua;font-weight:400;margin:2px 0 8px}
+.mons .cnt{background:var(--s);color:#3a2a00;border-radius:999px;padding:0 6px;font-size:12px}
+.vcard .th{border:0;padding:0;cursor:pointer}
+.vcard .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.vcard .btn{text-align:center;margin-top:2px}

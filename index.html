@@ -59,7 +59,7 @@ import { showDoor, closeDoor } from './engine/door.js';
     const recent = all.slice().sort((a, b) => String(b.added || '').localeCompare(String(a.added || ''))).slice(0, 4);
     $('#app').innerHTML = `
       <section class="shelfbox"><h2>과목 책을 골라요</h2><div class="shelf">${books}<button type="button" class="book all" data-go="all" style="height:176px" aria-label="모든 학습지 보기"><span class="n" style="--c:#7a5232">모두</span><span class="c">${all.length}</span></button><div class="deco">${PLANT}</div></div></section>
-      <section class="stdlink"><button type="button" class="btn" data-go="std">🎯 성취기준으로 보기</button><button type="button" class="btn" data-go="vid">🎬 계기교육 영상 서재</button></section>
+      <section class="stdlink"><button type="button" class="btn" data-go="std">🎯 성취기준으로 보기</button><button type="button" class="btn" data-go="vid">📅 계기교육 학습지 달력</button></section>
       <section class="search"><input class="t" id="q" type="search" placeholder="제목, 단원, 차시로 찾기" aria-label="학습지 찾기"><div id="hits"></div></section>
       <section class="recent"><h2>최근에 꽂은 학습지</h2>${recent.length ? `<div class="grid">${recent.map(paper).join('')}</div>` : `<div class="empty">${EMPTY}아직 꽂힌 학습지가 없어요.</div>`}</section>`;
     $('#q').oninput = () => {
@@ -137,22 +137,30 @@ import { showDoor, closeDoor } from './engine/door.js';
     $('#sq').oninput = () => { st.sq = $('#sq').value; clearTimeout(stdPage.t); stdPage.t = setTimeout(async () => { await stdPage(); const i = $('#sq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
   }
 
-  /* ---------- 계기교육 영상 서재 (data/videos.json · 참고: 자투리타임 jaturi.me) ---------- */
+  /* ---------- 계기교육 학습지 달력 (data/videos.json · 영상 고르기 참고: 자투리타임 jaturi.me)
+     기념일마다 기간(from~to, MM-DD)을 정해 두고, 오늘이 기간 안이면 맨 위 '지금 할 계기교육'에 뜸.
+     학습지(sheet)가 붙은 영상만 보임. ---------- */
   let VID = null;
   const ytOk = id => /^[A-Za-z0-9_-]{11}$/.test(id || '');
+  const inWin = (o, md) => { const f = o.from || o.md, t = o.to || o.md; return f <= t ? (md >= f && md <= t) : (md >= f || md <= t); };
   async function vidPage() {
-    if (!VID) { $('#app').innerHTML = '<p class="empty">영상 서재를 여는 중…</p>'; try { VID = await (await fetch('data/videos.json', { cache: 'no-cache' })).json(); } catch (e) { VID = { occasions: [], videos: [] }; } }
-    const mon = st.vmon || String(new Date().getMonth() + 1).padStart(2, '0'); st.vmon = mon;
-    const occ = VID.occasions.filter(o => o.md.slice(0, 2) === mon);
+    if (!VID) { $('#app').innerHTML = '<p class="empty">달력을 펼치는 중…</p>'; try { VID = await (await fetch('data/videos.json', { cache: 'no-cache' })).json(); } catch (e) { VID = { occasions: [], videos: [] }; } }
     const byId = Object.fromEntries(all.map(c => [c.id, c]));
-    const card = v => `<button type="button" class="vcard" data-yt="${esc(v.yt)}"><span class="th"><img src="https://i.ytimg.com/vi/${esc(v.yt)}/mqdefault.jpg" alt="" loading="lazy"><span class="len">${v.min ? esc(v.min) + '분' : ''}</span>${v.sheet && byId[v.sheet] ? '<span class="ws">✏️ 학습지</span>' : ''}</span><b>${esc(v.title)}</b><small>${esc(v.grades || '')}</small></button>`;
-    const body = occ.length ? occ.map(o => { const vs = VID.videos.filter(v => ytOk(v.yt) && (v.occ || []).includes(o.md)); return `<section class="occ${vs.length ? '' : ' none'}"><h2 class="g1"><span class="d">${+o.md.slice(0, 2)}월 ${+o.md.slice(3)}일</span> ${esc(o.name)} <small>${vs.length ? vs.length + '편' : '영상 준비 중'}</small></h2>${vs.length ? `<div class="vgrid">${vs.map(card).join('')}</div>` : ''}</section>`; }).join('')
-      : `<div class="empty">${EMPTY}이 달에는 등록된 기념일이 없어요.</div>`;
+    const ready = VID.videos.filter(v => ytOk(v.yt) && v.sheet && byId[v.sheet]);
+    const vsOf = o => ready.filter(v => (v.occ || []).includes(o.md));
+    const now = new Date(), today = String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    const mon = st.vmon || today.slice(0, 2); st.vmon = mon;
+    const dt = md => `${+md.slice(0, 2)}월 ${+md.slice(3)}일`;
+    const card = v => { const c = byId[v.sheet]; return `<div class="vcard"><button type="button" class="th" data-yt="${esc(v.yt)}" aria-label="${esc(v.title)} 재생"><img src="https://i.ytimg.com/vi/${esc(v.yt)}/mqdefault.jpg" alt="" loading="lazy"><span class="play">▶</span><span class="len">${v.min ? esc(v.min) + '분' : ''}</span></button><b>${esc(c.title)}</b><small>▶ ${esc(v.title)}${v.grades ? ' · ' + esc(v.grades) : ''}</small><a class="btn" href="${href(c)}">✏️ 학습지 열기</a></div>`; };
+    const occBox = o => { const vs = vsOf(o); return `<section class="occ${vs.length ? '' : ' none'}"><h2 class="g1"><span class="d">${dt(o.md)}</span> ${esc(o.name)} <small>${dt(o.from || o.md)} ~ ${dt(o.to || o.md)}${vs.length ? ' · 학습지 ' + vs.length : ' · 준비 중'}</small></h2>${vs.length ? `<div class="vgrid">${vs.map(card).join('')}</div>` : ''}</section>`; };
+    const nowOcc = VID.occasions.filter(o => inWin(o, today));
+    const monOcc = VID.occasions.filter(o => o.md.slice(0, 2) === mon).sort((x, y) => x.md.localeCompare(y.md));
     $('#app').innerHTML = `<div style="--c:#b0174f;--s:#f6c431">
-      <div class="subhd"><button class="back" type="button" data-go="">← 책꽂이</button><span class="m">🎬</span><div><h1>계기교육 영상 서재</h1><small>영상 ${VID.videos.length}편 · 영상을 누르면 바로 재생, 학습지가 있으면 함께 열려요</small></div></div>
-      <div class="tools"><div class="grp mons">${Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')).map(m => { const n = VID.occasions.filter(o => o.md.slice(0, 2) === m).length; return `<button type="button" class="pill${m === mon ? ' sel' : ''}" data-vmon="${m}"${n ? '' : ' disabled'}>${+m}월</button>`; }).join('')}</div></div>
-      ${body}
-      <p class="hint vref">영상 목록은 <a href="${esc(VID.ref || 'https://jaturi.me')}" target="_blank" rel="noopener">자투리타임</a>을 참고해 골랐어요. 영상 저작권은 각 영상 제작자에게 있어요.</p></div>`;
+      <div class="subhd"><button class="back" type="button" data-go="">← 책꽂이</button><span class="m">📅</span><div><h1>계기교육 학습지 달력</h1><small>학습지 ${ready.length}개 · 영상을 보고 바로 학습지를 써요</small></div></div>
+      ${nowOcc.length ? `<div class="nowbox"><h2>🔔 지금 할 계기교육</h2>${nowOcc.map(occBox).join('')}</div>` : ''}
+      <div class="tools"><div class="grp mons">${Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')).map(m => { const os = VID.occasions.filter(o => o.md.slice(0, 2) === m), n = os.reduce((k, o) => k + vsOf(o).length, 0); return `<button type="button" class="pill${m === mon ? ' sel' : ''}" data-vmon="${m}"${os.length ? '' : ' disabled'}>${+m}월${n ? ` <span class="cnt">${n}</span>` : ''}</button>`; }).join('')}</div></div>
+      ${monOcc.length ? monOcc.map(occBox).join('') : `<div class="empty">${EMPTY}이 달에는 정해 둔 기념일이 없어요.</div>`}
+      <p class="hint vref">영상은 <a href="${esc(VID.ref || 'https://jaturi.me')}" target="_blank" rel="noopener">자투리타임</a> 등에서 골랐어요. 영상 저작권은 각 제작자에게 있어요.</p></div>`;
   }
   function vidOpen(id) {
     const v = (VID.videos || []).find(x => x.yt === id); if (!v || !ytOk(id)) return;
