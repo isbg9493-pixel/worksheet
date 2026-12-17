@@ -119,3 +119,12 @@ main{padding-top:8px}
 .vcard .th{border:0;padding:0;cursor:pointer}
 .vcard .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 .vcard .btn{text-align:center;margin-top:2px}
+/* 주제별 교육 책장 (index.html #t-코드) */
+.topics{margin:0 0 18px}.topics h2{margin:0 0 10px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.tbook{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:10px 12px 10px 14px;border:2px solid var(--line);border-left:8px solid var(--t);border-radius:12px;background:var(--card);cursor:pointer;font:inherit;color:inherit;min-height:84px}
+.tbook:hover{border-color:var(--t)}
+.tbook .i{font-size:22px}.tbook b{font-family:Jua;font-weight:400;font-size:17px;line-height:1.2}.tbook small{color:var(--mute);font-size:13px}
+.tbook.zero{opacity:.7}.tbook.cal{background:color-mix(in srgb,var(--t) 10%,var(--card))}
+.subchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.subchips .pill{min-height:32px;font-size:14px;padding:4px 10px}
+.g2 small{font-weight:400;color:var(--mute);font-size:13px}

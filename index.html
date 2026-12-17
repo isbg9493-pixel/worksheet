@@ -42,6 +42,11 @@ import { showDoor, closeDoor } from './engine/door.js';
   let STD = null, STDMAP = {};
   const loadStd = async () => { if (STD) return STD; try { const r = await fetch('data/standards.json', { cache: 'no-cache' }); STD = (await r.json()).items || []; } catch (e) { STD = []; } STD.forEach(x => STDMAP[x.c] = x); return STD; };
   const stdOf = c => Array.isArray(c.std) ? c.std : [];
+  /* 주제별 교육 책장 (data/topics.json) — 학습지 catalog 의 topics:[코드], 안전은 sub:'교통안전' */
+  let TOP = [];
+  try { TOP = (await (await fetch('data/topics.json', { cache: 'no-cache' })).json()).topics || []; } catch (e) { TOP = []; }
+  const topOf = c => Array.isArray(c.topics) ? c.topics : [];
+  const byTop = code => all.filter(c => topOf(c).includes(code));
   const stdSub = x => x.s.startsWith('통합') ? '통합' : x.s;
 
   const PLANT = `<svg viewBox="0 0 70 90" aria-hidden="true"><path d="M35 50 C20 40 14 22 22 10 C30 22 34 34 35 50Z" fill="#6fae5a"/><path d="M35 50 C46 36 58 30 64 18 C52 20 40 32 35 50Z" fill="#4f9444"/><path d="M35 52 C30 40 34 26 42 20" stroke="#3d7a35" stroke-width="3" fill="none"/><path d="M18 52 H52 L47 84 H23Z" fill="#e07a5f"/><rect x="15" y="48" width="40" height="9" rx="4" fill="#c8634b"/></svg>`;
@@ -59,12 +64,16 @@ import { showDoor, closeDoor } from './engine/door.js';
     const recent = all.slice().sort((a, b) => String(b.added || '').localeCompare(String(a.added || ''))).slice(0, 4);
     $('#app').innerHTML = `
       <section class="shelfbox"><h2>과목 책을 골라요</h2><div class="shelf">${books}<button type="button" class="book all" data-go="all" style="height:176px" aria-label="모든 학습지 보기"><span class="n" style="--c:#7a5232">모두</span><span class="c">${all.length}</span></button><div class="deco">${PLANT}</div></div></section>
-      <section class="stdlink"><button type="button" class="btn" data-go="std">🎯 성취기준으로 보기</button><button type="button" class="btn" data-go="vid">📅 계기교육 학습지 달력</button></section>
+      <section class="topics"><h2>주제별 교육 책장</h2><div class="tgrid">
+        <button type="button" class="tbook cal" data-go="vid" style="--t:#b0174f"><span class="i">📅</span><b>계기교육 달력</b><small>기념일마다</small></button>
+        ${TOP.map(t => { const n = byTop(t.code).length; return `<button type="button" class="tbook${n ? '' : ' zero'}" data-go="t-${t.code}" style="--t:${t.color}"><span class="i">${t.icon}</span><b>${esc(t.name)}</b><small>${n ? '학습지 ' + n : '준비 중'}</small></button>`; }).join('')}
+      </div></section>
+      <section class="stdlink"><button type="button" class="btn" data-go="std">🎯 성취기준으로 보기</button><span class="hint">2022 개정 성취기준마다 어떤 학습지가 있는지 한눈에</span></section>
       <section class="search"><input class="t" id="q" type="search" placeholder="제목, 단원, 차시로 찾기" aria-label="학습지 찾기"><div id="hits"></div></section>
       <section class="recent"><h2>최근에 꽂은 학습지</h2>${recent.length ? `<div class="grid">${recent.map(paper).join('')}</div>` : `<div class="empty">${EMPTY}아직 꽂힌 학습지가 없어요.</div>`}</section>`;
     $('#q').oninput = () => {
       const q = $('#q').value.trim();
-      const hit = q ? all.filter(c => `${c.title} ${c.unit} ${c.lesson} ${c.goal || ''} ${c.subject} ${stdOf(c).join(' ')}`.includes(q.replace(/[\[\]]/g, ''))).sort(ord) : [];
+      const hit = q ? all.filter(c => `${c.title} ${c.unit} ${c.lesson} ${c.goal || ''} ${c.subject} ${stdOf(c).join(' ')} ${topOf(c).map(k => (TOP.find(t => t.code === k) || {}).name || '').join(' ')} ${c.sub || ''}`.includes(q.replace(/[\[\]]/g, ''))).sort(ord) : [];
       $('#hits').innerHTML = q ? (hit.length ? `<div class="rows" style="margin-top:12px">${hit.map(row).join('')}</div>` : '<p class="empty" style="margin-top:12px">찾는 학습지가 없어요.</p>') : '';
     };
   }
@@ -110,6 +119,25 @@ import { showDoor, closeDoor } from './engine/door.js';
       ${body}</div>`;
     $('#sort').value = st.sort;
     $('#sort').onchange = async () => { st.sort = $('#sort').value; writeLS('ws:sort', st.sort); if (st.sort === 'std') await loadStd(); shelf(code); };
+  }
+
+  /* ---------- 주제별 교육 책장 ---------- */
+  function topicPage(code) {
+    const t = TOP.find(x => x.code === code); if (!t) return home();
+    const list = byTop(code).sort(ord);
+    let body;
+    if (t.subs) {
+      const g = Object.fromEntries(t.subs.map(s2 => [s2, []])), etc = [];
+      list.forEach(c => (g[c.sub] ? g[c.sub] : etc).push(c));
+      body = `<div class="subchips">${t.subs.map(s2 => `<span class="pill${g[s2].length ? ' sel' : ''}">${esc(s2)} ${g[s2].length}</span>`).join('')}</div>`
+        + t.subs.map(s2 => `<h3 class="g2">${esc(s2)} <small>${g[s2].length ? g[s2].length + '개' : '준비 중'}</small></h3>${g[s2].length ? items(g[s2]) : ''}`).join('')
+        + (etc.length ? `<h3 class="g2">기타</h3>${items(etc)}` : '');
+    } else body = list.length ? items(list) : '';
+    if (!list.length) body += `<div class="empty">${EMPTY}아직 ${esc(t.name)} 학습지가 없어요.<br>영상 링크와 자막 스크립트를 주시면 학습지로 만들어 꽂을게요.</div>`;
+    $('#app').innerHTML = `<div style="--c:${t.color};--s:#f6c431">
+      <div class="subhd"><button class="back" type="button" data-go="">← 책꽂이</button><span class="m">${t.icon}</span><div><h1>${esc(t.name)} 책장</h1><small>${esc(t.desc)} · 학습지 ${list.length}개</small></div></div>
+      <div class="tools"><div class="grp"></div><div class="grp"><div class="seg" role="group" aria-label="보기 방식"><button type="button" data-view="grid" class="${st.view === 'grid' ? 'sel' : ''}">${GRID}바둑판</button><button type="button" data-view="list" class="${st.view === 'list' ? 'sel' : ''}">${LIST}목록</button></div></div></div>
+      ${body}</div>`;
   }
 
   /* ---------- 성취기준 책장: 성취기준마다 학습지 묶어 보기 ---------- */
@@ -173,7 +201,7 @@ import { showDoor, closeDoor } from './engine/door.js';
   }
 
   /* ---------- 길찾기: #kor 처럼 주소에 남아서 즐겨찾기 가능 ---------- */
-  const route = async () => { const h = location.hash.slice(1); if (h === 'std') return stdPage(); if (h === 'vid') return vidPage(); if (h && st.sort === 'std') await loadStd(); h ? shelf(h) : home(); };
+  const route = async () => { const h = location.hash.slice(1); if (h === 'std') return stdPage(); if (h === 'vid') return vidPage(); if (h.startsWith('t-')) return topicPage(h.slice(2)); if (h && st.sort === 'std') await loadStd(); h ? shelf(h) : home(); };
   document.addEventListener('click', e => {
     const g = e.target.closest('[data-go]');
     if (g) { if (location.hash.slice(1) === g.dataset.go) route(); else location.hash = g.dataset.go; window.scrollTo(0, 0); return; }
@@ -184,7 +212,7 @@ import { showDoor, closeDoor } from './engine/door.js';
     const vy = e.target.closest('[data-yt]'); if (vy) return vidOpen(vy.dataset.yt);
     const b = e.target.closest('[data-band]'); if (b) { st.band = b.dataset.band; st.ssub = '전체'; return stdPage(); }
     const ss = e.target.closest('[data-ssub]'); if (ss) { st.ssub = ss.dataset.ssub; return stdPage(); }
-    const v = e.target.closest('[data-view]'); if (v) { st.view = v.dataset.view; writeLS('ws:view', st.view); return code === 'std' ? stdPage() : shelf(code); }
+    const v = e.target.closest('[data-view]'); if (v) { st.view = v.dataset.view; writeLS('ws:view', st.view); return code === 'std' ? stdPage() : code.startsWith('t-') ? topicPage(code.slice(2)) : shelf(code); }
   });
   addEventListener('hashchange', () => { if (opened) route(); });
 
