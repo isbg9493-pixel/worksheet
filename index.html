@@ -37,7 +37,12 @@ import { showDoor, closeDoor } from './engine/door.js';
   const unitNo = c => num(String(c.unit).split('.')[0]);
   const subIdx = c => { const i = SUBJECTS.findIndex(x => x.name === subjectOf(c.subject).name); return i < 0 ? 99 : i; };
   const bySub = name => all.filter(c => subjectOf(c.subject).name === name);
-  const st = { view: readLS('ws:view') || 'grid', sort: readLS('ws:sort') || 'unit', grade: '전체', sem: '전체' };
+  const st = { view: readLS('ws:view') || 'grid', sort: readLS('ws:sort') || 'unit', grade: '전체', sem: '전체', band: '5~6', ssub: '전체', only: true, sq: '' };
+  /* 성취기준 (2022 개정, data/standards.json) — 학습지 catalog 의 std:[코드] 로 묶음 */
+  let STD = null, STDMAP = {};
+  const loadStd = async () => { if (STD) return STD; try { const r = await fetch('data/standards.json', { cache: 'no-cache' }); STD = (await r.json()).items || []; } catch (e) { STD = []; } STD.forEach(x => STDMAP[x.c] = x); return STD; };
+  const stdOf = c => Array.isArray(c.std) ? c.std : [];
+  const stdSub = x => x.s.startsWith('통합') ? '통합' : x.s;
 
   const PLANT = `<svg viewBox="0 0 70 90" aria-hidden="true"><path d="M35 50 C20 40 14 22 22 10 C30 22 34 34 35 50Z" fill="#6fae5a"/><path d="M35 50 C46 36 58 30 64 18 C52 20 40 32 35 50Z" fill="#4f9444"/><path d="M35 52 C30 40 34 26 42 20" stroke="#3d7a35" stroke-width="3" fill="none"/><path d="M18 52 H52 L47 84 H23Z" fill="#e07a5f"/><rect x="15" y="48" width="40" height="9" rx="4" fill="#c8634b"/></svg>`;
   const EMPTY = `<svg viewBox="0 0 90 70" aria-hidden="true"><rect x="8" y="54" width="74" height="8" rx="3" fill="#c98b4f"/><rect x="18" y="20" width="14" height="34" rx="3" fill="#e9dcc4"/><rect x="36" y="28" width="12" height="26" rx="3" fill="#ecdcc2" transform="rotate(-12 42 41)"/><circle cx="66" cy="34" r="6" fill="#f6c431"/><path d="M60 46 q6 -6 12 0" stroke="#c98b4f" stroke-width="3" fill="none"/></svg>`;
@@ -54,11 +59,12 @@ import { showDoor, closeDoor } from './engine/door.js';
     const recent = all.slice().sort((a, b) => String(b.added || '').localeCompare(String(a.added || ''))).slice(0, 4);
     $('#app').innerHTML = `
       <section class="shelfbox"><h2>과목 책을 골라요</h2><div class="shelf">${books}<button type="button" class="book all" data-go="all" style="height:176px" aria-label="모든 학습지 보기"><span class="n" style="--c:#7a5232">모두</span><span class="c">${all.length}</span></button><div class="deco">${PLANT}</div></div></section>
+      <section class="stdlink"><button type="button" class="btn" data-go="std">🎯 성취기준으로 보기</button><button type="button" class="btn" data-go="vid">🎬 계기교육 영상 서재</button></section>
       <section class="search"><input class="t" id="q" type="search" placeholder="제목, 단원, 차시로 찾기" aria-label="학습지 찾기"><div id="hits"></div></section>
       <section class="recent"><h2>최근에 꽂은 학습지</h2>${recent.length ? `<div class="grid">${recent.map(paper).join('')}</div>` : `<div class="empty">${EMPTY}아직 꽂힌 학습지가 없어요.</div>`}</section>`;
     $('#q').oninput = () => {
       const q = $('#q').value.trim();
-      const hit = q ? all.filter(c => `${c.title} ${c.unit} ${c.lesson} ${c.goal || ''} ${c.subject}`.includes(q)).sort(ord) : [];
+      const hit = q ? all.filter(c => `${c.title} ${c.unit} ${c.lesson} ${c.goal || ''} ${c.subject} ${stdOf(c).join(' ')}`.includes(q.replace(/[\[\]]/g, ''))).sort(ord) : [];
       $('#hits').innerHTML = q ? (hit.length ? `<div class="rows" style="margin-top:12px">${hit.map(row).join('')}</div>` : '<p class="empty" style="margin-top:12px">찾는 학습지가 없어요.</p>') : '';
     };
   }
@@ -75,6 +81,12 @@ import { showDoor, closeDoor } from './engine/door.js';
     const list = base.filter(c => (st.grade === '전체' || +c.grade === +st.grade) && (st.sem === '전체' || +c.semester === +st.sem));
     let body;
     if (!list.length) body = `<div class="empty">${EMPTY}${base.length ? '조건에 맞는 학습지가 없어요.' : `아직 ${esc(s.name)} 책장에 꽂힌 학습지가 없어요.`}</div>`;
+    else if (st.sort === 'std') {
+      const g = {}, none = [];
+      list.slice().sort(ord).forEach(c => { const cs = stdOf(c); if (!cs.length) none.push(c); cs.forEach(k => (g[k] = g[k] || []).push(c)); });
+      body = Object.keys(g).sort((a, b) => a.localeCompare(b, 'ko')).map(k => `<h3 class="g2 stdh"><span class="sc">[${esc(k)}]</span> ${esc((STDMAP[k] || {}).t || '')}</h3>${items(g[k])}`).join('')
+        + (none.length ? `<h3 class="g2">성취기준 미지정</h3>${items(none)}` : '');
+    }
     else if (st.sort === 'unit') {
       const g = {};
       list.slice().sort(ord).forEach(c => {
@@ -91,24 +103,80 @@ import { showDoor, closeDoor } from './engine/door.js';
         <div class="grp"><span class="lbl">학년</span>${['전체', ...grades].map(g => `<button type="button" class="pill${String(st.grade) === String(g) ? ' sel' : ''}" data-grade="${g}">${g === '전체' ? '전체' : g + '학년'}</button>`).join('')}
           <span class="lbl" style="margin-left:8px">학기</span>${['전체', 1, 2].map(x => `<button type="button" class="pill${String(st.sem) === String(x) ? ' sel' : ''}" data-sem="${x}">${x === '전체' ? '전체' : x + '학기'}</button>`).join('')}</div>
         <div class="grp">
-          <select id="sort" aria-label="정렬"><option value="unit">학년·학기·단원순</option><option value="new">최근 꽂은 순</option><option value="title">제목순</option></select>
+          <select id="sort" aria-label="정렬"><option value="unit">학년·학기·단원순</option><option value="std">성취기준별</option><option value="new">최근 꽂은 순</option><option value="title">제목순</option></select>
           <div class="seg" role="group" aria-label="보기 방식"><button type="button" data-view="grid" class="${st.view === 'grid' ? 'sel' : ''}">${GRID}바둑판</button><button type="button" data-view="list" class="${st.view === 'list' ? 'sel' : ''}">${LIST}목록</button></div>
         </div>
       </div>
       ${body}</div>`;
     $('#sort').value = st.sort;
-    $('#sort').onchange = () => { st.sort = $('#sort').value; writeLS('ws:sort', st.sort); shelf(code); };
+    $('#sort').onchange = async () => { st.sort = $('#sort').value; writeLS('ws:sort', st.sort); if (st.sort === 'std') await loadStd(); shelf(code); };
+  }
+
+  /* ---------- 성취기준 책장: 성취기준마다 학습지 묶어 보기 ---------- */
+  async function stdPage() {
+    $('#app').innerHTML = '<p class="empty">성취기준을 펼치는 중…</p>';
+    await loadStd();
+    const by = {}; all.forEach(c => stdOf(c).forEach(k => (by[k] = by[k] || []).push(c)));
+    const subs = ['전체', ...new Set(STD.filter(x => x.g === st.band).map(stdSub))];
+    if (!subs.includes(st.ssub)) st.ssub = '전체';
+    const q = st.sq.trim().replace(/[\[\]]/g, '');
+    const list = STD.filter(x => x.g === st.band && (st.ssub === '전체' || stdSub(x) === st.ssub) && (!st.only || by[x.c]) && (!q || (x.c + ' ' + x.t + ' ' + x.s).includes(q)));
+    const withN = STD.filter(x => x.g === st.band && by[x.c]).length, allN = STD.filter(x => x.g === st.band).length;
+    const body = list.length ? list.map(x => { const ws = (by[x.c] || []).slice().sort(ord); return `<div class="stdc${ws.length ? ' has' : ''}"><div class="h"><span class="sc">[${esc(x.c)}]</span><span class="sb">${esc(x.s)}</span>${ws.length ? `<span class="n">학습지 ${ws.length}</span>` : ''}</div><p>${esc(x.t)}</p>${ws.length ? `<div class="rows">${ws.map(row).join('')}</div>` : ''}</div>`; }).join('')
+      : `<div class="empty">${EMPTY}${st.only ? '아직 이 조건에 학습지가 있는 성취기준이 없어요. ‘학습지 없는 것도 보기’를 켜 보세요.' : '찾는 성취기준이 없어요.'}</div>`;
+    $('#app').innerHTML = `<div style="--c:#7a5232;--s:#f6c431">
+      <div class="subhd"><button class="back" type="button" data-go="">← 책꽂이</button><span class="m">🎯</span><div><h1>성취기준 책장</h1><small>2022 개정 교육과정 · ${esc(st.band)}학년군 ${allN}개 중 ${withN}개에 학습지가 있어요</small></div></div>
+      <div class="tools">
+        <div class="grp"><span class="lbl">학년군</span>${['1~2', '3~4', '5~6'].map(b => `<button type="button" class="pill${st.band === b ? ' sel' : ''}" data-band="${b}">${b}학년</button>`).join('')}</div>
+        <div class="grp"><label class="chk"><input type="checkbox" id="only" ${st.only ? 'checked' : ''}> 학습지 있는 것만</label></div>
+      </div>
+      <div class="tools"><div class="grp"><span class="lbl">교과</span>${subs.map(x => `<button type="button" class="pill${st.ssub === x ? ' sel' : ''}" data-ssub="${esc(x)}">${esc(x)}</button>`).join('')}</div></div>
+      <input class="t" id="sq" type="search" placeholder="코드(6사05-02)나 낱말로 찾기" aria-label="성취기준 찾기" value="${esc(st.sq)}" style="margin:4px 0 14px">
+      <div id="stdlist">${body}</div></div>`;
+    $('#only').onchange = () => { st.only = $('#only').checked; stdPage(); };
+    $('#sq').oninput = () => { st.sq = $('#sq').value; clearTimeout(stdPage.t); stdPage.t = setTimeout(async () => { await stdPage(); const i = $('#sq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+  }
+
+  /* ---------- 계기교육 영상 서재 (data/videos.json · 참고: 자투리타임 jaturi.me) ---------- */
+  let VID = null;
+  const ytOk = id => /^[A-Za-z0-9_-]{11}$/.test(id || '');
+  async function vidPage() {
+    if (!VID) { $('#app').innerHTML = '<p class="empty">영상 서재를 여는 중…</p>'; try { VID = await (await fetch('data/videos.json', { cache: 'no-cache' })).json(); } catch (e) { VID = { occasions: [], videos: [] }; } }
+    const mon = st.vmon || String(new Date().getMonth() + 1).padStart(2, '0'); st.vmon = mon;
+    const occ = VID.occasions.filter(o => o.md.slice(0, 2) === mon);
+    const byId = Object.fromEntries(all.map(c => [c.id, c]));
+    const card = v => `<button type="button" class="vcard" data-yt="${esc(v.yt)}"><span class="th"><img src="https://i.ytimg.com/vi/${esc(v.yt)}/mqdefault.jpg" alt="" loading="lazy"><span class="len">${v.min ? esc(v.min) + '분' : ''}</span>${v.sheet && byId[v.sheet] ? '<span class="ws">✏️ 학습지</span>' : ''}</span><b>${esc(v.title)}</b><small>${esc(v.grades || '')}</small></button>`;
+    const body = occ.length ? occ.map(o => { const vs = VID.videos.filter(v => ytOk(v.yt) && (v.occ || []).includes(o.md)); return `<section class="occ${vs.length ? '' : ' none'}"><h2 class="g1"><span class="d">${+o.md.slice(0, 2)}월 ${+o.md.slice(3)}일</span> ${esc(o.name)} <small>${vs.length ? vs.length + '편' : '영상 준비 중'}</small></h2>${vs.length ? `<div class="vgrid">${vs.map(card).join('')}</div>` : ''}</section>`; }).join('')
+      : `<div class="empty">${EMPTY}이 달에는 등록된 기념일이 없어요.</div>`;
+    $('#app').innerHTML = `<div style="--c:#b0174f;--s:#f6c431">
+      <div class="subhd"><button class="back" type="button" data-go="">← 책꽂이</button><span class="m">🎬</span><div><h1>계기교육 영상 서재</h1><small>영상 ${VID.videos.length}편 · 영상을 누르면 바로 재생, 학습지가 있으면 함께 열려요</small></div></div>
+      <div class="tools"><div class="grp mons">${Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')).map(m => { const n = VID.occasions.filter(o => o.md.slice(0, 2) === m).length; return `<button type="button" class="pill${m === mon ? ' sel' : ''}" data-vmon="${m}"${n ? '' : ' disabled'}>${+m}월</button>`; }).join('')}</div></div>
+      ${body}
+      <p class="hint vref">영상 목록은 <a href="${esc(VID.ref || 'https://jaturi.me')}" target="_blank" rel="noopener">자투리타임</a>을 참고해 골랐어요. 영상 저작권은 각 영상 제작자에게 있어요.</p></div>`;
+  }
+  function vidOpen(id) {
+    const v = (VID.videos || []).find(x => x.yt === id); if (!v || !ytOk(id)) return;
+    const sh = v.sheet && all.find(c => c.id === v.sheet);
+    const d = document.createElement('div'); d.className = 'vmodal';
+    d.innerHTML = `<div class="vbox2" role="dialog" aria-label="${esc(v.title)}"><div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}?autoplay=1&rel=0" title="${esc(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <div class="vfoot"><b>${esc(v.title)}</b><div class="vbtns">${sh ? `<a class="btn" href="${href(sh)}">✏️ 학습지 열기</a>` : ''}<a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(id)}" target="_blank" rel="noopener">유튜브에서 열기</a><button type="button" class="btn ghost" data-vclose>닫기</button></div></div></div>`;
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-vclose]')) d.remove(); });
+    document.body.appendChild(d);
   }
 
   /* ---------- 길찾기: #kor 처럼 주소에 남아서 즐겨찾기 가능 ---------- */
-  const route = () => { const h = location.hash.slice(1); h ? shelf(h) : home(); };
+  const route = async () => { const h = location.hash.slice(1); if (h === 'std') return stdPage(); if (h === 'vid') return vidPage(); if (h && st.sort === 'std') await loadStd(); h ? shelf(h) : home(); };
   document.addEventListener('click', e => {
     const g = e.target.closest('[data-go]');
     if (g) { if (location.hash.slice(1) === g.dataset.go) route(); else location.hash = g.dataset.go; window.scrollTo(0, 0); return; }
     const code = location.hash.slice(1);
     const gr = e.target.closest('[data-grade]'); if (gr) { st.grade = gr.dataset.grade; return shelf(code); }
     const se = e.target.closest('[data-sem]'); if (se) { st.sem = se.dataset.sem; return shelf(code); }
-    const v = e.target.closest('[data-view]'); if (v) { st.view = v.dataset.view; writeLS('ws:view', st.view); return shelf(code); }
+    const vm = e.target.closest('[data-vmon]'); if (vm) { st.vmon = vm.dataset.vmon; return vidPage(); }
+    const vy = e.target.closest('[data-yt]'); if (vy) return vidOpen(vy.dataset.yt);
+    const b = e.target.closest('[data-band]'); if (b) { st.band = b.dataset.band; st.ssub = '전체'; return stdPage(); }
+    const ss = e.target.closest('[data-ssub]'); if (ss) { st.ssub = ss.dataset.ssub; return stdPage(); }
+    const v = e.target.closest('[data-view]'); if (v) { st.view = v.dataset.view; writeLS('ws:view', st.view); return code === 'std' ? stdPage() : shelf(code); }
   });
   addEventListener('hashchange', () => { if (opened) route(); });
 
