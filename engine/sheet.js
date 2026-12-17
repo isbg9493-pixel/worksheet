@@ -202,7 +202,13 @@ function renderApp() {
   if (!/^apps\/[a-z0-9-]+\/[\w.-]+\.html$/.test(src)) { $('#main').innerHTML = '<p class="banner">앱 주소가 올바르지 않아요.</p>'; return; }
   // 앱이 불러지기 전에 학생 정보·이어쓰기 상태를 같은 탭 sessionStorage에 놓아 둠 (autobridge.js가 바로 읽음)
   try { sessionStorage.setItem('ws:boot:' + src.split('/')[1], JSON.stringify({ who: { cls: who.cls, num: who.num, name: who.name, preview: !!who.preview }, state: A._app || null, submitted: remote })); } catch (e) { }
-  $('#main').innerHTML = `<div class="appwrap"><iframe id="appFrame" src="${esc(src)}" title="${esc(sheet.title)}"></iframe></div>`;
+  $('#main').innerHTML = `<div class="appwrap" id="appWrap"><div class="appbar"><span>${esc(sheet.title)}</span><button type="button" id="appWide"></button></div><iframe id="appFrame" src="${esc(src)}" title="${esc(sheet.title)}"></iframe></div>`;
+  // 넓게 보기: 액자를 화면 가득 채움(기본). 줄이면 위쪽 학습지 정보·상태가 다시 보임. 고른 쪽을 기기에 기억(ws:appwide)
+  const wrap = $('#appWrap'), wb = $('#appWide');
+  const setWide = on => { wrap.classList.toggle('wide', on); document.documentElement.classList.toggle('appwide', on); wb.textContent = on ? '줄이기' : '넓게 보기'; wb.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+  let wide = true; try { wide = localStorage.getItem('ws:appwide') !== '0'; } catch (e) { }
+  setWide(wide);
+  wb.onclick = () => { wide = !wide; try { localStorage.setItem('ws:appwide', wide ? '1' : '0'); } catch (e) { } setWide(wide); };
   paintStatus();
 }
 function bindApp() {

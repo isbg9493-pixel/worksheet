@@ -159,6 +159,8 @@ database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바
 6. 테스트: 열쇠로 입장 → 앱에 이름 자동 → 새로고침 후 이어쓰기 → 제출 → 현황판·내 책장.
 - 저장소 쪽(sheet.js `renderApp`/`bindApp`)이 앱을 액자(iframe)로 띄우고 같은 주소(origin)의 메시지만 받음. src는 `apps/…/….html` 형식만 허용.
 - 예시: `apps/kor-5-2-06-46-app` (처음 만든 46차시 HTML을 연결한 것)
+- **넓게 보기** (2026-12-17, sheet.js `renderApp` · ws.css `.appwrap.wide`): 웹앱 액자는 기본으로 화면 가득(위에 얇은 띠 `.appbar` = 제목 + [줄이기]). 줄이면 학습지 정보·상태가 다시 보이는 예전 크기(높이 620px~). 고른 쪽은 기기에 기억(`ws:appwide`, '0'이면 줄임).
+- 긴 앱은 **한 화면에 한 단계**(단계 띠 + 이전/다음 단추)로 만든다 — 액자 안에서 길게 스크롤하면 보이는 면적이 좁다. 예시: `apps/soc-5-2-01-pungsok-app`.
 
 ## 데이터 구조 (Firebase Realtime DB)
 ```

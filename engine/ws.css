@@ -192,6 +192,12 @@ body.d2-on{overflow:hidden}
 /* 웹앱 학습지 액자 */
 .appwrap{background:var(--card);border:3px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 6px 0 -3px var(--line)}
 .appwrap iframe{display:block;width:100%;height:max(620px,calc(100dvh - 200px));border:0;background:#fff}
+.appbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 10px 6px 16px;border-bottom:2px solid var(--line);font-size:14px}
+.appbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.75}
+.appbar button{flex:none;font:inherit;font-size:14px;padding:5px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;color:inherit;cursor:pointer}
+.appwrap.wide{position:fixed;inset:0;z-index:40;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+.appwrap.wide iframe{flex:1;height:auto;min-height:0}
+html.appwide,html.appwide body{overflow:hidden}
 
 /* 녹음 칸 (engine/audio.js) */
 .abox .arow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
