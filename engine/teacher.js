@@ -168,13 +168,16 @@ function paintBoard() {
     if (!r) {
       const lv = liveAll[`${cls}-${n}`], fresh = lv && lv.at && Date.now() - lv.at < 15 * 60000;
       const qr = ros[n] && ros[n].key ? ` data-qr="${n}"` : '';
-      return `<div class="tile${fresh ? ' live' : ''}${qr ? ' miss' : ''}"${qr} role="${qr ? 'button' : 'presentation'}"${qr ? ' tabindex="0"' : ''}><b>${n}</b>${esc(nm)}<small>${fresh ? `작성 중 · ${esc(lv.done)}` : '미제출'}</small></div>`;
+      // ⏸ 하다 멈춤(2026-12-17): 쓰다가 제출 안 하고 나간 학생 — 마지막 '작성 중' 신호(진행률·시각)를 15분 뒤에도 흐리게 남긴다. 아예 안 연 학생(신호 없음)만 '미제출'
+      const paused = !fresh && lv && lv.at;
+      return `<div class="tile${fresh ? ' live' : paused ? ' paused' : ''}${qr ? ' miss' : ''}"${qr} role="${qr ? 'button' : 'presentation'}"${qr ? ' tabindex="0"' : ''}><b>${n}</b>${esc(nm)}<small>${fresh ? `작성 중 · ${esc(lv.done)}` : paused ? `⏸ 하다 멈춤 ${esc(lv.done || '')} · ${esc(timeStr(lv.at))}` : '미제출'}</small></div>`;
     }
     const st = stampOf(r);
     return `<button type="button" class="tile on${sel === r.slot ? ' sel' : ''}" data-slot="${esc(r.slot)}"><b>${n}</b>${esc(nm)}<small>${esc(r.done || '')} · ${r.count || 1}회 · ${esc(timeStr(r.lastAt))}</small>${st ? `<span class="tstamp">${esc(st.stamp)}</span>` : ''}</button>`;
   }).join('');
   const writing = nums.filter(n => !byNum[n] && liveAll[`${cls}-${n}`] && Date.now() - liveAll[`${cls}-${n}`].at < 15 * 60000).length;
-  $('#count').textContent = mine.length; $('#countOf').textContent = `/ ${nums.length}명 제출${writing ? ` · 작성 중 ${writing}명` : ''}`;
+  const pausedN = nums.filter(n => !byNum[n] && liveAll[`${cls}-${n}`] && liveAll[`${cls}-${n}`].at && Date.now() - liveAll[`${cls}-${n}`].at >= 15 * 60000).length;
+  $('#count').textContent = mine.length; $('#countOf').textContent = `/ ${nums.length}명 제출${writing ? ` · 작성 중 ${writing}명` : ''}${pausedN ? ` · 하다 멈춤 ${pausedN}명` : ''}`;
   paintStuck(cls, byNum);
   paintRates(mine);
 }

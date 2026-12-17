@@ -331,6 +331,8 @@ function noteQ(e) {
 }
 document.addEventListener('focusin', noteQ, true);
 document.addEventListener('pointerdown', noteQ, true);
+// 화면을 나갈 때(탭 닫기·다른 앱으로) 마지막 진행률을 한 번 더 보낸다 → 현황판 '하다 멈춤 n%'가 실제와 맞게
+document.addEventListener('visibilitychange', () => { if (document.hidden) pushLive(true); });
 function pushLive(force) {
   if (!fb || !who || !who.key || who.preview) return;
   const done = model.doneRate(A) + '%', now = Date.now();

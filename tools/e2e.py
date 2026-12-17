@@ -111,6 +111,12 @@ try:
         check(t.locator('#stuck').is_visible() and '2명' in t.inner_text('#stuck') and '3분' in t.inner_text('#stuck'), '🧭 지금 머무는 문항: 2명 · 평균 3분')
         t.evaluate("(async()=>{const D=await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js');for(const n of [2,3]) await D.set(D.ref(null,'live/%s/1-'+n),null);})()" % SHEET); time.sleep(.6)
         check(t.locator('#stuck').is_hidden(), '신호가 없으면 줄이 사라짐')
+        # ⏸ 하다 멈춤: 2번이 40%까지 쓰고 20분 전에 나감 → 미제출 대신 진행률·시각, 3번(신호 없음)은 미제출
+        t.evaluate("(async()=>{const D=await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js');await D.set(D.ref(null,'live/%s/1-2'),{key:'T',done:'40%%',at:Date.now()-20*60000});})()" % SHEET); time.sleep(.8)
+        tiles = t.evaluate("Array.from(document.querySelectorAll('#board .tile')).map(x=>[x.className,x.innerText])")
+        t2 = next((x for x in tiles if x[1].strip().startswith('2')), ['', '']); t3 = next((x for x in tiles if x[1].strip().startswith('3')), ['', ''])
+        check('paused' in t2[0] and '하다 멈춤 40%' in t2[1] and '미제출' in t3[1] and 'paused' not in t3[0] and '하다 멈춤 1명' in t.inner_text('#countOf'), '⏸ 쓰다 나간 학생은 "하다 멈춤 40% · 시각", 안 연 학생만 미제출')
+        t.evaluate("(async()=>{const D=await import('https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js');await D.set(D.ref(null,'live/%s/1-2'),null);})()" % SHEET); time.sleep(.5)
         t.click('.tile.on[data-slot="1-1"]'); time.sleep(.5)
         check('인물' in t.inner_text('#detail'), '학생 답 보기')
         t.click('#detail [data-stamp="최고예요"]'); t.click('#saveStamp'); time.sleep(.8)
