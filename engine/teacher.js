@@ -7,7 +7,7 @@ import { SUBJECTS, subjectOf } from './subjects.js';
 import { classWorkbook, readStudentFiles, saveWB, studentWorkbookFromSub, imageWorkbookBytes, saveBytes, zipFiles, studentFileName } from './export.js';
 import { snapSheet } from './snap.js';
 import { newKey, showKey, shelfUrl } from './keys.js';
-import { renderDrawing } from './draw.js';
+import { renderDrawing, hasDrawing } from './draw.js';
 import { playSrc, stopPlay } from './audio.js';
 import { showDoor, closeDoor } from './door.js';
 
@@ -15,6 +15,7 @@ const STAMPS = ['참 잘했어요', '최고예요', '정성 가득', '멋진 생
 let fb = null, user = null, catalog = [], sheet = null, model = null, subj = null;
 let subs = {}, closed = false, unsub = [], sel = null, roster = {}, stampAll = {}, unRoster = null, unStamps = null, cur = 'subs';
 let liveAll = {}, pseudo = false, unCfg = null, idleT = null;
+let draftSel = null, draftRec = null;   // 📝 임시저장 보기: 고른 학생 { cls, num, key } · 읽어 온 { A, at, v }
 
 init();
 
@@ -94,7 +95,7 @@ function showTab(t) {
 }
 
 async function openSheet() {
-  const id = $('#pick').value; sel = null; $('#detail').hidden = true;
+  const id = $('#pick').value; sel = null; draftSel = draftRec = null; $('#detail').hidden = true;
   unsub.forEach(f => f()); unsub = []; subs = {};
   if (!id) { sheet = null; $('#live').hidden = true; $('#pickInfo').textContent = ''; applyTheme(null, subj); return; }
   try { sheet = await loadSheet(id); } catch (e) { toast(e.message); return; }
@@ -167,10 +168,11 @@ function paintBoard() {
     const r = byNum[n], nm = nameOf(cls, n, r ? r.name : '');
     if (!r) {
       const lv = liveAll[`${cls}-${n}`], fresh = lv && lv.at && Date.now() - lv.at < 15 * 60000;
-      const qr = ros[n] && ros[n].key ? ` data-qr="${n}"` : '';
+      const hasKey = ros[n] && ros[n].key, seen = lv && lv.at;
+      const qr = hasKey ? (seen ? ` data-draft="${n}"` : ` data-qr="${n}"`) : '';
       // ⏸ 하다 멈춤(2026-12-17): 쓰다가 제출 안 하고 나간 학생 — 마지막 '작성 중' 신호(진행률·시각)를 15분 뒤에도 흐리게 남긴다. 아예 안 연 학생(신호 없음)만 '미제출'
       const paused = !fresh && lv && lv.at;
-      return `<div class="tile${fresh ? ' live' : paused ? ' paused' : ''}${qr ? ' miss' : ''}"${qr} role="${qr ? 'button' : 'presentation'}"${qr ? ' tabindex="0"' : ''}><b>${n}</b>${esc(nm)}<small>${fresh ? `작성 중 · ${esc(lv.done)}` : paused ? `⏸ 하다 멈춤 ${esc(lv.done || '')} · ${esc(timeStr(lv.at))}` : '미제출'}</small></div>`;
+      return `<div class="tile${fresh ? ' live' : paused ? ' paused' : ''}${qr ? ' miss' : ''}${draftSel && draftSel.cls === cls && draftSel.num === n ? ' sel' : ''}"${qr} role="${qr ? 'button' : 'presentation'}"${qr ? ' tabindex="0"' : ''}><b>${n}</b>${esc(nm)}<small>${fresh ? `작성 중 · ${esc(lv.done)}` : paused ? `⏸ 하다 멈춤 ${esc(lv.done || '')} · ${esc(timeStr(lv.at))}` : '미제출'}</small></div>`;
     }
     const st = stampOf(r);
     return `<button type="button" class="tile on${sel === r.slot ? ' sel' : ''}" data-slot="${esc(r.slot)}"><b>${n}</b>${esc(nm)}<small>${esc(r.done || '')} · ${r.count || 1}회 · ${esc(timeStr(r.lastAt))}</small>${st ? `<span class="tstamp">${esc(st.stamp)}</span>` : ''}</button>`;
@@ -225,8 +227,57 @@ function paintRates(mine) {
   $('#ratesSum').textContent = mine.length ? (low ? `· 60% 아래 ${low}문항` : '· 모두 60% 이상') : '';
 }
 
+/* 📝 임시저장 보기(2026-12-17): 아직 안 낸 학생이 쓰던 답(drafts/{열쇠}/{학습지}, 3초마다 올라옴)을 누를 때 한 번 읽어 제출 답과 같은 표로 보여 준다.
+   실시간으로 따라가지 않는다(다시 읽기 단추). 도장·삭제 없음. 녹음은 길이만, 웹앱 학습지는 앱이 모아 둔 입력칸 값(A._app 의 f)만. 규칙 변경 없음(선생님은 drafts 전체 읽기). */
+async function openDraft(cls, num) {
+  const ro = (roster[cls] || {})[num];
+  if (!ro || !ro.key) return;
+  sel = null; draftSel = { cls, num, key: ro.key }; draftRec = null;
+  paintBoard(); paintDraft(); $('#detail').scrollIntoView({ behavior: 'smooth' });
+  const mine = draftSel;
+  try {
+    const v = (await fb.D.get(fb.D.ref(fb.db, `drafts/${ro.key}/${sheet.id}`))).val();
+    if (draftSel !== mine) return;
+    let A = null; try { A = v && typeof v.A === 'string' ? JSON.parse(v.A) : null; } catch (e) { }
+    draftRec = A && typeof A === 'object' ? { A, at: v.at, v: v.v } : { none: true };
+  } catch (e) { if (draftSel !== mine) return; draftRec = { err: e.message }; }
+  paintDraft();
+}
+function draftAnswers(A) {
+  const ans = {}, draws = {};
+  if (model.app) {
+    let f = {}; try { const st = typeof A._app === 'string' ? JSON.parse(A._app) : A._app; f = (st && st.f) || {}; } catch (e) { }
+    model.cols.forEach(c => { const v = f[c.id] && f[c.id].v != null ? f[c.id].v : A[c.id]; if (v != null && v !== '') ans[c.id] = String(v).slice(0, 3000); });
+  } else {
+    model.cols.forEach(c => { let v = ''; try { v = c.val(A); } catch (e) { } if (v) ans[c.id] = String(v).slice(0, 3000); if (c.draw && hasDrawing(A[c.id])) draws[c.id] = A[c.id]; });
+  }
+  return { ans, draws };
+}
+function paintDraft() {
+  const d = $('#detail'), s = draftSel;
+  if (!s) { d.hidden = true; return; }
+  d.hidden = false;
+  const head = `<div class="row" style="justify-content:space-between"><h3 style="margin:0">${s.cls}반 ${s.num}번 ${esc(nameOf(s.cls, s.num, ''))} <small style="font-weight:400">· 📝 임시저장</small></h3><span class="row"><button class="btn alt" type="button" id="draftReload">다시 읽기</button><button class="btn alt" type="button" id="draftQr">열쇠 QR</button><button class="btn alt" type="button" id="closeDetail">닫기</button></span></div>`;
+  const r = draftRec;
+  if (!r) { d.innerHTML = head + '<p class="hint">쓰던 답을 읽는 중…</p>'; return; }
+  if (r.err) { d.innerHTML = head + `<p class="hint">읽지 못했어요: ${esc(r.err)}</p>`; return; }
+  if (r.none) { d.innerHTML = head + '<p class="hint">서버에 임시저장이 아직 없어요. 열어만 보고 아무것도 안 썼거나, 방금 쓰기 시작한 학생이에요(3초 뒤 올라와요).</p>'; return; }
+  const { ans, draws } = draftAnswers(r.A);
+  let done = ''; try { done = (model.app ? (+r.A._done || 0) : model.doneRate(r.A)) + '%'; } catch (e) { }
+  const old = r.v && sheet.version && r.v !== sheet.version ? ' · 예전 판 학습지로 쓰던 답' : '';
+  d.innerHTML = head + `<p class="hint"><b>아직 제출하지 않았어요.</b> 완성도 ${esc(done)} · 마지막 저장 ${esc(timeStr(r.at))}${old}<br>누른 순간의 모습이에요. 학생이 더 쓰면 [다시 읽기]를 눌러요.${model.app ? ' 웹앱 학습지라 입력칸 값만 보여요.' : ''}</p>
+    <div style="overflow-x:auto"><table class="ans"><thead><tr><th>영역</th><th>문항</th><th>쓰던 답</th><th></th></tr></thead><tbody>
+    ${model.cols.map(c => { const v = ans[c.id] ?? ''; let m = ''; try { m = c.mark && !c.filled && v ? c.mark(ans) : ''; } catch (e) { } return `<tr><td>${esc(c.sec)}</td><td>${esc(c.label)}</td><td>${c.draw ? (draws[c.id] ? `<div data-dimg="${esc(c.id)}" style="max-width:420px"></div>` : '') : c.audio && v ? `${esc(v)} <small>(소리는 제출해야 들을 수 있어요)</small>` : esc(v)}</td><td class="${m === 'O' ? 'o' : m === 'X' ? 'x' : ''}">${m}</td></tr>`; }).join('')}
+    </tbody></table></div>`;
+  $$('[data-dimg]', d).forEach(el => { const c = model.cols.find(x => x.id === el.dataset.dimg); renderDrawing(el, draws[c.id], c.ratio, c.bg); });
+}
 function paintDetail() {
   const r = subs[sel], d = $('#detail');
+  if (!r && draftSel) {   // 임시저장을 보던 학생이 제출하면 제출 답으로 넘어감
+    const slot = `${draftSel.cls}-${draftSel.num}`;
+    if (subs[slot]) { draftSel = draftRec = null; sel = slot; return paintDetail(); }
+    return paintDraft();
+  }
   if (!r) { d.hidden = true; sel = null; return; }
   d.hidden = false;
   const ans = r.answers || {}, st = stampOf({ ...r });
@@ -424,7 +475,7 @@ function bind() {
   $('#login').onclick = () => { if (fb) googleLogin(); };
 
   $('#logout').onclick = async () => { if (!fb) return; if (!(await ask('로그아웃할까요?', '로그아웃'))) return; await fb.A.signOut(fb.auth); toast('로그아웃했어요.'); };
-  $('#cls').onchange = () => { writeLS('ws:t:cls', $('#cls').value); sel = null; $('#detail').hidden = true; paintBoard(); };
+  $('#cls').onchange = () => { writeLS('ws:t:cls', $('#cls').value); sel = null; draftSel = draftRec = null; $('#detail').hidden = true; paintBoard(); };
   $('#size').oninput = () => { writeLS('ws:t:size', $('#size').value); paintBoard(); };
   $('#toggle').onclick = async () => {
     try { await fb.D.set(fb.D.ref(fb.db, `state/${sheet.id}/closed`), !closed); toast(!closed ? '제출을 닫았어요.' : '제출을 열었어요.'); }
@@ -435,10 +486,14 @@ function bind() {
   $('#board').onclick = e => {
     const m = e.target.closest('[data-qr]');
     if (m) { const cls = +$('#cls').value, r = (roster[cls] || {})[m.dataset.qr]; if (r && r.key) bigQR(`${nameOf(cls, m.dataset.qr, '')}의 책장 열쇠`, shelfUrl(r.key), `${showKey(r.key)} · 카메라로 찍으면 바로 들어가요 · 화면을 누르면 닫혀요`); return; }
-    const t = e.target.closest('[data-slot]'); if (!t) return; sel = t.dataset.slot; paintBoard(); paintDetail(); $('#detail').scrollIntoView({ behavior: 'smooth' }); };
+    const dr = e.target.closest('[data-draft]');
+    if (dr) { openDraft(+$('#cls').value, +dr.dataset.draft); return; }
+    const t = e.target.closest('[data-slot]'); if (!t) return; draftSel = draftRec = null; sel = t.dataset.slot; paintBoard(); paintDetail(); $('#detail').scrollIntoView({ behavior: 'smooth' }); };
   $('#detail').onclick = async e => {
     const d = $('#detail'), r = subs[sel];
-    if (e.target.closest('#closeDetail')) { sel = null; d.hidden = true; paintBoard(); return; }
+    if (e.target.closest('#closeDetail')) { sel = null; draftSel = draftRec = null; d.hidden = true; paintBoard(); return; }
+    if (e.target.closest('#draftReload') && draftSel) { openDraft(draftSel.cls, draftSel.num); return; }
+    if (e.target.closest('#draftQr') && draftSel) { bigQR(`${nameOf(draftSel.cls, draftSel.num, '')}의 책장 열쇠`, shelfUrl(draftSel.key), `${showKey(draftSel.key)} · 카메라로 찍으면 바로 들어가요 · 화면을 누르면 닫혀요`); return; }
     const sp = e.target.closest('[data-stamp]');
     if (sp) { d.dataset.pick = sp.dataset.stamp; $$('.stp', d).forEach(b => b.classList.toggle('on', b === sp)); return; }
     if (e.target.closest('#saveStamp') && r && r.key) {
