@@ -41,9 +41,16 @@ const hint = h => h ? ` <span class="hint">${esc(h)}</span>` : '';
 const peopleSelect = (id, people, label) => `<select id="${id}" data-k="${id}" aria-label="${esc(label)}"><option value="">인물을 골라요</option>${people.map(p => `<option>${esc(p)}</option>`).join('')}</select>`;
 const txt = (A, id) => String(A[id] ?? '').trim();
 
+/* 사진 주소: 저장소 안 img/… 만 허용 (밖 주소·../ 막기) */
+export const imgSrc = b => /^img\/[a-z0-9._\/-]+\.(jpg|jpeg|png|webp|svg)$/i.test(b.src || '') && !String(b.src).includes('..') ? b.src : '';
+
 export const T = {
   /* 안내 */
   note: { render: b => `<div class="note">${esc(b.text)}</div>`, cols: () => [] },
+  img: {   // 사진·그림 (저장소 안 img/ 폴더만)
+    render: b => imgSrc(b) ? `<figure class="fig"><img src="${esc(imgSrc(b))}" alt="${esc(b.cap || '')}" loading="lazy" decoding="async">${b.cap || b.credit ? `<figcaption>${esc(b.cap || '')}${b.credit ? ` <span class="hint">${esc(b.credit)}</span>` : ''}</figcaption>` : ''}</figure>` : '',
+    cols: () => []
+  },
   cards: {
     render: b => `<div class="cards">${b.items.map(c => `<div class="card"><b>${esc(c.title)}</b><span>${esc(c.text)}</span></div>`).join('')}</div>`,
     cols: () => []

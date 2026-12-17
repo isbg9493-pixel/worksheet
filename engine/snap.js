@@ -4,7 +4,7 @@
 // ans  = { 칸id: 문자열 }  (model.cols의 val(A) 결과와 같은 모양. 현황판의 subs.answers 그대로)
 // draws = { 칸id: 선 좌표 }
 // 결과: [{ name:'탭 이름', blob: JPEG, w, h }]  (탭마다 1장, 너무 길면 나눠서 여러 장)
-import { T, ytInfo } from './blocks.js';
+import { T, ytInfo, imgSrc } from './blocks.js';
 import { paintDrawing, bgClass } from './draw.js';
 import { subjectOf } from './subjects.js';
 import { todayStr } from './common.js';
@@ -102,12 +102,30 @@ function drawPiece(data, x, w, ratio, bg) {
   } };
 }
 
+/* 학습지 사진 미리 불러오기 (같은 주소라 캔버스에 그려도 안전, 실패하면 그 사진만 빠짐) */
+const IMGS = new Map();
+function loadImgs(sheet) {
+  const srcs = [...new Set((sheet.tabs || []).flatMap(t => (t.boxes || []).flatMap(bx => (bx.items || []).filter(b => b.type === 'img').map(imgSrc).filter(Boolean))))];
+  return Promise.all(srcs.filter(s => !IMGS.has(s)).map(s => new Promise(ok => {
+    const im = new Image(); im.onload = () => { IMGS.set(s, im); ok(); }; im.onerror = () => ok(); im.src = s;
+    setTimeout(ok, 8000);
+  })));
+}
+
 /* 블록 하나 → 조각 */
 function blockPiece(m, b, ans, draws, x, w, theme) {
   const t = T[b.type]; if (!t) return null;
   if (b.type === 'note') {
     const p = textPiece(m, b.text, { size: 19, x: x + 22, w: w - 36, color: C.ink });
     return { h: p.h + 22, paint(ctx, y) { rr(ctx, x, y, w, p.h + 22, 10, C.tint); ctx.fillStyle = theme.soft; ctx.fillRect(x, y, 6, p.h + 22); p.paint(ctx, y + 11); } };
+  }
+  if (b.type === 'img') {
+    const im = IMGS.get(imgSrc(b)); if (!im || !im.naturalWidth) return null;
+    const maxW = Math.min(w, 640), r = im.naturalHeight / im.naturalWidth;
+    let iw = maxW, ih = iw * r; if (ih > 420) { ih = 420; iw = ih / r; }
+    const cap = b.cap ? textPiece(m, b.cap, { size: 17, x, w, color: C.mute }) : null;
+    const h = ih + (cap ? cap.h + 8 : 0);
+    return { h, paint(ctx, y) { const ix = x + (w - iw) / 2; ctx.drawImage(im, ix, y, iw, ih); if (cap) cap.paint(ctx, y + ih + 8); } };
   }
   if (b.type === 'video') {
     const v = ytInfo(b); if (!v) return null;
@@ -186,6 +204,7 @@ function toBlob(canvas) { return new Promise(ok => canvas.toBlob(b => ok(b), 'im
 
 /* 학습지 전체 → 장(이미지) 목록 */
 export async function snapSheet(sheet, model, { ans = {}, draws = {}, who, done, scores = [] }) {
+  await loadImgs(sheet);
   await loadFonts(JSON.stringify(sheet) + Object.values(ans).join('') + (who.name || '') + '0123456789반번완성도○✕(비어 있음)그림 없음');
   const s = subjectOf(sheet.subject), theme = { main: (sheet.theme || {}).main || s.main, accent: (sheet.theme || {}).accent || s.accent, soft: (sheet.theme || {}).soft || s.soft };
   const m = document.createElement('canvas').getContext('2d');

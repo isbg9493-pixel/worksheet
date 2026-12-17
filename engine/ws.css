@@ -212,6 +212,9 @@ body.d2-on{overflow:hidden}
 .vbox .vframe{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin-top:6px;border:2px solid var(--line)}
 .vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vbox a{color:var(--accent)}
+.fig{margin:0 0 16px;text-align:center}
+.fig img{display:block;max-width:100%;max-height:460px;margin:0 auto;border-radius:12px;border:2px solid var(--line);background:#fff;object-fit:contain}
+.fig figcaption{font-size:15px;color:light-dark(#6b6157,#b9ad9f);margin-top:6px}
 
 /* 쿵짝 박자 연습기 */
 .beat .bt-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}

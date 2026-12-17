@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="120 110 480 260" font-family="sans-serif">
+  <rect width="800" height="420" fill="#fbf4e4"/>
+  <!-- 땅 -->
+  <path d="M0 330 Q200 318 400 330 T800 326 V420 H0Z" fill="#d9c28f"/>
+  <path d="M0 340 Q200 330 400 342 T800 338" stroke="#b89d62" stroke-width="3" fill="none"/>
+  <!-- 장태 (가로로 누운 대나무 통) -->
+  <g>
+    <rect x="170" y="150" width="360" height="180" rx="90" fill="#e8c46a" stroke="#8a6420" stroke-width="5"/>
+    <!-- 세로 대나무 테 -->
+    <g stroke="#8a6420" stroke-width="5" fill="none">
+      <path d="M215 156 Q200 240 215 324"/><path d="M262 151 Q250 240 262 329"/><path d="M310 150 Q300 240 310 330"/>
+      <path d="M358 150 Q350 240 358 330"/><path d="M406 150 Q400 240 406 330"/><path d="M454 151 Q450 240 454 329"/>
+      <path d="M498 158 Q500 240 498 322"/>
+    </g>
+    <!-- 가로 대나무 살 (엮임) -->
+    <g stroke="#b5862f" stroke-width="4" fill="none">
+      <path d="M190 190 H510"/><path d="M176 225 H524"/><path d="M174 260 H526"/><path d="M186 295 H514"/>
+    </g>
+    <!-- 둥근 옆면 -->
+    <ellipse cx="530" cy="240" rx="40" ry="90" fill="#d6a948" stroke="#8a6420" stroke-width="5"/>
+    <ellipse cx="530" cy="240" rx="26" ry="66" fill="#c9a061" stroke="#8a6420" stroke-width="3"/>
+    <g stroke="#e9d29a" stroke-width="3"><path d="M516 205 l20 8 M512 230 l28 4 M514 258 l24 -6 M520 282 l18 -6"/></g>
+  </g>
+  </svg>
