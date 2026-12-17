@@ -264,6 +264,8 @@ details p{margin-top:8px;color:var(--jjok)}
 .how b.t{display:block;font-family:var(--display);font-size:20px}
 kbd{font:inherit;background:var(--jjok-pale);color:var(--jjok);padding:1px 9px;border-radius:5px;white-space:nowrap}
 .help{color:var(--soft);font-size:16px}
+.seal-ex{margin-top:12px;max-width:520px}.seal-ex svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:6px}.seal-ex figcaption{text-align:left;font-size:15px}
+
 </style>
 <section class="step" id="setup">
   <header><span class="no">3</span><h2>화실 차리기</h2></header>
@@ -318,7 +320,23 @@ kbd{font:inherit;background:var(--jjok-pale);color:var(--jjok);padding:1px 9px;b
       <p class="help">다 따라 그리지 않아도 돼요. 마음에 드는 사람 두세 명만 골라도 좋아요. 얼굴 표정과 손 모양은 꼭 살려요. 틀리면 화면 위쪽의 되돌리기 화살표를 눌러요.</p></li>
     <li><b class="t">옅게 색칠하기</b><kbd>채우기(물감통)</kbd>나 <kbd>크레용</kbd>으로 옷과 물건에 색을 넣어요. 풍속화처럼 옅고 맑은 색이 어울려요. 다 그렸으면 <kbd>완료</kbd>를 눌러요.</li>
     <li><b class="t">밑그림 지우기</b>내 선이 없는 밑그림 가장자리를 누르고 <kbd>잠금 해제</kbd> → <kbd>삭제</kbd>를 눌러요. 밑그림이 잘 안 잡히면 내 그림을 잠깐 옆으로 끌어 놓고 지운 뒤 제자리로 돌려놔요.</li>
-    <li><b class="t">제목과 낙관 넣기</b><kbd>+</kbd> → <kbd>텍스트</kbd>로 그림 제목을 쓰고, 빨간 네모 도형 안에 내 이름을 넣어 구석에 찍어요. 화가가 그림을 다 그리고 찍는 도장을 낙관이라고 해요.</li>
+    <li><b class="t">제목과 낙관 넣기</b><kbd>+</kbd> → <kbd>텍스트</kbd>로 그림 제목을 쓰고, 빨간 네모 도형 안에 내 이름을 넣어 구석에 찍어요. 도형은 <kbd>+</kbd> → <kbd>도형</kbd>에서 네모를 고르고 붓 모양에서 빨간색으로 바꿔요. 화가가 그림을 다 그리고 찍는 도장을 낙관이라고 해요.
+      <figure class="seal-ex">
+        <svg viewBox="0 0 520 200" role="img" aria-label="낙관 예시. 빨간 바탕에 흰 글씨 도장, 빨간 테두리에 빨간 글씨 도장, 그림 왼쪽 아래에 제목과 낙관을 넣은 모습" font-family="'Gowun Batang','Nanum Myeongjo',serif" font-weight="700" text-anchor="middle">
+          <rect x="24" y="30" width="110" height="110" rx="10" fill="#b5352b"/>
+          <g fill="#fff" font-size="40"><text x="54" y="80">김</text><text x="104" y="80">단</text><text x="54" y="126">원</text><text x="104" y="126">인</text></g>
+          <rect x="170" y="33" width="104" height="104" rx="10" fill="#fff" stroke="#b5352b" stroke-width="6"/>
+          <g fill="#b5352b" font-size="40"><text x="197" y="80">김</text><text x="247" y="80">단</text><text x="197" y="126">원</text><text x="247" y="126">인</text></g>
+          <g fill="#51606b" font-size="16" font-weight="400" font-family="'Gowun Dodum',sans-serif"><text x="79" y="170">흰 글씨 도장</text><text x="222" y="170">빨간 글씨 도장</text><text x="410" y="190">제목 옆이나 아래 구석에 작게</text></g>
+          <rect x="320" y="14" width="180" height="152" fill="#fbfcf8" stroke="#1d2a36" stroke-width="2"/>
+          <g fill="none" stroke="#9aa7b0" stroke-width="3" stroke-linecap="round"><circle cx="432" cy="66" r="14"/><path d="M412 120 q20 -44 40 0Z"/><circle cx="388" cy="84" r="11"/><path d="M372 126 q16 -34 32 0Z"/></g>
+          <g fill="#1d2a36" font-size="15"><text x="344" y="42">서</text><text x="344" y="60">당</text><text x="344" y="84">회</text><text x="344" y="102">식</text></g>
+          <rect x="333" y="114" width="24" height="24" rx="3" fill="#b5352b"/>
+          <g fill="#fff" font-size="9"><text x="339.5" y="124.5">김</text><text x="350.5" y="124.5">단</text><text x="339.5" y="134.5">원</text><text x="350.5" y="134.5">인</text></g>
+        </svg>
+        <figcaption>낙관 예시. 이름이 세 글자면 끝에 도장을 뜻하는 <b>인</b>을 붙여 네 칸을 채워요.</figcaption>
+      </figure>
+    </li>
   </ol>
   <p class="note">밑그림 없이 직접 그리고 싶은 사람은 그렇게 해도 돼요. <b>조선 후기 서민들의 일, 놀이, 배움</b> 가운데 하나가 그림에 드러나면 돼요.</p>
   <label class="done"><input type="checkbox" id="done-work1" data-s="work1">작품 하나 다 그렸어요</label>
