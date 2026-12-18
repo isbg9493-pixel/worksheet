@@ -8,6 +8,7 @@ import { setAudioScope, collectAudio, stopRecording, stopPlay, isRecording, hasA
 import { showDoor, closeDoor } from './door.js';
 import { studentWorkbook, studentFileName, saveWB, imageWorkbookBytes, saveBytes } from './export.js';
 import { snapSheet } from './snap.js';
+import { snapApp } from './appsnap.js';
 
 const params = new URLSearchParams(location.search);
 const sheetId = params.get('id');
@@ -453,11 +454,14 @@ async function doSave() {
   if (btn) { btn.disabled = true; btn.textContent = '학습지 사진 만드는 중…'; }
   try {
     const wb = studentWorkbook(sheet, model, who, A);
-    if (model.app) return saveWB(wb, studentFileName(sheet, who)) && (toast('엑셀 파일로 저장했어요.'), true);
     try {
-      const ans = {}; model.cols.forEach(c => ans[c.id] = c.val(A));
-      const draws = {}; model.cols.filter(c => c.draw).forEach(c => draws[c.id] = A[c.id] || '');
-      const imgs = await snapSheet(sheet, model, { ans, draws, who, done: model.doneRate(A) + '%', scores: model.scores(A) });
+      let imgs;
+      if (model.app) imgs = await snapApp(sheet, A._app || null, who, t => { if (btn) btn.textContent = '학습지 사진 ' + t; });   // 🖼️ 웹앱 학습지도 화면 그대로 쪽마다(2026-12-18)
+      else {
+        const ans = {}; model.cols.forEach(c => ans[c.id] = c.val(A));
+        const draws = {}; model.cols.filter(c => c.draw).forEach(c => draws[c.id] = A[c.id] || '');
+        imgs = await snapSheet(sheet, model, { ans, draws, who, done: model.doneRate(A) + '%', scores: model.scores(A) });
+      }
       const bytes = await imageWorkbookBytes(wb, `${sheet.title} · ${who.cls}반 ${who.num}번 ${who.name}`, imgs, sheetVideos(sheet));
       const ok = saveBytes(bytes, studentFileName(sheet, who));
       if (ok) toast('학습지 사진이 든 엑셀 파일로 저장했어요.');

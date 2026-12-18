@@ -6,6 +6,7 @@ import { buildModel, sheetVideos } from './blocks.js';
 import { SUBJECTS, subjectOf } from './subjects.js';
 import { classWorkbook, readStudentFiles, saveWB, studentWorkbookFromSub, imageWorkbookBytes, saveBytes, zipFiles, studentFileName } from './export.js';
 import { snapSheet } from './snap.js';
+import { snapApp } from './appsnap.js';
 import { newKey, showKey, shelfUrl } from './keys.js';
 import { renderDrawing, hasDrawing } from './draw.js';
 import { playSrc, stopPlay } from './audio.js';
@@ -109,7 +110,7 @@ async function openSheet() {
   $('#live').hidden = !isTeacher(user);
   $('#gallery').hidden = !model.cols.some(c => c.draw);
   $('#audios').hidden = $('#wipeAudio').hidden = !model.cols.some(c => c.audio);
-  $('#imgMany').hidden = !!model.app;
+  $('#imgMany').hidden = false;   // 웹앱 학습지도 화면을 찍어 사진 엑셀로(2026-12-18, appsnap.js)
   startLive();
 }
 
@@ -291,7 +292,7 @@ function paintDetail() {
     <div style="overflow-x:auto"><table class="ans"><thead><tr><th>영역</th><th>문항</th><th>답</th><th></th></tr></thead><tbody>
     ${model.cols.map(c => { const v = ans[c.id] ?? ''; const m = c.mark && !c.filled && v ? c.mark(ans) : ''; return `<tr><td>${esc(c.sec)}</td><td>${esc(c.label)}</td><td>${c.draw ? ((r.draws || {})[c.id] ? `<div data-dimg="${esc(c.id)}" style="max-width:420px"></div>` : '') : c.audio && v ? `<button type="button" class="aplayT" data-tplay="${esc(sel)}|${esc(c.id)}">▶ 듣기</button> ${esc(v)}` : esc(v)}</td><td class="${m === 'O' ? 'o' : m === 'X' ? 'x' : ''}">${m}</td></tr>`; }).join('')}
     </tbody></table></div>
-    <p>${model.app ? '' : '<button class="btn" type="button" id="imgOne">📥 이 학생 사진 엑셀</button> '}<button class="btn alt" type="button" id="delSub">이 학생 제출 지우기</button></p>`;
+    <p><button class="btn" type="button" id="imgOne">📥 이 학생 사진 엑셀</button> <button class="btn alt" type="button" id="delSub">이 학생 제출 지우기</button></p>`;
   $$('[data-dimg]', d).forEach(el => { const c = model.cols.find(x => x.id === el.dataset.dimg); renderDrawing(el, (r.draws || {})[c.id], c.ratio, c.bg); });
   d.dataset.pick = st ? st.stamp : STAMPS[0];
   $$('.stp', d).forEach(b => b.classList.toggle('on', b.dataset.stamp === d.dataset.pick));
@@ -504,7 +505,7 @@ function bind() {
     if (e.target.closest('#delStamp') && r && r.key) { try { await fb.D.remove(fb.D.ref(fb.db, `stamps/${r.key}/${sheet.id}`)); toast('도장을 지웠어요.'); } catch (x) { toast(x.message); } return; }
     if (e.target.closest('#imgOne') && r) {
       const b = e.target.closest('#imgOne'); b.disabled = true; b.textContent = '사진 만드는 중…';
-      try { const { name, bytes } = await imageFile({ ...r, slot: sel }); if (saveBytes(bytes, name)) toast('사진 엑셀을 받았어요.'); }
+      try { const { name, bytes } = await imageFile({ ...r, slot: sel }, t => { b.textContent = t; }); if (saveBytes(bytes, name)) toast('사진 엑셀을 받았어요.'); }
       catch (x) { console.warn(x); toast('만들지 못했어요: ' + (x.message || x)); }
       b.disabled = false; b.textContent = '📥 이 학생 사진 엑셀'; return;
     }
@@ -572,11 +573,18 @@ function bind() {
 
 /* ---------- 학생별 사진 엑셀 ---------- */
 // 제출된 답으로 학습지를 다시 그려 사진으로 넣은 학생 파일 (서버에 새로 저장하는 것 없음)
-async function imageFile(r) {
+async function imageFile(r, onStep) {
   const who = { cls: r.cls, num: r.num, name: nameOf(r.cls, r.num, r.name) };
   const wb = studentWorkbookFromSub(sheet, model, { ...r, ...who });
   const sc = model.scores({}).map(d => { const [g, m] = String((r.scores || {})[d.key] || '0/0').split('/').map(Number); return { ...d, got: g || 0, max: m || 0 }; });
-  const imgs = await snapSheet(sheet, model, { ans: r.answers || {}, draws: r.draws || {}, who, done: r.done, scores: sc });
+  let imgs;
+  if (model.app) {
+    // 🖼️ 웹앱 학습지(2026-12-18): 학생 화면 그대로 찍는다 — 앱 상태는 서버 임시저장(drafts)에 있는 것(제출 뒤에도 남아 있음)
+    let st = null;
+    if (r.key) { try { const v = (await fb.D.get(fb.D.ref(fb.db, `drafts/${r.key}/${sheet.id}`))).val(); const A = v && v.A ? (typeof v.A === 'string' ? JSON.parse(v.A) : v.A) : null; st = A && A._app || null; } catch (e) { console.warn('draft', e); } }
+    if (!st) throw new Error('이 학생의 앱 상태(임시저장)가 없어서 화면을 다시 그릴 수 없어요');
+    imgs = await snapApp(sheet, st, who, onStep);
+  } else imgs = await snapSheet(sheet, model, { ans: r.answers || {}, draws: r.draws || {}, who, done: r.done, scores: sc });
   return { name: studentFileName(sheet, who), bytes: await imageWorkbookBytes(wb, `${sheet.title} · ${who.cls}반 ${who.num}번 ${who.name}`, imgs, sheetVideos(sheet)) };
 }
 function showImgPicker() {
@@ -601,7 +609,7 @@ function showImgPicker() {
     const out = [], bad = [];
     for (let i = 0; i < pick.length; i++) {
       $('#pkMsg', g).textContent = `${i + 1}/${pick.length}명 만드는 중…`;
-      try { const f = await imageFile(pick[i]); out.push([f.name, f.bytes]); } catch (x) { console.warn(x); bad.push(`${pick[i].num}번`); }
+      try { const f = await imageFile(pick[i], t => { $('#pkMsg', g).textContent = `${i + 1}/${pick.length}명 · ${t}`; }); out.push([f.name, f.bytes]); } catch (x) { console.warn(x); bad.push(`${pick[i].num}번`); }
     }
     try {
       if (out.length === 1) saveBytes(out[0][1], out[0][0]);
