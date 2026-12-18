@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>일제강점기 시간 여행 · 평가 준비 학습</title>
+<meta name="claude:search" content="5학년 2학기 사회 3-1 식민 통치와 저항으로 달라진 사회와 생활 모습. 과정중심평가(서술형) 준비 웹 학습지. 1930년대 후반 일제의 민족 말살 통치(창씨개명, 일본어 강요, 신사 참배), 전쟁 물자와 사람의 강제 동원(공출, 징용, 징병, 일본군 위안부), 우리 민족의 저항(한국광복군, 조선어 학회, 역사 연구, 저항 시인, 한인 애국단)을 이야기로 배우고 확인 문제, 분류 게임, 써 보기 연습, 평가 연습까지 단계별로 진행.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* 한 화면에 한 단계. 위쪽 단계 띠, 아래쪽 이전·다음. 누르는 것은 모두 그림자 + 👆 표시 */
+:root{--paper:#f2eee4;--sheet:#fffdf8;--ink:#2a2622;--soft:#5e564d;--jjok:#27507f;--jjok-pale:#dde7f1;--chija:#e8b93a;--chija-pale:#fbf3d9;--stamp:#b5352b;--stamp-pale:#f7e3df;--green:#2f6b3a;--green-pale:#e1efe2;--line:#d8d0c2;
+--display:"Gowun Batang","Nanum Myeongjo","Apple SD Gothic Neo",serif;--body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.75;word-break:keep-all;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}img{max-width:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--chija);outline-offset:2px}
+
+/* 단계 띠 */
+.bar{position:sticky;top:0;z-index:20;background:rgba(242,238,228,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar ol{list-style:none;margin:0 auto;padding:8px 12px;display:flex;gap:6px;max-width:1100px;overflow-x:auto;scrollbar-width:none}
+.bar ol::-webkit-scrollbar{display:none}
+.bar button{display:flex;align-items:center;gap:6px;white-space:nowrap;border:2px solid var(--line);background:var(--sheet);border-radius:999px;padding:5px 12px 5px 6px;font-size:15px}
+.bar button b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--line);color:var(--ink);font-size:14px}
+.bar button.on{border-color:var(--jjok);background:var(--jjok);color:#fff}.bar button.on b{background:#fff;color:var(--jjok)}
+.bar button.ok b{background:var(--green);color:#fff}
+.meter{height:5px;background:var(--line)}.meter i{display:block;height:100%;width:0;background:var(--green);transition:width .4s}
+
+main{max-width:1100px;margin:0 auto;padding:18px 20px 120px}
+.step{display:flex;flex-direction:column;gap:18px;animation:in .35s ease}
+.step[hidden]{display:none}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.step>header{display:flex;gap:14px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.step>header .no{font-family:var(--display);font-weight:700;font-size:34px;color:var(--jjok)}
+.step>header h2{font-size:27px}
+.box{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.box h3{font-size:21px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media (max-width:760px){.cols{grid-template-columns:1fr}}
+
+/* 길잡이 말풍선 */
+.guide{display:flex;gap:12px;align-items:flex-start}
+.guide .face{flex:none;width:54px;height:54px;border-radius:50%;background:var(--chija);display:grid;place-items:center;font-size:30px;box-shadow:0 3px 0 #b48a1e}
+.guide .say{background:var(--chija-pale);border:1px solid #ecd9a0;border-radius:4px 16px 16px 16px;padding:12px 16px;flex:1}
+.guide .say b{color:var(--stamp)}
+.mark{background:linear-gradient(transparent 55%,#f6dc8c 55%);font-weight:700}
+.key{display:inline-block;background:var(--stamp);color:#fff;border-radius:6px;padding:0 8px;font-weight:700;font-size:.92em}
+.small{font-size:15px;color:var(--soft)}
+
+/* 사진 */
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+figure img{width:100%;border-radius:6px}
+figcaption{font-size:15px;color:var(--soft)}
+figcaption b{color:var(--ink);font-size:17px}
+.tag{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--display);font-weight:700;margin-right:6px}
+
+/* 연표 */
+.timeline{display:flex;flex-direction:column;gap:0;position:relative;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:4px;background:var(--line);border-radius:2px}
+.tl{position:relative;padding:8px 0}
+.tl:before{content:"";position:absolute;left:-23px;top:17px;width:14px;height:14px;border-radius:50%;background:var(--sheet);border:3px solid var(--jjok)}
+.tl.hot:before{background:var(--stamp);border-color:var(--stamp)}
+.tl .y{font-family:var(--display);font-weight:700;color:var(--jjok);margin-right:8px}
+.tl.hot .y{color:var(--stamp)}
+
+/* 누르는 카드 */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.flip{position:relative;text-align:left;background:var(--sheet);border:2px solid var(--ink);border-radius:12px;padding:14px 16px;box-shadow:0 5px 0 var(--ink);display:flex;flex-direction:column;gap:6px;min-height:120px;transition:transform .1s}
+.flip:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.flip .ico{font-size:34px;line-height:1}
+.flip .nm{font-family:var(--display);font-weight:700;font-size:20px}
+.flip .tapme{align-self:flex-start;font-size:13px;font-weight:700;background:var(--chija);border-radius:999px;padding:2px 10px;animation:nudge 1.6s ease-in-out 3}
+.flip .back{display:none;font-size:17px;line-height:1.6}
+.flip.open{border-color:var(--jjok);box-shadow:0 5px 0 var(--jjok);background:var(--jjok-pale)}
+.flip.open .back{display:block}.flip.open .tapme{display:none}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+
+/* 문제 */
+.q{display:flex;flex-direction:column;gap:10px;border-top:1px dashed var(--line);padding-top:14px}
+.q:first-of-type{border-top:0;padding-top:0}
+.q .qt{font-weight:700}
+.q .qt .n{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:8px;background:var(--jjok);color:#fff;margin-right:8px;font-size:16px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:10px 18px;box-shadow:0 4px 0 var(--ink);font-size:18px;min-width:84px}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.opt.ox{font-size:26px;font-weight:700;min-width:96px}
+.opt.right{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 4px 0 #1d4625}
+.opt.wrong{background:var(--stamp-pale);border-color:var(--stamp);color:var(--stamp);box-shadow:0 4px 0 var(--stamp);animation:shake .35s}
+.opt[disabled]{cursor:default}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.fb{display:none;border-radius:10px;padding:10px 14px;font-size:17px}
+.fb.show{display:block}
+.fb.good{background:var(--green-pale);border:1px solid #b9d8bc}
+.fb.bad{background:var(--stamp-pale);border:1px solid #e9bcb5}
+
+/* 분류 게임 */
+.pool{display:flex;flex-wrap:wrap;gap:10px;min-height:56px;padding:12px;border:2px dashed var(--line);border-radius:12px;background:#fff}
+.chip{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:7px 16px;box-shadow:0 4px 0 var(--ink);font-size:17px}
+.chip:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.chip.sel{background:var(--chija);animation:nudge 1s ease-in-out infinite}
+.chip.placed{box-shadow:none;border-color:var(--green);background:var(--green-pale);cursor:default;font-size:16px;padding:5px 12px}
+.baskets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.baskets{grid-template-columns:1fr}}
+.basket{border:3px solid var(--ink);border-radius:14px;background:var(--sheet);padding:12px;display:flex;flex-direction:column;gap:8px;min-height:170px;text-align:left;box-shadow:0 5px 0 var(--ink)}
+.basket.armed{border-color:var(--chija);box-shadow:0 5px 0 #b48a1e;background:var(--chija-pale)}
+.basket h3{font-size:19px}
+.basket .in{display:flex;flex-wrap:wrap;gap:6px}
+.basket.shake{animation:shake .35s}
+
+/* 쓰기 */
+textarea{width:100%;font:inherit;font-size:19px;line-height:1.7;border:2px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff;color:var(--ink);resize:vertical;min-height:110px}
+textarea:focus{border-color:var(--jjok);outline:none;background:#fbfdff}
+.frame{background:var(--jjok-pale);border-radius:10px;padding:10px 14px;font-size:17px}
+.frame b{color:var(--jjok)}
+.words{display:flex;flex-wrap:wrap;gap:8px}
+.word{border:2px solid var(--jjok);color:var(--jjok);background:#fff;border-radius:999px;padding:4px 12px;font-size:16px;box-shadow:0 3px 0 var(--jjok)}
+.word:active{transform:translateY(2px);box-shadow:0 1px 0 var(--jjok)}
+.count{font-size:14px;color:var(--soft);text-align:right}
+.ex{border:2px dashed var(--line);border-radius:10px;padding:10px 14px}
+.ex button{border:0;background:none;color:var(--jjok);font-weight:700;padding:0}
+.ex[data-lock="1"] button{color:var(--soft)}
+.ex .body{display:none;margin-top:8px;font-size:17px}
+.ex.open .body{display:block}
+.check{display:flex;flex-direction:column;gap:8px}
+.check label{display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer}
+.check input{width:24px;height:24px;flex:none;margin-top:3px;accent-color:var(--green)}
+.check label:has(input:checked){border-color:var(--green);background:var(--green-pale)}
+
+.rubric{width:100%;border-collapse:collapse;font-size:16px}
+.rubric th,.rubric td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+.rubric th{background:var(--jjok-pale)}
+.stars{display:flex;gap:8px}
+.star{font-size:34px;background:none;border:0;padding:2px;filter:grayscale(1);opacity:.45}
+.star.on{filter:none;opacity:1}
+
+.parts{display:flex;flex-wrap:wrap;gap:6px}
+.parts button{border:2px solid var(--line);background:var(--sheet);border-radius:999px;padding:3px 12px;font-size:15px}
+.parts button.on{border-color:var(--jjok);background:var(--jjok-pale);font-weight:700}
+.parts button.ok::after{content:" ✓";color:var(--green)}
+.cut-hide{display:none!important}
+/* 아래 이전·다음 */
+.pager{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:18px;margin-top:6px}
+.pager button{background:var(--sheet);border:2px solid var(--ink);border-radius:999px;padding:12px 24px;font-size:18px;box-shadow:0 4px 0 var(--ink)}
+.pager button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.pager .next{background:var(--jjok);border-color:var(--jjok);color:#fff;margin-left:auto;box-shadow:0 4px 0 #173556}
+.pager .next.ready{animation:nudge 1.4s ease-in-out infinite}
+.pager .next::after{content:" 👉"}
+.todo{font-size:15px;color:var(--stamp);font-weight:700;align-self:center}
+
+.cover{background:var(--ink);color:#fff;border-radius:14px;padding:26px 26px 24px;display:flex;flex-direction:column;gap:14px}
+.cover .where{font-size:15px;opacity:.8}
+.cover h1{font-size:34px}
+.cover h1 span{color:var(--chija)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:760px){.three{grid-template-columns:1fr}}
+.three .t{background:#3a342e;border-radius:10px;padding:12px 14px;font-size:16px}
+.three .t b{display:block;color:var(--chija);font-size:18px}
+.big{font-size:22px;font-family:var(--display);font-weight:700}
+.sumlist{display:flex;flex-direction:column;gap:10px}
+.sumlist div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.sumlist small{color:var(--soft);display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.bar,.pager,#wsDock{display:none!important}.step[hidden]{display:flex!important}}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="학습 단계"><ol id="band"></ol><div class="meter"><i id="meter"></i></div></nav>
+<main id="main">
+
+<!-- 0. 시작 -->
+<section class="step" data-s="start" data-name="시작">
+  <div class="cover" data-cut="오늘의 여행">
+    <p class="where">5학년 2학기 사회 · 3-1) 식민 통치와 저항으로 달라진 사회와 생활 모습</p>
+    <h1>일제강점기 <span>시간 여행</span><br>평가 준비, 차근차근 같이 해요</h1>
+    <p>오늘은 1930년대 후반으로 시간 여행을 떠나요. 사진 세 장을 탐정처럼 살펴보고, 이야기를 듣고, 문제를 풀다 보면 <b>평가 문제에 쓸 거리가 저절로 모여요.</b></p>
+    <div class="three">
+      <div class="t"><b>(가) 사진</b>일제는 우리 민족을 어떻게 바꾸려고 했을까?</div>
+      <div class="t"><b>(나) 사진</b>전쟁 때문에 무엇을, 누구를 빼앗아 갔을까?</div>
+      <div class="t"><b>(다) 사진</b>우리 민족은 어떻게 맞섰을까?</div>
+    </div>
+  </div>
+  <div class="box">
+    <div class="guide"><div class="face">🧭</div><div class="say">
+      안녕! 나는 시간 여행 길잡이야. 이렇게 하면 돼.<br>
+      ① 한 화면에 한 단계씩 나와. 다 하면 아래 <b>다음 👉</b>을 눌러.<br>
+      ② <b>그림자가 있는 단추</b>와 <b>👆 표시</b>는 모두 누르는 곳이야.<br>
+      ③ 위쪽 띠의 번호를 누르면 그 단계로 바로 갈 수 있어. 다 한 단계는 ✓가 생겨.<br>
+      ④ 쓴 답은 저절로 저장돼. 나갔다 와도 그대로 있어.
+    </div></div>
+  </div>
+  <div class="box" data-cut="사진 세 장">
+    <h3>📸 오늘의 사진 세 장</h3>
+    <p class="small">평가지에 나오는 사진이야. 지금은 그냥 한 번 훑어보기만 해. 하나씩 자세히 살펴볼 거야.</p>
+    <div class="three">
+      <figure><img src="../../img/soc-5-2-03-japan-app/ga.jpg" alt="일본식 성과 이름으로 바꾸려고 줄 선 사람들"><figcaption><span class="tag">가</span>일본식 성과 이름으로 바꾸려고 모인 사람들<br>[출처: 국사편찬위원회]</figcaption></figure>
+      <figure><img src="../../img/soc-5-2-03-japan-app/na.jpg" alt="일제가 빼앗은 놋그릇 같은 금속 제품들"><figcaption><span class="tag">나</span>일제가 빼앗은 금속 제품들<br>[출처: 대한민국역사박물관]</figcaption></figure>
+      <figure><img src="../../img/soc-5-2-03-japan-app/da.jpg" alt="줄지어 서서 훈련하는 한국광복군"><figcaption><span class="tag">다</span>훈련 중인 한국광복군<br>[출처: 독립기념관]</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 1. 배경 -->
+<section class="step" data-s="bg" data-name="무슨 일이?">
+  <header><span class="no">1</span><h2>그때 무슨 일이 있었을까?</h2></header>
+  <div class="cols" data-cut="그때 무슨 일이?">
+    <div class="box">
+      <div class="guide"><div class="face">🧭</div><div class="say">
+        1910년, 일본이 우리나라를 강제로 빼앗았어. 이때부터 1945년 광복까지 35년 동안을 <span class="mark">일제강점기</span>라고 불러.<br><br>
+        그런데 1930년대 후반이 되자 일본은 <b>중국, 그다음엔 미국과도 큰 전쟁</b>을 벌여. 전쟁은 엄청나게 많은 <b>사람</b>과 <b>물건</b>이 필요하잖아?<br><br>
+        그래서 일본은 생각했어. "조선 사람들을 <span class="mark">일본 사람처럼</span> 만들어서 전쟁에 써먹자!" 오늘 배울 이야기는 모두 여기서 시작돼.
+      </div></div>
+    </div>
+    <div class="box">
+      <h3>🕰️ 한 줄 연표</h3>
+      <div class="timeline">
+        <div class="tl"><span class="y">1910</span>일본이 우리나라를 강제로 빼앗음 (국권 피탈)</div>
+        <div class="tl"><span class="y">1919</span>3·1 운동, 대한민국 임시 정부 세움</div>
+        <div class="tl hot"><span class="y">1937</span>일본이 중국과 전쟁을 시작함 (중일 전쟁)</div>
+        <div class="tl hot"><span class="y">1938~</span>우리 민족을 전쟁에 강제로 동원함</div>
+        <div class="tl hot"><span class="y">1940</span>창씨개명 강요 · 한국광복군 창설</div>
+        <div class="tl hot"><span class="y">1941</span>일본이 미국과 전쟁을 시작함 (태평양 전쟁)</div>
+        <div class="tl"><span class="y">1945</span>8월 15일 광복!</div>
+      </div>
+      <p class="small">빨간 점이 오늘 평가에 나오는 시기야 (1930년대 후반~1945년).</p>
+    </div>
+  </div>
+  <div class="box quiz" data-cut="확인 문제" data-quiz="bg">
+    <h3>✅ 확인 문제 <span class="small">맞으면 O, 틀리면 X를 눌러 봐</span></h3>
+    <div class="q" data-a="O" data-why="맞아! 전쟁에는 사람과 물건이 많이 필요해서, 일본은 우리 민족을 전쟁에 이용하려고 했어."><p class="qt"><span class="n">1</span>1930년대 후반 일본은 큰 전쟁을 벌였고, 그 전쟁에 우리 민족을 이용하려고 했다.</p><div class="opts"><button class="opt ox" data-v="O">O</button><button class="opt ox" data-v="X">X</button></div><p class="fb"></p></div>
+    <div class="q" data-a="X" data-why="일제강점기는 1910년부터 1945년 광복까지, 35년 동안이야."><p class="qt"><span class="n">2</span>일제강점기는 1919년부터 1945년까지이다.</p><div class="opts"><button class="opt ox" data-v="O">O</button><button class="opt ox" data-v="X">X</button></div><p class="fb"></p></div>
+  </div>
+</section>
+
+<!-- 2. (가) 민족 말살 -->
+<section class="step" data-s="ga" data-name="(가) 일본 사람 만들기">
+  <header><span class="no">2</span><h2>(가) "조선 사람을 일본 사람으로!"</h2></header>
+  <div class="cols" data-cut="사진 탐정">
+    <figure><img src="../../img/soc-5-2-03-japan-app/ga.jpg" alt="(가) 사진"><figcaption><span class="tag">가</span><b>일본식 성과 이름으로 바꾸려고 모인 사람들</b><br>[출처: 국사편찬위원회]</figcaption></figure>
+    <div class="box">
+      <div class="guide"><div class="face">🔍</div><div class="say">
+        <b>사진 탐정 시간!</b> 사람들이 관청 앞에 길게 줄을 서 있지?<br>
+        이 사람들은 '김', '박' 같은 <b>우리 성과 이름을 일본식으로 바꾸려고</b> 서 있는 거야. 이걸 <span class="key">창씨개명</span>이라고 해.<br><br>
+        좋아서 바꾼 걸까? 아니야. 바꾸지 않으면 아이가 학교에 못 가고, 일자리도 얻기 힘들고, 감시를 받았어. <b>억지로</b> 바꾸게 한 거지.
+      </div></div>
+    </div>
+  </div>
+  <div class="box" data-cut="카드로 알아보기">
+    <h3>👆 카드를 하나씩 눌러 봐 <span class="small">일제가 우리 민족의 얼을 없애려고 한 일들 (민족 말살 통치)</span></h3>
+    <div class="cards" data-flips="ga">
+      <button class="flip" data-f="ga1"><span class="ico">📛</span><span class="nm">창씨개명</span><span class="tapme">👆 눌러 보기</span><span class="back">우리 <b>성과 이름을 일본식으로</b> 바꾸게 했어. 이름은 나와 우리 집안을 나타내는 건데, 그것까지 빼앗으려 한 거야.</span></button>
+      <button class="flip" data-f="ga2"><span class="ico">🗣️</span><span class="nm">일본어 강요</span><span class="tapme">👆 눌러 보기</span><span class="back">학교와 관청에서 <b>일본어만 쓰게</b> 했어. 학교에서 우리말을 쓰면 벌을 받기도 했어.</span></button>
+      <button class="flip" data-f="ga3"><span class="ico">📚</span><span class="nm">우리말·우리 역사 교육 금지</span><span class="tapme">👆 눌러 보기</span><span class="back">학교에서 <b>우리말과 우리 역사를 배우지 못하게</b> 했어. 대신 일본 역사를 배우게 했지.</span></button>
+      <button class="flip" data-f="ga4"><span class="ico">⛩️</span><span class="nm">신사 참배 강요</span><span class="tapme">👆 눌러 보기</span><span class="back">일본의 신을 모신 곳(신사)에 가서 <b>억지로 절하게</b> 했어. 학생들도 줄지어 가야 했어.</span></button>
+      <button class="flip" data-f="ga5"><span class="ico">📜</span><span class="nm">황국 신민 서사 외우기</span><span class="tapme">👆 눌러 보기</span><span class="back">"우리는 일본 왕의 백성이다"라는 뜻의 글을 <b>날마다 외우게</b> 했어.</span></button>
+    </div>
+    <div class="guide"><div class="face">💡</div><div class="say">
+      <b>왜 이렇게까지 했을까?</b> 우리 민족이 <span class="mark">스스로를 일본 사람이라고 생각하게 만들어서, 일본을 위해 전쟁에 나가게 하려고</span> 그랬어. 평가 1-1)번이 바로 이걸 묻는 거야!
+    </div></div>
+  </div>
+  <div class="box quiz" data-cut="확인 문제" data-quiz="ga">
+    <h3>✅ 확인 문제</h3>
+    <div class="q" data-a="창씨개명" data-why="맞아! 성과 이름을 일본식으로 바꾸게 한 것이 창씨개명이야. (가) 사진이 바로 그 모습이야."><p class="qt"><span class="n">1</span>(가) 사진 속 사람들이 줄을 선 까닭과 관계있는 정책은?</p><div class="opts"><button class="opt" data-v="신사 참배">신사 참배</button><button class="opt" data-v="창씨개명">창씨개명</button><button class="opt" data-v="한국광복군">한국광복군</button></div><p class="fb"></p></div>
+    <div class="q" data-a="X" data-why="아니야. 학교에서 일본어만 쓰게 하고, 우리말과 우리 역사는 배우지 못하게 했어."><p class="qt"><span class="n">2</span>일제는 학교에서 우리말과 우리 역사를 열심히 가르치게 했다.</p><div class="opts"><button class="opt ox" data-v="O">O</button><button class="opt ox" data-v="X">X</button></div><p class="fb"></p></div>
+    <div class="q" data-a="전쟁" data-why="정답! 우리 민족을 일본 사람처럼 만들어 전쟁에 동원하려는 것이 진짜 목적이었어."><p class="qt"><span class="n">3</span>일제가 이런 정책을 펼친 진짜 까닭은? 우리 민족을 ___에 동원하려고.</p><div class="opts"><button class="opt" data-v="여행">여행</button><button class="opt" data-v="전쟁">전쟁</button><button class="opt" data-v="잔치">잔치</button></div><p class="fb"></p></div>
+  </div>
+  <div class="box" data-cut="써 보기 연습">
+    <h3>✏️ 써 보기 연습 ① <span class="small">평가 1-1)번 미리 해 보기</span></h3>
+    <p>(가)를 참고하여, 일제가 침략 전쟁에 한국인을 동원하려고 펼친 정책을 <b>1가지 이상</b> 써 봐.</p>
+    <div class="frame">이렇게 쓰면 쉬워 👉 <b>일제는 우리 민족에게 ( 정책 )을/를 하게 했다. ( 어떻게 ) 했다.</b></div>
+    <div class="words" data-for="w1"><span class="small">낱말 도우미 👆 누르면 칸에 들어가요:</span><button class="word">창씨개명</button><button class="word">성과 이름을 일본식으로</button><button class="word">일본어를 쓰도록</button><button class="word">우리말과 역사를 배우지 못하게</button><button class="word">신사에 절하게</button></div>
+    <textarea id="w1" placeholder="예) 일제는 ... 하게 했다."></textarea>
+    <p class="count" data-count="w1"></p>
+    <div class="ex" data-ex="w1" data-lock="1"><button type="button">🔒 다섯 글자 이상 쓰면 예시 답이 열려요</button><div class="body">일제는 우리 민족에게 <b>성과 이름을 일본식으로 바꾸게(창씨개명)</b> 했다. 또 <b>일본어를 쓰도록 강요</b>하고, 학교에서 <b>우리말과 우리 역사를 배우지 못하게</b> 했다. <b>신사에 가서 절하게</b> 하기도 했다.</div></div>
+  </div>
+</section>
+
+<!-- 3. (나) 강제 동원 -->
+<section class="step" data-s="na" data-name="(나) 빼앗긴 것들">
+  <header><span class="no">3</span><h2>(나) 전쟁에 빼앗긴 물건과 사람</h2></header>
+  <div class="cols" data-cut="사진 탐정">
+    <figure><img src="../../img/soc-5-2-03-japan-app/na.jpg" alt="(나) 사진"><figcaption><span class="tag">나</span><b>일제가 빼앗은 금속 제품들</b><br>[출처: 대한민국역사박물관]</figcaption></figure>
+    <div class="box">
+      <div class="guide"><div class="face">🔍</div><div class="say">
+        <b>사진 탐정 시간!</b> 바닥에 그릇이 산더미처럼 쌓여 있지? 놋그릇, 숟가락, 대야, 촛대… 모두 <b>쇠붙이(금속)</b>로 만든 거야.<br><br>
+        일제는 이걸 녹여서 <span class="mark">총알과 무기</span>를 만들려고 집집마다 돌아다니며 가져갔어. 밥 먹는 그릇, 제사 그릇, 심지어 <b>요강</b>까지! 이렇게 억지로 거두어 가는 것을 <span class="key">공출</span>이라고 해.
+      </div></div>
+    </div>
+  </div>
+  <div class="box" data-cut="카드로 알아보기">
+    <h3>👆 카드를 하나씩 눌러 봐 <span class="small">물건도, 사람도 강제로 끌고 갔어 (강제 동원)</span></h3>
+    <div class="cards">
+      <button class="flip" data-f="na1"><span class="ico">🥣</span><span class="nm">금속 공출</span><span class="tapme">👆 눌러 보기</span><span class="back">무기를 만들려고 <b>놋그릇, 숟가락, 요강 같은 쇠붙이</b>를 모두 빼앗아 갔어. (나) 사진의 모습이야.</span></button>
+      <button class="flip" data-f="na2"><span class="ico">🌾</span><span class="nm">식량 공출</span><span class="tapme">👆 눌러 보기</span><span class="back">농민들이 지은 <b>쌀을 강제로 거두어</b> 전쟁터로 보냈어. 우리 농민들은 정작 먹을 것이 없어 굶주렸어.</span></button>
+      <button class="flip" data-f="na3"><span class="ico">⛏️</span><span class="nm">강제 징용</span><span class="tapme">👆 눌러 보기</span><span class="back">많은 사람을 <b>탄광, 공장, 공사장</b>으로 끌고 가 위험하고 힘든 일을 시켰어. 돈도 제대로 주지 않았어.</span></button>
+      <button class="flip" data-f="na4"><span class="ico">🪖</span><span class="nm">강제 징병 · 학도병</span><span class="tapme">👆 눌러 보기</span><span class="back"><b>한국인 학생과 청년들</b>을 일본 군인으로 만들어 <b>전쟁터로 끌고 갔어.</b> 많은 사람이 돌아오지 못했어.</span></button>
+      <button class="flip" data-f="na5"><span class="ico">🕯️</span><span class="nm">일본군 '위안부'</span><span class="tapme">👆 눌러 보기</span><span class="back">어린 소녀와 여성들까지 <b>강제로 끌려가</b> 전쟁터에서 큰 고통을 겪었어. 살아 돌아온 분들은 오랫동안 이 일을 세상에 알리고 사과를 요구해 왔어.</span></button>
+    </div>
+    <div class="guide"><div class="face">💡</div><div class="say">
+      정리하면 일제는 전쟁을 위해 <span class="mark">물자(쇠붙이, 쌀)</span>와 <span class="mark">사람(노동자, 군인, 여성)</span>을 강제로 동원했어. 평가 1-2)번은 이 둘 중 <b>1가지 이상</b>을 쓰면 돼!
+    </div></div>
+  </div>
+  <div class="box quiz" data-cut="확인 문제" data-quiz="na">
+    <h3>✅ 확인 문제</h3>
+    <div class="q" data-a="무기" data-why="맞아! 쇠붙이를 녹여서 총알과 무기를 만들려고 했어."><p class="qt"><span class="n">1</span>(나) 사진처럼 일제가 금속 그릇을 빼앗아 간 까닭은? ___를 만들려고.</p><div class="opts"><button class="opt" data-v="장난감">장난감</button><button class="opt" data-v="무기">무기</button><button class="opt" data-v="동전">동전</button></div><p class="fb"></p></div>
+    <div class="q" data-a="공출" data-why="정답! 물건이나 곡식을 강제로 거두어 가는 것을 공출이라고 해."><p class="qt"><span class="n">2</span>쇠붙이나 쌀을 강제로 거두어 가는 것을 무엇이라고 할까?</p><div class="opts"><button class="opt" data-v="공출">공출</button><button class="opt" data-v="창씨개명">창씨개명</button><button class="opt" data-v="광복">광복</button></div><p class="fb"></p></div>
+    <div class="q" data-a="O" data-why="맞아. 물건만이 아니라 학생과 청년, 노동자, 여성까지 사람도 강제로 끌고 갔어."><p class="qt"><span class="n">3</span>일제는 물건뿐 아니라 사람도 전쟁에 강제로 동원했다.</p><div class="opts"><button class="opt ox" data-v="O">O</button><button class="opt ox" data-v="X">X</button></div><p class="fb"></p></div>
+  </div>
+  <div class="box" data-cut="써 보기 연습">
+    <h3>✏️ 써 보기 연습 ② <span class="small">평가 1-2)번 미리 해 보기</span></h3>
+    <p>(나)를 참고하여, 일제가 침략 전쟁에 <b>물자와 사람을 강제로 동원한 사례</b>를 1가지 이상 써 봐.</p>
+    <div class="frame">이렇게 쓰면 쉬워 👉 <b>일제는 ( 무엇을 / 누구를 ) 빼앗아 / 끌고 가서 ( 어디에 ) 썼다.</b></div>
+    <div class="words" data-for="w2"><span class="small">낱말 도우미 👆</span><button class="word">놋그릇과 숟가락</button><button class="word">요강까지</button><button class="word">무기를 만들려고</button><button class="word">쌀을 빼앗아</button><button class="word">탄광과 공장으로</button><button class="word">학생과 청년들을 전쟁터로</button></div>
+    <textarea id="w2" placeholder="예) 일제는 ... 빼앗아 갔다."></textarea>
+    <p class="count" data-count="w2"></p>
+    <div class="ex" data-ex="w2" data-lock="1"><button type="button">🔒 다섯 글자 이상 쓰면 예시 답이 열려요</button><div class="body">일제는 무기를 만들려고 <b>놋그릇, 숟가락, 요강 같은 쇠붙이를 모두 빼앗아</b> 갔다. 또 <b>한국인 학생과 청년들을 전쟁터로 강제로 끌고</b> 가고, 많은 사람을 <b>탄광과 공장으로 끌고 가</b> 힘든 일을 시켰다.</div></div>
+  </div>
+</section>
+
+<!-- 4. (다) 저항 -->
+<section class="step" data-s="da" data-name="(다) 끝까지 맞서다">
+  <header><span class="no">4</span><h2>(다) 그래도 우리는 포기하지 않았다</h2></header>
+  <div class="cols" data-cut="사진 탐정">
+    <figure><img src="../../img/soc-5-2-03-japan-app/da.jpg" alt="(다) 사진"><figcaption><span class="tag">다</span><b>훈련 중인 한국광복군</b><br>[출처: 독립기념관]</figcaption></figure>
+    <div class="box">
+      <div class="guide"><div class="face">🔍</div><div class="say">
+        <b>사진 탐정 시간!</b> 군인들이 나란히 서서 훈련하고 있지? 이분들은 일본군이 아니라 <span class="key">한국광복군</span>이야.<br><br>
+        1940년, 중국에 있던 <b>대한민국 임시 정부</b>가 만든 우리 군대야. "우리 손으로 일본군을 몰아내고 나라를 되찾자!" 하며 훈련했고, 1945년에는 <b>우리 땅으로 쳐들어갈 작전</b>까지 준비했어.
+      </div></div>
+    </div>
+  </div>
+  <div class="box" data-cut="카드로 알아보기">
+    <h3>👆 카드를 하나씩 눌러 봐 <span class="small">총으로, 글로, 우리말로 맞선 사람들</span></h3>
+    <div class="cards">
+      <button class="flip" data-f="da1"><span class="ico">🎖️</span><span class="nm">한국광복군</span><span class="tapme">👆 눌러 보기</span><span class="back">대한민국 임시 정부의 군대. <b>일본군을 몰아내려고 훈련</b>하고, 연합군과 함께 싸웠어. (다) 사진의 모습이야.</span></button>
+      <button class="flip" data-f="da2"><span class="ico">💣</span><span class="nm">한인 애국단</span><span class="tapme">👆 눌러 보기</span><span class="back"><b>윤봉길</b>, <b>이봉창</b> 같은 분들이 목숨을 걸고 일본의 높은 사람들을 공격해 우리 민족의 독립 의지를 세계에 알렸어.</span></button>
+      <button class="flip" data-f="da3"><span class="ico">📖</span><span class="nm">우리말 지키기</span><span class="tapme">👆 눌러 보기</span><span class="back"><b>조선어 학회</b> 사람들은 우리말을 못 쓰게 하는데도 몰래 <b>우리말 사전</b>을 만들고 한글 맞춤법을 정리했어. 붙잡혀 감옥에 가기도 했어.</span></button>
+      <button class="flip" data-f="da4"><span class="ico">🏯</span><span class="nm">우리 역사 연구</span><span class="tapme">👆 눌러 보기</span><span class="back"><b>신채호</b>, <b>박은식</b> 같은 학자들은 <b>우리 역사를 연구</b>해서, 우리 역사를 깎아내린 일제의 거짓(역사 왜곡)에 맞섰어.</span></button>
+      <button class="flip" data-f="da5"><span class="ico">✒️</span><span class="nm">저항하는 글 · 시</span><span class="tapme">👆 눌러 보기</span><span class="back"><b>윤동주</b>, <b>이육사</b> 같은 시인들은 <b>나라 잃은 슬픔과 독립의 희망</b>을 시로 써서 사람들의 마음(민족의식)을 일깨웠어.</span></button>
+    </div>
+    <div class="guide"><div class="face">💡</div><div class="say">
+      평가 2)번은 (다) 사진의 <b>한국광복군</b>을 써도 되고, <b>다른 저항 활동</b>(우리말 지키기, 역사 연구, 저항하는 글)을 써도 돼. <span class="mark">누가 / 무엇을 / 왜</span> 했는지 쓰면 아주 구체적인 답이 돼!
+    </div></div>
+  </div>
+  <div class="box quiz" data-cut="확인 문제" data-quiz="da">
+    <h3>✅ 확인 문제</h3>
+    <div class="q" data-a="대한민국 임시 정부" data-why="맞아! 한국광복군은 1940년 대한민국 임시 정부가 만든 우리 군대야."><p class="qt"><span class="n">1</span>(다) 사진의 한국광복군을 만든 곳은?</p><div class="opts"><button class="opt" data-v="조선 총독부">조선 총독부</button><button class="opt" data-v="대한민국 임시 정부">대한민국 임시 정부</button><button class="opt" data-v="일본군">일본군</button></div><p class="fb"></p></div>
+    <div class="q" data-a="우리말 사전" data-why="정답! 조선어 학회는 우리말을 지키려고 우리말 사전을 만들었어."><p class="qt"><span class="n">2</span>조선어 학회가 우리말을 지키려고 만든 것은?</p><div class="opts"><button class="opt" data-v="우리말 사전">우리말 사전</button><button class="opt" data-v="신사">신사</button><button class="opt" data-v="무기">무기</button></div><p class="fb"></p></div>
+    <div class="q" data-a="O" data-why="맞아. 총을 들고 싸운 것뿐 아니라, 글과 시, 역사 연구, 우리말 지키기도 모두 소중한 저항이야."><p class="qt"><span class="n">3</span>시를 쓰고 역사를 연구한 것도 일제에 맞선 저항이다.</p><div class="opts"><button class="opt ox" data-v="O">O</button><button class="opt ox" data-v="X">X</button></div><p class="fb"></p></div>
+  </div>
+  <div class="box" data-cut="써 보기 연습">
+    <h3>✏️ 써 보기 연습 ③ <span class="small">평가 2)번 미리 해 보기</span></h3>
+    <p>(다)를 참고하여, 일제의 식민 통치에 맞서 <b>우리 민족이 어떻게 저항했는지</b> 써 봐. (사진 말고 다른 저항 활동도 좋아)</p>
+    <div class="frame">이렇게 쓰면 쉬워 👉 <b>( 누가 )은/는 ( 무엇을 하려고 ) ( 어떻게 ) 했다.</b></div>
+    <div class="words" data-for="w3"><span class="small">낱말 도우미 👆</span><button class="word">한국광복군은</button><button class="word">일본군을 몰아내려고 훈련했다</button><button class="word">조선어 학회는 우리말 사전을 만들었다</button><button class="word">우리 역사를 연구해</button><button class="word">저항하는 시를 써서</button></div>
+    <textarea id="w3" placeholder="예) 한국광복군은 ... 했다."></textarea>
+    <p class="count" data-count="w3"></p>
+    <div class="ex" data-ex="w3" data-lock="1"><button type="button">🔒 다섯 글자 이상 쓰면 예시 답이 열려요</button><div class="body"><b>한국광복군</b>은 나라를 되찾으려고 <b>일본군을 몰아낼 훈련</b>을 했다. 또 <b>조선어 학회</b>는 우리말 사전을 만들어 우리말을 지켰고, 학자들은 <b>우리 역사를 연구</b>해 일제의 역사 왜곡에 맞섰다. 시인들은 <b>저항하는 글</b>을 써서 민족의식을 일깨웠다.</div></div>
+  </div>
+</section>
+
+<!-- 5. 정리 게임 -->
+<section class="step" data-s="sort" data-name="한눈에 정리">
+  <header><span class="no">5</span><h2>한눈에 정리! 바구니에 나눠 담기</h2></header>
+  <div class="box">
+    <div class="guide"><div class="face">🧺</div><div class="say">
+      <b>① 아래 낱말 카드를 하나 누르고</b> (노랗게 통통 튀어) → <b>② 알맞은 바구니를 눌러.</b><br>
+      틀리면 바구니가 흔들려. 괜찮아, 다시 하면 돼! 12장을 다 담으면 끝.
+    </div></div>
+    <div class="pool" id="pool"></div>
+    <div class="baskets">
+      <button class="basket" data-b="ga"><h3>(가) 일본 사람으로 만들기</h3><span class="small">민족 말살 통치</span><div class="in"></div></button>
+      <button class="basket" data-b="na"><h3>(나) 물자와 사람 빼앗기</h3><span class="small">강제 동원</span><div class="in"></div></button>
+      <button class="basket" data-b="da"><h3>(다) 우리 민족의 저항</h3><span class="small">독립을 위한 노력</span><div class="in"></div></button>
+    </div>
+    <p class="fb" id="sortFb"></p>
+  </div>
+</section>
+
+<!-- 6. 평가 연습 -->
+<section class="step" data-s="exam" data-name="평가 연습">
+  <header><span class="no">6</span><h2>실전처럼! 평가 연습</h2></header>
+  <div class="box" data-cut="준비">
+    <div class="guide"><div class="face">📝</div><div class="say">
+      이제 진짜 평가지랑 똑같은 문제야. 앞에서 연습한 걸 떠올리며 <b>내 말로</b> 써 봐. 위쪽 띠에서 2·3·4번을 눌러 다시 봐도 괜찮아.<br>
+      좋은 답의 비결 세 가지: <span class="mark">① 사진(자료)을 근거로</span> <span class="mark">② 2가지 이상</span> <span class="mark">③ 무엇을, 어떻게, 왜까지 구체적으로</span>
+    </div></div>
+    <div class="three">
+      <figure><img src="../../img/soc-5-2-03-japan-app/ga.jpg" alt="(가)"><figcaption><span class="tag">가</span>일본식 성과 이름으로 바꾸려고 모인 사람들</figcaption></figure>
+      <figure><img src="../../img/soc-5-2-03-japan-app/na.jpg" alt="(나)"><figcaption><span class="tag">나</span>일제가 빼앗은 금속 제품들</figcaption></figure>
+      <figure><img src="../../img/soc-5-2-03-japan-app/da.jpg" alt="(다)"><figcaption><span class="tag">다</span>훈련 중인 한국광복군</figcaption></figure>
+    </div>
+  </div>
+  <div class="box" data-cut="1번 문제">
+    <h3>1. 1930년대 후반 일제의 식민 통치와 생활 모습을 알아봅시다.</h3>
+    <p><b>1) (가)를 참고하여</b> 일제가 침략 전쟁에 한국인을 동원하려고 어떤 정책을 펼쳤는지 1가지 이상 써 봅시다.</p>
+    <textarea id="e1a" placeholder="여기에 써요"></textarea><p class="count" data-count="e1a"></p>
+    <div class="ex" data-ex="e1a" data-lock="1"><button type="button">🔒 다 쓰면 예시 답과 비교해 볼 수 있어요</button><div class="body">성과 이름을 일본식으로 바꾸도록 하였다. 일본어를 쓰도록 강요했다. 학교에서 우리말과 역사를 배우지 못하게 했다. 신사에 절하게 했다.</div></div>
+    <p style="margin-top:8px"><b>2) (나)를 참고하여</b> 일제가 침략 전쟁에 물자와 사람을 강제로 동원한 사례를 1가지 이상 써 봅시다.</p>
+    <textarea id="e1b" placeholder="여기에 써요"></textarea><p class="count" data-count="e1b"></p>
+    <div class="ex" data-ex="e1b" data-lock="1"><button type="button">🔒 다 쓰면 예시 답과 비교해 볼 수 있어요</button><div class="body">녹여서 무기를 만들 수 있는 쇠로 만든 각종 집기와 요강까지 모두 빼앗아 갔다. 한국인 학생과 청년들을 전쟁터에 강제로 끌고 갔다. 일부 여성들은 일본군 위안부로 강제로 끌려가 많은 고통을 겪었다.</div></div>
+  </div>
+  <div class="box" data-cut="2번 문제">
+    <h3>2. (다)를 참고하여 일제의 식민 통치에 맞서 우리 민족이 어떻게 저항했는지 써 봅시다.</h3>
+    <p class="small">(사진 자료 외에 다른 저항 활동도 쓸 수 있습니다.)</p>
+    <figure style="max-width:360px"><img src="../../img/soc-5-2-03-japan-app/da.jpg" alt="(다)"><figcaption><span class="tag">다</span>훈련 중인 한국광복군</figcaption></figure>
+    <textarea id="e2" placeholder="여기에 써요"></textarea><p class="count" data-count="e2"></p>
+    <div class="ex" data-ex="e2" data-lock="1"><button type="button">🔒 다 쓰면 예시 답과 비교해 볼 수 있어요</button><div class="body">한국광복군이 일본군을 몰아내려고 훈련을 했다. 일제에 저항하는 글을 써 민족의식을 일깨웠다. 우리 역사를 연구해 일제의 역사 왜곡에 맞섰다.</div></div>
+  </div>
+  <div class="box" data-cut="스스로 점검">
+    <h3>🔎 내 답 스스로 점검하기 <span class="small">해당하는 것에 👆 표시해 봐</span></h3>
+    <div class="check">
+      <label><input type="checkbox" id="c1"> 1-1)에 일제가 펼친 정책(창씨개명, 일본어 강요 등)을 썼어요.</label>
+      <label><input type="checkbox" id="c2"> 1-2)에 빼앗아 간 물자나 끌고 간 사람을 썼어요.</label>
+      <label><input type="checkbox" id="c3"> 2)에 누가 어떻게 저항했는지 썼어요.</label>
+      <label><input type="checkbox" id="c4"> 사진(자료)을 근거로 썼어요.</label>
+      <label><input type="checkbox" id="c5"> 2가지 이상 구체적으로 썼어요.</label>
+    </div>
+    <details><summary class="small" style="cursor:pointer">📋 선생님 채점 기준 보기 (눌러서 펼치기)</summary>
+      <table class="rubric" style="margin-top:8px"><tr><th>점수</th><th>과제1 식민 통치와 생활 모습</th><th>과제2 저항한 노력</th></tr>
+      <tr><td>3</td><td>자료를 근거로 2가지 이상 구체적으로 설명</td><td>자료를 참고하여 어떻게 저항했는지 구체적으로 설명</td></tr>
+      <tr><td>2</td><td>1가지만 설명하거나 부분적으로 미흡</td><td>부분적으로 설명</td></tr>
+      <tr><td>1</td><td>설명하지 못하거나 자료와 관련 없음</td><td>설명하지 못하거나 내용이 부족</td></tr></table>
+      <p class="small">합계 5~6점 잘함 · 3~4점 보통 · 2점 이하 노력요함</p>
+    </details>
+  </div>
+</section>
+
+<!-- 7. 마무리 -->
+<section class="step" data-s="end" data-name="마무리">
+  <header><span class="no">7</span><h2>시간 여행 끝! 오늘 배운 것</h2></header>
+  <div class="cols">
+    <div class="box">
+      <h3>🗝️ 꼭 기억할 세 줄</h3>
+      <div class="sumlist">
+        <div><small>(가) 민족 말살 통치</small>창씨개명, 일본어 강요, 우리말·역사 교육 금지, 신사 참배 → <b>일본 사람으로 만들어 전쟁에 동원하려고</b></div>
+        <div><small>(나) 강제 동원</small>쇠붙이·쌀 공출, 징용, 징병·학도병, 일본군 '위안부' → <b>물자와 사람을 전쟁에 빼앗음</b></div>
+        <div><small>(다) 저항</small>한국광복군, 한인 애국단, 조선어 학회, 역사 연구, 저항 시 → <b>끝까지 독립을 위해 맞섬</b></div>
+      </div>
+    </div>
+    <div class="box">
+      <h3>⭐ 오늘 나는?</h3>
+      <p>평가 문제를 쓸 자신이 얼마나 생겼나요?</p>
+      <div class="stars" id="stars"><button class="star" data-v="1">⭐</button><button class="star" data-v="2">⭐</button><button class="star" data-v="3">⭐</button></div>
+      <p>한 줄 느낌 (선택)</p>
+      <textarea id="feel" style="min-height:80px" placeholder="예) 우리말을 지키려고 사전을 만든 게 인상 깊었다."></textarea>
+      <div class="note" id="doneNote"></div>
+    </div>
+  </div>
+</section>
+
+<div class="pager"><button type="button" id="prev">👈 이전</button><span class="todo" id="todo"></span><button type="button" class="next" id="next">다음</button></div>
+</main>
+
+<script>
+(() => {
+  const KEY = 'japan-3-1-learn-v1';
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  let S = {};
+  try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+  S.q = S.q || {}; S.f = S.f || {}; S.sort = S.sort || {}; S.w = S.w || {}; S.c = S.c || {}; S.seen = S.seen || {};
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } paintMeter(); };
+
+  /* ---------- 단계 ---------- */
+  const steps = $$('.step'), band = $('#band');
+  band.innerHTML = steps.map((s, i) => `<li><button type="button" data-go="${i}"><b>${i ? i : '▶'}</b>${s.dataset.name}</button></li>`).join('');
+  let cur = Math.min(S.cur || 0, steps.length - 1);
+  function stepDone(i) {
+    const s = steps[i], id = s.dataset.s;
+    if (id === 'start') return !!S.seen.start;
+    if (id === 'sort') return Object.keys(S.sort).length === SORT.length;
+    if (id === 'end') return !!S.star;
+    const qs = $$('.q', s).every(q => S.q[qid(q)]), ws = $$('textarea', s).every(t => (S.w[t.id] || '').trim().length >= 5);
+    return qs && ws;
+  }
+  /* 쪽 나누기: data-cut 이 새 쪽의 시작, 표시 없는 것은 앞 쪽에 붙음 */
+  S.part = S.part || {};
+  const PARTS = steps.map(st => {
+    const g = []; [...st.children].forEach(el => { if (el.tagName === 'HEADER') return; if (el.dataset.cut || !g.length) g.push({ name: el.dataset.cut || '', els: [] }); g[g.length - 1].els.push(el); });
+    if (g.length > 1) { const nav = document.createElement('div'); nav.className = 'parts'; nav.innerHTML = g.map((p, k) => `<button type="button" data-part="${k}">${$$('.step').indexOf(st) || '▶'}-${k + 1} ${p.name}</button>`).join(''); const h = st.querySelector('header'); (h || st.firstElementChild).after(nav); nav.onclick = e => { const b = e.target.closest('[data-part]'); if (b) showPart(+b.dataset.part); }; }
+    return g;
+  });
+  const partOf = () => Math.min(S.part[cur] || 0, PARTS[cur].length - 1);
+  function partDone(g) { return g.els.every(el => $$('.q', el).every(q => S.q[qid(q)]) && $$('textarea', el).every(t => t.id === 'feel' || (S.w[t.id] || '').trim().length >= 5) && $$('.flip', el).every(f => S.f[f.dataset.f])); }
+  function showPart(k, scroll = true) {
+    S.part[cur] = k; const g = PARTS[cur];
+    g.forEach((p, j) => p.els.forEach(el => el.classList.toggle('cut-hide', j !== k)));
+    const nav = steps[cur].querySelector('.parts');
+    if (nav) $$('button', nav).forEach((b, j) => { b.classList.toggle('on', j === k); b.classList.toggle('ok', j !== k && partDone(g[j])); });
+    const last = k >= g.length - 1;
+    $('#next').hidden = last && cur === steps.length - 1;
+    $('#next').textContent = cur === 0 && last ? '시작하기' : last ? '다음 단계' : '다음: ' + g[k + 1].name;
+    $('#prev').style.visibility = cur || k ? 'visible' : 'hidden';
+    save(); paintTodo();
+    if (scroll) scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function show(i, scroll = true, atEnd) {
+    cur = Math.max(0, Math.min(steps.length - 1, i)); S.cur = cur; S.seen[steps[cur].dataset.s] = 1;
+    if (atEnd) S.part[cur] = PARTS[cur].length - 1;
+    steps.forEach((s, k) => { s.hidden = k !== cur; });
+    paintBand(); save();
+    $('#prev').style.visibility = cur ? 'visible' : 'hidden';
+    $('#next').hidden = cur === steps.length - 1;
+    $('#next').textContent = cur === 0 ? '시작하기' : '다음';
+    const b = band.querySelector(`[data-go="${cur}"]`); if (b) b.scrollIntoView({ inline: 'center', block: 'nearest' });
+    showPart(partOf(), scroll);
+  }
+  function paintBand() { $$('button', band).forEach((b, k) => { b.classList.toggle('on', k === cur); b.classList.toggle('ok', k !== cur && stepDone(k)); }); }
+  function paintTodo() {
+    const s0 = steps[cur], left = [], s = { querySelectorAll: sel => (PARTS[cur][partOf()] || { els: [] }).els.flatMap(el => [...(el.matches(sel) ? [el] : []), ...el.querySelectorAll(sel)]), dataset: s0.dataset };
+    const nq = $$('.q', s).filter(q => !S.q[qid(q)]).length; if (nq) left.push(`확인 문제 ${nq}개`);
+    const nw = $$('textarea', s).filter(t => t.id !== 'feel' && (S.w[t.id] || '').trim().length < 5).length; if (nw) left.push(`쓰기 ${nw}칸`);
+    const nf = $$('.flip', s).filter(f => !S.f[f.dataset.f]).length; if (nf) left.push(`카드 ${nf}장`);
+    if (s.dataset.s === 'sort') { const n = SORT.length - Object.keys(S.sort).length; if (n) left.push(`바구니 담기 ${n}장`); }
+    $('#todo').textContent = left.length ? '남은 것: ' + left.join(' · ') : '';
+    $('#next').classList.toggle('ready', !left.length);
+  }
+  band.onclick = e => { const b = e.target.closest('[data-go]'); if (b) show(+b.dataset.go); };
+  $('#prev').onclick = () => { const k = partOf(); if (k > 0) showPart(k - 1); else show(cur - 1, true, true); };
+  $('#next').onclick = () => { const k = partOf(); if (k < PARTS[cur].length - 1) showPart(k + 1); else show(cur + 1); };
+
+  /* ---------- 뒤집는 카드 ---------- */
+  $$('.flip').forEach(f => {
+    if (S.f[f.dataset.f]) f.classList.add('open');
+    f.onclick = () => { f.classList.toggle('open'); S.f[f.dataset.f] = 1; save(); paintTodo(); paintBand(); };
+  });
+
+  /* ---------- 확인 문제 (처음 고른 답으로 채점) ---------- */
+  const qid = q => q.closest('[data-quiz]').dataset.quiz + ($$('.q', q.closest('[data-quiz]')).indexOf(q) + 1);
+  function paintQ(q) {
+    const r = S.q[qid(q)], fb = $('.fb', q);
+    $$('.opt', q).forEach(o => { o.classList.remove('right', 'wrong'); });
+    if (!r) return;
+    $$('.opt', q).forEach(o => { if (o.dataset.v === q.dataset.a) o.classList.add('right'); if (r.last === o.dataset.v && o.dataset.v !== q.dataset.a) o.classList.add('wrong'); });
+    const ok = r.last === q.dataset.a;
+    fb.className = 'fb show ' + (ok ? 'good' : 'bad');
+    fb.innerHTML = ok ? '⭕ ' + q.dataset.why : '❌ 아쉬워! 초록색이 정답이야. 다시 눌러 봐도 돼. ' + q.dataset.why.replace(/^(맞아|정답|아니야)[!.]?\s*/, '');
+  }
+  $$('.q').forEach(q => {
+    paintQ(q);
+    q.addEventListener('click', e => {
+      const o = e.target.closest('.opt'); if (!o) return;
+      const id = qid(q), r = S.q[id] || { first: o.dataset.v };
+      r.last = o.dataset.v; S.q[id] = r; save(); paintQ(q); paintTodo(); paintBand();
+    });
+  });
+
+  /* ---------- 분류 게임 ---------- */
+  const SORT = [['창씨개명', 'ga'], ['일본어 강요', 'ga'], ['신사 참배', 'ga'], ['우리말·역사 교육 금지', 'ga'],
+    ['놋그릇·요강 공출', 'na'], ['쌀 공출', 'na'], ['탄광·공장 징용', 'na'], ['학생·청년 징병', 'na'],
+    ['한국광복군', 'da'], ['조선어 학회 우리말 사전', 'da'], ['우리 역사 연구', 'da'], ['저항 시 쓰기', 'da']];
+  const order = SORT.map((x, i) => i).sort((a, b) => ((a * 7 + 3) % 12) - ((b * 7 + 3) % 12));
+  let pick = null;
+  function paintSort() {
+    $('#pool').innerHTML = order.filter(i => !S.sort[i]).map(i => `<button type="button" class="chip${pick === i ? ' sel' : ''}" data-i="${i}">${SORT[i][0]}</button>`).join('') || '<span class="small">🎉 모두 담았어요!</span>';
+    $$('.basket').forEach(b => {
+      b.classList.toggle('armed', pick !== null);
+      $('.in', b).innerHTML = SORT.map((x, i) => S.sort[i] && x[1] === b.dataset.b ? `<span class="chip placed">${x[0]}</span>` : '').join('');
+    });
+  }
+  $('#pool').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; pick = +c.dataset.i; paintSort(); };
+  $$('.basket').forEach(b => b.onclick = () => {
+    if (pick === null) { $('#sortFb').className = 'fb show bad'; $('#sortFb').textContent = '먼저 위에서 낱말 카드를 하나 눌러 줘!'; return; }
+    if (SORT[pick][1] === b.dataset.b) {
+      S.sort[pick] = 1; if (!S.sortMiss) S.sortMiss = 0; pick = null;
+      $('#sortFb').className = 'fb show good'; $('#sortFb').textContent = Object.keys(S.sort).length === SORT.length ? `🎉 다 담았어! (틀린 횟수 ${S.sortMiss || 0}번)` : '⭕ 딩동댕! 다음 카드를 골라 봐.';
+    } else {
+      S.sortMiss = (S.sortMiss || 0) + 1; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+      const hint = { ga: '일본 사람으로 만들려는 정책이야.', na: '전쟁에 쓰려고 빼앗거나 끌고 간 거야.', da: '우리 민족이 맞서 싸운 거야.' }[SORT[pick][1]];
+      $('#sortFb').className = 'fb show bad'; $('#sortFb').textContent = `❌ 다시! 힌트: '${SORT[pick][0]}'은(는) ${hint}`;
+    }
+    save(); paintSort(); paintTodo(); paintBand();
+  });
+
+  /* ---------- 쓰기 칸 ---------- */
+  $$('textarea').forEach(t => {
+    if (S.w[t.id] && !t.value) t.value = S.w[t.id];
+    const upd = () => {
+      S.w[t.id] = t.value; save();
+      const c = $(`[data-count="${t.id}"]`); if (c) c.textContent = t.value.trim().length ? `${t.value.trim().length}글자` : '';
+      const ex = $(`[data-ex="${t.id}"]`);
+      if (ex) { const ok = t.value.trim().length >= 5; ex.dataset.lock = ok ? '0' : '1'; $('button', ex).textContent = ok ? (ex.classList.contains('open') ? '🔓 예시 답 접기' : '🔓 예시 답 보기 (내 답과 비교해 봐) 👆') : (t.id.startsWith('e') ? '🔒 다 쓰면 예시 답과 비교해 볼 수 있어요' : '🔒 다섯 글자 이상 쓰면 예시 답이 열려요'); if (!ok) ex.classList.remove('open'); }
+      paintTodo(); paintBand();
+    };
+    t.addEventListener('input', upd); upd();
+  });
+  $$('.ex').forEach(ex => $('button', ex).onclick = () => { if (ex.dataset.lock === '1') return; ex.classList.toggle('open'); $(`#${ex.dataset.ex}`).dispatchEvent(new Event('input')); });
+  $$('.words').forEach(w => w.onclick = e => {
+    const b = e.target.closest('.word'); if (!b) return;
+    const t = $('#' + w.dataset.for), add = b.textContent;
+    t.value = (t.value && !/\s$/.test(t.value) ? t.value + ' ' : t.value) + add; t.dispatchEvent(new Event('input', { bubbles: true })); t.focus();
+  });
+
+  /* ---------- 점검·별 ---------- */
+  $$('.check input').forEach(c => { c.checked = !!S.c[c.id]; c.onchange = () => { S.c[c.id] = c.checked; save(); }; });
+  function paintStars() { $$('.star').forEach(s => s.classList.toggle('on', +s.dataset.v <= (S.star || 0))); }
+  $('#stars').onclick = e => { const s = e.target.closest('.star'); if (!s) return; S.star = +s.dataset.v; save(); paintStars(); paintBand(); paintEnd(); };
+  paintStars();
+  function paintEnd() {
+    const n = steps.filter((s, i) => stepDone(i)).length;
+    $('#doneNote').innerHTML = `<p class="big">${n} / ${steps.length} 단계 완료</p><p class="small">${n === steps.length ? '🎉 정말 잘했어! 이제 평가 볼 준비 끝!' : '위쪽 띠에서 ✓ 없는 단계를 마저 해 봐.'}</p>`;
+  }
+
+  /* ---------- 진행률 ---------- */
+  function progress() {
+    const qs = $$('.q'), ws = ['w1', 'w2', 'w3', 'e1a', 'e1b', 'e2'];
+    const done = qs.filter(q => S.q[qid(q)]).length + ws.filter(w => (S.w[w] || '').trim().length >= 5).length + Math.round(Object.keys(S.sort).length / SORT.length * 3) + (S.star ? 1 : 0);
+    return Math.round(done / (qs.length + ws.length + 3 + 1) * 100);
+  }
+  function paintMeter() { const m = $('#meter'); if (m) m.style.width = progress() + '%'; }
+
+  paintSort(); paintEnd(); show(cur, false);
+  document.addEventListener('click', () => { paintEnd(); }, true);
+
+  /* ---------- 학습지 저장소 연결 (저장소 안에서 열릴 때만) ---------- */
+  if (window.WSAuto) WSAuto.use({
+    progress,
+    skip: '^(c[1-5])$',
+    scores: () => {
+      const qs = $$('.q'); const first = qs.filter(q => { const r = S.q[qid(q)]; return r && r.first === q.dataset.a; }).length;
+      return { quiz: qs.some(q => S.q[qid(q)]) ? first + '/' + qs.length : null, sort: Object.keys(S.sort).length === SORT.length ? Math.max(0, SORT.length - (S.sortMiss || 0)) + '/' + SORT.length : null };
+    },
+    answers: () => ({ check: $$('.check input').filter(c => c.checked).length + '/5', stars: S.star ? '★'.repeat(S.star) : '' })
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+{
+ "id": "sci-5-2-01-mix-app",
+ "type": "app",
+ "version": 1,
+ "subject": "과학",
+ "grade": 5,
+ "semester": 2,
+ "unit": "1. 혼합물의 분리",
+ "lesson": "수행평가 준비 3D 실험실",
+ "title": "3D 실험실 · 소금과 모래 나누기",
+ "goal": "물에 녹는 성질과 증발을 이용해 소금과 모래 혼합물을 분리하고, 실험 순서와 방법을 설명하기",
+ "std": [
+  "6과05-02"
+ ],
+ "src": "apps/sci-5-2-01-mix-app/index.html",
+ "scores": [
+  {
+   "key": "quiz",
+   "label": "확인 문제(처음 답)"
+  },
+  {
+   "key": "order",
+   "label": "실험 순서(처음 놓기)"
+  }
+ ],
+ "fields": [
+  {
+   "id": "lab",
+   "label": "3D 실험 진행 (8단계 중)",
+   "sec": "실험"
+  },
+  {
+   "id": "order",
+   "label": "<보기> 실험 순서",
+   "sec": "실험 정리"
+  },
+  {
+   "id": "e1",
+   "label": "평가 1. 실험 순서 쓰기",
+   "sec": "평가 연습"
+  },
+  {
+   "id": "e3",
+   "label": "평가 3. 분리 방법을 물질의 성질과 관련지어 설명",
+   "sec": "평가 연습"
+  },
+  {
+   "id": "stars",
+   "label": "자신감 별",
+   "sec": "마무리",
+   "optional": true
+  },
+  {
+   "id": "feel",
+   "label": "한 줄 느낌",
+   "sec": "마무리",
+   "optional": true
+  }
+ ]
+}
