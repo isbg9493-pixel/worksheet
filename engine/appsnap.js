@@ -24,10 +24,11 @@ function loadLib(win) {
 
 /* 숨은 단계·쪽 펼치기: '내용 상자'만 펼치고 창·팝업·정답 칸은 그대로 둔다 */
 const BOX = /(^|[\s_-])(step|page|panel|pane|tab|slide|scene|stage|part|sec|section|level|round|card-?set)s?($|[\s_-]|\d)/i;
-const NOPE = /(modal|pop|dialog|overlay|toast|lightbox|zoom|help|tip|hint|ans(wer)?|example|key|solution|정답|spoiler|cover|splash|intro-?pop|confetti|wsauto)/i;
-function expand(doc) {
+const NOPE = /(start|intro|login|welcome|modal|pop|dialog|overlay|toast|lightbox|zoom|help|tip|hint|ans(wer)?|example|key|solution|정답|spoiler|cover|splash|intro-?pop|confetti|wsauto)/i;
+function expand(doc, noReveal) {
   const win = doc.defaultView;
-  const st = doc.createElement('style');
+  const old = doc.getElementById('ws-snap-css'); if (old) old.remove();
+  const st = doc.createElement('style'); st.id = 'ws-snap-css';
   st.textContent = '.ws-x{display:block!important;visibility:visible!important;opacity:1!important;max-height:none!important;transform:none!important}' +
     '.ws-xs{position:static!important}.ws-xh{display:none!important}' +
     'html,body{height:auto!important;min-height:0!important;overflow:visible!important}*{animation:none!important;transition:none!important}';
@@ -43,14 +44,15 @@ function expand(doc) {
     if (tag === 'LI' && el.parentElement && /^(OL|UL)$/.test(el.parentElement.tagName)) return true;
     return false;
   };
-  for (let pass = 0; pass < 4; pass++) {
+  const revealed = [];
+  for (let pass = 0; pass < 4 && !noReveal; pass++) {
     let changed = 0;
     doc.body.querySelectorAll('*').forEach(el => {
       if (el.classList.contains('ws-x')) return;
       const cs = win.getComputedStyle(el);
       if ((cs.display === 'none' || el.hidden) && isBox(el)) {
         if (!(el.textContent || '').trim() && !el.querySelector('img,svg,canvas,input,textarea,select')) return;
-        el.hidden = false; el.classList.add('ws-x'); changed++;
+        revealed.push([el, el.hidden]); el.hidden = false; el.classList.add('ws-x'); changed++;
       }
     });
     if (!changed) break;
@@ -68,6 +70,35 @@ function expand(doc) {
     if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 20 && el !== doc.body) el.classList.add('ws-open');
   });
   st.textContent += '.ws-open{height:auto!important;max-height:none!important;overflow:visible!important;inset:auto!important}';
+  return revealed;
+}
+// 펼친 것 되돌리기(단계를 하나씩 눌러 찍을 앱은 '지금 보이는 화면'만 찍어야 같은 내용이 쪽마다 겹치지 않는다)
+function unreveal(doc, list) { list.forEach(([el, h]) => { el.classList.remove('ws-x'); el.hidden = h; }); doc.querySelectorAll('.ws-x').forEach(el => el.classList.remove('ws-x')); }
+
+/* 단계 단추 찾기 (2026-12-19 '맨 마지막 단계만 들어와요'): 많은 앱이 지금 단계만 그려 두고(innerHTML) 나머지는 DOM 에 없다
+ *  → 펼치기로는 못 보이므로, 단계 띠·탭 단추를 차례로 눌러 단계마다 찍는다.
+ *  1순위 data-step·data-tab·role=tab · 2순위 단계 띠처럼 생긴 줄(steps·tabs·stages·dots·nav) 안의 단추 · 3순위 data-go(다음 단계 단추) */
+const BAR = /(^|[\s_-])(steps?|step-?bar|tabs?|tab-?bar|stages?|dots|nav|progress|crumbs?)($|[\s_-])/i;
+function navs(doc) {
+  const win = doc.defaultView;
+  const ok = el => {
+    if (el.closest('dialog,[role="dialog"]')) return false;
+    const cls = (el.className && el.className.baseVal != null ? el.className.baseVal : el.className) || '';
+    if (NOPE.test(cls + ' ' + el.id)) return false;
+    const cs = win.getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    return /^(BUTTON|A|LI|SPAN|DIV)$/.test(el.tagName) && !el.disabled;
+  };
+  const uniq = (list, key) => { const seen = new Set(); return list.filter(el => { const k = key(el); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
+  let list = uniq([...doc.querySelectorAll('[data-step]:not(section):not(article),[data-tab]:not(section):not(article),[role="tab"]')].filter(ok),
+    el => el.dataset.step || el.dataset.tab || el.textContent.trim());
+  if (list.length >= 2) return list.map(el => ({ sel: el.dataset.step != null ? '[data-step="' + el.dataset.step + '"]' : el.dataset.tab != null ? '[data-tab="' + el.dataset.tab + '"]' : null, text: el.textContent.trim(), el }));
+  const bars = [...doc.querySelectorAll('nav,ol,ul,div')].filter(b => BAR.test(((b.className && b.className.baseVal != null ? b.className.baseVal : b.className) || '') + ' ' + b.id));
+  for (const b of bars) {
+    const bt = [...b.querySelectorAll('button,a')].filter(ok);
+    if (bt.length >= 2) return uniq(bt, el => el.textContent.trim() || el.getAttribute('aria-label')).map(el => ({ sel: null, text: el.textContent.trim(), el }));
+  }
+  list = uniq([...doc.querySelectorAll('[data-go]')].filter(ok), el => el.dataset.go);
+  return list.length >= 2 ? list.map(el => ({ sel: '[data-go="' + el.dataset.go + '"]', text: el.textContent.trim(), el })) : [];
 }
 
 /** 자를 자리 고르기: 쪽 끝에서 너무 멀지 않은 '덩어리 사이'(요소 위끝)를 찾고, 없으면 그냥 자른다 */
@@ -86,6 +117,38 @@ function cutsOf(doc, total) {
     out.push([y, end]); y = end;
   }
   return out;
+}
+
+/* html2canvas 1.4 는 새 색 함수(color-mix → 계산하면 color(srgb …), oklch, lab …)를 읽지 못하고 멈춘다
+ *  → 찍기 전 복사본에서 그런 색을 rgb 로 바꿔 박아 둔다(세도 앱이 여기서 멈췄음) */
+const NEWC = /(color\(|oklch\(|oklab\(|lab\(|lch\()/i;
+const CPROPS = ['color', 'background-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color', 'text-decoration-color', 'fill', 'stroke', 'box-shadow', 'text-shadow', 'background-image', 'caret-color', 'column-rule-color'];
+function toRgb(fn) {
+  const m = fn.match(/^(\w+)\(([^)]*)\)$/); if (!m) return 'rgb(128,128,128)';
+  const f = m[1].toLowerCase(), parts = m[2].replace(/,/g, ' ').split('/'), a = parts[1] != null ? parseFloat(parts[1]) * (/%/.test(parts[1]) ? 0.01 : 1) : 1;
+  let v = parts[0].trim().split(/\s+/), r, g, b;
+  const num = (x, pct) => /%/.test(x) ? parseFloat(x) / 100 * pct : parseFloat(x);
+  if (f === 'color') { v = v.slice(1); r = num(v[0], 1); g = num(v[1], 1); b = num(v[2], 1); }
+  else if (f === 'oklch' || f === 'oklab') {
+    const L = num(v[0], 1), A = f === 'oklab' ? num(v[1], 0.4) : num(v[1], 0.4) * Math.cos(parseFloat(v[2]) * Math.PI / 180), B = f === 'oklab' ? num(v[2], 0.4) : num(v[1], 0.4) * Math.sin(parseFloat(v[2]) * Math.PI / 180);
+    const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3, mm = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3, s2 = (L - 0.0894841775 * A - 1.2914855480 * B) ** 3;
+    const g2 = x => (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055);
+    r = g2(4.0767416621 * l - 3.3077115913 * mm + 0.2309699292 * s2); g = g2(-1.2684380046 * l + 2.6097574011 * mm - 0.3413193965 * s2); b = g2(-0.0041960863 * l - 0.7034186147 * mm + 1.7076147010 * s2);
+  } else { const L = num(v[0], 100) / 100; r = g = b = L; }   // lab·lch: 밝기만 살린 회색(드묾)
+  const c = x => Math.max(0, Math.min(255, Math.round((isFinite(x) ? x : 0.5) * 255)));
+  return `rgba(${c(r)},${c(g)},${c(b)},${isFinite(a) ? a : 1})`;
+}
+function fixColors(cdoc) {
+  const win = cdoc.defaultView;
+  // html2canvas 는 안쪽으로 줄인 그림자(box-shadow 의 음수 spread)를 상자 전체를 덮는 회색으로 그린다 → 찍을 때만 그림자를 뺀다
+  const ns = cdoc.createElement('style'); ns.textContent = '*{box-shadow:none!important}'; cdoc.head.appendChild(ns);
+  cdoc.querySelectorAll('*').forEach(el => {
+    const cs = win.getComputedStyle(el);
+    CPROPS.forEach(pr => {
+      const v = cs.getPropertyValue(pr);
+      if (v && NEWC.test(v)) el.style.setProperty(pr, v.replace(/(color|oklch|oklab|lab|lch)\([^()]*\)/gi, toRgb), 'important');
+    });
+  });
 }
 
 function toBlob(cv) { return new Promise(ok => cv.toBlob(b => ok(b), 'image/jpeg', 0.82)); }
@@ -118,27 +181,77 @@ export async function snapApp(sheet, state, who, onStep) {
     if (onStep) onStep('앱 여는 중…');
     try { if (doc.fonts && doc.fonts.ready) await Promise.race([doc.fonts.ready, sleep(2500)]); } catch (e) { }
     await sleep(1400);                         // 앱이 상태를 되살리고 그림(SVG·캔버스)을 다시 그릴 시간
-    expand(doc);
-    await sleep(350);
     const h2c = await loadLib(win);
-    const total = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight, 400);
-    fr.style.height = Math.min(total, 30000) + 'px';
-    await sleep(200);
-    const pieces = cutsOf(doc, total).slice(0, 24);   // 너무 긴 앱도 24쪽까지
+    // 지금 화면을 펼쳐 찍고 → 단계 단추가 있으면 차례로 눌러 단계마다 찍는다(같은 화면은 한 번만)
+    // 같은 화면 거르기: 글이 똑같은 화면은 한 번만(단계 단추와 다음 단추가 같은 화면을 열 때)
+    const shots = [], seen = new Set(), MAXP = 40; let count = 0;
+    const lines = () => (doc.body.innerText || '').split('\n').map(x => x.replace(/\s+/g, ' ').trim()).filter(x => x.length > 1);
+    let firstLines = [];
+    const fresh = L => !seen.has(L.join('\n'));   // 똑같은 화면만 거름(문제 카드끼리는 화면 틀이 같아도 다른 쪽)
+    let walkMode = false;
+    async function grab(label, isFirst) {
+      expand(doc, walkMode);
+      await sleep(350);
+      const L = lines(); if (!L.length || count >= MAXP) return null;
+      if (isFirst) firstLines = L; else { if (!fresh(L)) return null; seen.add(L.join('\n')); }
+      fr.style.height = '900px'; await sleep(60);
+      const total = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight, 400);
+      fr.style.height = Math.min(total, 30000) + 'px';
+      await sleep(200);
+      const got = [];
+      for (const [y0, y1] of cutsOf(doc, total)) {
+        if (count >= MAXP) break;
+        count++;
+        if (onStep) onStep(`${count}쪽 찍는 중…`);
+        const h = Math.max(40, y1 - y0);
+        got.push({ label, cv: await h2c(doc.body, { x: 0, y: y0, width: W, height: h, windowWidth: W, windowHeight: Math.min(total, 30000), scrollX: 0, scrollY: 0, scale: 1, backgroundColor: '#ffffff', logging: false, useCORS: true, onclone: fixColors }) });
+      }
+      return got;
+    }
+    const rev = expand(doc);
+    const steps = navs(doc);
+    // 펼치기만으로 단계 상자가 단계 단추만큼 보이면 = 모든 단계가 DOM 에 있는 앱(풍속화·감상 앱) → 한 번에 찍기
+    //  아니면(지금 단계만 그려 두는 앱) → 펼친 것을 되돌리고 단계 단추를 차례로 눌러 '보이는 화면'만 찍기
+    const inDom = rev.length >= 2 && rev.length >= steps.length - 1;
+    if (steps.length && !inDom) { unreveal(doc, rev); walkMode = true; }
+    const clickStep = async (st) => {
+      const el = (st.sel && doc.querySelector(st.sel)) || (st.el.isConnected ? st.el : [...doc.querySelectorAll('button,a')].find(b => b.textContent.trim() === st.text));
+      if (!el) return false;
+      try { el.click(); } catch (e) { return false; }
+      await sleep(650); return true;
+    };
+    if (inDom && steps.length) {
+      // 단계마다 한 번씩 눌러 두기만 한다(마지막 단계에서야 그려지는 '정리표' 같은 것이 채워지게) → 한 번에 찍기
+      for (let k = 0; k < steps.length; k++) { if (onStep) onStep(`${k + 1}/${steps.length}단계 여는 중…`); await clickStep(steps[k]); }
+      const all = await grab('', false); if (all) shots.push(...all);
+    }
+    const first = inDom && steps.length ? null : await grab('지금 화면', true);
+    if (!inDom && steps.length) {
+      const walked = [];
+      for (let k = 0; k < steps.length && count < MAXP; k++) {
+        const st = steps[k];
+        if (onStep) onStep(`${k + 1}/${steps.length}단계 여는 중…`);
+        if (!(await clickStep(st))) continue;
+        const g = await grab(st.text.slice(0, 24)); if (g) walked.push(...g);
+      }
+      shots.push(...walked);
+      if (first && first.length && !fresh(firstLines)) count -= first.length;
+      if (first && first.length && fresh(firstLines)) shots.push(...first.map(x => Object.assign(x, { label: '지금 화면' })));   // 단계 어디에도 없던 '지금 화면'(결과·끝 화면 등)은 뒤에
+    } else if (first) shots.push(...first);
+    const labeled = !inDom && steps.length;
     const out = [];
-    for (let i = 0; i < pieces.length; i++) {
-      const [y0, y1] = pieces[i], h = Math.max(40, y1 - y0);
-      if (onStep) onStep(`${i + 1}/${pieces.length}쪽 찍는 중…`);
-      const shot = await h2c(doc.body, { x: 0, y: y0, width: W, height: h, windowWidth: W, windowHeight: Math.min(total, 30000), scrollX: 0, scrollY: 0, scale: 1, backgroundColor: '#ffffff', logging: false, useCORS: true });
+    for (let i = 0; i < shots.length; i++) {
+      const shot = shots[i].cv;
       // 머리띠를 붙인 한 쪽(A4 비율 칸, 아래는 흰 여백)
       const cv = document.createElement('canvas'); cv.width = W; cv.height = HEAD + PH;
       const c = cv.getContext('2d');
       c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height);
       c.fillStyle = '#2f3b52'; c.fillRect(0, 0, W, HEAD);
       c.fillStyle = '#ffffff'; c.font = 'bold 22px Pretendard, "Apple SD Gothic Neo", sans-serif'; c.textBaseline = 'middle';
-      c.fillText(String(sheet.title || '').slice(0, 34), 20, HEAD / 2);
+      const lab = labeled && shots[i].label ? ' · ' + shots[i].label : '';
+      c.fillText((String(sheet.title || '').slice(0, 26) + lab).slice(0, 44), 20, HEAD / 2);
       c.font = '18px Pretendard, "Apple SD Gothic Neo", sans-serif'; c.textAlign = 'right';
-      c.fillText(`${who.cls}반 ${who.num}번 ${who.name || ''} · ${i + 1}/${pieces.length}쪽`, W - 20, HEAD / 2);
+      c.fillText(`${who.cls}반 ${who.num}번 ${who.name || ''} · ${i + 1}/${shots.length}쪽`, W - 20, HEAD / 2);
       c.textAlign = 'left';
       c.drawImage(shot, 0, HEAD);
       shot.width = shot.height = 0;
