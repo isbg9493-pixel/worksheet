@@ -8,6 +8,21 @@ const W = 1024;                       // 찍는 너비(아이패드 가로 액�
 const PH = Math.round(W * 1.414);     // 한 쪽 높이(A4 세로 비율)
 const HEAD = 56;                      // 쪽 위 머리띠(제목·이름·쪽 번호)
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/** 화면이 조용해질 때까지(글·상자가 idle ms 동안 안 바뀜) 기다리되 least~most 사이 — 고정으로 오래 기다리던 것을 줄임(2026-12-19) */
+function quiet(doc, least, most, idle = 150) {
+  return new Promise(ok => {
+    const t0 = Date.now(); let last = Date.now(), done = false;
+    const mo = new doc.defaultView.MutationObserver(() => { last = Date.now(); });
+    try { mo.observe(doc.body, { subtree: true, childList: true, attributes: true, characterData: true }); } catch (e) { }
+    const tick = () => {
+      if (done) return;
+      const now = Date.now();
+      if ((now - t0 >= least && now - last >= idle) || now - t0 >= most) { done = true; mo.disconnect(); doc.defaultView.requestAnimationFrame(() => doc.defaultView.requestAnimationFrame(() => ok())); return; }
+      setTimeout(tick, 40);
+    };
+    tick();
+  });
+}
 
 let libP = null;
 /** html2canvas 를 그 액자 창에 불러온다(그 창의 문서를 찍어야 해서 액자 안에 넣음) */
@@ -180,7 +195,7 @@ export async function snapApp(sheet, state, who, onStep) {
     const win = fr.contentWindow, doc = fr.contentDocument;
     if (onStep) onStep('앱 여는 중…');
     try { if (doc.fonts && doc.fonts.ready) await Promise.race([doc.fonts.ready, sleep(2500)]); } catch (e) { }
-    await sleep(1400);                         // 앱이 상태를 되살리고 그림(SVG·캔버스)을 다시 그릴 시간
+    await quiet(doc, 500, 1400, 250);          // 앱이 상태를 되살리고 그림(SVG·캔버스)을 다시 그릴 시간 — 조용해지면 바로(0.5~1.4초)
     const h2c = await loadLib(win);
     // 지금 화면을 펼쳐 찍고 → 단계 단추가 있으면 차례로 눌러 단계마다 찍는다(같은 화면은 한 번만)
     // 같은 화면 거르기: 글이 똑같은 화면은 한 번만(단계 단추와 다음 단추가 같은 화면을 열 때)
@@ -191,21 +206,32 @@ export async function snapApp(sheet, state, who, onStep) {
     let walkMode = false;
     async function grab(label, isFirst) {
       expand(doc, walkMode);
-      await sleep(350);
+      await quiet(doc, 60, 350, 80);
       const L = lines(); if (!L.length || count >= MAXP) return null;
       if (isFirst) firstLines = L; else { if (!fresh(L)) return null; seen.add(L.join('\n')); }
-      fr.style.height = '900px'; await sleep(60);
+      fr.style.height = '900px'; await new Promise(r => win.requestAnimationFrame(r));
       const total = Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight, 400);
       fr.style.height = Math.min(total, 30000) + 'px';
-      await sleep(200);
-      const got = [];
-      for (const [y0, y1] of cutsOf(doc, total)) {
+      await quiet(doc, 80, 250, 80);
+      // 빠르게(2026-12-19): 쪽마다 따로 찍으면 문서를 쪽 수만큼 복사·그리기 해서 느렸다 → 큰 덩어리(최대 1만 px — 아이패드 캔버스 한도 안)로 한 번 찍고 잘라 쓴다
+      const got = [], CH = 10000, pieces = cutsOf(doc, total);
+      let chunk = null, c0 = 0, c1 = 0;
+      for (const [y0, y1] of pieces) {
         if (count >= MAXP) break;
         count++;
         if (onStep) onStep(`${count}쪽 찍는 중…`);
-        const h = Math.max(40, y1 - y0);
-        got.push({ label, cv: await h2c(doc.body, { x: 0, y: y0, width: W, height: h, windowWidth: W, windowHeight: Math.min(total, 30000), scrollX: 0, scrollY: 0, scale: 1, backgroundColor: '#ffffff', logging: false, useCORS: true, onclone: fixColors }) });
+        if (!chunk || y1 > c1) {
+          if (chunk) chunk.width = chunk.height = 0;
+          c0 = y0; c1 = Math.min(total, y0 + CH);
+          while (pieces.some(([a, b]) => a >= c0 && a < c1 && b > c1) && c1 < total) c1 = pieces.find(([a, b]) => a >= c0 && a < c1 && b > c1)[0];   // 쪽이 덩어리 경계에 걸치면 그 쪽은 다음 덩어리로
+          if (c1 <= y0) c1 = Math.min(total, y1);
+          chunk = await h2c(doc.body, { x: 0, y: c0, width: W, height: Math.max(40, c1 - c0), windowWidth: W, windowHeight: Math.min(total, 30000), scrollX: 0, scrollY: 0, scale: 1, backgroundColor: '#ffffff', logging: false, useCORS: true, onclone: fixColors });
+        }
+        const h = Math.max(40, y1 - y0), cv = document.createElement('canvas'); cv.width = W; cv.height = h;
+        cv.getContext('2d').drawImage(chunk, 0, y0 - c0, W, h, 0, 0, W, h);
+        got.push({ label, cv });
       }
+      if (chunk) chunk.width = chunk.height = 0;
       return got;
     }
     const rev = expand(doc);
@@ -218,7 +244,7 @@ export async function snapApp(sheet, state, who, onStep) {
       const el = (st.sel && doc.querySelector(st.sel)) || (st.el.isConnected ? st.el : [...doc.querySelectorAll('button,a')].find(b => b.textContent.trim() === st.text));
       if (!el) return false;
       try { el.click(); } catch (e) { return false; }
-      await sleep(650); return true;
+      await quiet(doc, 120, 650); return true;   // 단계가 그려지면 바로(예전엔 늘 0.65초)
     };
     if (inDom && steps.length) {
       // 단계마다 한 번씩 눌러 두기만 한다(마지막 단계에서야 그려지는 '정리표' 같은 것이 채워지게) → 한 번에 찍기
