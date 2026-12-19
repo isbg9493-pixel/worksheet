@@ -8,7 +8,7 @@ import { SUBJECTS, subjectOf } from './subjects.js';
 import { buildModel } from './blocks.js';
 import { snapSheet } from './snap.js';
 import { snapApp } from './appsnap.js';
-import { bundleWorkbookBytes, saveBytes } from './export.js';
+import { bundleWorkbookBytes, saveBytes, zipFiles } from './export.js';
 
 const STYLE = `
 .bd-wrap{position:fixed;inset:0;z-index:30;background:rgba(40,30,20,.45);overflow:auto;padding:16px;-webkit-overflow-scrolling:touch}
@@ -121,7 +121,7 @@ export async function openBundle(o) {
           ${g.units.map((u, ui) => `<div class="bd-unit"><label><input type="checkbox" data-u="${gi}.${ui}"> ${esc(u.label)} 전체</label>
             <div class="bd-ls">${u.items.map(s => `<label class="bd-l"><input type="checkbox" data-id="${esc(s.id)}"${picked.has(s.id) ? ' checked' : ''}><b>${esc(s.lesson || '')}</b><span class="t">${esc(s.title || '')}${s.type === 'app' ? ' · 앱' : ''}</span>${tag(s.id)}</label>`).join('')}</div></div>`).join('')}
         </details>`).join('')}
-        <div class="bd-step" style="margin-top:16px">② 쪽 놓는 방향 <span class="bd-msg">한 차시 = 시트 하나, 그 안에 쪽 사진</span></div>
+        <div class="bd-step" style="margin-top:16px">② 쪽 놓는 방향 <span class="bd-msg">과목마다 엑셀 하나 · 한 차시 = 시트 하나, 그 안에 쪽 사진</span></div>
         <div class="bd-lay">
           <label><input type="radio" name="bdLay" value="v"${lay() === 'v' ? ' checked' : ''}><span class="pic v"><i></i><i></i><i></i></span><span><b>세로로 이어서</b><small>아래로 내리며 보기</small></span></label>
           <label><input type="radio" name="bdLay" value="h"${lay() === 'h' ? ' checked' : ''}><span class="pic"><i></i><i></i><i></i></span><span><b>가로로 나란히</b><small>옆으로 넘기며 보기</small></span></label>
@@ -187,6 +187,7 @@ export async function openBundle(o) {
           const images = await lessonImages(sheet, data, who, step);
           const kind = data && (data.A || data.sub) ? (stat[ids[i]] === 'done' ? '내 답 (낸 것)' : '내 답 (쓰는 중)') : '빈 학습지';
           parts.push({
+            subj: sheet.subject || '기타',
             tab: `${subjectOf(sheet.subject).mark}${sheet.grade ? sheet.grade + '-' + sheet.semester : ''} ${sheet.lesson || sheet.title}${sheet.type === 'app' ? ' 앱' : ''}`,
             title: `${sheet.subject} ${sheet.grade ? sheet.grade + '-' + sheet.semester + ' · ' : ''}${sheet.unit || ''} · ${sheet.lesson || ''} · ${sheet.title || ''}`,
             note: `${who.cls}반 ${who.num}번 ${who.name || ''} · ${kind} · ${images.length}쪽`,
@@ -195,12 +196,17 @@ export async function openBundle(o) {
         } catch (err) { console.warn(err); bad.push(meta.lesson || meta.title); }
       }
       if (!parts.length) throw new Error('사진을 하나도 만들지 못했어요');
+      // 과목마다 엑셀 하나(2026-12-19). 과목이 여럿이면 아이패드 사파리가 여러 파일을 한꺼번에 못 받아서 zip 하나로 묶는다
       msg.textContent = '엑셀 파일로 묶는 중…';
-      const bytes = await bundleWorkbookBytes(parts, layout);
-      const subs = [...new Set(ids.map(id => (list.find(s => s.id === id) || {}).subject))].join('·');
-      const name = `${who.cls}반${pad2(who.num)}번_${who.name || ''}_학습지묶음_${subs}_${parts.length}차시.xlsx`.replace(/[\\/:*?"<>|]/g, '');
-      if (saveBytes(bytes, name)) toast(bad.length ? `받았어요. (${bad.join(', ')}은 사진을 못 만들어 뺐어요)` : `${parts.length}차시를 엑셀 하나로 받았어요.`);
-      msg.textContent = bad.length ? `빠진 차시: ${bad.join(', ')}` : '다 됐어요! 파일 앱 → 다운로드에서 넘버스로 열어요.';
+      const head = `${who.cls}반${pad2(who.num)}번_${who.name || ''}_학습지묶음`, clean = n => n.replace(/[\\/:*?"<>|]/g, '');
+      const groups = [];
+      parts.forEach(pt => { let g = groups.find(x => x.subj === pt.subj); if (!g) groups.push(g = { subj: pt.subj, parts: [] }); g.parts.push(pt); });
+      const files = [];
+      for (const g of groups) files.push([clean(`${head}_${g.subj}_${g.parts.length}차시.xlsx`), await bundleWorkbookBytes(g.parts, layout)]);
+      const ok = files.length === 1 ? saveBytes(files[0][1], files[0][0])
+        : saveBytes(zipFiles(files), clean(`${head}_${groups.map(g => g.subj).join('·')}_과목별${files.length}개.zip`), 'application/zip');
+      if (ok) toast((files.length > 1 ? `과목마다 엑셀 하나씩, ${files.length}개를 zip 으로 받았어요.` : `${parts.length}차시를 엑셀 하나로 받았어요.`) + (bad.length ? ` (${bad.join(', ')}은 사진을 못 만들어 뺐어요)` : ''));
+      msg.textContent = bad.length ? `빠진 차시: ${bad.join(', ')}` : (files.length > 1 ? '다 됐어요! 파일 앱 → 다운로드에서 zip 을 누르면 과목별 엑셀이 나와요.' : '다 됐어요! 파일 앱 → 다운로드에서 넘버스로 열어요.');
     } catch (err) { console.warn(err); msg.textContent = err.message || '만들지 못했어요. 다시 눌러 주세요.'; }
     busy = false; sync();
   }
