@@ -7,6 +7,7 @@ import { SUBJECTS, subjectOf } from './subjects.js';
 import { classWorkbook, readStudentFiles, saveWB, studentWorkbookFromSub, imageWorkbookBytes, saveBytes, zipFiles, studentFileName } from './export.js';
 import { snapSheet } from './snap.js';
 import { snapApp } from './appsnap.js';
+import { openBundle } from './bundle.js';
 import { newKey, showKey, shelfUrl } from './keys.js';
 import { renderDrawing, hasDrawing } from './draw.js';
 import { playSrc, stopPlay } from './audio.js';
@@ -521,6 +522,7 @@ function bind() {
   $('#gallery').onclick = showGallery;
   $('#audios').onclick = showAudios;
   $('#imgMany').onclick = showImgPicker;
+  $('#kBundle').onclick = teacherBundle;
   $('#wipeAudio').onclick = async () => {
     if (!(await ask(`「${sheet.title}」 녹음을 모든 반 모두 지울까요?\n글로 쓴 답과 제출 기록은 그대로 남아요. 되돌릴 수 없어요.`, '녹음 지우기'))) return;
     stopPlay(); audioCache.clear();
@@ -672,4 +674,32 @@ function exportRecs(list, tag) {
   const defs = model.scores({}).map(s => ({ key: s.key, label: s.label }));
   const wb = classWorkbook(sheet, model, list.map(r => ({ ...r, name: nameOf(r.cls, r.num, r.name) })), defs);
   if (saveWB(wb, `${sheet.lesson}_${sheet.title}_${tag}.xlsx`.replace(/[\\/:*?"<>|]/g, ''))) toast('엑셀 파일을 받았어요.');
+}
+
+/* ---------- 📚 학생별 학습지 묶어 받기 (2026-12-19, bundle.js) ----------
+   고른 학생의 차시마다: 서버 임시저장(drafts/{열쇠}/{id}) → 없으면 제출 기록(subs/{id}/{반-번호}) → 없으면 빈 학습지 */
+function teacherBundle() {
+  const students = [];
+  Object.keys(roster).map(Number).sort((a, b) => a - b).forEach(cls => Object.keys(roster[cls] || {}).map(Number).sort((a, b) => a - b).forEach(num => {
+    const r = roster[cls][num] || {}; students.push({ cls, num, name: nameOf(cls, num, r.name || `${num}번`), key: r.key || '' });
+  }));
+  if (!students.length) return toast('먼저 열쇠를 만들어 명단을 올려 주세요.');
+  const D = fb.D, one = async p => { try { return (await D.get(D.ref(fb.db, p))).val(); } catch (e) { return null; } };
+  const parseA = v => { try { return v && v.A ? (typeof v.A === 'string' ? JSON.parse(v.A) : v.A) : null; } catch (e) { return null; } };
+  openBundle({
+    title: '학생을 고르고 과목·단원·차시를 골라 엑셀 하나로',
+    students,
+    status: async (w, list) => {
+      const st = {}, dr = w.key ? (await one(`drafts/${w.key}`)) || {} : {};
+      Object.keys(dr).forEach(id => { st[id] = 'wip'; });
+      await Promise.all(list.map(async s => { if (await one(`subs/${s.id}/${w.cls}-${w.num}`)) st[s.id] = 'done'; }));
+      return st;
+    },
+    load: async (w, id) => {
+      const A = w.key ? parseA(await one(`drafts/${w.key}/${id}`)) : null;
+      if (A) return { A };
+      const sub = await one(`subs/${id}/${w.cls}-${w.num}`);
+      return sub ? { sub } : null;
+    }
+  });
 }

@@ -1,6 +1,7 @@
 // 내 책장: 제출한 학습지 모아보기 + 선생님 도장·코멘트 + 나의 성장
 // 흐름: (?k=열쇠 로 들어오면 확인 후 기기에 저장) → 책장 → 책 펼치기(내 답 보기)
-import { $, esc, toast, ask, firebase, anonUser, hasFirebase, loadSheet, timeStr } from './common.js';
+import { $, esc, toast, ask, firebase, anonUser, hasFirebase, loadSheet, timeStr, readLS, draftKey } from './common.js';
+import { openBundle } from './bundle.js';
 import { getMe, setMe, clearMe, lookupKey, normKey, validKey } from './keys.js';
 import { SUBJECTS, subjectOf } from './subjects.js';
 import { buildModel } from './blocks.js';
@@ -65,7 +66,7 @@ function draw() {
   const grow = list.filter(b => (b.stars || []).length);
   app().innerHTML = `
     <section class="hero"><div class="who"><span class="av">${me.num}</span><div><h1>${esc(me.name)}의 책장</h1><small>${me.cls}반 ${me.num}번</small></div></div>
-      <div class="acts"><a href="./">학습지 저장소</a><button type="button" id="notMe">내가 아니에요</button></div></section>
+      <div class="acts"><button type="button" id="bundle" class="hot">📚 학습지 묶어 받기</button><a href="./">학습지 저장소</a><button type="button" id="notMe">내가 아니에요</button></div></section>
     <section class="stats">
       <div class="stat"><b>${list.length}</b>꽂은 책</div>
       <div class="stat"><b>${month}</b>이번 달</div>
@@ -78,6 +79,7 @@ function draw() {
     <section><h2 style="font-size:24px;margin:0 0 10px">나의 성장 기록</h2>
       ${grow.length ? `<div class="grow">${grow.map(b => `<div class="g" style="--c:${b.sub.main}"><span class="d">${esc(dateStr(b.firstAt))}</span><span class="t">${esc(b.title)}</span><span class="q">${b.stars.map(x => `<span>${esc(short(x.q))} <b>${'★'.repeat(x.v)}${'☆'.repeat(Math.max(0, 3 - x.v))}</b></span>`).join('')}</span></div>`).join('')}</div>` : '<p class="empty">학습지 끝에 있는 별점 자기평가를 하면 여기에 쌓여요.</p>'}</section>`;
   $('#notMe').onclick = async () => { if (!(await ask(`${me.name}이(가) 아닌가요?\n이 기기에서 열쇠를 지울게요.`, '지우기'))) return; clearMe(); location.href = './'; };
+  $('#bundle').onclick = openMine;
   app().onclick = e => { const b = e.target.closest('[data-open]'); if (b) openBook(b.dataset.open); };
   if (openId) openBook(openId);
 }
@@ -115,4 +117,29 @@ async function openBook(id) {
   } catch (e) {
     $('#ans2').innerHTML = Object.entries(ans).filter(([k]) => k !== '_sheet').map(([k, v]) => `<div class="a"><span class="l">${esc(k)}</span><span class="v">${esc(v)}</span></div>`).join('') || '<p class="hint">답이 없어요.</p>';
   }
+}
+
+/* ---------- 📚 학습지 묶어 받기 (2026-12-19, bundle.js) ----------
+   내 것만: 이 기기에 쓰던 것(ws:{id}:{반}-{번호}) · 서버 임시저장(drafts/{열쇠}/{id}) 가운데 새것 → 없으면 낸 기록(shelves) → 없으면 빈 학습지 */
+const parseA = v => { try { return v && v.A ? (typeof v.A === 'string' ? JSON.parse(v.A) : v.A) : null; } catch (e) { return null; } };
+function openMine() {
+  openBundle({
+    title: `${me.cls}반 ${me.num}번 ${me.name} · 과목·단원·차시를 골라 엑셀 하나로`,
+    who: { cls: me.cls, num: me.num, name: me.name },
+    status: async (w, list) => {
+      const st = {};
+      list.forEach(s => { const d = readLS(draftKey(s.id, me.cls, me.num)); if (d && d.A && Object.keys(d.A).length) st[s.id] = 'wip'; });
+      try { const v = (await fb.D.get(fb.D.ref(fb.db, `drafts/${me.key}`))).val() || {}; Object.keys(v).forEach(id => { if (!st[id]) st[id] = 'wip'; }); } catch (e) { }
+      Object.keys(shelf).forEach(id => { st[id] = 'done'; });
+      return st;
+    },
+    load: async (w, id) => {
+      const loc = readLS(draftKey(id, me.cls, me.num));
+      let srv = null; try { srv = (await fb.D.get(fb.D.ref(fb.db, `drafts/${me.key}/${id}`))).val(); } catch (e) { }
+      const a = loc && loc.A && Object.keys(loc.A).length ? { A: loc.A, at: loc.savedAt || 0 } : null, b = parseA(srv) ? { A: parseA(srv), at: srv.at || 0 } : null;
+      const best = a && b ? (a.at >= b.at ? a : b) : a || b;
+      if (best) return { A: best.A };
+      return shelf[id] ? { sub: shelf[id] } : null;
+    }
+  });
 }
