@@ -16,7 +16,7 @@
    PICTURE 단계마다 한 장의 카드가 게시판에 붙고, 포스트잇 3장이 메모판
    COLOUR 칠판 초록 #1f3a32, 종이 흰색, 포스트잇 노랑 #ffd84d, 투표 도장 빨강 #e0483e
    TYPE Jua 제목 + Gowun Dodum 본문 / LAYOUT 한 열, 위에 진행 표시, 아래 이전·다음 */
-:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#171c1a);--paper:light-dark(#fffdf8,#232a27);--ink:light-dark(#1d2421,#eef1ec);--mute:light-dark(#5d675f,#a9b3ab);--board:#1f3a32;--note:#ffd84d;--noteink:#2a2408;--red:#e0483e;--line:light-dark(#e2dccd,#36403b);--ok:light-dark(#1f7a4d,#6fd39d)}
+:root{color-scheme:light dark;--bg:light-dark(#f4efe4,#171c1a);--paper:light-dark(#fffdf8,#232a27);--ink:light-dark(#1d2421,#eef1ec);--mute:light-dark(#5d675f,#a9b3ab);--board:#1f3a32;--note:#ffd84d;--noteink:#2a2408;--red:#d04239;--line:light-dark(#e2dccd,#36403b);--ok:light-dark(#1f7a4d,#6fd39d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
@@ -35,9 +35,9 @@ button{cursor:pointer}
 .top h1{margin:0;font-size:clamp(22px,4vw,30px);line-height:1.1}
 .top small{color:#b9cbbf;font-size:14px}
 .who{font-size:15px;background:#2c4c42;border-radius:999px;padding:4px 12px}
-.dots{display:flex;gap:6px;max-width:860px;margin:12px auto 0}
-.dots button{flex:1;height:10px;border:0;border-radius:6px;background:#3a5a50;padding:0}
-.dots button.done{background:#8fc2a6}.dots button.on{background:var(--note)}
+.dots{display:flex;gap:6px;max-width:860px;margin:-5px auto -17px}
+.dots button{flex:1;height:44px;border:17px solid transparent;border-left:0;border-right:0;border-radius:23px;background:#3a5a50;background-clip:padding-box;padding:0;cursor:pointer}
+.dots button.done{background-color:#8fc2a6}.dots button.on{background-color:var(--note)}
 </style>
 <header class="top">
   <div class="row">
@@ -290,7 +290,7 @@ $('#resetYes').addEventListener('click',()=>{S={};save();try{localStorage.remove
 
 /* steps */
 const steps=$$('.step');let cur=Math.min(Math.max(+S.step||0,0),steps.length-1);
-$('#dots').innerHTML=steps.map((s,i)=>`<button type="button" aria-label="${esc(s.dataset.t)}로 이동"></button>`).join('');
+$('#dots').innerHTML=steps.map((s,i)=>`<button type="button" aria-label="이동: ${esc(s.dataset.t)}"></button>`).join('');
 const go=i=>{cur=Math.min(Math.max(i,0),steps.length-1);S.step=cur;save();steps.forEach((s,j)=>s.classList.toggle('on',j===cur));
  $$('#dots button').forEach((d,j)=>{d.className=j===cur?'on':j<cur?'done':''});
  $('#where').textContent=`${steps[cur].dataset.t} (${cur+1}/${steps.length})`;$('#prev').disabled=cur===0;$('#next').style.visibility=cur===steps.length-1?'hidden':'visible';

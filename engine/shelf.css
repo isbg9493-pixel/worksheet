@@ -1,6 +1,6 @@
 /* 책꽂이 디자인 (목록·내 책장 공용) */
 :root{--bg:light-dark(#fbf3e4,#1b1712);--card:light-dark(#fffdf8,#26211a);--line:light-dark(#ecdcc2,#3a3226);--tint:light-dark(#f6ead3,#2e281f);
-  --wood:light-dark(#c98b4f,#7a5232);--wood2:light-dark(#a96d36,#5c3d24);--ink:light-dark(#3b2f22,#f3eadb);--mute:light-dark(#8a7660,#b9a88f)}
+  --wood:light-dark(#c98b4f,#7a5232);--wood2:light-dark(#a96d36,#5c3d24);--ink:light-dark(#3b2f22,#f3eadb);--mute:light-dark(#7a6855,#b9a88f)}
 body{background:var(--bg) radial-gradient(light-dark(#efe0c4,#2a241c) 1.2px,transparent 1.3px) 0 0/22px 22px}
 a{color:inherit}
 .hd{max-width:1100px;margin:auto;padding:18px 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
