@@ -173,12 +173,13 @@ a.out{color:var(--acc);font-weight:700}
 <script>
 {
 const IMG='../../img/soc-5-2-03-daehan-app/';
-const PADLET='https://padlet.com/teacher604/_-beo24zzf1zxfr8g1';
+const BOARD={"id": "feel", "title": "명성황후를 잃은 고종의 마음", "prompt": "고종의 마음과 가장 비슷한 카드를 하나 고르고, 고른 까닭을 써서 올려요.", "cards": [{"id": "rain", "title": "비 내리는 빈 길", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#2f3a48\"/><path d=\"M0 100 L60 55 L100 55 L160 100Z\" fill=\"#5b6470\"/><path d=\"M78 58 L82 58 L84 100 L76 100Z\" fill=\"#c9cfd6\"/><line x1=\"15\" y1=\"8\" x2=\"11\" y2=\"18\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"40\" y1=\"20\" x2=\"36\" y2=\"30\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"65\" y1=\"5\" x2=\"61\" y2=\"15\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"90\" y1=\"25\" x2=\"86\" y2=\"35\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"120\" y1=\"10\" x2=\"116\" y2=\"20\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"145\" y1=\"30\" x2=\"141\" y2=\"40\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"25\" y1=\"40\" x2=\"21\" y2=\"50\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"42\" x2=\"106\" y2=\"52\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"140\" y1=\"60\" x2=\"136\" y2=\"70\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"55\" y1=\"35\" x2=\"51\" y2=\"45\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/></svg>"}, {"id": "candle", "title": "꺼진 촛불", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#1e2230\"/><rect x=\"70\" y=\"45\" width=\"20\" height=\"40\" rx=\"3\" fill=\"#efe6d2\"/><rect x=\"60\" y=\"83\" width=\"40\" height=\"6\" rx=\"3\" fill=\"#8a7b62\"/><path d=\"M80 45 q-3 -8 2 -14 q-6 -6 0 -14\" stroke=\"#9aa3ad\" stroke-width=\"2\" fill=\"none\"/></svg>"}, {"id": "palace", "title": "텅 빈 궁궐", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#8b8d96\"/><rect x=\"0\" y=\"78\" width=\"160\" height=\"22\" fill=\"#6d6a63\"/><path d=\"M30 50 Q80 30 130 50 L120 50 L120 78 L40 78 L40 50Z\" fill=\"#3b3a38\"/><path d=\"M22 52 Q80 24 138 52\" stroke=\"#2a2927\" stroke-width=\"5\" fill=\"none\"/><rect x=\"72\" y=\"60\" width=\"16\" height=\"18\" fill=\"#1b1a19\"/><circle cx=\"130\" cy=\"20\" r=\"8\" fill=\"#e9e4d4\"/></svg>"}, {"id": "storm", "title": "폭풍 치는 바다", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#3c4654\"/><path d=\"M0 60 Q20 48 40 60 T80 60 T120 60 T160 60 L160 100 L0 100Z\" fill=\"#1f4e6e\"/><path d=\"M0 72 Q20 62 40 72 T80 72 T120 72 T160 72 L160 100 L0 100Z\" fill=\"#163b54\"/><path d=\"M95 8 L85 30 L94 30 L86 50\" stroke=\"#f4e27a\" stroke-width=\"3\" fill=\"none\"/><path d=\"M60 64 L70 52 L80 64Z\" fill=\"#c8b38a\"/></svg>"}, {"id": "flower", "title": "시든 꽃", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#d9d2c4\"/><rect x=\"0\" y=\"85\" width=\"160\" height=\"15\" fill=\"#9b8a72\"/><path d=\"M80 85 Q82 60 95 48\" stroke=\"#6b7a4a\" stroke-width=\"3\" fill=\"none\"/><ellipse cx=\"99\" cy=\"50\" rx=\"10\" ry=\"6\" fill=\"#8e5a6a\" transform=\"rotate(40 99 50)\"/><ellipse cx=\"88\" cy=\"88\" rx=\"5\" ry=\"2\" fill=\"#8e5a6a\"/><ellipse cx=\"108\" cy=\"89\" rx=\"4\" ry=\"2\" fill=\"#8e5a6a\"/></svg>"}, {"id": "door", "title": "굳게 닫힌 문", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#b9b2a3\"/><rect x=\"45\" y=\"15\" width=\"70\" height=\"75\" fill=\"#6b3f2a\"/><line x1=\"80\" y1=\"15\" x2=\"80\" y2=\"90\" stroke=\"#3e2417\" stroke-width=\"3\"/><rect x=\"40\" y=\"10\" width=\"80\" height=\"8\" fill=\"#3e2417\"/><rect x=\"74\" y=\"50\" width=\"12\" height=\"6\" rx=\"1\" fill=\"#c9a640\"/><rect x=\"0\" y=\"90\" width=\"160\" height=\"10\" fill=\"#8a8273\"/></svg>"}, {"id": "bird", "title": "홀로 남은 새", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#c7d3dd\"/><line x1=\"0\" y1=\"62\" x2=\"160\" y2=\"58\" stroke=\"#3a3a3a\" stroke-width=\"2\"/><ellipse cx=\"82\" cy=\"54\" rx=\"9\" ry=\"6\" fill=\"#2c2c2c\"/><circle cx=\"89\" cy=\"49\" r=\"4\" fill=\"#2c2c2c\"/><path d=\"M92 49 L97 50 L92 51Z\" fill=\"#d9a43a\"/><circle cx=\"30\" cy=\"22\" r=\"10\" fill=\"#f2d9a6\"/></svg>"}, {"id": "fire", "title": "타오르는 불꽃", "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#2b1d1a\"/><path d=\"M80 92 C50 90 48 62 66 44 C64 58 74 60 74 50 C74 36 84 26 82 12 C100 28 112 46 106 66 C104 58 98 56 98 64 C110 70 108 92 80 92Z\" fill=\"#e2562b\"/><path d=\"M80 92 C66 90 66 74 76 66 C76 74 82 74 82 68 C92 74 94 90 80 92Z\" fill=\"#f6c443\"/></svg>"}]};
+let BOOT={};try{BOOT=JSON.parse(sessionStorage.getItem('ws:boot:soc-5-2-03-daehan-app')||'{}')||{}}catch(e){}
 const KEY='ws-soc-5-2-03-daehan';
 const STAGES=['시작','1 명성황후의 선택','2 고종의 탈출','3 새로운 나라','정리'];
 const SHORT=['시작','1 명성황후','2 고종의 탈출','3 새 나라','정리'];
 const NAMES=['시작','을미사변','고종의 마음','누가 도와줄까?','엄상궁의 가마','아관파천, 그 후','독립협회','대한 제국 선포','개혁과 한계','순서 정리','정리표','내 학습지'];
-let S={page:0,num:'',name:'',q:{},feel:[],feelWhy:'',cand:'',candWhy:'',think:'',rev:{},ord:[],next:'',self:{}};
+let S={page:0,num:'',name:'',q:{},feel:[],feelWhy:'',bcard:'',btext:'',cand:'',candWhy:'',think:'',rev:{},ord:[],next:'',self:{}};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -225,10 +226,10 @@ const P=[
  {s:1,r:()=>`${head('1','명성황후의 선택','선생님 이야기를 들으며 읽어요.')}
 <div class="row2"><div class="story"><span class="who">1895년, 경복궁</span>청일 전쟁에서 이긴 일본은 조선에 점점 더 심하게 간섭했어요. 명성황후는 <b>러시아를 끌어들여 일본을 막으려고</b> 했지요. 그러자 일본은 명성황후를 없애려는 작전을 세웠고, 어느 새벽 일본 자객들이 궁궐에 쳐들어와 명성황후를 무참히 살해했어요.</div>
 ${pic('miura.jpg','미우라 고로 — 이 사건을 꾸민 일본 공사 (1890년대 사진)')}</div>${quiz('eulmi')}`},
- {s:1,r:()=>`${head('1','명성황후를 잃은 고종의 마음','고종의 마음과 가장 비슷한 이미지 카드를 패들릿에서 골라요.')}
+ {s:1,r:()=>`${head('1','명성황후를 잃은 고종의 마음','고종의 마음과 가장 비슷한 카드를 골라 우리 반 게시판에 올려요.')}
 <div class="row2"><div class="story"><span class="who">고종의 혼잣말</span>평생을 함께한 중전이 이렇게 떠나다니…. 나는 이제 어떻게 해야 한단 말인가.</div>${pic('gojong.jpg','고종 (옛 사진)')}</div>
 <div class="box"><label class="l">고종의 마음은 어땠을까요? (여러 개 골라도 돼요)</label><div class="chips">${FEEL.map(f=>`<button class="tap ${S.feel.includes(f)?'sel':''}" data-feel="${f}">${f}</button>`).join('')}</div></div>
-<div class="box"><label class="l" for="t_feelWhy">패들릿에서 고른 카드와 그 까닭 <a class="out" href="${PADLET}" target="_blank" rel="noopener">↗ 패들릿 열기 (새 창)</a></label>${ta('feelWhy','예: 비 오는 길을 혼자 걷는 사진. 고종도 의지할 사람 없이 혼자 남았기 때문이에요.')}</div>`},
+<div class="box"><label class="l">🧷 우리 반 게시판 <span class="hint">카드를 고르고 까닭을 써서 올리면 친구들 글과 함께 보여요. 하트·댓글도 달 수 있어요.</span></label><div id="bd"></div></div>`},
  {s:2,r:()=>`${head('2','누가 고종을 도와줄까?','경복궁에 있다간 고종도 위험해요. 탈출을 도울 사람을 골라 봐요.')}
 <div class="cands">${CANDS.map(c=>`<button class="cand ${S.cand===c.id?'sel':''}" data-cand="${c.id}"><div class="ph">${c.img?`<img src="${IMG}${c.img}" alt="${c.id} 옛 사진">`:`<span>${c.id.slice(0,1)}</span>`}</div><b>${c.id}</b><small>${c.t}</small><span class="pick">${S.cand===c.id?'✔ 내 선택':'👆 골라요'}</span></button>`).join('')}</div>
 <div class="box"><label class="l" for="t_candWhy">${S.cand?esc(S.cand)+'을(를) 고른 까닭':'고른 까닭'}</label>${ta('candWhy','왜 그 사람이 고종을 도울 거라고 생각했나요?')}</div>`},
@@ -265,7 +266,7 @@ ${quiz('limit')}
  {s:4,r:()=>{const got=Object.keys(Q).filter(k=>S.q[k]===Q[k].a).length,nm=(S.num?S.num+'번 ':'')+(S.name||'');return `${head('정리','내 학습지',esc(nm||'이름을 시작 쪽에 써 주세요'))}
 <div class="sum">
 <div><h3>고르기 문제</h3><p>${got} / ${Object.keys(Q).length} 맞힘</p></div>
-<div><h3>고종의 마음</h3><p>${esc(S.feel.join(', '))}\n${esc(S.feelWhy)}</p></div>
+<div><h3>고종의 마음</h3><p>${esc(S.feel.join(', '))}\n${esc(cardTitle(S.bcard))} ${esc(S.btext||S.feelWhy)}</p></div>
 <div><h3>내가 고른 조력자</h3><p>${esc(S.cand)}\n${esc(S.candWhy)}</p></div>
 <div><h3>내가 고종이라면</h3><p>${esc(S.think)}</p></div>
 <div><h3>대한 제국은 어떻게 되었을까?</h3><p>${esc(S.next)}</p></div>
@@ -284,8 +285,26 @@ function render(){
  $('prev').disabled=S.page===0;$('next').disabled=S.page===P.length-1;
  $('pg').textContent=(S.page+1)+' / '+P.length;
  $('who').textContent=(S.num||S.name)?((S.num?S.num+'번 ':'')+S.name):'사회 5-2 · 아관파천과 대한 제국';
- save();
+ save();mountBd();
 }
+const cardTitle=id=>{const c=BOARD.cards.find(c=>c.id===id);return c?c.title:''};
+let bdh=null;
+function mountBd(){
+ if(bdh){try{bdh.stop()}catch(e){}bdh=null}
+ const el=$('bd');if(!el)return;
+ if(window.BOARDMOD&&window.WS&&WS.inFrame){
+  window.BOARDMOD.mountBoard(el,{sheetId:BOOT.sheet||'soc-5-2-03-daehan-app',board:BOARD,who:(BOOT.who||{}),mode:'student',onMine:c=>{S.bcard=c?c.card:'';S.btext=c?c.text:'';save()}}).then(h=>{if($('bd')===el)bdh=h;else h.stop()});
+  return;
+ }
+ /* 혼자 열었을 때(미리보기): 이 기기에서만 고르고 쓰기 */
+ const paint=()=>{el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px">${BOARD.cards.map(c=>`<button type="button" class="tap ${S.bcard===c.id?'sel':''}" data-bc="${c.id}" style="padding:6px;display:flex;flex-direction:column;gap:4px;font-size:13px">${c.svg}<span>${S.bcard===c.id?'✔ ':''}${esc(c.title)}</span></button>`).join('')}</div>
+<textarea id="bdt" rows="2" style="margin-top:8px" placeholder="이 카드를 고른 까닭을 써요">${esc(S.btext)}</textarea><p class="hint">학습지 저장소에서 열면 여기가 반 친구들과 함께 보는 게시판이 돼요.</p>`;
+  el.querySelectorAll('svg').forEach(v=>{v.style.width='100%';v.style.height='auto';v.style.borderRadius='9px'});
+  el.querySelector('#bdt').oninput=e=>{S.btext=e.target.value;save()};
+  el.querySelectorAll('[data-bc]').forEach(b=>b.onclick=ev=>{ev.stopPropagation();S.bcard=b.dataset.bc;save();paint()})};
+ paint();
+}
+addEventListener('bd-ready',()=>{if(S.page===2)mountBd()});
 function go(i){S.page=Math.max(0,Math.min(P.length-1,i));render()}
 $('prev').onclick=()=>go(S.page-1);$('next').onclick=()=>go(S.page+1);
 $('band').onclick=e=>{const b=e.target.closest('[data-step]');if(b)go(+b.dataset.step)};
@@ -295,7 +314,7 @@ sheet.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S[k]=e.targe
 sheet.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.qz){const x=Q[d.qz];if(S.q[d.qz]===x.a)return;S.q[d.qz]=d.v;render();return}
- if(d.feel){S.feel=S.feel.includes(d.feel)?S.feel.filter(f=>f!==d.feel):[...S.feel,d.feel];render();return}
+ if(d.feel){S.feel=S.feel.includes(d.feel)?S.feel.filter(f=>f!==d.feel):[...S.feel,d.feel];t.classList.toggle('sel',S.feel.includes(d.feel));save();return}
  if(d.cand){S.cand=d.cand;render();return}
  if(d.rev!=null){S.rev[d.rev]=1;render();return}
  if(d.ord){if(!S.ord.includes(d.ord))S.ord=[...S.ord,d.ord];render();return}
@@ -306,17 +325,18 @@ sheet.addEventListener('click',async e=>{
 });
 function msg(t,c){const f=$('sfb');if(f){f.className='fb '+c;f.textContent=t}}
 function ask(t,yes){$('mtext').textContent=t;$('modal').classList.add('show');$('myes').onclick=()=>{$('modal').classList.remove('show');yes()};$('mno').onclick=()=>$('modal').classList.remove('show')}
-function rows(){return [['번호',S.num],['이름',S.name],...Object.keys(Q).map(k=>[Q[k].q,S.q[k]?S.q[k]+(S.q[k]===Q[k].a?' ✓':' ✗'):'']),['고종의 마음',S.feel.join(', ')],['패들릿 카드와 까닭',S.feelWhy],['내가 고른 조력자',S.cand],['고른 까닭',S.candWhy],['내가 고종이라면',S.think],['대한 제국 개혁 카드',Object.keys(S.rev).length+'/'+REFORM.length+' 열어 봄'],['사건 순서',S.ord.join(' → ')],['대한 제국은 어떻게 되었을까',S.next],...SELF.map((t,i)=>['[스스로] '+t,S.self[i]||0])]}
+function rows(){return [['번호',S.num],['이름',S.name],...Object.keys(Q).map(k=>[Q[k].q,S.q[k]?S.q[k]+(S.q[k]===Q[k].a?' ✓':' ✗'):'']),['고종의 마음',S.feel.join(', ')],['게시판 카드',cardTitle(S.bcard)],['게시판에 쓴 까닭',S.btext||S.feelWhy],['내가 고른 조력자',S.cand],['고른 까닭',S.candWhy],['내가 고종이라면',S.think],['대한 제국 개혁 카드',Object.keys(S.rev).length+'/'+REFORM.length+' 열어 봄'],['사건 순서',S.ord.join(' → ')],['대한 제국은 어떻게 되었을까',S.next],...SELF.map((t,i)=>['[스스로] '+t,S.self[i]||0])]}
 
 if(window.WS&&WS.inFrame)document.body.classList.add('inframe');
 try{if(window.WSAuto)WSAuto.use({form:false,
- progress:()=>{const f=[...Object.keys(Q).map(k=>S.q[k]===Q[k].a),S.feel.length,S.feelWhy,S.cand,S.candWhy,S.think,S.ord.length===4,S.next,Object.keys(S.self).length===3];return Math.round(f.filter(Boolean).length/f.length*100)},
+ progress:()=>{const f=[...Object.keys(Q).map(k=>S.q[k]===Q[k].a),S.feel.length,S.bcard&&S.btext,S.cand,S.candWhy,S.think,S.ord.length===4,S.next,Object.keys(S.self).length===3];return Math.round(f.filter(Boolean).length/f.length*100)},
  scores:()=>({quiz:Object.keys(S.q).length?Object.keys(Q).filter(k=>S.q[k]===Q[k].a).length+'/'+Object.keys(Q).length:null,ord:S.ord.length===4?(S.ord.every((e,i)=>e===EVENTS[i])?'1/1':'0/1'):null}),
- answers:()=>{const o={};Object.keys(Q).forEach(k=>o['q_'+k]=S.q[k]?S.q[k]+(S.q[k]===Q[k].a?' ✓':' ✗'):'');o.feel=S.feel.join(', ');o.feelWhy=S.feelWhy;o.cand=S.cand;o.candWhy=S.candWhy;o.think=S.think;o.ord=S.ord.join(' → ');o.next=S.next;o.self=SELF.map((t,i)=>t+' '+'★'.repeat(S.self[i]||0)).join(' / ');return o},
- fields:()=>[...Object.keys(Q).map(k=>({id:'q_'+k,label:Q[k].q.slice(0,60),sec:'고르기'})),{id:'feel',label:'고종의 마음',sec:'1 명성황후의 선택'},{id:'feelWhy',label:'패들릿 카드와 까닭',sec:'1 명성황후의 선택'},{id:'cand',label:'탈출을 도울 사람 (내 선택)',sec:'2 고종의 탈출'},{id:'candWhy',label:'고른 까닭',sec:'2 고종의 탈출'},{id:'think',label:'내가 고종이라면',sec:'2 고종의 탈출'},{id:'ord',label:'사건 순서',sec:'정리'},{id:'next',label:'대한 제국은 어떻게 되었을까',sec:'정리'},{id:'self',label:'스스로 돌아보기',sec:'정리'}]})}catch(e){console.warn(e)}
+ answers:()=>{const o={};Object.keys(Q).forEach(k=>o['q_'+k]=S.q[k]?S.q[k]+(S.q[k]===Q[k].a?' ✓':' ✗'):'');o.feel=S.feel.join(', ');o.feelCard=cardTitle(S.bcard);o.feelWhy=S.btext||S.feelWhy;o.cand=S.cand;o.candWhy=S.candWhy;o.think=S.think;o.ord=S.ord.join(' → ');o.next=S.next;o.self=SELF.map((t,i)=>t+' '+'★'.repeat(S.self[i]||0)).join(' / ');return o},
+ fields:()=>[...Object.keys(Q).map(k=>({id:'q_'+k,label:Q[k].q.slice(0,60),sec:'고르기'})),{id:'feel',label:'고종의 마음',sec:'1 명성황후의 선택'},{id:'feelCard',label:'게시판에 고른 카드',sec:'1 명성황후의 선택'},{id:'feelWhy',label:'게시판에 쓴 까닭',sec:'1 명성황후의 선택'},{id:'cand',label:'탈출을 도울 사람 (내 선택)',sec:'2 고종의 탈출'},{id:'candWhy',label:'고른 까닭',sec:'2 고종의 탈출'},{id:'think',label:'내가 고종이라면',sec:'2 고종의 탈출'},{id:'ord',label:'사건 순서',sec:'정리'},{id:'next',label:'대한 제국은 어떻게 되었을까',sec:'정리'},{id:'self',label:'스스로 돌아보기',sec:'정리'}]})}catch(e){console.warn(e)}
 const h=window.claude&&window.claude.hot;
 if(h){h.snapshot(()=>S);h.ready(d=>{if(d&&d.page!=null)S=Object.assign(S,d);render()})}else render();
 }
 </script>
+<script type="module">import {mountBoard} from '../../engine/board.js';window.BOARDMOD={mountBoard};dispatchEvent(new Event('bd-ready'));</script>
 </body>
 </html>

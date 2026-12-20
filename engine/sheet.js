@@ -202,7 +202,7 @@ function renderApp() {
   const src = String(sheet.src || '');
   if (!/^apps\/[a-z0-9-]+\/[\w.-]+\.html$/.test(src)) { $('#main').innerHTML = '<p class="banner">앱 주소가 올바르지 않아요.</p>'; return; }
   // 앱이 불러지기 전에 학생 정보·이어쓰기 상태를 같은 탭 sessionStorage에 놓아 둠 (autobridge.js가 바로 읽음)
-  try { sessionStorage.setItem('ws:boot:' + src.split('/')[1], JSON.stringify({ who: { cls: who.cls, num: who.num, name: who.name, preview: !!who.preview }, state: A._app || null, submitted: remote, scope: dKey })); } catch (e) { }   // scope: 앱 안 녹음 칸이 같은 IndexedDB 열쇠를 쓰게
+  try { sessionStorage.setItem('ws:boot:' + src.split('/')[1], JSON.stringify({ who: { cls: who.cls, num: who.num, name: who.name, preview: !!who.preview, key: who.key || '' }, state: A._app || null, submitted: remote, scope: dKey, sheet: sheet.id })); } catch (e) { }   // scope: 앱 안 녹음 칸이 같은 IndexedDB 열쇠를 쓰게
   $('#main').innerHTML = `<div class="appwrap" id="appWrap"><div class="appbar"><span>${esc(sheet.title)}</span>${who.preview && guideUrl(sheet) ? `<a class="tguide" href="${esc(guideUrl(sheet))}" target="_blank" rel="noopener">📘 교사용 ↗</a>` : ''}<button type="button" id="appWide"></button></div><iframe id="appFrame" src="${esc(src)}" title="${esc(sheet.title)}" allow="microphone"></iframe></div>`;
   // 넓게 보기: 액자를 화면 가득 채움(기본). 줄이면 위쪽 학습지 정보·상태가 다시 보임. 고른 쪽을 기기에 기억(ws:appwide)
   const wrap = $('#appWrap'), wb = $('#appWide');

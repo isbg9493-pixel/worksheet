@@ -8,6 +8,9 @@
         ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
         "closed": {
           ".validate": "newData.isBoolean()"
+        },
+        "boardClosed": {
+          ".validate": "newData.isBoolean()"
         }
       }
     },
@@ -125,7 +128,7 @@
     },
     "_rv": {
       "$v": {
-        ".read": "$v === 'r20261216c'"
+        ".read": "$v === 'r20261220a'"
       }
     },
     "drafts": {
@@ -136,6 +139,47 @@
         "$sheet": {
           ".write": "auth != null && root.child('keys').child($key).exists()",
           ".validate": "!newData.exists() || ($sheet.matches(/^[a-z0-9-]{3,60}$/) && newData.hasChildren(['A','v','at']) && newData.child('A').isString() && newData.child('A').val().length <= 1000000 && newData.child('at').isNumber())"
+        }
+      }
+    },
+    "members": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['key','slot']) && newData.child('key').isString() && newData.child('slot').isString() && root.child('keys').child(newData.child('key').val()).child('slot').val() === newData.child('slot').val()"
+      }
+    },
+    "boards": {
+      "$sheet": {
+        "$board": {
+          "$cls": {
+            ".read": "auth != null && ((auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true) || root.child('members').child(auth.uid).child('slot').val().beginsWith($cls + '-'))",
+            ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+            "$post": {
+              "c": {
+                ".write": "auth != null && root.child('members').child(auth.uid).child('slot').val() === $post && $post.beginsWith($cls + '-') && root.child('state').child($sheet).child('boardClosed').val() !== true",
+                ".validate": "$sheet.matches(/^[a-z0-9-]{3,60}$/) && newData.hasChildren(['name','card','text','at']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('card').isString() && newData.child('card').val().length <= 30 && newData.child('text').isString() && newData.child('text').val().length <= 300 && newData.child('at').isNumber()"
+              },
+              "h": {
+                ".validate": "newData.isBoolean()"
+              },
+              "hearts": {
+                "$s": {
+                  ".write": "auth != null && root.child('members').child(auth.uid).child('slot').val() === $s && $s.beginsWith($cls + '-')",
+                  ".validate": "newData.val() === true"
+                }
+              },
+              "cm": {
+                "$c": {
+                  ".write": "auth != null && root.child('state').child($sheet).child('boardClosed').val() !== true && ((!data.exists() && newData.child('slot').val() === root.child('members').child(auth.uid).child('slot').val() && root.child('members').child(auth.uid).child('slot').val().beginsWith($cls + '-')) || (data.exists() && !newData.exists() && data.child('slot').val() === root.child('members').child(auth.uid).child('slot').val()))",
+                  ".validate": "newData.hasChildren(['slot','name','text','at']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('text').isString() && newData.child('text').val().length <= 150 && newData.child('at').isNumber()"
+                }
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
         }
       }
     }

@@ -1,8 +1,10 @@
 // 가짜 Realtime Database: 내용은 localStorage '__fakedb'(같은 브라우저의 모든 탭이 함께 봄), 보안 규칙의 핵심만 흉내 낸다.
 // 규칙을 바꾸면 여기 canRead/canWrite 도 함께 고친다 (database.rules.json 이 진짜)
 const K = '__fakedb', UK = '__fakeuser';
-const load = () => { try { return JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) { return {}; } };
-const save = (d) => localStorage.setItem(K, JSON.stringify(d));
+// 웹앱 액자 안에서는 autobridge 가 localStorage 를 학생 상태로 바꿔치기하므로, 맨 위 창의 저장소를 쓴다(같은 주소)
+const LS = (() => { try { return window.top !== window && window.top.localStorage ? window.top.localStorage : localStorage; } catch (e) { return localStorage; } })();
+const load = () => { try { return JSON.parse(LS.getItem(K) || '{}'); } catch (e) { return {}; } };
+const save = (d) => LS.setItem(K, JSON.stringify(d));
 const user = () => { try { return JSON.parse(sessionStorage.getItem(UK) || 'null'); } catch (e) { return null; } };
 const parts = (p) => String(p || '').split('/').filter(Boolean);
 const at = (d, p) => parts(p).reduce((o, k) => (o == null ? undefined : o[k]), d);
@@ -20,6 +22,8 @@ function canRead(p, d) {
   if (k[0] === 'keys' && k[1]) return true;
   if (['shelves', 'drafts'].includes(k[0]) && k[1]) return !!at(d, 'keys/' + k[1]);
   if (k[0] === 'stamps' && k[1]) return true;
+  if (k[0] === 'members' && k[1]) return k[1] === u.uid;
+  if (k[0] === 'boards' && k.length >= 4) { const ms = at(d, 'members/' + u.uid + '/slot'); return typeof ms === 'string' && ms.startsWith(k[3] + '-'); }
   return false;
 }
 function canWrite(p, v, d) {
@@ -31,6 +35,14 @@ function canWrite(p, v, d) {
   if (k[0] === 'subs' && k.length === 3) { const old = at(d, p); return !closed(k[1]) && v != null && typeof v.key === 'string' && slotOf(v.key) === k[2] && (!old || old.key === v.key) && SHEET.test(k[1]) && typeof v.name === 'string' && v.name.length <= 20 && v.answers != null && typeof v.count === 'number'; }
   if (k[0] === 'live' && k.length === 3) { const old = at(d, p); return v != null && typeof v.key === 'string' && slotOf(v.key) === k[2] && (!old || old.key === v.key); }
   if (k[0] === 'audio' && k.length === 3) return !closed(k[1]) && v != null && typeof v.key === 'string' && slotOf(v.key) === k[2];
+  if (k[0] === 'members' && k.length === 2) return k[1] === u.uid && v != null && typeof v.key === 'string' && slotOf(v.key) === v.slot;
+  if (k[0] === 'boards' && k.length >= 6) {
+    const ms = at(d, 'members/' + u.uid + '/slot'), open = at(d, 'state/' + k[1] + '/boardClosed') !== true, inCls = typeof ms === 'string' && ms.startsWith(k[3] + '-');
+    if (k[5] === 'c' && k.length === 6) return ms === k[4] && k[4].startsWith(k[3] + '-') && open && (v == null || (typeof v.text === 'string' && v.text.length <= 300 && typeof v.card === 'string' && typeof v.at === 'number'));
+    if (k[5] === 'hearts' && k.length === 7) return ms === k[6] && inCls && (v == null || v === true);
+    if (k[5] === 'cm' && k.length === 7) { const old = at(d, p); return open && ((!old && v != null && v.slot === ms && inCls && typeof v.text === 'string' && v.text.length <= 150) || (old && v == null && old.slot === ms)); }
+    return false;
+  }
   if (k[0] === 'drafts' && k.length === 3) return !!at(d, 'keys/' + k[1]) && (v == null || (typeof v.A === 'string' && typeof v.at === 'number'));
   return false;
 }
@@ -63,3 +75,4 @@ function writeAll(pairs) {
 export async function set(r, v) { writeAll([[r.path, stamp(v)]]); }
 export async function remove(r) { writeAll([[r.path, null]]); }
 export async function update(r, obj) { writeAll(Object.entries(obj).map(([k, v]) => [(r.path ? r.path + '/' : '') + k, stamp(v)])); }
+export const push = (r) => ({ path: r.path + '/k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });

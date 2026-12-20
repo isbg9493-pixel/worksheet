@@ -1,7 +1,7 @@
 {
  "id": "soc-5-2-03-daehan-app",
  "type": "app",
- "version": 1,
+ "version": 2,
  "subject": "사회",
  "grade": 5,
  "semester": 2,
@@ -89,8 +89,14 @@
    "optional": false
   },
   {
+   "id": "feelCard",
+   "label": "게시판에 고른 카드",
+   "sec": "1 명성황후의 선택",
+   "optional": false
+  },
+  {
    "id": "feelWhy",
-   "label": "패들릿 카드와 까닭",
+   "label": "게시판에 쓴 까닭",
    "sec": "1 명성황후의 선택",
    "optional": false
   },
@@ -135,5 +141,54 @@
   "6사05-02",
   "6사06-01"
  ],
- "teacherUrl": "https://claude.ai/artifact/G1cMELWRPimRUD63ws7t4J"
+ "teacherUrl": "https://claude.ai/artifact/G1cMELWRPimRUD63ws7t4J",
+ "boards": [
+  {
+   "id": "feel",
+   "title": "명성황후를 잃은 고종의 마음",
+   "prompt": "고종의 마음과 가장 비슷한 카드를 하나 고르고, 고른 까닭을 써서 올려요.",
+   "cards": [
+    {
+     "id": "rain",
+     "title": "비 내리는 빈 길",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#2f3a48\"/><path d=\"M0 100 L60 55 L100 55 L160 100Z\" fill=\"#5b6470\"/><path d=\"M78 58 L82 58 L84 100 L76 100Z\" fill=\"#c9cfd6\"/><line x1=\"15\" y1=\"8\" x2=\"11\" y2=\"18\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"40\" y1=\"20\" x2=\"36\" y2=\"30\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"65\" y1=\"5\" x2=\"61\" y2=\"15\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"90\" y1=\"25\" x2=\"86\" y2=\"35\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"120\" y1=\"10\" x2=\"116\" y2=\"20\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"145\" y1=\"30\" x2=\"141\" y2=\"40\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"25\" y1=\"40\" x2=\"21\" y2=\"50\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"110\" y1=\"42\" x2=\"106\" y2=\"52\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"140\" y1=\"60\" x2=\"136\" y2=\"70\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/><line x1=\"55\" y1=\"35\" x2=\"51\" y2=\"45\" stroke=\"#a9b8c9\" stroke-width=\"1.5\"/></svg>"
+    },
+    {
+     "id": "candle",
+     "title": "꺼진 촛불",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#1e2230\"/><rect x=\"70\" y=\"45\" width=\"20\" height=\"40\" rx=\"3\" fill=\"#efe6d2\"/><rect x=\"60\" y=\"83\" width=\"40\" height=\"6\" rx=\"3\" fill=\"#8a7b62\"/><path d=\"M80 45 q-3 -8 2 -14 q-6 -6 0 -14\" stroke=\"#9aa3ad\" stroke-width=\"2\" fill=\"none\"/></svg>"
+    },
+    {
+     "id": "palace",
+     "title": "텅 빈 궁궐",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#8b8d96\"/><rect x=\"0\" y=\"78\" width=\"160\" height=\"22\" fill=\"#6d6a63\"/><path d=\"M30 50 Q80 30 130 50 L120 50 L120 78 L40 78 L40 50Z\" fill=\"#3b3a38\"/><path d=\"M22 52 Q80 24 138 52\" stroke=\"#2a2927\" stroke-width=\"5\" fill=\"none\"/><rect x=\"72\" y=\"60\" width=\"16\" height=\"18\" fill=\"#1b1a19\"/><circle cx=\"130\" cy=\"20\" r=\"8\" fill=\"#e9e4d4\"/></svg>"
+    },
+    {
+     "id": "storm",
+     "title": "폭풍 치는 바다",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#3c4654\"/><path d=\"M0 60 Q20 48 40 60 T80 60 T120 60 T160 60 L160 100 L0 100Z\" fill=\"#1f4e6e\"/><path d=\"M0 72 Q20 62 40 72 T80 72 T120 72 T160 72 L160 100 L0 100Z\" fill=\"#163b54\"/><path d=\"M95 8 L85 30 L94 30 L86 50\" stroke=\"#f4e27a\" stroke-width=\"3\" fill=\"none\"/><path d=\"M60 64 L70 52 L80 64Z\" fill=\"#c8b38a\"/></svg>"
+    },
+    {
+     "id": "flower",
+     "title": "시든 꽃",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#d9d2c4\"/><rect x=\"0\" y=\"85\" width=\"160\" height=\"15\" fill=\"#9b8a72\"/><path d=\"M80 85 Q82 60 95 48\" stroke=\"#6b7a4a\" stroke-width=\"3\" fill=\"none\"/><ellipse cx=\"99\" cy=\"50\" rx=\"10\" ry=\"6\" fill=\"#8e5a6a\" transform=\"rotate(40 99 50)\"/><ellipse cx=\"88\" cy=\"88\" rx=\"5\" ry=\"2\" fill=\"#8e5a6a\"/><ellipse cx=\"108\" cy=\"89\" rx=\"4\" ry=\"2\" fill=\"#8e5a6a\"/></svg>"
+    },
+    {
+     "id": "door",
+     "title": "굳게 닫힌 문",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#b9b2a3\"/><rect x=\"45\" y=\"15\" width=\"70\" height=\"75\" fill=\"#6b3f2a\"/><line x1=\"80\" y1=\"15\" x2=\"80\" y2=\"90\" stroke=\"#3e2417\" stroke-width=\"3\"/><rect x=\"40\" y=\"10\" width=\"80\" height=\"8\" fill=\"#3e2417\"/><rect x=\"74\" y=\"50\" width=\"12\" height=\"6\" rx=\"1\" fill=\"#c9a640\"/><rect x=\"0\" y=\"90\" width=\"160\" height=\"10\" fill=\"#8a8273\"/></svg>"
+    },
+    {
+     "id": "bird",
+     "title": "홀로 남은 새",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#c7d3dd\"/><line x1=\"0\" y1=\"62\" x2=\"160\" y2=\"58\" stroke=\"#3a3a3a\" stroke-width=\"2\"/><ellipse cx=\"82\" cy=\"54\" rx=\"9\" ry=\"6\" fill=\"#2c2c2c\"/><circle cx=\"89\" cy=\"49\" r=\"4\" fill=\"#2c2c2c\"/><path d=\"M92 49 L97 50 L92 51Z\" fill=\"#d9a43a\"/><circle cx=\"30\" cy=\"22\" r=\"10\" fill=\"#f2d9a6\"/></svg>"
+    },
+    {
+     "id": "fire",
+     "title": "타오르는 불꽃",
+     "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 100\"><rect width=\"160\" height=\"100\" fill=\"#2b1d1a\"/><path d=\"M80 92 C50 90 48 62 66 44 C64 58 74 60 74 50 C74 36 84 26 82 12 C100 28 112 46 106 66 C104 58 98 56 98 64 C110 70 108 92 80 92Z\" fill=\"#e2562b\"/><path d=\"M80 92 C66 90 66 74 76 66 C76 74 82 74 82 68 C92 74 94 90 80 92Z\" fill=\"#f6c443\"/></svg>"
+    }
+   ]
+  }
+ ]
 }

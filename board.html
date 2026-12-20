@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 반 게시판 · 선생님</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--paper:light-dark(#fff,#1c1c1e);--paper2:light-dark(#f2f2f7,#2c2c2e);--ink:light-dark(#000,#fff);--sub:light-dark(#5b5b62,#ababb3);--line:light-dark(#d1d1d6,#3a3a3c);--acc:light-dark(#0062ce,#3f9eff);--accf:light-dark(#0071ec,#0974df);--acct:light-dark(#e5f0ff,#0a2a4d);--ok:light-dark(#1a7f37,#30d158);--no:light-dark(#c41e12,#ff6961)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+header{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(20px,2.2vw,30px);flex:1 1 auto}
+header small{display:block;font-size:14px;color:var(--sub);font-weight:500}
+select,button.t{font:inherit;font-size:16px;font-weight:600;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--acc);padding:6px 12px;cursor:pointer}
+button.t.on{background:var(--accf);color:#fff;border-color:var(--accf)}
+main{max-width:1600px;margin:0 auto;padding:16px}
+body.big .bd-post p{font-size:clamp(18px,1.6vw,26px)}
+body.big .bd-wall{grid-template-columns:repeat(auto-fill,minmax(clamp(220px,20vw,340px),1fr))}
+.gate{max-width:520px;margin:12vh auto;background:var(--paper);border-radius:20px;padding:24px;text-align:center}
+.gate a{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">우리 반 게시판<small id="sub"></small></h1>
+<label>반 <select id="cls"></select></label>
+<button class="t" type="button" id="names">👤 이름 보이기</button>
+<button class="t" type="button" id="big">🔍 크게 (TV)</button>
+<button class="t" type="button" id="lock">🔓 게시판 열림</button>
+</header>
+<main id="main"><p style="color:var(--sub)">불러오는 중…</p></main>
+<script type="module">
+import { firebase, authReady, isTeacher, loadSheet, esc, validId } from './engine/common.js';
+import { mountBoard } from './engine/board.js';
+const q = new URLSearchParams(location.search), id = q.get('id') || '', bid = q.get('b') || '';
+const $ = s => document.querySelector(s);
+let cls = +(q.get('cls') || localStorage.getItem('ws:t:cls') || 1) || 1, names = false, h = null;
+(async () => {
+  if (!validId(id)) { $('#main').innerHTML = '<div class="gate">학습지 주소가 올바르지 않아요.</div>'; return; }
+  const sheet = await loadSheet(id).catch(() => null);
+  const board = sheet && (sheet.boards || []).find(b => !bid || b.id === bid);
+  if (!board) { $('#main').innerHTML = '<div class="gate">이 학습지에는 게시판이 없어요.</div>'; return; }
+  $('#ttl').firstChild.textContent = '🧷 ' + board.title + ' ';
+  $('#sub').textContent = sheet.title;
+  const fb = await firebase(), u = fb && await authReady(fb);
+  if (!fb || !isTeacher(u)) { $('#main').innerHTML = `<div class="gate"><p>선생님 구글 로그인이 필요해요.</p><p><a href="teacher.html?id=${encodeURIComponent(id)}">현황판에서 로그인하기</a> 뒤 이 화면을 새로 고침해 주세요.</p></div>`; return; }
+  $('#cls').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === cls ? 'selected' : ''}>${i + 1}반</option>`).join('');
+  $('#main').innerHTML = '<div id="bd"></div>';
+  h = await mountBoard($('#bd'), { sheetId: id, board, mode: 'teacher', cls, showNames: names });
+  $('#cls').onchange = e => { cls = +e.target.value; h.setCls(cls); };
+  $('#names').onclick = e => { names = !names; e.target.classList.toggle('on', names); e.target.textContent = names ? '👤 이름 가리기' : '👤 이름 보이기'; h.setShowNames(names); };
+  $('#big').onclick = e => { e.target.classList.toggle('on', document.body.classList.toggle('big')); };
+  const lockRef = fb.D.ref(fb.db, `state/${id}/boardClosed`);
+  fb.D.onValue(lockRef, s => { const c = s.val() === true; $('#lock').textContent = c ? '🔒 게시판 닫힘' : '🔓 게시판 열림'; $('#lock').classList.toggle('on', c); $('#lock').dataset.c = c ? '1' : ''; });
+  $('#lock').onclick = () => fb.D.set(lockRef, $('#lock').dataset.c ? null : true).catch(e => console.warn(e));
+})();
+</script>
+</body>
+</html>

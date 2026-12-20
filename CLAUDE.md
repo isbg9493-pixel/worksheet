@@ -138,6 +138,14 @@ database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바
 | beat | q?, hint?, bpm?(60~110, 기본 80) | 없음. 쿵짝 박자 연습기 (engine/beat.js, WebAudio라 인터넷 없이 소리, 1·2·3·4 박 불빛) |
 | audio | id, q, hint?, max?(초, 최대 60), optional? | 1칸. 엑셀에는 '(녹음 23초)'만, 소리는 현황판 ▶ 듣기·녹음 모아 듣기에서 |
 
+## 🧷 반 게시판 (2026-12-20, `engine/board.js` · `board.html` — 패들릿 대신 학습지 안에서)
+- 학습지 json 에 `"boards": [{ "id":"feel", "title", "prompt", "cards":[{ "id", "title", "svg" }] }]` — 카드 그림은 **직접 그린 SVG**(출처 모르는 사진·패들릿 그림 금지). `safeSvg` 가 script·on…=·바깥 주소를 지움.
+- 학생: 웹앱이 `<script type="module">import {mountBoard} from '../../engine/board.js'</script>` 로 불러 `mountBoard(el,{sheetId, board, who: boot.who, mode:'student', onMine})`. 카드 고르기 + 까닭 쓰기 → [📌 게시판에 올리기](한 사람 글 하나, 고쳐 올리기·지우기) · 같은 반 글 실시간 · ♥ · 💬 댓글(내 것만 지우기). 내 카드·글은 onMine 으로 받아 제출 답(fields)에도 넣는다. 혼자 열리면(액자 밖) 연습 화면.
+- 선생님: 현황판 주소 줄 [🧷 반 게시판 ↗] = `board.html?id=…&b=…&cls=…` (선생님 구글 로그인 필요) — 반 고르기 · 👤 이름 보이기/가리기(**기본 가림**, 교실 TV) · 🔍 크게(TV) · 🙈 글 가리기/보이기 · 🗑 지우기 · 댓글 지우기 · 🔒 게시판 닫기(`state/{학습지}/boardClosed`). 가린 글은 학생에게 안 보이고 쓴 학생에게만 '가려졌어요'.
+- 데이터: `members/{uid}` = {key, slot} (책장 열쇠로 이 기기 = 이 학생을 서버에 알림, 규칙이 keys 의 slot 과 맞는지 확인) · `boards/{학습지}/{게시판}/{반}/{반-번호}` = { c:{name,card,text≤300,at}, h:숨김(선생님만), hearts:{반-번호:true}, cm:{id:{slot,name,text≤150,at}} }. 읽기는 **같은 반(members 의 slot 이 '반-' 으로 시작)** 학생과 선생님만.
+- 웹앱 boot 에 `who.key`·`sheet` 가 들어간다(sheet.js renderApp). 가짜 Firebase 는 액자 안에서 맨 위 창 localStorage 를 쓴다(autobridge 가 액자 localStorage 를 바꿔치기하므로).
+- 예시: `apps/soc-5-2-03-daehan-app` 3쪽 '고종의 마음' (카드 8장).
+
 그리기 칸(engine/draw.js): 펜슬은 그리기·손가락은 스크롤, '손가락으로 그리기' 켜면 손가락도 그림. 선 좌표 문자열(가로 1000 기준)로 저장, 최대 120,000자. 제출 시 `draws{문항id: 문자열}`로 subs·shelves에 따로 저장(answers 3000자 제한과 분리).
 
 녹음 칸(engine/audio.js): 소리 파일은 기기 IndexedDB `ws-audio`(열쇠 `{dKey}|{문항id}`, 45일 지나면 자동 삭제), 학생 답 A에는 길이(초)만. 제출 때 dataURL로 `audio/{sheetId}/{반-번호}`에 따로 씀(subs에 섞지 않음 → 현황판 실시간 구독이 가벼움). 현황판은 ▶ 누를 때 그 녹음 하나만 내려받음. 한 개 최대 1,400,000자(규칙과 같게). 학기 끝나면 현황판 '녹음만 지우기'로 용량 비우기.
@@ -193,13 +201,15 @@ database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바
 
 ## 데이터 구조 (Firebase Realtime DB)
 ```
-state/{sheetId}/closed            true면 제출 닫힘 (없으면 열림)
+state/{sheetId}/closed            true면 제출 닫힘 (없으면 열림) · boardClosed: true면 반 게시판 닫힘
 keys/{열쇠}                        { slot:'반-번호', cls, num, name }  열쇠를 아는 사람만 한 건 읽기, 목록 불가
 roster/{반}/{번호}                 { name, key }  선생님만
 subs/{sheetId}/{반-번호}           { key, uid, cls, num, name, v, answers{문항id: 문자열, _sheet}, draws{문항id: 선 좌표}, scores{키:'x/y'}, done, count, firstAt, lastAt }  현황판용
 shelves/{열쇠}/{sheetId}           { title, subject, grade, semester, unit, lesson, stars[{q,v}], answers, draws, scores, done, count, firstAt, lastAt }  내 책장용
 stamps/{열쇠}/{sheetId}            { stamp, comment, at }  선생님만 쓰기
 audio/{sheetId}/{반-번호}          { key, items{문항id: 'data:audio/…'}, secs{문항id: 초}, at }  녹음 (학생 쓰기, 선생님만 읽기)
+members/{uid}                     { key, slot }  이 기기의 학생(익명 uid) — 반 게시판 읽기·쓰기 근거
+boards/{sheetId}/{게시판}/{반}/{반-번호}  { c, h, hearts, cm }  반 게시판 (같은 반 학생·선생님만 읽기)
 live/{sheetId}/{반-번호}           { key, done:'40%', at, q?(지금 문항 id), qs?(그 문항에 머문 초) }  학생이 쓰는 중 신호(15초에 한 번까지), 현황판 '작성 중' 표시(15분 지나면 안 보임)
 drafts/{열쇠}/{sheetId}           { A:쓰던 답 JSON 문자열(≤100만 자), v, at }  서버 임시저장. 쓰는 중 3초마다·화면 나갈 때 올림. 다른 기기에서 열쇠로 들어오면 이 기기 것보다 새로우면 불러옴. 열쇠를 아는 사람만 읽기·쓰기
 config/pseudo                     true면 가명 모드 (선생님만 쓰기)

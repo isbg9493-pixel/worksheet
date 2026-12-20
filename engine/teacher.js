@@ -106,7 +106,9 @@ async function openSheet() {
   const url = new URL('sheet.html', location.href); url.search = '?id=' + sheet.id; url.hash = '';
   $('#url').textContent = url.href;
   const pv = new URL(url.href); pv.searchParams.set('preview', '1'); $('#preview').href = pv.href;
-  { const tg = $('#tguide'), tu = guideUrl(sheet); if (tg) { tg.hidden = !tu; if (tu) tg.href = tu; } }   // 📘 교사용(슬라이드·정답): 선생님만 열리는 Claude 비공개 페이지 (2026-12-20)
+  { const tg = $('#tguide'), tu = guideUrl(sheet); if (tg) { tg.hidden = !tu; if (tu) tg.href = tu; } }
+  { const tb = $('#tboard'), bs = (sheet.boards || []); if (tb) { tb.hidden = !bs.length; tb.onclick = () => { tb.href = `board.html?id=${encodeURIComponent(sheet.id)}&b=${encodeURIComponent((bs[0] || {}).id || '')}&cls=${encodeURIComponent($('#cls').value || 1)}`; }; tb.href = `board.html?id=${encodeURIComponent(sheet.id)}`; } }   // 🧷 반 게시판(선생님 TV 화면, board.html) 2026-12-20
+  // 📘 교사용(슬라이드·정답): 선생님만 열리는 Claude 비공개 페이지 (2026-12-20)
   fillClassSelect(readLS('ws:t:cls') || sheet.defaultClass || 1);
   $('#size').value = readLS('ws:t:size') || 18;
   $('#live').hidden = !isTeacher(user);
@@ -391,7 +393,7 @@ async function loadRules() {
 /* 규칙이 게시됐는지 서버에 직접 물어본다(2026-12-16). 예전엔 [④ 게시했어요]를 누른 기기에만 기억해서
    다른 기기·다른 브라우저에서는 게시했는데도 알림이 다시 떴다. database.rules.json 의 _rv/{RULES_VER} 는
    그 판 규칙이 게시돼 있을 때만 읽힌다 → 읽히면 최신, 거절되면 옛 규칙. 규칙을 바꾸면 둘을 같이 올린다. */
-const RULES_VER = 'r20261216c';
+const RULES_VER = 'r20261220a';
 async function rulesLive() {
   if (!fb || !fb.D) return null;
   try { await fb.D.get(fb.D.ref(fb.db, '_rv/' + RULES_VER)); return true; } catch (e) { return /permission/i.test(String(e && (e.code || e.message))) ? false : null; }
