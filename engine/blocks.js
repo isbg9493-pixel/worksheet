@@ -244,6 +244,10 @@ function appModel(sheet) {
 }
 
 export function boxHTML(box) {
-  if (box.plain) return (box.items || []).map(b => T[b.type] ? T[b.type].render(b) : '').join('');
+  if (box.plain) {
+    const html = (box.items || []).map(b => T[b.type] ? T[b.type].render(b) : '').join('');
+    // 사진만 2장 이상인 plain 상자는 나란히 (한 화면에 한 덩어리)
+    return (box.items || []).length > 1 && box.items.every(b => b.type === 'img') ? `<div class="figrow">${html}</div>` : html;
+  }
   return `<div class="box">${box.title ? `<h3>${box.tag ? `<span class="tag">${esc(box.tag)}</span>` : ''}${esc(box.title)}${box.hint ? ` <span class="hint">${esc(box.hint)}</span>` : ''}</h3>` : ''}${(box.items || []).map(b => T[b.type] ? T[b.type].render(b) : '').join('')}</div>`;
 }

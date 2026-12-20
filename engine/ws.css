@@ -222,7 +222,9 @@ html.appwide,html.appwide body{overflow:hidden}
 .vbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vbox a{color:var(--accent)}
 .fig{margin:0 0 16px;text-align:center}
-.fig img{display:block;max-width:100%;max-height:460px;margin:0 auto;border-radius:12px;border:2px solid var(--line);background:#fff;object-fit:contain}
+.fig img{display:block;max-width:100%;max-height:340px;margin:0 auto;border-radius:12px;border:2px solid var(--line);background:#fff;object-fit:contain}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;align-items:start;margin:0 0 16px}
+.figrow .fig{margin:0}.figrow .fig img{max-height:280px}
 .fig figcaption{font-size:15px;color:light-dark(#6b6157,#b9ad9f);margin-top:6px}
 
 /* 쿵짝 박자 연습기 */

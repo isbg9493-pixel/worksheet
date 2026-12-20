@@ -121,7 +121,7 @@ database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바
 | type | 필드 | 엑셀 칸 / 채점 |
 |---|---|---|
 | note | text | 없음 |
-| img | src(`img/…` 저장소 안 경로만, 밖 주소 안 됨), cap?, credit?(출처) | 없음. 화면에 그림 + 사진 엑셀에도 같이 그려짐(snap.js `loadImgs`) |
+| img | src(`img/…` 저장소 안 경로만, 밖 주소 안 됨), cap?, credit?(출처) | 없음. 화면에 그림(최대 높이 340px) + 사진 엑셀에도 같이 그려짐(snap.js `loadImgs`). **사진만 2장 이상인 plain 상자는 나란히(`.figrow`, 280px)** — 한 화면에 한 덩어리 |
 | cards | items[{title,text}] | 없음 (인물 소개 등) |
 | choice | id, q, options[], answer?, hint? | 1칸, answer 있으면 자동 채점(탭별 합산) |
 | text | id, q, hint?, ph?, example? | 1칸 |
