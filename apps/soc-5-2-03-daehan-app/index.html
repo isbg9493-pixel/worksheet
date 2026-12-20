@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>고종의 비밀 탈출 작전 웹학습지</title>
+<meta name="claude:search" content="초등 5학년 2학기 사회 아관파천과 대한 제국 수립을 이야기로 따라가는 학생용 웹학습지입니다. 을미사변, 고종의 탈출을 도울 인물 고르기, 아관파천, 독립협회, 대한 제국 선포와 개혁·한계를 한 화면에 한 단계씩 넘기며 고르고 쓰고, 마지막에 정리표를 완성합니다. 옛 사진이 들어간 단계형 역사 학습지입니다.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--paper:light-dark(#fff,#1c1c1e);--paper2:light-dark(#f2f2f7,#2c2c2e);
+--ink:light-dark(#000,#fff);--sub:light-dark(#5b5b62,#ababb3);--line:light-dark(#d1d1d6,#3a3a3c);--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));
+--acc:light-dark(#0062ce,#3f9eff);--accf:light-dark(#0071ec,#0974df);--acct:light-dark(#e5f0ff,#0a2a4d);
+--ok:light-dark(#1a7f37,#30d158);--okbg:light-dark(#e8f7ee,#0f3a1f);--no:light-dark(#c41e12,#ff6961);--nobg:light-dark(#fdecea,#3d1714);
+--spot:light-dark(#fff6d6,#3a300c);--spotl:light-dark(#8a6100,#ffd60a);
+--c0:light-dark(#0062ce,#64aaff);--c0b:light-dark(#e5f0ff,#0d2440);--c1:light-dark(#1a7f37,#30d158);--c1b:light-dark(#e8f7ee,#0f3a1f);--c2:light-dark(#b25000,#ff9f0a);--c2b:light-dark(#fff1e0,#3d2608);
+--red:var(--accf);--red2:var(--acc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:clip;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.jua{font-family:inherit;font-weight:700;letter-spacing:-.01em}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accf);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 머리 */
+header{background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding:8px 16px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{margin:0;font-size:20px;line-height:1.2}
+.top .who{margin-left:auto;font-size:15px;color:var(--sub)}
+.band{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.band .stg{flex:1 0 auto;background:var(--fill);border-radius:14px;padding:5px 10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.band .stg.on{background:var(--acct)}
+.band .nm{font-size:15px;font-weight:600;color:var(--sub);line-height:1.1}
+.band .stg.on .nm{color:var(--acc)}
+.band .pp{display:flex;gap:5px}
+.band .pp button{width:40px;height:40px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.band .pp button.done{color:var(--sub)}
+.band .pp button.cur{background:var(--accf);color:#fff}
+@media(max-width:820px){.band .stg{flex-direction:column;gap:4px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nudge{animation:nudge 1.6s ease-in-out 4}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+/* 본문 */
+main{flex:1;display:flex;justify-content:center;padding:12px;overflow:hidden}
+.sheet{width:100%;max-width:1180px;background:var(--paper);border-radius:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:20px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ptitle h2{margin:0;font-size:30px;line-height:1.15}
+.ptitle .tag{background:var(--acct);color:var(--acc);border-radius:999px;padding:3px 12px;font-size:15px;font-weight:600}
+.lead{margin:0;color:var(--sub);font-size:17px}
+.q{font-size:21px;font-weight:600;line-height:1.4;margin:0}
+.box{background:var(--paper2);border-radius:16px;padding:14px 16px}
+.spot{background:var(--spot)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+/* 단추: 누르는 것은 그림자 + 눌림 */
+.tap{border:1.5px solid var(--line);background:var(--paper);color:var(--acc);border-radius:14px;padding:10px 18px;min-height:48px;cursor:pointer;font-size:18px;font-weight:600;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s,background .15s;position:relative}
+.tap:hover{background:var(--acct)}
+.tap:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.tap.sel{background:var(--accf);color:#fff;border-color:var(--accf);box-shadow:0 3px 0 color-mix(in srgb,var(--accf) 60%,#000)}
+.tap.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);box-shadow:0 3px 0 var(--ok)}
+.tap.no{background:var(--nobg);border-color:var(--no);color:var(--no);box-shadow:0 3px 0 var(--no);animation:shake .3s}
+.tap.go{background:var(--accf);color:#fff;border-color:var(--accf);box-shadow:0 3px 0 color-mix(in srgb,var(--accf) 60%,#000)}
+.tap.go:hover{background:color-mix(in srgb,var(--accf) 88%,#000)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.fb{font-size:18px;font-weight:600;min-height:1.5em;margin:0}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 14px;font-size:18px;outline:none}
+textarea{min-height:70px;resize:vertical}
+textarea:focus,input[type=text]:focus{border-color:var(--accf);box-shadow:0 0 0 4px color-mix(in srgb,var(--accf) 25%,transparent)}
+::placeholder{color:var(--sub);opacity:.8}
+label.l{display:block;font-size:18px;font-weight:600;margin-bottom:6px}
+.hint{font-size:14px;color:var(--sub);font-weight:400}
+.ans{display:none;background:var(--okbg);color:var(--ok);border-radius:12px;padding:8px 12px;margin-top:8px;font-weight:600}
+.ans.show{display:block}
+/* 아래 */
+footer{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 14px 10px;max-width:1212px;width:100%;margin:0 auto}
+footer .nav{min-width:140px;font-size:19px;padding:8px 20px}
+footer .nav[disabled]{opacity:.35;pointer-events:none}
+footer .pg{color:var(--sub);font-weight:600}
+body.inframe footer{padding-left:200px}
+/* 짝 맞추기 */
+.match{display:grid;grid-template-columns:170px 1fr;gap:12px 16px;align-items:center}
+.match .k{font-size:19px;font-weight:700;background:var(--paper2);border-radius:12px;padding:10px 12px;text-align:center}
+@media(max-width:640px){.match{grid-template-columns:1fr}}
+/* 해설·대사·지문: 색 하나 = 뜻 하나 */
+[data-b2="해설"],[data-b3][data-v="해설"]{color:var(--c0)}[data-b2="대사"],[data-b3][data-v="대사"]{color:var(--c1)}[data-b2="지문"],[data-b3][data-v="지문"]{color:var(--c2)}
+.flip{perspective:900px;cursor:pointer;min-height:290px;border:0;background:none;padding:0;text-align:left;--c:var(--c0);--cb:var(--c0b)}
+.flip[data-flip="1"]{--c:var(--c1);--cb:var(--c1b)}.flip[data-flip="2"]{--c:var(--c2);--cb:var(--c2b)}
+.flip .in{position:relative;width:100%;height:100%;min-height:290px;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:18px;display:flex;flex-direction:column;gap:10px}
+.flip .f{background:var(--cb);color:var(--c);align-items:center;justify-content:center;border:1.5px solid color-mix(in srgb,var(--c) 30%,transparent);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 35%,transparent)}
+.flip .f b{font-size:52px;font-weight:800}
+.flip .f small{font-size:16px;font-weight:600;background:var(--paper);color:var(--ink);border-radius:999px;padding:5px 14px;animation:nudge 1.6s ease-in-out 4}
+.flip .b{background:var(--paper);border:2px solid var(--c);transform:rotateY(180deg);overflow:auto}
+.flip .b h3{margin:0;font-size:26px;color:var(--c)}
+.flip .exq{margin:auto 0 0;background:var(--paper2);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;font-size:18px}
+.flip mark{background:var(--c2b);color:var(--c2);border-radius:4px;padding:0 3px;font-weight:600}
+.src{font-size:13px;color:var(--sub)}
+.sort{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.sort .card{width:100%;max-width:760px;background:var(--paper2);border-radius:18px;padding:24px;font-size:24px;line-height:1.55;font-weight:500}
+.sort .btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.sort .btns .tap{min-width:150px;font-size:23px;padding:14px 20px}
+.prog{display:flex;gap:6px;justify-content:center}
+.prog i{width:28px;height:8px;border-radius:4px;background:var(--fill)}
+.prog i.ok{background:var(--ok)}.prog i.no{background:var(--c2)}.prog i.cur{background:var(--accf)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.role{background:var(--paper2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.role b{font-size:20px;font-weight:700}
+.timer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.timer .t{font-size:46px;font-weight:700;line-height:1;min-width:130px;font-variant-numeric:tabular-nums}
+.stars{display:flex;gap:4px}
+.stars button{border:0;background:none;font-size:34px;line-height:1;cursor:pointer;color:var(--line);min-width:44px;min-height:44px;padding:0}
+.stars button.on{color:#f2b600}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.sum div{background:var(--paper2);border-radius:14px;padding:8px 12px;font-size:16px}
+.sum h3{margin:0 0 6px;font-size:17px;color:var(--acc)}
+.sum p{margin:2px 0;white-space:pre-wrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.modal.show{display:flex}
+.modal div{background:var(--paper);border-radius:18px;padding:22px;max-width:420px;display:flex;flex-direction:column;gap:14px}
+
+.story{background:var(--paper2);border-radius:18px;padding:16px 20px;font-size:19px;line-height:1.75}
+.story b{color:var(--acc)}
+.story .who{display:block;font-size:14px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:16px;align-items:start}
+@media(max-width:700px){.row2{grid-template-columns:1fr}}
+figure{margin:0;display:flex;flex-direction:column;gap:4px}
+figure img{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#111}
+figcaption{font-size:13px;color:var(--sub)}
+.cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cand{border:1.5px solid var(--line);background:var(--paper);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.cand:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.cand.sel{border-color:var(--accf);box-shadow:0 3px 0 var(--accf);background:var(--acct)}
+.cand .ph{height:120px;border-radius:10px;background:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cand .ph img{height:100%;width:100%;object-fit:contain}
+.cand .ph span{font-size:44px;font-weight:800;color:#fff}
+.cand b{font-size:19px}
+.cand small{font-size:15px;color:var(--sub);line-height:1.45}
+.cand .pick{align-self:flex-start;font-size:14px;font-weight:700;color:var(--acc)}
+.blank{display:inline-block;min-width:120px;border-bottom:2.5px solid var(--accf);text-align:center;font-weight:700;color:var(--acc);padding:0 6px}
+.blank.empty{color:var(--sub);font-weight:400}
+.reveal{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.reveal button{min-height:72px}
+.reveal button.on{background:var(--okbg);color:var(--ok);border-color:var(--ok);box-shadow:0 3px 0 var(--ok)}
+.ord{display:flex;flex-direction:column;gap:8px}
+.ord .slot{display:flex;align-items:center;gap:10px;background:var(--paper2);border-radius:12px;padding:8px 12px;min-height:48px;font-size:18px}
+.ord .slot i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--accf);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.tbl{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:16px}
+.tbl th{background:var(--acct);color:var(--acc);border-radius:10px 0 0 10px;padding:8px 10px;width:130px;text-align:center}
+.tbl td{background:var(--paper2);border-radius:0 10px 10px 0;padding:8px 12px;line-height:1.6}
+a.out{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>고종의 비밀 탈출 작전</h1><span class="who" id="who">사회 5-2 · 아관파천과 대한 제국</span></div>
+  <nav class="band" id="band"></nav>
+</header>
+<main><section class="sheet" id="sheet"></section></main>
+<footer>
+  <button class="tap nav" id="prev">◀ 이전</button>
+  <span class="pg" id="pg"></span>
+  <button class="tap nav go" id="next">다음 ▶</button>
+</footer>
+<div class="modal" id="modal"><div><p class="q" id="mtext"></p><div class="chips"><button class="tap" id="mno">아니요</button><button class="tap go" id="myes">네</button></div></div></div>
+
+<script>
+{
+const IMG='../../img/soc-5-2-03-daehan-app/';
+const PADLET='https://padlet.com/teacher604/_-beo24zzf1zxfr8g1';
+const KEY='ws-soc-5-2-03-daehan';
+const STAGES=['시작','1 명성황후의 선택','2 고종의 탈출','3 새로운 나라','정리'];
+const SHORT=['시작','1 명성황후','2 고종의 탈출','3 새 나라','정리'];
+const NAMES=['시작','을미사변','고종의 마음','누가 도와줄까?','엄상궁의 가마','아관파천, 그 후','독립협회','대한 제국 선포','개혁과 한계','순서 정리','정리표','내 학습지'];
+let S={page:0,num:'',name:'',q:{},feel:[],feelWhy:'',cand:'',candWhy:'',think:'',rev:{},ord:[],next:'',self:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const sheet=$('sheet');
+
+/* 고르기 문제: 정답·풀이 */
+const Q={
+ eulmi:{q:'1895년, 일본이 명성황후를 해친 이 사건의 이름은?',o:['임오군란','을미사변','갑신정변'],a:'을미사변',w:'1895년(을미년)에 일어난 변고라서 ‘을미사변’이라고 해요.'},
+ helper:{q:'고종의 탈출을 도운 진짜 주인공은 누구였을까요?',o:['흥선대원군','엄상궁','배정자','김홍집'],a:'엄상궁',w:'엄상궁은 평소 가마를 타고 궁궐 문을 자주 드나들어 경비병들이 검사 없이 들여보내게 만들어 두었어요.'},
+ agwan:{q:'고종이 러시아 공사관으로 피신한 이 사건의 이름은?',o:['아관파천','을사늑약','강화도 조약'],a:'아관파천',w:'아관 = 러시아 공사관, 파천 = 임금이 궁궐을 떠나 피란함.'},
+ down:{q:'아관파천 뒤 영향력이 줄어든 나라는?',o:['일본','러시아','미국'],a:'일본',w:'고종이 러시아 공사관에 머물자 일본의 힘은 줄고 러시아의 힘이 커졌어요.'},
+ news:{q:'1) 독립협회가 개혁의 필요성을 알리려고 펴낸 신문은?',o:['독립신문','한성순보','황성신문'],a:'독립신문',w:''},
+ gate:{q:'2) 국민의 성금을 모아 세운 문은?',o:['독립문','영은문','숭례문'],a:'독립문',w:''},
+ meet:{q:'3) 많은 사람의 생각을 듣는 기회를 마련한 모임은?',o:['만민 공동회','국회','향약'],a:'만민 공동회',w:''},
+ empire:{q:'1897년 고종이 선포한 새 나라의 이름은?',o:['대한민국','대한 제국','대조선국'],a:'대한 제국',w:'고종은 황제 자리에 오르고 나라 이름을 ‘대한 제국’으로 고쳤어요.'},
+ why:{q:'고종이 새 나라를 선포한 까닭은?',o:['외세의 침략을 막고 자주독립의 의지를 세계에 알리려고','러시아의 보호를 받으려고','일본과 하나의 나라가 되려고'],a:'외세의 침략을 막고 자주독립의 의지를 세계에 알리려고',w:''},
+ limit:{q:'대한 제국의 한계: (   ) 중심의 국가여서 민주 국가로 발전하지 못했어요.',o:['황제','국민','의회'],a:'황제',w:'나라의 큰 결정을 황제가 모두 쥐고 있었어요.'}
+};
+const CANDS=[
+ {id:'흥선대원군',img:'daewongun.jpg',t:'고종의 친아버지. 명성황후와 오래 권력을 다퉜고, 을미사변 때 일본 쪽에 힘을 보탠 정황도 있어요. 그래도 아버지인데…'},
+ {id:'엄상궁',img:'',t:'고종이 아끼던 상궁. 명성황후 때문에 궁궐에서 쫓겨났다가 을미사변 뒤 다시 들어와 고종을 모셔요. 과연 도와줄까?'},
+ {id:'배정자',img:'baejeongja.jpg',t:'일본어에 능숙하고 일본 관리들과 가깝게 지내는 인물. 일본 사정을 잘 알지만, 믿을 수 있을까?'},
+ {id:'김홍집',img:'kimhongjip.jpg',t:'을미사변 뒤 조선 정부를 이끄는 총리대신. 마음만 먹으면 궁궐을 쉽게 빠져나가게 해 줄 수 있어요.'}];
+const FEEL=['슬픔','두려움','분노','외로움','억울함','막막함','복수하고 싶음'];
+const REFORM=[['근대식 학교','근대식 교육을 시작했어요'],['서양 문물','발달한 서양 문물을 받아들였어요'],['도로와 철도','길을 넓히고 철도를 놓았어요'],['전선 설치','전신·전화 선을 깔았어요'],['군사 제도','군대 제도를 고쳤어요'],['공장과 회사','공장과 회사를 세웠어요']];
+const EVENTS=['을미사변','아관파천','독립협회 활동','대한 제국 수립'];
+const SELF=['아관파천이 일어난 까닭을 말할 수 있어요.','독립협회가 한 일을 세 가지 말할 수 있어요.','대한 제국의 개혁과 한계를 말할 수 있어요.'];
+
+function head(tag,title,lead){return `<div class="ptitle"><span class="tag">${tag}</span><h2>${title}</h2></div>${lead?`<p class="lead">${lead}</p>`:''}`}
+function quiz(k){const x=Q[k],v=S.q[k];return `<div class="box"><p class="q">${x.q}</p><div class="chips" style="margin-top:10px">${x.o.map(o=>`<button class="tap ${v===o?(o===x.a?'ok':'no'):''}" data-qz="${k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+<p class="fb ${v?(v===x.a?'ok':'no'):''}" style="margin-top:8px">${v?(v===x.a?'맞아요! '+x.w:'다시 골라 봐요.'):''}</p></div>`}
+function ta(k,ph,rows){return `<textarea data-k="${k}" id="t_${k}" rows="${rows||2}" placeholder="${esc(ph||'여기에 써요')}">${esc(S[k])}</textarea>`}
+function stars(k){const v=S.self[k]||0;return `<div class="stars">${[1,2,3].map(n=>`<button data-star="${k}" data-v="${n}" class="${n<=v?'on':''}" aria-label="별 ${n}개">★</button>`).join('')}</div>`}
+function pic(f,cap){return `<figure><img src="${IMG}${f}" alt="${esc(cap)}"><figcaption>${cap}</figcaption></figure>`}
+const fill=k=>{const v=S.q[k];return v===Q[k].a?`<span class="blank">${esc(v)}</span>`:`<span class="blank empty">(&nbsp;&nbsp;&nbsp;&nbsp;)</span>`};
+
+const P=[
+ {s:0,r:()=>`${head('시작','고종의 비밀 탈출 작전','아관파천과 대한 제국 수립')}
+<div class="box spot"><p class="q" style="font-size:24px">대한 제국이 세워지기까지의 과정을 이야기로 따라가며 정리해 봅시다.</p></div>
+<div class="story">1895년, 조선의 궁궐에서 끔찍한 일이 벌어져요. 홀로 남은 임금 고종은 목숨을 걸고 궁궐을 빠져나가야 했지요. 누가 고종을 도왔을까요? 그리고 고종은 그 뒤 어떤 나라를 만들려고 했을까요?</div>
+<div class="grid2"><div><label class="l" for="num">번호</label><input type="text" id="num" data-k="num" inputmode="numeric" value="${esc(S.num)}" placeholder="예: 7"></div><div><label class="l" for="nm">이름</label><input type="text" id="nm" data-k="name" value="${esc(S.name)}" placeholder="이름을 써요"></div></div>
+<p class="hint">쓴 내용은 이 기기에 저절로 저장돼요. 아래 '다음'을 눌러 시작해요.</p>`},
+ {s:1,r:()=>`${head('1','명성황후의 선택','선생님 이야기를 들으며 읽어요.')}
+<div class="row2"><div class="story"><span class="who">1895년, 경복궁</span>청일 전쟁에서 이긴 일본은 조선에 점점 더 심하게 간섭했어요. 명성황후는 <b>러시아를 끌어들여 일본을 막으려고</b> 했지요. 그러자 일본은 명성황후를 없애려는 작전을 세웠고, 어느 새벽 일본 자객들이 궁궐에 쳐들어와 명성황후를 무참히 살해했어요.</div>
+${pic('miura.jpg','미우라 고로 — 이 사건을 꾸민 일본 공사 (1890년대 사진)')}</div>${quiz('eulmi')}`},
+ {s:1,r:()=>`${head('1','명성황후를 잃은 고종의 마음','고종의 마음과 가장 비슷한 이미지 카드를 패들릿에서 골라요.')}
+<div class="row2"><div class="story"><span class="who">고종의 혼잣말</span>평생을 함께한 중전이 이렇게 떠나다니…. 나는 이제 어떻게 해야 한단 말인가.</div>${pic('gojong.jpg','고종 (옛 사진)')}</div>
+<div class="box"><label class="l">고종의 마음은 어땠을까요? (여러 개 골라도 돼요)</label><div class="chips">${FEEL.map(f=>`<button class="tap ${S.feel.includes(f)?'sel':''}" data-feel="${f}">${f}</button>`).join('')}</div></div>
+<div class="box"><label class="l" for="t_feelWhy">패들릿에서 고른 카드와 그 까닭 <a class="out" href="${PADLET}" target="_blank" rel="noopener">↗ 패들릿 열기 (새 창)</a></label>${ta('feelWhy','예: 비 오는 길을 혼자 걷는 사진. 고종도 의지할 사람 없이 혼자 남았기 때문이에요.')}</div>`},
+ {s:2,r:()=>`${head('2','누가 고종을 도와줄까?','경복궁에 있다간 고종도 위험해요. 탈출을 도울 사람을 골라 봐요.')}
+<div class="cands">${CANDS.map(c=>`<button class="cand ${S.cand===c.id?'sel':''}" data-cand="${c.id}"><div class="ph">${c.img?`<img src="${IMG}${c.img}" alt="${c.id} 옛 사진">`:`<span>${c.id.slice(0,1)}</span>`}</div><b>${c.id}</b><small>${c.t}</small><span class="pick">${S.cand===c.id?'✔ 내 선택':'👆 골라요'}</span></button>`).join('')}</div>
+<div class="box"><label class="l" for="t_candWhy">${S.cand?esc(S.cand)+'을(를) 고른 까닭':'고른 까닭'}</label>${ta('candWhy','왜 그 사람이 고종을 도울 거라고 생각했나요?')}</div>`},
+ {s:2,r:()=>`${head('2','엄상궁의 가마','고종의 선택은 누구였을까요?')}
+<div class="story"><span class="who">궁궐 문 앞</span>일본 경비병들은 누구도 허락 없이 궁궐을 드나들지 못하게 막았어요. 단, 한 사람만 빼고요. 바로 <b>엄상궁</b>이었어요. 엄상궁은 가마를 타고 틈만 나면 궁궐 문을 드나들며 경비병들에게 돈과 선물을 건넸고, 경비병들은 어느새 엄상궁의 가마를 <b>검사도 하지 않고</b> 통과시켰지요. 그리고 <b>1896년 2월 11일</b> 새벽, 궁녀의 가마가 또 궁궐 문을 나섰어요. 그 안에는…!</div>
+<div class="grid2" style="align-items:start">${quiz('helper')}${quiz('agwan')}</div>`},
+ {s:2,r:()=>`${head('2','아관파천, 그 후','고종이 러시아 공사관에 머무는 동안 무엇이 달라졌을까요?')}
+<div class="story">고종은 러시아 공사관에서 약 1년 동안 나랏일을 보았어요. 그사이 조선에서는 한 나라의 힘이 줄고, 다른 나라의 힘이 커졌지요.</div>
+${quiz('down')}
+<div class="box"><label class="l" for="t_think">일본과 러시아가 서로 힘을 겨루는 상황! 내가 고종이라면 조선을 위해 어떤 선택을 했을까요?</label>${ta('think','예: 어느 한 나라에 기대지 않고 스스로 힘을 기르는 나라를 만들겠다.')}</div>`},
+ {s:3,r:()=>`${head('3','독립협회의 활동','“임금님을 다시 모셔 오고, 조선의 진정한 독립을 이뤄 냅시다!”')}
+<div class="row2"><div style="display:flex;flex-direction:column;gap:12px">${quiz('news')}${quiz('gate')}${quiz('meet')}</div>${pic('dongnip.jpg','독립신문 (1896년)')}</div>`},
+ {s:3,r:()=>`${head('3','새로운 나라의 탄생','1897년, 고종은 러시아 공사관을 나와 경운궁(지금의 덕수궁)으로 돌아왔어요.')}
+<div class="story"><span class="who">고종의 다짐</span>지금의 조선은 운명을 다했다. 어떤 강한 나라의 편도 아닌, 스스로 일어서는 나라를 새로 만들리라!</div>
+<div class="grid2" style="align-items:start">${quiz('empire')}${quiz('why')}</div>`},
+ {s:3,r:()=>`${head('3','대한 제국의 개혁과 한계','카드를 눌러 대한 제국이 한 일을 하나씩 열어 봐요.')}
+<div class="reveal">${REFORM.map((r,i)=>`<button class="tap ${S.rev[i]?'on':''}" data-rev="${i}">${S.rev[i]?'✔ '+r[0]+'<br><small style="font-weight:500">'+r[1]+'</small>':'👆 '+r[0]}</button>`).join('')}</div>
+${quiz('limit')}
+<div class="box"><p class="q" style="font-size:18px">또 하나의 한계: 개혁에 필요한 많은 돈을 외국에서 빌려야 해서, 오히려 다른 나라가 침략할 핑계가 되기도 했어요.</p></div>`},
+ {s:4,r:()=>{const left=EVENTS.filter(e=>!S.ord.includes(e)),ok=S.ord.length===4&&S.ord.every((e,i)=>e===EVENTS[i]);return `${head('정리','일어난 순서대로','사건을 일어난 순서대로 눌러요. 잘못 눌렀으면 [다시]를 눌러요.')}
+<div class="chips">${left.map(e=>`<button class="tap" data-ord="${e}">👆 ${e}</button>`).join('')||'<span class="hint">다 골랐어요!</span>'}</div>
+<div class="ord">${[0,1,2,3].map(i=>`<div class="slot"><i>${i+1}</i>${esc(S.ord[i]||'')}</div>`).join('')}</div>
+<div class="chips"><button class="tap" data-ordreset>다시</button></div>
+<p class="fb ${S.ord.length===4?(ok?'ok':'no'):''}">${S.ord.length===4?(ok?'정확해요! 을미사변 → 아관파천 → 독립협회 활동 → 대한 제국 수립':'순서가 조금 달라요. [다시]를 눌러 볼까요?'):''}</p>`}},
+ {s:4,r:()=>`${head('정리','대한 제국 수립 과정 정리표','앞에서 맞힌 답이 빈칸에 저절로 들어가요. 빈칸이 남아 있으면 그 쪽으로 돌아가 봐요.')}
+<table class="tbl">
+<tr><th>${fill('eulmi')}</th><td>일본의 간섭에서 벗어나려고 러시아를 끌어들이려던 명성황후를 일제가 무참히 살해한 사건</td></tr>
+<tr><th>${fill('agwan')}</th><td>신변의 위협을 느낀 고종이 러시아 공사관으로 피신한 사건 ➜ ${fill('down')}의 영향력 축소, 러시아의 영향력 확대</td></tr>
+<tr><th>독립협회</th><td>1) ${fill('news')}을 발간하여 개혁의 필요성을 알림 · 2) 국민의 성금을 모아 ${fill('gate')}을 건설함 · 3) ${fill('meet')}를 열어 많은 사람의 생각을 듣는 기회를 마련</td></tr>
+<tr><th>${fill('empire')}</th><td>러시아 공사관에서 돌아온 고종이 외세의 침략을 막고 자주독립의 의지를 세계에 알리며 만든 국가</td></tr>
+<tr><th>개혁과 한계</th><td>근대식 학교, 서양 문물, 도로·철도, 공장·회사, 군사 제도 개선 · 한계: ${fill('limit')} 중심의 국가로서 민주 국가로 발전하지 못함</td></tr>
+</table>
+<div class="box"><label class="l" for="t_next">과연 대한 제국은 어떻게 되었을까요? 내 생각을 써요.</label>${ta('next','예: 일본의 침략이 더 심해졌을 것 같다. 왜냐하면…',2)}</div>`},
+ {s:4,r:()=>{const got=Object.keys(Q).filter(k=>S.q[k]===Q[k].a).length,nm=(S.num?S.num+'번 ':'')+(S.name||'');return `${head('정리','내 학습지',esc(nm||'이름을 시작 쪽에 써 주세요'))}
+<div class="sum">
+<div><h3>고르기 문제</h3><p>${got} / ${Object.keys(Q).length} 맞힘</p></div>
+<div><h3>고종의 마음</h3><p>${esc(S.feel.join(', '))}\n${esc(S.feelWhy)}</p></div>
+<div><h3>내가 고른 조력자</h3><p>${esc(S.cand)}\n${esc(S.candWhy)}</p></div>
+<div><h3>내가 고종이라면</h3><p>${esc(S.think)}</p></div>
+<div><h3>대한 제국은 어떻게 되었을까?</h3><p>${esc(S.next)}</p></div>
+<div><h3>스스로 돌아보기</h3>${SELF.map((t,i)=>`<div class="srow"><span style="font-size:15px">${t}</span>${stars(i)}</div>`).join('')}</div></div>
+<div id="saveRow">${window.WS&&WS.inFrame?'<div class="box spot"><p class="q">다 썼으면 아래쪽 <b>📤 선생님께 제출</b> 단추를 눌러요. 고치고 다시 내도 돼요.</p></div>':'<div class="chips"><button class="tap go" id="cp">답 복사하기</button><button class="tap" id="rs">처음부터 새로 쓰기</button></div><p class="fb" id="sfb"></p>'}</div>`}}
+];
+
+let loads=0;
+function render(){
+ const p=P[S.page];
+ sheet.innerHTML=p.r();sheet.scrollTop=0;
+ sheet.style.animation='none';void sheet.offsetWidth;sheet.style.animation='';
+ const counts=STAGES.map((_,s)=>P.map((q,i)=>[q,i]).filter(([q])=>q.s===s).map(([,i])=>i));
+ $('band').innerHTML=STAGES.map((t,s)=>`<div class="stg ${p.s===s?'on':''}"><span class="nm">${innerWidth<1200?SHORT[s]:t}</span><span class="pp">${counts[s].map((i,j)=>`<button data-step="${i}" class="${i===S.page?'cur':(i<S.page?'done':'')}" title="${NAMES[i]}" aria-label="${NAMES[i]}"><b>${s===0?'▶':j+1}</b><span class="sr"> ${NAMES[i]}</span></button>`).join('')}</span></div>`).join('');
+ if(loads++<4)$('next').classList.add('nudge');else $('next').classList.remove('nudge');
+ $('prev').disabled=S.page===0;$('next').disabled=S.page===P.length-1;
+ $('pg').textContent=(S.page+1)+' / '+P.length;
+ $('who').textContent=(S.num||S.name)?((S.num?S.num+'번 ':'')+S.name):'사회 5-2 · 아관파천과 대한 제국';
+ save();
+}
+function go(i){S.page=Math.max(0,Math.min(P.length-1,i));render()}
+$('prev').onclick=()=>go(S.page-1);$('next').onclick=()=>go(S.page+1);
+$('band').onclick=e=>{const b=e.target.closest('[data-step]');if(b)go(+b.dataset.step)};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')go(S.page+1);if(e.key==='ArrowLeft')go(S.page-1)});
+addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{const a=document.activeElement;if(!/INPUT|TEXTAREA/.test(a&&a.tagName))render()},200)});
+sheet.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S[k]=e.target.value;save();if(k==='num'||k==='name')$('who').textContent=(S.num?S.num+'번 ':'')+S.name}});
+sheet.addEventListener('click',async e=>{
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.qz){const x=Q[d.qz];if(S.q[d.qz]===x.a)return;S.q[d.qz]=d.v;render();return}
+ if(d.feel){S.feel=S.feel.includes(d.feel)?S.feel.filter(f=>f!==d.feel):[...S.feel,d.feel];render();return}
+ if(d.cand){S.cand=d.cand;render();return}
+ if(d.rev!=null){S.rev[d.rev]=1;render();return}
+ if(d.ord){if(!S.ord.includes(d.ord))S.ord=[...S.ord,d.ord];render();return}
+ if('ordreset' in d){S.ord=[];render();return}
+ if(d.star){S.self[d.star]=+d.v;render();return}
+ if(t.id==='cp'){try{await navigator.clipboard.writeText(rows().map(r=>r.join(' : ')).join('\n'));msg('복사했어요.','ok')}catch(er){msg('복사가 막혀 있어요.','no')}}
+ if(t.id==='rs')ask('지금까지 쓴 내용을 모두 지우고 처음부터 쓸까요?',()=>{try{localStorage.removeItem(KEY)}catch(er){}location.reload()});
+});
+function msg(t,c){const f=$('sfb');if(f){f.className='fb '+c;f.textContent=t}}
+function ask(t,yes){$('mtext').textContent=t;$('modal').classList.add('show');$('myes').onclick=()=>{$('modal').classList.remove('show');yes()};$('mno').onclick=()=>$('modal').classList.remove('show')}
+function rows(){return [['번호',S.num],['이름',S.name],...Object.keys(Q).map(k=>[Q[k].q,S.q[k]?S.q[k]+(S.q[k]===Q[k].a?' ✓':' ✗'):'']),['고종의 마음',S.feel.join(', ')],['패들릿 카드와 까닭',S.feelWhy],['내가 고른 조력자',S.cand],['고른 까닭',S.candWhy],['내가 고종이라면',S.think],['대한 제국 개혁 카드',Object.keys(S.rev).length+'/'+REFORM.length+' 열어 봄'],['사건 순서',S.ord.join(' → ')],['대한 제국은 어떻게 되었을까',S.next],...SELF.map((t,i)=>['[스스로] '+t,S.self[i]||0])]}
+
+if(window.WS&&WS.inFrame)document.body.classList.add('inframe');
+try{if(window.WSAuto)WSAuto.use({form:false,
+ progress:()=>{const f=[...Object.keys(Q).map(k=>S.q[k]===Q[k].a),S.feel.length,S.feelWhy,S.cand,S.candWhy,S.think,S.ord.length===4,S.next,Object.keys(S.self).length===3];return Math.round(f.filter(Boolean).length/f.length*100)},
+ scores:()=>({quiz:Object.keys(S.q).length?Object.keys(Q).filter(k=>S.q[k]===Q[k].a).length+'/'+Object.keys(Q).length:null,ord:S.ord.length===4?(S.ord.every((e,i)=>e===EVENTS[i])?'1/1':'0/1'):null}),
+ answers:()=>{const o={};Object.keys(Q).forEach(k=>o['q_'+k]=S.q[k]?S.q[k]+(S.q[k]===Q[k].a?' ✓':' ✗'):'');o.feel=S.feel.join(', ');o.feelWhy=S.feelWhy;o.cand=S.cand;o.candWhy=S.candWhy;o.think=S.think;o.ord=S.ord.join(' → ');o.next=S.next;o.self=SELF.map((t,i)=>t+' '+'★'.repeat(S.self[i]||0)).join(' / ');return o},
+ fields:()=>[...Object.keys(Q).map(k=>({id:'q_'+k,label:Q[k].q.slice(0,60),sec:'고르기'})),{id:'feel',label:'고종의 마음',sec:'1 명성황후의 선택'},{id:'feelWhy',label:'패들릿 카드와 까닭',sec:'1 명성황후의 선택'},{id:'cand',label:'탈출을 도울 사람 (내 선택)',sec:'2 고종의 탈출'},{id:'candWhy',label:'고른 까닭',sec:'2 고종의 탈출'},{id:'think',label:'내가 고종이라면',sec:'2 고종의 탈출'},{id:'ord',label:'사건 순서',sec:'정리'},{id:'next',label:'대한 제국은 어떻게 되었을까',sec:'정리'},{id:'self',label:'스스로 돌아보기',sec:'정리'}]})}catch(e){console.warn(e)}
+const h=window.claude&&window.claude.hot;
+if(h){h.snapshot(()=>S);h.ready(d=>{if(d&&d.page!=null)S=Object.assign(S,d);render()})}else render();
+}
+</script>
+</body>
+</html>

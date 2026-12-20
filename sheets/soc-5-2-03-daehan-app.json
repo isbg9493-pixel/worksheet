@@ -1,0 +1,139 @@
+{
+ "id": "soc-5-2-03-daehan-app",
+ "type": "app",
+ "version": 1,
+ "subject": "사회",
+ "grade": 5,
+ "semester": 2,
+ "unit": "3-1) 식민 통치와 저항으로 달라진 사회와 생활 모습",
+ "lesson": "아관파천과 대한 제국",
+ "title": "고종의 비밀 탈출 작전 · 아관파천과 대한 제국",
+ "goal": "대한 제국이 세워지기까지의 과정(을미사변 → 아관파천 → 독립협회 → 대한 제국)을 정리하기",
+ "defaultClass": 1,
+ "src": "apps/soc-5-2-03-daehan-app/index.html",
+ "scores": [
+  {
+   "key": "quiz",
+   "label": "고르기 문제"
+  },
+  {
+   "key": "ord",
+   "label": "사건 순서"
+  }
+ ],
+ "fields": [
+  {
+   "id": "q_eulmi",
+   "label": "1895년, 일본이 명성황후를 해친 이 사건의 이름은?",
+   "sec": "고르기",
+   "optional": false
+  },
+  {
+   "id": "q_helper",
+   "label": "고종의 탈출을 도운 진짜 주인공은 누구였을까요?",
+   "sec": "고르기",
+   "optional": false
+  },
+  {
+   "id": "q_agwan",
+   "label": "고종이 러시아 공사관으로 피신한 이 사건의 이름은?",
+   "sec": "고르기",
+   "optional": false
+  },
+  {
+   "id": "q_down",
+   "label": "아관파천 뒤 영향력이 줄어든 나라는?",
+   "sec": "고르기",
+   "optional": false
+  },
+  {
+   "id": "q_news",
+   "label": "1) 독립협회가 개혁의 필요성을 알리려고 펴낸 신문은?",
+   "sec": "고르기",
+   "optional": false
+  },
+  {
+   "id": "q_gate",
+   "label": "2) 국민의 성금을 모아 세운 문은?",
+   "sec": "고르기",
+   "optional": false
+  },
+  {
+   "id": "q_meet",
+   "label": "3) 많은 사람의 생각을 듣는 기회를 마련한 모임은?",
+   "sec": "고르기",
+   "optional": false
+  },
+  {
+   "id": "q_empire",
+   "label": "1897년 고종이 선포한 새 나라의 이름은?",
+   "sec": "고르기",
+   "optional": false
+  },
+  {
+   "id": "q_why",
+   "label": "고종이 새 나라를 선포한 까닭은?",
+   "sec": "고르기",
+   "optional": false
+  },
+  {
+   "id": "q_limit",
+   "label": "대한 제국의 한계: (   ) 중심의 국가여서 민주 국가로 발전하지 못했어요.",
+   "sec": "고르기",
+   "optional": false
+  },
+  {
+   "id": "feel",
+   "label": "고종의 마음",
+   "sec": "1 명성황후의 선택",
+   "optional": false
+  },
+  {
+   "id": "feelWhy",
+   "label": "패들릿 카드와 까닭",
+   "sec": "1 명성황후의 선택",
+   "optional": false
+  },
+  {
+   "id": "cand",
+   "label": "탈출을 도울 사람 (내 선택)",
+   "sec": "2 고종의 탈출",
+   "optional": false
+  },
+  {
+   "id": "candWhy",
+   "label": "고른 까닭",
+   "sec": "2 고종의 탈출",
+   "optional": false
+  },
+  {
+   "id": "think",
+   "label": "내가 고종이라면",
+   "sec": "2 고종의 탈출",
+   "optional": false
+  },
+  {
+   "id": "ord",
+   "label": "사건 순서",
+   "sec": "정리",
+   "optional": false
+  },
+  {
+   "id": "next",
+   "label": "대한 제국은 어떻게 되었을까",
+   "sec": "정리",
+   "optional": false
+  },
+  {
+   "id": "self",
+   "label": "스스로 돌아보기",
+   "sec": "정리",
+   "optional": false
+  }
+ ],
+ "std": [
+  "6사05-02",
+  "6사06-01"
+ ],
+ "teacherUrl": "https://claude.ai/artifact/G1cMELWRPimRUD63ws7t4J"
+}
