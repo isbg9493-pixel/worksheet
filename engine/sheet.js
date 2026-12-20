@@ -203,7 +203,7 @@ function renderApp() {
   if (!/^apps\/[a-z0-9-]+\/[\w.-]+\.html$/.test(src)) { $('#main').innerHTML = '<p class="banner">앱 주소가 올바르지 않아요.</p>'; return; }
   // 앱이 불러지기 전에 학생 정보·이어쓰기 상태를 같은 탭 sessionStorage에 놓아 둠 (autobridge.js가 바로 읽음)
   try { sessionStorage.setItem('ws:boot:' + src.split('/')[1], JSON.stringify({ who: { cls: who.cls, num: who.num, name: who.name, preview: !!who.preview }, state: A._app || null, submitted: remote, scope: dKey })); } catch (e) { }   // scope: 앱 안 녹음 칸이 같은 IndexedDB 열쇠를 쓰게
-  $('#main').innerHTML = `<div class="appwrap" id="appWrap"><div class="appbar"><span>${esc(sheet.title)}</span><button type="button" id="appWide"></button></div><iframe id="appFrame" src="${esc(src)}" title="${esc(sheet.title)}" allow="microphone"></iframe></div>`;
+  $('#main').innerHTML = `<div class="appwrap" id="appWrap"><div class="appbar"><span>${esc(sheet.title)}</span>${who.preview && guideUrl(sheet) ? `<a class="tguide" href="${esc(guideUrl(sheet))}" target="_blank" rel="noopener">📘 교사용 ↗</a>` : ''}<button type="button" id="appWide"></button></div><iframe id="appFrame" src="${esc(src)}" title="${esc(sheet.title)}" allow="microphone"></iframe></div>`;
   // 넓게 보기: 액자를 화면 가득 채움(기본). 줄이면 위쪽 학습지 정보·상태가 다시 보임. 고른 쪽을 기기에 기억(ws:appwide)
   const wrap = $('#appWrap'), wb = $('#appWide');
   const setWide = on => { wrap.classList.toggle('wide', on); document.documentElement.classList.toggle('appwide', on); wb.textContent = on ? '👆 작게 보기' : '👆 넓게 보기'; wb.setAttribute('aria-pressed', on ? 'true' : 'false'); };
@@ -493,8 +493,9 @@ function banner(html, ok) { $('#status').innerHTML = `<p class="banner${ok ? ' o
 function paintStatus() {
   if (!who) return;
   if (who.preview) {
-    if (model.app) { $('#status').innerHTML = '<p class="banner ok">선생님 미리보기 · 학생 화면과 똑같아요. 해 봐도 제출되지 않아요.</p>'; return; }
-    $('#status').innerHTML = `<p class="banner ok">선생님 미리보기 · 학생 화면과 똑같아요. 써 봐도 제출되지 않아요. <button class="btn alt" type="button" id="exAll" style="font-size:15px;min-height:36px;padding:4px 12px;margin-left:6px">${exOpen ? '예시 답 모두 접기' : '예시 답 모두 펼치기'}</button></p>`;
+    const tg = guideUrl(sheet) ? ` <a class="btn alt" href="${esc(guideUrl(sheet))}" target="_blank" rel="noopener" style="font-size:15px;min-height:36px;padding:4px 12px;margin-left:6px">📘 교사용 ↗ (새 창)</a>` : '';
+    if (model.app) { $('#status').innerHTML = `<p class="banner ok">선생님 미리보기 · 학생 화면과 똑같아요. 해 봐도 제출되지 않아요.${tg}</p>`; return; }
+    $('#status').innerHTML = `<p class="banner ok">선생님 미리보기 · 학생 화면과 똑같아요. 써 봐도 제출되지 않아요.${tg} <button class="btn alt" type="button" id="exAll" style="font-size:15px;min-height:36px;padding:4px 12px;margin-left:6px">${exOpen ? '예시 답 모두 접기' : '예시 답 모두 펼치기'}</button></p>`;
     $('#exAll').onclick = () => { exOpen = !exOpen; $$('[data-exb]').forEach(b => { b.nextElementSibling.hidden = !exOpen; }); paintEx(); paintStatus(); };
     return;
   }
@@ -503,3 +504,6 @@ function paintStatus() {
   if (remote) return banner(`제출 완료 · ${remote.count}번 제출 (마지막 ${esc(timeStr(remote.lastAt))}) · 고쳐서 다시 낼 수 있어요.${st ? '<br>' + st : ''}`, true);
   $('#status').innerHTML = '';
 }
+
+// 📘 교사용 링크(선생님 미리보기에서만 보임): 학습지 json teacherUrl, claude.ai 비공개 페이지만 (2026-12-20)
+function guideUrl(sh) { const u = String((sh && sh.teacherUrl) || ''); return /^https:\/\/claude\.ai\/[\w\/-]+$/.test(u) ? u : ''; }

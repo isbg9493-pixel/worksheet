@@ -106,6 +106,7 @@ async function openSheet() {
   const url = new URL('sheet.html', location.href); url.search = '?id=' + sheet.id; url.hash = '';
   $('#url').textContent = url.href;
   const pv = new URL(url.href); pv.searchParams.set('preview', '1'); $('#preview').href = pv.href;
+  { const tg = $('#tguide'), tu = guideUrl(sheet); if (tg) { tg.hidden = !tu; if (tu) tg.href = tu; } }   // 📘 교사용(슬라이드·정답): 선생님만 열리는 Claude 비공개 페이지 (2026-12-20)
   fillClassSelect(readLS('ws:t:cls') || sheet.defaultClass || 1);
   $('#size').value = readLS('ws:t:size') || 18;
   $('#live').hidden = !isTeacher(user);
@@ -703,3 +704,6 @@ function teacherBundle() {
     }
   });
 }
+
+// 📘 교사용 링크: 학습지 json 의 teacherUrl. 수업 PPT 슬라이드가 든 교사용은 공개 저장소에 못 올리므로(절대 규칙 3) 선생님 계정에만 열리는 claude.ai 비공개 페이지로 둔다. claude.ai 주소만 받음
+function guideUrl(sh) { const u = String((sh && sh.teacherUrl) || ''); return /^https:\/\/claude\.ai\/[\w\/-]+$/.test(u) ? u : ''; }
