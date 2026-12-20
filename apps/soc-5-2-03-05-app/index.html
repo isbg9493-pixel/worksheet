@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8·15 광복의 과정</title>
+<meta name="claude:search" content="초등 5학년 2학기 사회 8·15 광복의 과정 학생용 웹학습지. 리틀 보이 원자 폭탄, 이우 왕자, 조용했던 8월 15일과 라디오 항복 방송, 일장기를 고쳐 만든 태극기, 광복이 가져온 변화, 김구가 광복을 기뻐하지 못한 까닭을 질문마다 내 생각을 쓰고 정답을 열어 보며 공부합니다.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--paper:light-dark(#fff,#1c1c1e);--paper2:light-dark(#f2f2f7,#2c2c2e);
+--ink:light-dark(#000,#fff);--sub:light-dark(#5b5b62,#ababb3);--line:light-dark(#d1d1d6,#3a3a3c);--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));
+--acc:light-dark(#0062ce,#3f9eff);--accf:light-dark(#0071ec,#0974df);--acct:light-dark(#e5f0ff,#0a2a4d);
+--ok:light-dark(#1a7f37,#30d158);--okbg:light-dark(#e8f7ee,#0f3a1f);--no:light-dark(#c41e12,#ff6961);--nobg:light-dark(#fdecea,#3d1714);
+--spot:light-dark(#fff6d6,#3a300c);--spotl:light-dark(#8a6100,#ffd60a);
+--c0:light-dark(#0062ce,#64aaff);--c0b:light-dark(#e5f0ff,#0d2440);--c1:light-dark(#1a7f37,#30d158);--c1b:light-dark(#e8f7ee,#0f3a1f);--c2:light-dark(#b25000,#ff9f0a);--c2b:light-dark(#fff1e0,#3d2608);
+--red:var(--accf);--red2:var(--acc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:clip;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.jua{font-family:inherit;font-weight:700;letter-spacing:-.01em}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accf);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 머리 */
+header{background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding:8px 16px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{margin:0;font-size:20px;line-height:1.2}
+.top .who{margin-left:auto;font-size:15px;color:var(--sub)}
+.band{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.band .stg{flex:1 0 auto;background:var(--fill);border-radius:14px;padding:5px 10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.band .stg.on{background:var(--acct)}
+.band .nm{font-size:15px;font-weight:600;color:var(--sub);line-height:1.1}
+.band .stg.on .nm{color:var(--acc)}
+.band .pp{display:flex;gap:5px}
+.band .pp button{width:40px;height:40px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.band .pp button.done{color:var(--sub)}
+.band .pp button.cur{background:var(--accf);color:#fff}
+@media(max-width:820px){.band .stg{flex-direction:column;gap:4px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nudge{animation:nudge 1.6s ease-in-out 4}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+/* 본문 */
+main{flex:1;display:flex;justify-content:center;padding:12px;overflow:hidden}
+.sheet{width:100%;max-width:1180px;background:var(--paper);border-radius:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:20px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ptitle h2{margin:0;font-size:30px;line-height:1.15}
+.ptitle .tag{background:var(--acct);color:var(--acc);border-radius:999px;padding:3px 12px;font-size:15px;font-weight:600}
+.lead{margin:0;color:var(--sub);font-size:17px}
+.q{font-size:21px;font-weight:600;line-height:1.4;margin:0}
+.box{background:var(--paper2);border-radius:16px;padding:14px 16px}
+.spot{background:var(--spot)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+/* 단추: 누르는 것은 그림자 + 눌림 */
+.tap{border:1.5px solid var(--line);background:var(--paper);color:var(--acc);border-radius:14px;padding:10px 18px;min-height:48px;cursor:pointer;font-size:18px;font-weight:600;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s,background .15s;position:relative}
+.tap:hover{background:var(--acct)}
+.tap:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.tap.sel{background:var(--accf);color:#fff;border-color:var(--accf);box-shadow:0 3px 0 color-mix(in srgb,var(--accf) 60%,#000)}
+.tap.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);box-shadow:0 3px 0 var(--ok)}
+.tap.no{background:var(--nobg);border-color:var(--no);color:var(--no);box-shadow:0 3px 0 var(--no);animation:shake .3s}
+.tap.go{background:var(--accf);color:#fff;border-color:var(--accf);box-shadow:0 3px 0 color-mix(in srgb,var(--accf) 60%,#000)}
+.tap.go:hover{background:color-mix(in srgb,var(--accf) 88%,#000)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.fb{font-size:18px;font-weight:600;min-height:1.5em;margin:0}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 14px;font-size:18px;outline:none}
+textarea{min-height:70px;resize:vertical}
+textarea:focus,input[type=text]:focus{border-color:var(--accf);box-shadow:0 0 0 4px color-mix(in srgb,var(--accf) 25%,transparent)}
+::placeholder{color:var(--sub);opacity:.8}
+label.l{display:block;font-size:18px;font-weight:600;margin-bottom:6px}
+.hint{font-size:14px;color:var(--sub);font-weight:400}
+.ans{display:none;background:var(--okbg);color:var(--ok);border-radius:12px;padding:8px 12px;margin-top:8px;font-weight:600}
+.ans.show{display:block}
+/* 아래 */
+footer{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 14px 10px;max-width:1212px;width:100%;margin:0 auto}
+footer .nav{min-width:140px;font-size:19px;padding:8px 20px}
+footer .nav[disabled]{opacity:.35;pointer-events:none}
+footer .pg{color:var(--sub);font-weight:600}
+body.inframe footer{padding-left:200px}
+/* 짝 맞추기 */
+.match{display:grid;grid-template-columns:170px 1fr;gap:12px 16px;align-items:center}
+.match .k{font-size:19px;font-weight:700;background:var(--paper2);border-radius:12px;padding:10px 12px;text-align:center}
+@media(max-width:640px){.match{grid-template-columns:1fr}}
+/* 해설·대사·지문: 색 하나 = 뜻 하나 */
+[data-b2="해설"],[data-b3][data-v="해설"]{color:var(--c0)}[data-b2="대사"],[data-b3][data-v="대사"]{color:var(--c1)}[data-b2="지문"],[data-b3][data-v="지문"]{color:var(--c2)}
+.flip{perspective:900px;cursor:pointer;min-height:290px;border:0;background:none;padding:0;text-align:left;--c:var(--c0);--cb:var(--c0b)}
+.flip[data-flip="1"]{--c:var(--c1);--cb:var(--c1b)}.flip[data-flip="2"]{--c:var(--c2);--cb:var(--c2b)}
+.flip .in{position:relative;width:100%;height:100%;min-height:290px;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:18px;display:flex;flex-direction:column;gap:10px}
+.flip .f{background:var(--cb);color:var(--c);align-items:center;justify-content:center;border:1.5px solid color-mix(in srgb,var(--c) 30%,transparent);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 35%,transparent)}
+.flip .f b{font-size:52px;font-weight:800}
+.flip .f small{font-size:16px;font-weight:600;background:var(--paper);color:var(--ink);border-radius:999px;padding:5px 14px;animation:nudge 1.6s ease-in-out 4}
+.flip .b{background:var(--paper);border:2px solid var(--c);transform:rotateY(180deg);overflow:auto}
+.flip .b h3{margin:0;font-size:26px;color:var(--c)}
+.flip .exq{margin:auto 0 0;background:var(--paper2);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;font-size:18px}
+.flip mark{background:var(--c2b);color:var(--c2);border-radius:4px;padding:0 3px;font-weight:600}
+.src{font-size:13px;color:var(--sub)}
+.sort{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.sort .card{width:100%;max-width:760px;background:var(--paper2);border-radius:18px;padding:24px;font-size:24px;line-height:1.55;font-weight:500}
+.sort .btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.sort .btns .tap{min-width:150px;font-size:23px;padding:14px 20px}
+.prog{display:flex;gap:6px;justify-content:center}
+.prog i{width:28px;height:8px;border-radius:4px;background:var(--fill)}
+.prog i.ok{background:var(--ok)}.prog i.no{background:var(--c2)}.prog i.cur{background:var(--accf)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.role{background:var(--paper2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.role b{font-size:20px;font-weight:700}
+.timer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.timer .t{font-size:46px;font-weight:700;line-height:1;min-width:130px;font-variant-numeric:tabular-nums}
+.stars{display:flex;gap:4px}
+.stars button{border:0;background:none;font-size:34px;line-height:1;cursor:pointer;color:var(--line);min-width:44px;min-height:44px;padding:0}
+.stars button.on{color:#f2b600}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.sum div{background:var(--paper2);border-radius:14px;padding:8px 12px;font-size:16px}
+.sum h3{margin:0 0 6px;font-size:17px;color:var(--acc)}
+.sum p{margin:2px 0;white-space:pre-wrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.modal.show{display:flex}
+.modal div{background:var(--paper);border-radius:18px;padding:22px;max-width:420px;display:flex;flex-direction:column;gap:14px}
+
+.story{background:var(--paper2);border-radius:18px;padding:16px 20px;font-size:19px;line-height:1.75}
+.story b{color:var(--acc)}
+.story .who{display:block;font-size:14px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:16px;align-items:start}
+@media(max-width:700px){.row2{grid-template-columns:1fr}}
+figure{margin:0;display:flex;flex-direction:column;gap:4px}
+figure img{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#111}
+figcaption{font-size:13px;color:var(--sub)}
+.cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cand{border:1.5px solid var(--line);background:var(--paper);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.cand:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.cand.sel{border-color:var(--accf);box-shadow:0 3px 0 var(--accf);background:var(--acct)}
+.cand .ph{height:120px;border-radius:10px;background:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cand .ph img{height:100%;width:100%;object-fit:contain}
+.cand .ph span{font-size:44px;font-weight:800;color:#fff}
+.cand b{font-size:19px}
+.cand small{font-size:15px;color:var(--sub);line-height:1.45}
+.cand .pick{align-self:flex-start;font-size:14px;font-weight:700;color:var(--acc)}
+.blank{display:inline-block;min-width:120px;border-bottom:2.5px solid var(--accf);text-align:center;font-weight:700;color:var(--acc);padding:0 6px}
+.blank.empty{color:var(--sub);font-weight:400}
+.reveal{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+/* 생각 → 정답 카드 */
+.think textarea{min-height:64px}
+.think .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.think .msg{font-size:15px;color:var(--sub)}
+.svgfig{background:var(--paper2);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.svgfig svg{width:100%;max-width:300px;height:auto}
+.svgfig span{font-size:14px;color:var(--sub)}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.picks .tap{text-align:left;font-size:17px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>8·15 광복의 과정</h1><span class="who" id="who">사회 5-2 · 8·15 광복</span></div>
+  <nav class="band" id="band"></nav>
+</header>
+<main><section class="sheet" id="sheet"></section></main>
+<footer>
+  <button class="tap nav" id="prev">◀ 이전</button>
+  <span class="pg" id="pg"></span>
+  <button class="tap nav go" id="next">다음 ▶</button>
+</footer>
+<div class="modal" id="modal"><div><p class="q" id="mtext"></p><div class="chips"><button class="tap" id="mno">아니요</button><button class="tap go" id="myes">네</button></div></div></div>
+<script>
+{
+const KEY='ws-soc-5-2-03-05';
+const STAGES=['시작','1 전쟁이 끝나 가다','2 광복의 날','3 광복이 가져온 것','정리'];
+const SHORT=['시작','1 전쟁 끝','2 광복의 날','3 광복 뒤','정리'];
+const NAMES=['시작','질문 1 · 리틀 보이','질문 2 · 이 사람은?','일본의 항복','질문 3 · 조용했던 8월 15일','질문 4 · 태극기의 비밀','광복이 가져온 변화','질문 5 · 김구의 걱정','정리 문제','내 학습지'];
+let S={page:0,num:'',name:'',th:{},op:{},chg:[],q:{},self:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const sheet=$('sheet');
+
+/* 질문 5개 (선생님 한글 학습지 「8.15 광복의 과정」) */
+const TH={
+ q1:{q:'질문 1. 미국이 일본에게 준 ‘리틀 보이(Little Boy)’의 정체는?',ph:'나의 생각: 리틀 보이는 …',
+  a:'<b>원자 폭탄</b>이에요. 1945년 8월 6일, 미국은 일본 <b>히로시마</b>에 원자 폭탄 ‘리틀 보이’를 떨어뜨렸어요. 사흘 뒤 8월 9일에는 <b>나가사키</b>에 또 한 발(‘팻 맨’)을 떨어뜨렸지요. 도시가 한순간에 무너지고 수많은 사람이 목숨을 잃었어요. 그곳에 끌려가 일하던 우리나라 사람들도 큰 피해를 입었어요.'},
+ q2:{q:'질문 2. 히로시마에서 목숨을 잃은 이 사람의 정체는?',ph:'나의 생각: 이 사람은 …',
+  a:'<b>이우 왕자</b> — 고종 황제의 손자예요. 일제는 대한 제국 황실 사람들을 일본으로 데려가 일본 군인으로 만들었어요. 이우 왕자는 일본 여성과 결혼하라는 일제의 강요를 끝내 거절하고 우리나라 여성과 결혼했어요. 1945년 8월 6일 히로시마에서 원자 폭탄에 피해를 입고, 다음 날 세상을 떠났어요. 광복을 겨우 9일 앞둔 날이었어요.'},
+ q3:{q:'질문 3. 왜 우리나라 사람들은 8월 15일에 광복을 바로 기뻐하지 않았을까?',ph:'나의 생각: 왜냐하면 …',
+  a:'1945년 8월 15일 낮 12시, 일본 왕은 <b>라디오</b>로 항복을 알렸어요. 하지만 ① 라디오를 가진 집이 많지 않았고, ② 방송은 잡음이 심했으며 어려운 일본말이라 알아듣기 힘들었고, ③ 일본 경찰과 군인이 여전히 거리에 있었어요. 그래서 소식이 제대로 퍼진 <b>다음 날(8월 16일)</b>, 사람들이 거리로 쏟아져 나와 만세를 불렀어요.'},
+ q4:{q:'질문 4. 광복 때 사람들이 흔든 태극기에 숨겨진 비밀은?',ph:'나의 생각: 태극기를 …',
+  a:'일제 강점기에는 태극기를 갖고만 있어도 잡혀갔어요. 그래서 광복을 맞은 사람들은 집에 있던 <b>일본 국기(일장기)</b> 위에 파란색을 칠하고 네 귀퉁이에 괘를 그려 <b>태극기로 고쳐 만들었어요</b>. 그래서 그날의 태극기는 모양이 조금씩 달랐어요.'},
+ q5:{q:'질문 5. 김구 선생은 왜 광복을 마음껏 기뻐하지 못했을까?',ph:'나의 생각: 김구 선생은 …',
+  a:'김구와 한국광복군은 미국과 함께 우리 군대가 직접 국내로 들어가 일본군과 싸우는 <b>국내 진공 작전</b>을 준비하고 있었어요. 그런데 작전을 펼치기 전에 일본이 항복해 버렸지요. 김구는 <b>우리 힘으로 나라를 되찾지 못했으니</b>, 앞으로 나라를 세울 때 다른 나라들 앞에서 우리 목소리를 내기 어려울 것을 걱정했어요. 『백범일지』에서 그는 이 소식이 기쁘기보다 하늘이 무너지는 듯했다고 썼어요.'}
+};
+/* 광복이 가져온 변화 (4개를 골라요) */
+const CHG=[['ok','일제의 식민 통치에서 벗어났어요.'],['ok','우리말과 우리글을 마음껏 쓰고, 우리 이름을 되찾았어요.'],['ok','감옥에 갇혔던 독립운동가들이 풀려났어요.'],['ok','나라 밖에 있던 독립운동가와 동포들이 돌아왔어요.'],['no','남과 북이 하나 된 정부가 바로 세워졌어요.'],['no','우리 힘만으로 일본군을 물리쳤어요.']];
+const Q={
+ yr:{q:'우리나라가 광복을 맞은 날은?',o:['1919년 3월 1일','1945년 8월 15일','1948년 8월 15일'],a:'1945년 8월 15일',w:'1948년 8월 15일은 대한민국 정부가 세워진 날이에요.'},
+ mean:{q:'‘광복(光復)’의 뜻은?',o:['빛을 되찾음','나라를 세움','전쟁에서 이김'],a:'빛을 되찾음',w:'빼앗긴 나라(빛)를 되찾았다는 뜻이에요.'},
+ why:{q:'광복을 맞을 수 있었던 까닭으로 가장 알맞은 것은?',o:['연합국의 승리와 우리 민족의 끈질긴 독립운동','일본이 스스로 잘못을 뉘우쳐서','미국과 소련이 우리나라를 나누어 가지려고'],a:'연합국의 승리와 우리 민족의 끈질긴 독립운동',w:'나라 안팎에서 멈추지 않은 독립운동이 있었기에 카이로 회담에서도 우리의 독립이 약속되었어요.'}
+};
+const SELF=['8·15 광복이 어떻게 찾아왔는지 말할 수 있어요.','광복으로 달라진 점을 두 가지 이상 말할 수 있어요.','김구가 광복을 마음껏 기뻐하지 못한 까닭을 말할 수 있어요.'];
+
+function head(tag,title,lead){return `<div class="ptitle"><span class="tag">${tag}</span><h2>${title}</h2></div>${lead?`<p class="lead">${lead}</p>`:''}`}
+function quiz(k){const x=Q[k],v=S.q[k];return `<div class="box"><p class="q">${x.q}</p><div class="chips" style="margin-top:10px">${x.o.map(o=>`<button class="tap ${v===o?(o===x.a?'ok':'no'):''}" data-qz="${k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+<p class="fb ${v?(v===x.a?'ok':'no'):''}" style="margin-top:8px">${v?(v===x.a?'맞아요! '+x.w:'다시 골라 봐요.'):''}</p></div>`}
+function stars(k){const v=S.self[k]||0;return `<div class="stars">${[1,2,3].map(n=>`<button data-star="${k}" data-v="${n}" class="${n<=v?'on':''}" aria-label="별 ${n}개">★</button>`).join('')}</div>`}
+function think(k){const x=TH[k],op=S.op[k];return `<div class="box think"><p class="q">${x.q}</p><label class="l" for="t_${k}" style="margin-top:8px">나의 생각</label><textarea data-th="${k}" id="t_${k}" rows="2" placeholder="${esc(x.ph)}">${esc(S.th[k]||'')}</textarea>
+<div class="row"><button class="tap ${op?'ok':''}" data-open="${k}">${op?'✔ 정답 닫기':'👆 정답 보기'}</button><span class="msg" id="m_${k}">${op?'':'먼저 내 생각을 쓰고 열어 봐요.'}</span></div>
+<div class="ans ${op?'show':''}" style="font-weight:500;color:var(--ink);line-height:1.7">${x.a}</div></div>`}
+/* 직접 그린 그림 */
+const BOMB=`<svg viewBox="0 0 300 170" role="img" aria-label="원자 폭탄 구름 그림"><rect width="300" height="170" rx="14" fill="#dfe6ee"/><rect y="138" width="300" height="32" fill="#9aa5b1"/><rect x="140" y="70" width="20" height="70" fill="#c9b8a6"/><ellipse cx="150" cy="58" rx="62" ry="30" fill="#d8c6b3"/><ellipse cx="150" cy="46" rx="44" ry="22" fill="#ecdcc9"/><ellipse cx="150" cy="140" rx="70" ry="10" fill="#c9b8a6"/></svg>`;
+const PERSON=`<svg viewBox="0 0 300 170" role="img" aria-label="군복을 입은 사람의 그림자"><rect width="300" height="170" rx="14" fill="#e9e9ee"/><circle cx="150" cy="62" r="30" fill="#6e6e78"/><path d="M84 170c4-46 34-66 66-66s62 20 66 66z" fill="#6e6e78"/><rect x="118" y="26" width="64" height="16" rx="6" fill="#55555e"/><text x="150" y="74" text-anchor="middle" font-size="34" fill="#fff" font-weight="700">?</text></svg>`;
+function flag(made){const bar=(y,broken)=>broken?`<rect x="-22" y="${y-4}" width="19" height="7" fill="#222"/><rect x="3" y="${y-4}" width="19" height="7" fill="#222"/>`:`<rect x="-22" y="${y-4}" width="44" height="7" fill="#222"/>`;
+ const G=[[56,42,-56,[0,0,0]],[244,42,56,[1,0,1]],[56,158,56,[0,1,0]],[244,158,-56,[1,1,1]]];
+ return `<svg viewBox="0 0 300 200" role="img" aria-label="${made?'일장기 위에 고쳐 그린 태극기':'일장기'}"><rect width="300" height="200" fill="#fff" stroke="#d1d1d6"/>${made?`<path d="M110 100A40 40 0 0 1 190 100A20 20 0 0 1 150 100A20 20 0 0 0 110 100Z" fill="#c8102e"/><path d="M110 100A40 40 0 0 0 190 100A20 20 0 0 1 150 100A20 20 0 0 0 110 100Z" fill="#1d4fa5"/>
+${G.map(([x,y,r,k])=>`<g transform="translate(${x} ${y}) rotate(${r})">${k.map((br,j)=>bar((j-1)*12,br)).join('')}</g>`).join('')}`:`<circle cx="150" cy="100" r="42" fill="#c8102e"/>`}</svg>`}
+const PIC=(svg,cap)=>`<div class="svgfig">${svg}<span>${cap}</span></div>`;
+
+const P=[
+ {s:0,r:()=>`${head('시작','8·15 광복의 과정','1945년 8월, 우리는 어떻게 나라를 되찾았을까요?')}
+<div class="story"><span class="who">선생님의 말</span>1945년 여름, 일본은 미국·영국·중국 등 <b>연합국</b>과 벌인 태평양 전쟁에서 점점 밀리고 있었어요. 오늘은 다섯 가지 질문을 따라가며 광복의 순간을 만나요. 질문마다 <b>내 생각을 먼저 쓰고</b>, 정답을 열어 봐요.</div>
+<div class="grid2"><div><label class="l" for="num">번호</label><input type="text" id="num" data-k="num" inputmode="numeric" value="${esc(S.num)}" placeholder="예: 7"></div><div><label class="l" for="nm">이름</label><input type="text" id="nm" data-k="name" value="${esc(S.name)}" placeholder="이름을 써요"></div></div>
+<p class="hint">쓴 내용은 저절로 저장돼요. 아래 '다음'을 눌러 시작해요.</p>`},
+ {s:1,r:()=>`${head('질문 1','리틀 보이의 정체','1945년 8월, 미국이 일본에게 ‘리틀 보이’를 주었어요.')}<div class="row2">${think('q1')}${PIC(BOMB,'직접 그린 그림')}</div>`},
+ {s:1,r:()=>`${head('질문 2','이 사람의 정체는?','히로시마에는 일본 군복을 입은 우리 황실 사람이 있었어요.')}<div class="row2">${think('q2')}${PIC(PERSON,'누구일까요? (선생님 PPT 사진을 보세요)')}</div>`},
+ {s:1,r:()=>`${head('일본의 항복','전쟁이 끝나다','원자 폭탄이 떨어지고, 소련까지 일본에 맞서 전쟁에 뛰어들었어요.')}
+<div class="story">1945년 8월 6일 히로시마, 8월 9일 나가사키에 원자 폭탄이 떨어졌어요. 8월 8일에는 소련도 일본에 전쟁을 선포했지요. 버티지 못한 일본은 마침내 <b>1945년 8월 15일, 연합국에 항복</b>했어요. 우리나라는 35년 동안의 일제 식민 통치에서 벗어나 <b>광복</b>을 맞이했어요.</div>
+${quiz('yr')}`},
+ {s:2,r:()=>`${head('질문 3','조용했던 8월 15일','광복의 날, 거리는 생각보다 조용했대요.')}${think('q3')}`},
+ {s:2,r:()=>`${head('질문 4','태극기에 숨겨진 비밀','광복을 맞은 사람들이 거리에서 흔든 태극기에는 비밀이 있어요.')}<div class="row2">${think('q4')}${PIC(S.op.q4?flag(1):flag(0),S.op.q4?'일장기 위에 고쳐 그린 태극기 (직접 그린 그림)':'집집마다 걸어야 했던 이 깃발로 … (직접 그린 그림)')}</div>`},
+ {s:3,r:()=>{const n=S.chg.length,ok=S.chg.filter(i=>CHG[i][0]==='ok').length;return `${head('정리!','8·15 광복이 가져온 변화','광복으로 달라진 점 4가지를 골라요. (틀린 것이 2개 숨어 있어요)')}
+<div class="picks">${CHG.map(([t,s],i)=>{const on=S.chg.includes(i);return `<button class="tap ${on?(t==='ok'?'ok':'no'):''}" data-chg="${i}">${on?(t==='ok'?'✔ ':'✗ '):''}${s}</button>`}).join('')}</div>
+<p class="fb ${ok===4&&n===4?'ok':(n&&ok<n?'no':'')}">${ok===4&&n===4?'모두 찾았어요! 광복은 빼앗겼던 것들을 되찾은 날이에요.':(n&&ok<n?'빨간 것은 광복 때 일어난 일이 아니에요. 다시 눌러 빼 봐요.':`${ok} / 4 찾았어요.`)}</p>`}},
+ {s:3,r:()=>`${head('질문 5','김구의 걱정','광복 소식을 들은 대한민국 임시 정부 주석 김구는 기뻐하지만은 않았어요.')}${think('q5')}`},
+ {s:4,r:()=>`${head('정리','정리 문제','')}${quiz('mean')}${quiz('why')}`},
+ {s:4,r:()=>{const got=Object.keys(Q).filter(k=>S.q[k]===Q[k].a).length,nm=(S.num?S.num+'번 ':'')+(S.name||'');return `${head('정리','내 학습지',esc(nm||'이름을 시작 쪽에 써 주세요'))}
+<div class="sum">
+${Object.keys(TH).map((k,i)=>`<div><h3>질문 ${i+1} 나의 생각</h3><p>${esc(S.th[k]||'')}</p></div>`).join('')}
+<div><h3>광복이 가져온 변화</h3><p>${S.chg.filter(i=>CHG[i][0]==='ok').length} / 4 찾음</p></div>
+<div><h3>고르기 문제</h3><p>${got} / ${Object.keys(Q).length} 맞힘</p></div>
+<div><h3>스스로 돌아보기</h3>${SELF.map((t,i)=>`<div class="srow"><span style="font-size:15px">${t}</span>${stars(i)}</div>`).join('')}</div></div>
+${window.WS&&WS.inFrame?'<div class="box spot"><p class="q">다 썼으면 아래쪽 <b>📤 선생님께 제출</b> 단추를 눌러요. 고치고 다시 내도 돼요.</p></div>':'<div class="chips"><button class="tap" id="rs">처음부터 새로 쓰기</button></div>'}`}}
+];
+let loads=0;
+function render(){
+ const p=P[S.page];
+ sheet.innerHTML=p.r();sheet.scrollTop=0;
+ sheet.style.animation='none';void sheet.offsetWidth;sheet.style.animation='';
+ const counts=STAGES.map((_,s)=>P.map((q,i)=>[q,i]).filter(([q])=>q.s===s).map(([,i])=>i));
+ $('band').innerHTML=STAGES.map((t,s)=>`<div class="stg ${p.s===s?'on':''}"><span class="nm">${innerWidth<1200?SHORT[s]:t}</span><span class="pp">${counts[s].map((i,j)=>`<button data-step="${i}" class="${i===S.page?'cur':(i<S.page?'done':'')}" title="${NAMES[i]}" aria-label="${NAMES[i]}"><b>${s===0?'▶':j+1}</b><span class="sr"> ${NAMES[i]}</span></button>`).join('')}</span></div>`).join('');
+ if(loads++<4)$('next').classList.add('nudge');else $('next').classList.remove('nudge');
+ $('prev').disabled=S.page===0;$('next').disabled=S.page===P.length-1;
+ $('pg').textContent=(S.page+1)+' / '+P.length;
+ $('who').textContent=(S.num||S.name)?((S.num?S.num+'번 ':'')+S.name):WHO;
+ save();
+}
+function go(i){S.page=Math.max(0,Math.min(P.length-1,i));render()}
+$('prev').onclick=()=>go(S.page-1);$('next').onclick=()=>go(S.page+1);
+$('band').onclick=e=>{const b=e.target.closest('[data-step]');if(b)go(+b.dataset.step)};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')go(S.page+1);if(e.key==='ArrowLeft')go(S.page-1)});
+addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{const a=document.activeElement;if(!/INPUT|TEXTAREA/.test(a&&a.tagName))render()},200)});
+function ask(t,yes){$('mtext').textContent=t;$('modal').classList.add('show');$('myes').onclick=()=>{$('modal').classList.remove('show');yes()};$('mno').onclick=()=>$('modal').classList.remove('show')}
+if(window.WS&&WS.inFrame)document.body.classList.add('inframe');
+const WHO='사회 5-2 · 8·15 광복의 과정';
+sheet.addEventListener('input',e=>{const k=e.target.dataset.k,t=e.target.dataset.th;if(k){S[k]=e.target.value;save();if(k==='num'||k==='name')$('who').textContent=(S.num?S.num+'번 ':'')+S.name}if(t){S.th[t]=e.target.value;save()}});
+sheet.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.qz){const x=Q[d.qz];if(S.q[d.qz]===x.a)return;S.q[d.qz]=d.v;render();return}
+ if(d.open){const k=d.open;if(!S.op[k]&&(S.th[k]||'').trim().length<2){const m=$('m_'+k);if(m){m.textContent='✏️ 먼저 내 생각을 두 글자 이상 써요!';m.style.color='var(--no, #c41e12)'}$('t_'+k).focus();return}S.op[k]=S.op[k]?0:1;if(!S.op[k])delete S.op[k];render();return}
+ if(d.chg){const i=+d.chg;S.chg=S.chg.includes(i)?S.chg.filter(x=>x!==i):[...S.chg,i];render();return}
+ if(d.star){S.self[d.star]=+d.v;render();return}
+ if(t.id==='rs')ask('지금까지 쓴 내용을 모두 지우고 처음부터 쓸까요?',()=>{try{localStorage.removeItem(KEY)}catch(er){}location.reload()});
+});
+try{if(window.WSAuto)WSAuto.use({form:false,
+ progress:()=>{const f=[...Object.keys(TH).map(k=>(S.th[k]||'').trim()),...Object.keys(TH).map(k=>S.op[k]),S.chg.filter(i=>CHG[i][0]==='ok').length===4,...Object.keys(Q).map(k=>S.q[k]===Q[k].a),Object.keys(S.self).length===3];return Math.round(f.filter(Boolean).length/f.length*100)},
+ scores:()=>({quiz:Object.keys(S.q).length?Object.keys(Q).filter(k=>S.q[k]===Q[k].a).length+'/'+Object.keys(Q).length:null,chg:S.chg.length?S.chg.filter(i=>CHG[i][0]==='ok').length+'/4':null}),
+ answers:()=>{const o={};Object.keys(TH).forEach(k=>o[k]=S.th[k]||'');o.open=Object.keys(S.op).length+'/5';o.chg=S.chg.map(i=>CHG[i][1]+(CHG[i][0]==='ok'?' ✓':' ✗')).join(' / ');Object.keys(Q).forEach(k=>o['q_'+k]=S.q[k]?S.q[k]+(S.q[k]===Q[k].a?' ✓':' ✗'):'');o.self=SELF.map((t,i)=>t+' '+'★'.repeat(S.self[i]||0)).join(' / ');return o},
+ fields:()=>[...Object.keys(TH).map(k=>({id:k,label:TH[k].q.slice(0,50),sec:'질문'})),{id:'open',label:'정답 열어 본 수',sec:'질문',optional:true},{id:'chg',label:'광복이 가져온 변화 (고른 것)',sec:'3 광복이 가져온 것'},...Object.keys(Q).map(k=>({id:'q_'+k,label:Q[k].q,sec:'고르기'})),{id:'self',label:'스스로 돌아보기',sec:'정리'}]})}catch(e){console.warn(e)}
+const h=window.claude&&window.claude.hot;
+if(h){h.snapshot(()=>S);h.ready(d=>{if(d&&d.page!=null)S=Object.assign(S,d);render()})}else render();
+}
+</script>
+</body>
+</html>

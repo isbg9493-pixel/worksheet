@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>복불복 역사 경매 · 분단부터 정부 수립까지 (TV 진행판)</title>
+<meta name="claude:search" content="교실 TV에 띄우는 모둠 대결 놀이 '복불복 역사 경매' 진행판. 5학년 2학기 사회 대한민국 정부 수립과 한반도 분단 복습. 모둠별 엽전 관리, 세 가지 경매 방식(써서 내기, 올려 부르기, 값 정해 팔기), 미션 완성 순서와 점수 계산, 최종 순위.">
+<style>
+:root{color-scheme:light;--bg:#f2f2f7;--paper:#fff;--ink:#1c1c1e;--sub:#5b5b62;--line:#d1d1d6;--acc:#0062ce;--accf:#0071ec;--acct:#e5f0ff;--ok:#1a7f37;--okbg:#e8f7ee;--gold:#8a5300;--goldbg:#fff1d6;--no:#c41e12}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:clamp(15px,1.25vw,22px)/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accf);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 18px;background:rgba(255,255,255,.9);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:clamp(20px,2vw,34px)}
+header .sub{color:var(--sub);font-weight:600}
+header .r{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tap{border:1.5px solid var(--line);background:var(--paper);color:var(--acc);border-radius:14px;padding:6px 16px;min-height:44px;cursor:pointer;font-weight:700;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.tap:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.tap.go{background:var(--accf);color:#fff;border-color:var(--accf);box-shadow:0 3px 0 #004a9e}
+.tap.okb{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 3px 0 #0f5123}
+.tap.sm{min-height:36px;padding:2px 10px;font-size:.85em}
+.tap[disabled]{opacity:.35;pointer-events:none}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px;padding:14px;min-height:0}
+.panel{background:var(--paper);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.panel h2{margin:0;font-size:1.15em}
+.teams{display:flex;flex-direction:column;gap:6px}
+.team{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--bg);border-radius:14px;padding:6px 10px}
+.team.sell{outline:3px solid var(--gold);background:var(--goldbg)}
+.team .nm{font-weight:800;font-size:1.1em}
+.team .coin{font-weight:800;color:var(--gold);font-size:1.3em;font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+.team .adj{display:flex;gap:4px}
+.team .done{font-size:.8em;font-weight:800;color:var(--ok);background:var(--okbg);border-radius:999px;padding:1px 10px;white-space:nowrap}
+.dot{width:1.1em;height:1.1em;border-radius:50%}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.modes button{flex:1 1 0;border:0;border-radius:14px;padding:8px;background:var(--bg);color:var(--sub);font-weight:700;cursor:pointer;min-height:56px}
+.modes button.on{background:var(--acct);color:var(--acc);outline:2px solid var(--acc)}
+.modes small{display:block;font-weight:500;font-size:.75em}
+.rule{background:var(--goldbg);color:#5b3a00;border-radius:14px;padding:10px 14px;font-weight:600}
+.cardsel{display:flex;flex-wrap:wrap;gap:6px}
+.cardsel button{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:.85em;font-weight:600}
+.cardsel button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.now{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--bg);border-radius:16px;padding:12px 16px}
+.now .card{font-size:clamp(22px,2.4vw,40px);font-weight:800}
+.now .price{font-size:clamp(28px,3vw,52px);font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.bids{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bid{background:var(--bg);border-radius:12px;padding:6px 10px;display:flex;align-items:center;gap:8px}
+.bid input{width:5em;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;font-size:1.1em;text-align:right}
+.tbtn{display:flex;gap:6px;flex-wrap:wrap}
+.tbtn .tap.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.log{margin:0;padding-left:20px;color:var(--sub);font-size:.85em}
+.timer{font-size:clamp(28px,3vw,48px);font-weight:800;font-variant-numeric:tabular-nums}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9;padding:20px}
+.ov.show{display:flex}
+.ov>div{background:var(--paper);border-radius:24px;padding:24px 28px;max-width:900px;width:100%;max-height:92vh;overflow:auto}
+.rank{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:1.15em}
+.rank td,.rank th{padding:8px 12px;text-align:center}
+.rank tr td{background:var(--bg)}.rank tr td:first-child{border-radius:12px 0 0 12px;font-weight:800}.rank tr td:last-child{border-radius:0 12px 12px 0;font-weight:800;color:var(--acc)}
+.setup{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>🪙 복불복 역사 경매</h1><span class="sub">분단부터 정부 수립까지</span>
+<div class="r"><button class="tap" id="bRule">놀이 방법</button><button class="tap" id="bTimer">⏱ 10분 붙이기</button><button class="tap go" id="bRank">🏆 순위 보기</button><button class="tap" id="bNew">새 게임</button></div></header>
+<main>
+<section class="panel"><h2>모둠 엽전 <span style="color:var(--sub);font-weight:600;font-size:.8em" id="tinfo"></span></h2><div class="teams" id="teams"></div>
+<p style="margin:0;color:var(--sub);font-size:.85em">✅ 미션지를 다 맞힌 모둠은 [완성]을 눌러요 — 완성 순서대로 200 · 150 · 100 · 50점. 엽전 1개 = 1점.</p></section>
+<section class="panel" id="auc"></section>
+</main>
+<div class="ov" id="ov"><div id="ovb"></div></div>
+<script>
+{
+const KEY='ws-auction-bunpdan-v1';
+const CARDS=['미국, 소련','38','모스크바 3국 외상 회의','신탁 통치','미소 공동 위원회','UN(국제 연합)','소련','김구','1948년 5월 10일','1948년 7월 17일','이승만','1948년 8월 15일','대한민국 임시 정부','조선 민주주의 인민 공화국','분단'];
+const COLORS=['#e5484d','#0071ec','#1a7f37','#d97706','#8e4ec6','#0e7c86','#c2185b','#5b5b62'];
+const MODES=[['써서 내기','사는 모둠이 값을 써서 냄 · 가장 높은 값이 삼'],['올려 부르기','값을 불러 올리며 경쟁 · 끝까지 버틴 모둠이 삼'],['값 정해 팔기','파는 모둠이 값을 정함 · 사고 싶은 모둠이 그 값에 삼']];
+let G=null;
+function fresh(n){return {n,coins:Array(n).fill(50),done:[],seller:0,round:0,mode:0,card:-1,bids:{},price:0,lead:-1,fixed:'',log:[],timer:600}}
+try{G=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const T=i=>`${i+1}모둠`;
+const pts=i=>{const k=G.done.indexOf(i);return k<0?0:Math.max(0,200-50*k)};
+
+function setup(){$('ovb').innerHTML=`<h2 style="margin-top:0">모둠 수를 골라요</h2><div class="setup">${[3,4,5,6,7,8].map(n=>`<button class="tap ${n===6?'go':''}" data-n="${n}">${n}모둠</button>`).join('')}</div><p style="color:var(--sub)">모든 모둠은 엽전 50개로 시작해요.</p>`;
+ $('ov').classList.add('show');$('ovb').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;G=fresh(+b.dataset.n);$('ov').classList.remove('show');render()}}
+
+function render(){
+ $('tinfo').textContent=`· ${G.done.length}/${G.n}모둠 완성${G.done.length*2>G.n?' · 절반이 넘었어요! 경매 끝':''}`;
+ $('teams').innerHTML=G.coins.map((c,i)=>`<div class="team ${i===G.seller&&G.mode!==1?'sell':''}"><span class="dot" style="background:${COLORS[i]}"></span><span class="nm">${T(i)} ${G.done.includes(i)?`<span class="done">✅ ${G.done.indexOf(i)+1}등 완성 +${pts(i)}</span>`:''}</span>
+<span class="adj"><button class="tap sm" data-adj="${i}" data-v="-1" aria-label="${T(i)} 엽전 1 빼기">−1</button><button class="tap sm" data-adj="${i}" data-v="1" aria-label="${T(i)} 엽전 1 더하기">+1</button>${G.done.includes(i)?`<button class="tap sm" data-undone="${i}">완성 취소</button>`:`<button class="tap sm okb" data-done="${i}">완성</button>`}</span><span class="coin">🪙 ${c}</span></div>`).join('');
+ const m=G.mode,card=G.card>=0?CARDS[G.card]:'';
+ $('auc').innerHTML=`<h2>경매 · ${G.round+1}바퀴째</h2>
+<div class="modes">${MODES.map((x,i)=>`<button class="${i===m?'on':''}" data-mode="${i}">${['첫째','둘째','셋째'][i]} ${x[0]}<small>${x[1]}</small></button>`).join('')}</div>
+<div class="rule">지금 파는 모둠: <b>${T(G.seller)}</b> ${G.mode===2?'— 팔고 싶은 정답지와 값을 말해요.':'— 팔고 싶은 정답지를 말해요.'} <button class="tap sm" data-next="1">다음 모둠 ▶</button></div>
+<div><div style="font-weight:700;margin-bottom:6px">경매할 정답지</div><div class="cardsel">${CARDS.map((c,i)=>`<button class="${i===G.card?'on':''}" data-card="${i}">${esc(c)}</button>`).join('')}</div></div>
+${G.card<0?'<p style="color:var(--sub);margin:0">👆 파는 모둠이 말한 정답지를 눌러요.</p>':modeUI(m,card)}
+${G.log.length?`<div><div style="font-weight:700">경매 기록</div><ol class="log">${G.log.slice(-6).map(l=>`<li>${esc(l)}</li>`).join('')}</ol></div>`:''}`;
+ save();
+}
+function others(){return G.coins.map((_,i)=>i).filter(i=>i!==G.seller)}
+function modeUI(m,card){
+ if(m===0)return `<div class="now"><span class="card">📄 ${esc(card)}</span></div><p style="margin:0">사는 모둠은 보드판에 값을 써서 동시에 들어요. 쓴 값을 아래에 넣어요.</p>
+<div class="bids">${others().map(i=>`<label class="bid"><span class="dot" style="background:${COLORS[i]}"></span>${T(i)}<input inputmode="numeric" data-bid="${i}" value="${G.bids[i]??''}" aria-label="${T(i)} 값"></label>`).join('')}</div>
+<div class="tbtn"><button class="tap go" data-sold0="1">🔨 가장 높은 값에 낙찰</button><button class="tap" data-nosale="1">아무도 안 삼</button></div>`;
+ if(m===1)return `<div class="now"><span class="card">📄 ${esc(card)}</span><span class="price">🪙 ${G.price}</span><span>${G.lead>=0?`<b style="color:${COLORS[G.lead]}">${T(G.lead)}</b>이 부름`:'아직 부른 모둠 없음'}</span></div>
+<div class="tbtn"><span style="align-self:center;font-weight:700">값 올려 부르기:</span>${others().map(i=>`<button class="tap" data-call="${i}" data-v="1" style="border-color:${COLORS[i]}">${T(i)} +1</button>`).join('')}</div>
+<div class="tbtn">${others().map(i=>`<button class="tap sm" data-call="${i}" data-v="5">${T(i)} +5</button>`).join('')}</div>
+<div class="tbtn"><button class="tap go" data-sold1="1" ${G.lead<0?'disabled':''}>🔨 낙찰!</button><button class="tap" data-nosale="1">아무도 안 삼</button></div>`;
+ return `<div class="now"><span class="card">📄 ${esc(card)}</span><label class="bid" style="background:var(--goldbg)">값 🪙<input inputmode="numeric" id="fx" value="${esc(G.fixed)}" aria-label="파는 값"></label></div>
+<p style="margin:0">이 값에 사고 싶은 모둠이 손을 들어요. 먼저 든 모둠을 눌러요.</p>
+<div class="tbtn">${others().map(i=>`<button class="tap" data-buy2="${i}" style="border-color:${COLORS[i]}">${T(i)}이 삼</button>`).join('')}<button class="tap" data-nosale="1">아무도 안 삼</button></div>`}
+function sold(buyer,price){if(!(price>=0))return toast('값을 숫자로 넣어요');if(price>G.coins[buyer])return toast(`${T(buyer)}은 엽전이 ${G.coins[buyer]}개뿐이에요`);
+ G.coins[buyer]-=price;G.coins[G.seller]+=price;G.log.push(`${CARDS[G.card]}: ${T(G.seller)} → ${T(buyer)} (🪙${price}, ${MODES[G.mode][0]})`);
+ show(`<h2 style="margin:0 0 10px">🔨 낙찰!</h2><p style="font-size:1.5em;margin:0"><b>${T(buyer)}</b>이 <b>${esc(CARDS[G.card])}</b>을(를) 엽전 <b style="color:var(--gold)">${price}개</b>에 샀어요.</p><p>${T(G.seller)}은 정답지를 넘겨주고, ${T(buyer)}은 엽전을 넘겨줘요. 모둠 아이패드 경매 장부에도 적어요.</p><button class="tap go" data-close="1">다음 경매 ▶</button>`);nextSeller()}
+function nextSeller(){G.card=-1;G.bids={};G.price=0;G.lead=-1;G.fixed='';G.seller++;if(G.seller>=G.n){G.seller=0;G.round++;G.mode=(G.mode+1)%3;toast(`모든 모둠이 한 번씩 팔았어요! 이제 ‘${MODES[G.mode][0]}’ 방식이에요.`)}render()}
+function show(h){$('ovb').innerHTML=h;$('ov').classList.add('show');$('ovb').onclick=e=>{if(e.target.closest('[data-close]'))$('ov').classList.remove('show')}}
+let tt=null;function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1c1c1e;color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;z-index:20';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.bid!=null){G.bids[t.dataset.bid]=t.value;save()}if(t.id==='fx'){G.fixed=t.value;save()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!G)return;const d=b.dataset;
+ if(d.adj){G.coins[+d.adj]=Math.max(0,G.coins[+d.adj]+(+d.v));render()}
+ else if(d.done){G.done.push(+d.done);render();show(`<h2 style="margin:0">✅ ${T(+d.done)} ${G.done.length}등으로 완성!</h2><p style="font-size:1.3em">완성 점수 +${pts(+d.done)}점 · 아이패드 ‘완성 확인’에서 15개 모두 맞았는지 확인했나요?</p>${G.done.length*2>G.n?'<p style="font-size:1.3em;color:var(--no);font-weight:800">완성한 모둠이 절반을 넘었어요. 경매를 끝내고 순위를 봐요!</p>':''}<button class="tap go" data-close="1">닫기</button>`)}
+ else if(d.undone){G.done=G.done.filter(x=>x!==+d.undone);render()}
+ else if(d.mode){G.mode=+d.mode;render()}
+ else if(d.next){nextSeller()}
+ else if(d.card){G.card=+d.card;G.bids={};G.price=0;G.lead=-1;render()}
+ else if(d.call){G.price+=(+d.v);G.lead=+d.call;render()}
+ else if(d.sold0){const bs=Object.entries(G.bids).map(([i,v])=>[+i,parseInt(v,10)]).filter(([,v])=>v>=0).sort((a,b)=>b[1]-a[1]);if(!bs.length)return toast('값을 넣어요');if(bs[1]&&bs[1][1]===bs[0][1])return toast(`${bs.filter(x=>x[1]===bs[0][1]).map(x=>T(x[0])).join('·')}이 같은 값! 다시 써서 내요`);sold(bs[0][0],bs[0][1])}
+ else if(d.sold1){sold(G.lead,G.price)}
+ else if(d.buy2){sold(+d.buy2,parseInt(G.fixed,10))}
+ else if(d.nosale){G.log.push(`${CARDS[G.card]}: 안 팔림`);nextSeller()}
+});
+$('bRule').onclick=()=>show(`<h2 style="margin-top:0">놀이 방법</h2><ol style="font-size:1.1em;line-height:1.7"><li>모둠마다 미션지와 엽전 50개를 받아요.</li><li>정답지를 15장씩 무작위로 나눠 가져요.</li><li>10분 동안 미션지 설명에 맞는 정답지를 붙여요.</li><li>없는 정답지는 경매에서 사 오고, 남는 정답지는 경매에서 팔아요.</li><li>1모둠부터 차례로 팔고 싶은 정답지를 말해요. 필요한 모둠만 경매에 참여해요.</li><li>모든 모둠이 한 번씩 팔면 경매 방법이 바뀌어요: 써서 내기 → 올려 부르기 → 값 정해 팔기.</li><li>다 모은 모둠이 절반을 넘으면 끝! 완성 순서(200·150·100·50점)와 엽전 개수를 더해 순위를 정해요.</li></ol><button class="tap go" data-close="1">닫기</button>`);
+let tm=null;
+$('bTimer').onclick=()=>{clearInterval(tm);let s=600;const f=()=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+ show(`<h2 style="margin-top:0">미션지에 정답지 붙이기</h2><div class="timer" id="tmv" style="font-size:96px;text-align:center">${f()}</div><div class="tbtn" style="justify-content:center"><button class="tap go" id="tgo">시작</button><button class="tap" data-close="1" id="tx">닫기</button></div>`);
+ $('tgo').onclick=()=>{if(tm){clearInterval(tm);tm=null;$('tgo').textContent='이어서';return}$('tgo').textContent='멈춤';tm=setInterval(()=>{s--;const v=$('tmv');if(v)v.textContent=s>0?f():'끝!';if(s<=0){clearInterval(tm);tm=null}},1000)};
+ $('tx').addEventListener('click',()=>{clearInterval(tm);tm=null})};
+$('bRank').onclick=()=>{const r=G.coins.map((c,i)=>({i,c,p:pts(i),t:c+pts(i)})).sort((a,b)=>b.t-a.t);
+ show(`<h2 style="margin-top:0">🏆 최종 순위</h2><table class="rank"><tr><th>순위</th><th>모둠</th><th>완성 점수</th><th>엽전</th><th>총점</th></tr>${r.map((x,k)=>`<tr><td>${k+1}</td><td><span class="dot" style="display:inline-block;vertical-align:middle;background:${COLORS[x.i]}"></span> ${T(x.i)}</td><td>${G.done.includes(x.i)?(G.done.indexOf(x.i)+1)+'등 '+x.p:'-'}</td><td>${x.c}</td><td>${x.t}</td></tr>`).join('')}</table><p style="color:var(--sub)">예) 두 번째로 완성 150점 + 엽전 80개 = 230점</p><button class="tap go" data-close="1">닫기</button>`)};
+$('bNew').onclick=()=>{show(`<h2 style="margin-top:0">새 게임을 시작할까요?</h2><p>엽전과 기록이 모두 처음으로 돌아가요.</p><div class="tbtn"><button class="tap" data-close="1">아니요</button><button class="tap go" id="yn">네, 새 게임</button></div>`);$('yn').onclick=()=>{$('ov').classList.remove('show');setup()}};
+if(G&&G.n)render();else{G=fresh(6);render();setup()}
+}
+</script>
+</body>
+</html>

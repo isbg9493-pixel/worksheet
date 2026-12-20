@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>복불복 역사 경매 · 모둠 미션지</title>
+<meta name="claude:search" content="초등 5학년 2학기 사회 대한민국 정부 수립과 한반도 분단 복습 놀이 복불복 역사 경매의 모둠용 아이패드 미션지. 받은 정답지 세기, 미션 15칸에 정답지 붙이기, 엽전으로 사고판 경매 장부, 완성 확인.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--paper:light-dark(#fff,#1c1c1e);--paper2:light-dark(#f2f2f7,#2c2c2e);
+--ink:light-dark(#000,#fff);--sub:light-dark(#5b5b62,#ababb3);--line:light-dark(#d1d1d6,#3a3a3c);--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));
+--acc:light-dark(#0062ce,#3f9eff);--accf:light-dark(#0071ec,#0974df);--acct:light-dark(#e5f0ff,#0a2a4d);
+--ok:light-dark(#1a7f37,#30d158);--okbg:light-dark(#e8f7ee,#0f3a1f);--no:light-dark(#c41e12,#ff6961);--nobg:light-dark(#fdecea,#3d1714);
+--spot:light-dark(#fff6d6,#3a300c);--spotl:light-dark(#8a6100,#ffd60a);
+--c0:light-dark(#0062ce,#64aaff);--c0b:light-dark(#e5f0ff,#0d2440);--c1:light-dark(#1a7f37,#30d158);--c1b:light-dark(#e8f7ee,#0f3a1f);--c2:light-dark(#b25000,#ff9f0a);--c2b:light-dark(#fff1e0,#3d2608);
+--red:var(--accf);--red2:var(--acc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:clip;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.jua{font-family:inherit;font-weight:700;letter-spacing:-.01em}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accf);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 머리 */
+header{background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding:8px 16px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{margin:0;font-size:20px;line-height:1.2}
+.top .who{margin-left:auto;font-size:15px;color:var(--sub)}
+.band{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.band .stg{flex:1 0 auto;background:var(--fill);border-radius:14px;padding:5px 10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.band .stg.on{background:var(--acct)}
+.band .nm{font-size:15px;font-weight:600;color:var(--sub);line-height:1.1}
+.band .stg.on .nm{color:var(--acc)}
+.band .pp{display:flex;gap:5px}
+.band .pp button{width:40px;height:40px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.band .pp button.done{color:var(--sub)}
+.band .pp button.cur{background:var(--accf);color:#fff}
+@media(max-width:820px){.band .stg{flex-direction:column;gap:4px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nudge{animation:nudge 1.6s ease-in-out 4}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+/* 본문 */
+main{flex:1;display:flex;justify-content:center;padding:12px;overflow:hidden}
+.sheet{width:100%;max-width:1180px;background:var(--paper);border-radius:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:20px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ptitle h2{margin:0;font-size:30px;line-height:1.15}
+.ptitle .tag{background:var(--acct);color:var(--acc);border-radius:999px;padding:3px 12px;font-size:15px;font-weight:600}
+.lead{margin:0;color:var(--sub);font-size:17px}
+.q{font-size:21px;font-weight:600;line-height:1.4;margin:0}
+.box{background:var(--paper2);border-radius:16px;padding:14px 16px}
+.spot{background:var(--spot)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+/* 단추: 누르는 것은 그림자 + 눌림 */
+.tap{border:1.5px solid var(--line);background:var(--paper);color:var(--acc);border-radius:14px;padding:10px 18px;min-height:48px;cursor:pointer;font-size:18px;font-weight:600;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s,background .15s;position:relative}
+.tap:hover{background:var(--acct)}
+.tap:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.tap.sel{background:var(--accf);color:#fff;border-color:var(--accf);box-shadow:0 3px 0 color-mix(in srgb,var(--accf) 60%,#000)}
+.tap.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);box-shadow:0 3px 0 var(--ok)}
+.tap.no{background:var(--nobg);border-color:var(--no);color:var(--no);box-shadow:0 3px 0 var(--no);animation:shake .3s}
+.tap.go{background:var(--accf);color:#fff;border-color:var(--accf);box-shadow:0 3px 0 color-mix(in srgb,var(--accf) 60%,#000)}
+.tap.go:hover{background:color-mix(in srgb,var(--accf) 88%,#000)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.fb{font-size:18px;font-weight:600;min-height:1.5em;margin:0}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 14px;font-size:18px;outline:none}
+textarea{min-height:70px;resize:vertical}
+textarea:focus,input[type=text]:focus{border-color:var(--accf);box-shadow:0 0 0 4px color-mix(in srgb,var(--accf) 25%,transparent)}
+::placeholder{color:var(--sub);opacity:.8}
+label.l{display:block;font-size:18px;font-weight:600;margin-bottom:6px}
+.hint{font-size:14px;color:var(--sub);font-weight:400}
+.ans{display:none;background:var(--okbg);color:var(--ok);border-radius:12px;padding:8px 12px;margin-top:8px;font-weight:600}
+.ans.show{display:block}
+/* 아래 */
+footer{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 14px 10px;max-width:1212px;width:100%;margin:0 auto}
+footer .nav{min-width:140px;font-size:19px;padding:8px 20px}
+footer .nav[disabled]{opacity:.35;pointer-events:none}
+footer .pg{color:var(--sub);font-weight:600}
+body.inframe footer{padding-left:200px}
+/* 짝 맞추기 */
+.match{display:grid;grid-template-columns:170px 1fr;gap:12px 16px;align-items:center}
+.match .k{font-size:19px;font-weight:700;background:var(--paper2);border-radius:12px;padding:10px 12px;text-align:center}
+@media(max-width:640px){.match{grid-template-columns:1fr}}
+/* 해설·대사·지문: 색 하나 = 뜻 하나 */
+[data-b2="해설"],[data-b3][data-v="해설"]{color:var(--c0)}[data-b2="대사"],[data-b3][data-v="대사"]{color:var(--c1)}[data-b2="지문"],[data-b3][data-v="지문"]{color:var(--c2)}
+.flip{perspective:900px;cursor:pointer;min-height:290px;border:0;background:none;padding:0;text-align:left;--c:var(--c0);--cb:var(--c0b)}
+.flip[data-flip="1"]{--c:var(--c1);--cb:var(--c1b)}.flip[data-flip="2"]{--c:var(--c2);--cb:var(--c2b)}
+.flip .in{position:relative;width:100%;height:100%;min-height:290px;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:18px;display:flex;flex-direction:column;gap:10px}
+.flip .f{background:var(--cb);color:var(--c);align-items:center;justify-content:center;border:1.5px solid color-mix(in srgb,var(--c) 30%,transparent);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 35%,transparent)}
+.flip .f b{font-size:52px;font-weight:800}
+.flip .f small{font-size:16px;font-weight:600;background:var(--paper);color:var(--ink);border-radius:999px;padding:5px 14px;animation:nudge 1.6s ease-in-out 4}
+.flip .b{background:var(--paper);border:2px solid var(--c);transform:rotateY(180deg);overflow:auto}
+.flip .b h3{margin:0;font-size:26px;color:var(--c)}
+.flip .exq{margin:auto 0 0;background:var(--paper2);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;font-size:18px}
+.flip mark{background:var(--c2b);color:var(--c2);border-radius:4px;padding:0 3px;font-weight:600}
+.src{font-size:13px;color:var(--sub)}
+.sort{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.sort .card{width:100%;max-width:760px;background:var(--paper2);border-radius:18px;padding:24px;font-size:24px;line-height:1.55;font-weight:500}
+.sort .btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.sort .btns .tap{min-width:150px;font-size:23px;padding:14px 20px}
+.prog{display:flex;gap:6px;justify-content:center}
+.prog i{width:28px;height:8px;border-radius:4px;background:var(--fill)}
+.prog i.ok{background:var(--ok)}.prog i.no{background:var(--c2)}.prog i.cur{background:var(--accf)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.role{background:var(--paper2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.role b{font-size:20px;font-weight:700}
+.timer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.timer .t{font-size:46px;font-weight:700;line-height:1;min-width:130px;font-variant-numeric:tabular-nums}
+.stars{display:flex;gap:4px}
+.stars button{border:0;background:none;font-size:34px;line-height:1;cursor:pointer;color:var(--line);min-width:44px;min-height:44px;padding:0}
+.stars button.on{color:#f2b600}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.sum div{background:var(--paper2);border-radius:14px;padding:8px 12px;font-size:16px}
+.sum h3{margin:0 0 6px;font-size:17px;color:var(--acc)}
+.sum p{margin:2px 0;white-space:pre-wrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.modal.show{display:flex}
+.modal div{background:var(--paper);border-radius:18px;padding:22px;max-width:420px;display:flex;flex-direction:column;gap:14px}
+
+.story{background:var(--paper2);border-radius:18px;padding:16px 20px;font-size:19px;line-height:1.75}
+.story b{color:var(--acc)}
+.story .who{display:block;font-size:14px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:16px;align-items:start}
+@media(max-width:700px){.row2{grid-template-columns:1fr}}
+figure{margin:0;display:flex;flex-direction:column;gap:4px}
+figure img{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#111}
+figcaption{font-size:13px;color:var(--sub)}
+.cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cand{border:1.5px solid var(--line);background:var(--paper);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.cand:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.cand.sel{border-color:var(--accf);box-shadow:0 3px 0 var(--accf);background:var(--acct)}
+.cand .ph{height:120px;border-radius:10px;background:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cand .ph img{height:100%;width:100%;object-fit:contain}
+.cand .ph span{font-size:44px;font-weight:800;color:#fff}
+.cand b{font-size:19px}
+.cand small{font-size:15px;color:var(--sub);line-height:1.45}
+.cand .pick{align-self:flex-start;font-size:14px;font-weight:700;color:var(--acc)}
+.blank{display:inline-block;min-width:120px;border-bottom:2.5px solid var(--accf);text-align:center;font-weight:700;color:var(--acc);padding:0 6px}
+.blank.empty{color:var(--sub);font-weight:400}
+.reveal{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.card{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--paper2);border-radius:14px;padding:8px 10px}
+.card .nm{font-weight:700;font-size:16px;line-height:1.3}
+.card .cnt{display:flex;align-items:center;gap:4px}
+.card .cnt b{min-width:26px;text-align:center;font-size:20px}
+.card .cnt .tap{min-height:40px;min-width:40px;padding:0;font-size:20px}
+.card.has{background:var(--acct)}
+.mis{display:flex;flex-direction:column;gap:6px}
+.mrow{display:grid;grid-template-columns:30px minmax(0,1fr) 210px;gap:10px;align-items:center;background:var(--paper2);border-radius:12px;padding:6px 10px}
+.mrow i{font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--accf);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.mrow .q{font-size:16px;font-weight:500;line-height:1.4;margin:0}
+.slot{min-height:44px;font-size:16px;width:100%}
+.slot.empty{border-style:dashed;color:var(--sub)}
+.slot.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.slot.no{background:#fde7e5;color:#c41e12;border-color:#c41e12}
+.need{display:flex;flex-wrap:wrap;gap:6px}
+.need span{background:var(--paper2);border-radius:999px;padding:4px 12px;font-weight:600;font-size:15px}
+.need span.buy{background:#fff1d6;color:#8a5300}
+.need span.sell{background:var(--okbg);color:var(--ok)}
+.coin{font-size:40px;font-weight:800;color:#8a5300}
+.log{font-size:15px;color:var(--sub);margin:0;padding-left:18px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;max-height:60vh;overflow:auto;margin:10px 0}
+.pick .tap{font-size:16px;text-align:left}
+.modal>div{max-width:720px;width:92vw}
+@media(max-width:760px){.mrow{grid-template-columns:30px 1fr}.mrow .slot{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>복불복 역사 경매 · 모둠 미션지</h1><span class="who" id="who">분단부터 정부 수립까지</span></div>
+  <nav class="band" id="band"></nav>
+</header>
+<main><section class="sheet" id="sheet"></section></main>
+<footer>
+  <button class="tap nav" id="prev">◀ 이전</button>
+  <span class="pg" id="pg"></span>
+  <button class="tap nav go" id="next">다음 ▶</button>
+</footer>
+<div class="modal" id="modal"><div><p class="q" id="mtext"></p><div id="mbody"></div><div class="chips"><button class="tap" id="mno">아니요</button><button class="tap go" id="myes">네</button></div></div></div>
+<script>
+{
+const KEY='ws-soc-5-2-03-06-auction';
+const WHO='복불복 역사 경매 · 분단부터 정부 수립까지';
+const STAGES=['시작','1 받은 정답지','2 미션지 붙이기','3 경매 장부','4 완성 확인'];
+const SHORT=['시작','1 정답지','2 미션지','3 경매','4 완성'];
+const NAMES=['시작','받은 정답지 세기','미션 1~8','미션 9~15','경매 장부','완성 확인'];
+/* 정답지 카드 15종 (선생님 한글 자료 「복불복 역사 경매」) */
+const CARDS=['미국, 소련','38','모스크바 3국 외상 회의','신탁 통치','미소 공동 위원회','UN(국제 연합)','소련','김구','1948년 5월 10일','1948년 7월 17일','이승만','1948년 8월 15일','대한민국 임시 정부','조선 민주주의 인민 공화국','분단'];
+const MIS=[
+ ['1945년 8월 15일, 일본이 항복하자 한반도의 남쪽과 북쪽에 각각 군대를 보낸 나라는?',0],
+ ['위의 두 나라는 (    )도선을 경계로 한반도의 남쪽과 북쪽을 나누었다.',1],
+ ['미국, 영국, 소련의 외무 장관이 모스크바에 모여 한반도 문제를 어떻게 처리할지 논의한 회의는?',2],
+ ['위 회의에서 3국은 한반도에 임시 정부를 세우고, 최대 5년간 (    )를 하기로 결정하였다.',3],
+ ['임시 정부 구성 방법을 논의하려고 (    )가 열렸지만 합의를 이루지 못하였다.',4],
+ ['제2차 세계 대전 뒤 전쟁을 막고 평화를 지키려고 세운 국제기구로, 미국이 한국 문제를 넘긴 곳은?',5],
+ ['국제 연합은 남북한 총선거로 통일 정부를 세우려 했지만, 이 나라의 반대로 한국 임시 위원단이 북쪽에 들어가지 못했다. 이 나라는?',6],
+ ['남한만의 총선거가 정해진 상황에서도 “38선을 베고 쓰러질지언정 분단은 있을 수 없다”며 끝까지 통일 정부를 주장한 인물은?',7],
+ ['1948년 남한만의 총선거가 열린 날짜는?',8],
+ ['1948년, 남한만의 선거로 구성된 제헌 국회가 헌법을 만들어 공포한 날짜는?',9],
+ ['제헌 국회 의원들이 뽑은 우리나라 초대 대통령은?',10],
+ ['대한민국 정부 수립 기념일은?',11],
+ ['대한민국 정부 수립은 (    )의 정통을 이었으며 독립 정부를 세웠다는 점에서 역사적 의의가 있다.',12],
+ ['1948년 9월, 북한에서도 (    )이 수립되었다.',13],
+ ['남과 북에 따로 정부가 세워지면서 우리나라는 (    ) 국가로 남게 되었다.',14]
+];
+let S={page:0,team:'',mem:'',have:{},slot:{},coins:50,log:[],checks:0,last:null,doneAt:''};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const sheet=$('sheet');
+const used=c=>Object.values(S.slot).filter(v=>v===c).length;
+const left=c=>(S.have[c]||0)-used(c);
+const total=()=>Object.values(S.have).reduce((a,b)=>a+b,0);
+const filled=()=>Object.keys(S.slot).length;
+const right=()=>MIS.filter((m,i)=>S.slot[i]===m[1]).length;
+function head(tag,title,lead){return `<div class="ptitle"><span class="tag">${tag}</span><h2>${title}</h2></div>${lead?`<p class="lead">${lead}</p>`:''}`}
+function needs(){const buy=[],sell=[];CARDS.forEach((c,i)=>{if(left(i)>0)sell.push([i,left(i)])});
+ MIS.forEach((m,i)=>{if(S.slot[i]==null)buy.push(i)});return {buy,sell}}
+function mrow(i){const v=S.slot[i],sh=S.last!=null&&S.last===filled()&&false;
+ return `<div class="mrow"><i>${i+1}</i><p class="q">${esc(MIS[i][0])}</p><button class="tap slot ${v==null?'empty':''}" data-slot="${i}">${v==null?'👆 카드 붙이기':'📄 '+esc(CARDS[v])}</button></div>`}
+const P=[
+ {s:0,r:()=>`${head('시작','복불복 역사 경매','분단부터 정부 수립까지 · 모둠이 함께 쓰는 미션지')}
+<div class="story"><span class="who">놀이 방법</span>① 모둠마다 미션지와 <b>엽전 50개</b>를 받아요. ② 정답지를 <b>15장씩 무작위로</b> 나눠 가져요. ③ 10분 동안 미션 설명에 맞는 정답지를 붙여요. ④ 우리 모둠에 없는 정답지는 <b>경매에서 사 오고</b>, 남는 정답지는 <b>경매에서 팔아요</b>. ⑤ 다 모은 모둠이 절반이 넘으면 끝! <b>완성 순서 + 엽전 개수</b>로 순위를 정해요.</div>
+<div class="grid2"><div><label class="l" for="tm">모둠</label><input type="text" id="tm" data-k="team" inputmode="numeric" value="${esc(S.team)}" placeholder="예: 3"></div><div><label class="l" for="mm">모둠원 이름</label><input type="text" id="mm" data-k="mem" value="${esc(S.mem)}" placeholder="예: 김○○, 이○○ …"></div></div>
+<p class="hint">이 아이패드 한 대로 모둠이 함께 써요. 쓴 내용은 저절로 저장돼요.</p>
+<p class="hint">선생님용: <a href="board.html" target="_blank" rel="noopener">↗ 복불복 역사 경매 TV 진행판 (새 창)</a></p>`},
+ {s:1,r:()=>`${head('정답지','받은 정답지를 세어요','종이 정답지와 똑같이 맞춰요. 같은 카드가 2장일 수도 있어요.')}
+<p class="fb ${total()===15?'ok':''}" style="margin:0 0 8px;font-size:18px">받은 정답지: <b>${total()}</b>장 ${total()===15?'✔ 15장 맞아요!':'(처음에는 15장)'}</p>
+<div class="cards">${CARDS.map((c,i)=>`<div class="card ${S.have[i]?'has':''}"><span class="nm">${esc(c)}</span><span class="cnt"><button class="tap" data-dec="${i}" aria-label="${esc(c)} 빼기">−</button><b>${S.have[i]||0}</b><button class="tap" data-inc="${i}" aria-label="${esc(c)} 더하기">+</button></span></div>`).join('')}</div>`},
+ {s:2,r:()=>`${head('미션지','미션 1~8','👆 칸을 눌러 알맞은 정답지를 붙여요. 우리 모둠에 없는 카드는 경매에서 사 와야 해요.')}<div class="mis">${[0,1,2,3,4,5,6,7].map(mrow).join('')}</div>`},
+ {s:2,r:()=>`${head('미션지','미션 9~15',`붙인 칸 ${filled()} / 15`)}<div class="mis">${[8,9,10,11,12,13,14].map(mrow).join('')}</div>`},
+ {s:3,r:()=>{const n=needs();return `${head('경매','우리 모둠 경매 장부','사고팔 때마다 적으면 정답지 개수와 엽전이 저절로 바뀌어요.')}
+<div class="grid2" style="align-items:start"><div class="box"><label class="l">우리 엽전</label><div class="coin">🪙 ${S.coins}</div>
+<div class="chips"><button class="tap go" data-trade="buy">🛒 샀어요</button><button class="tap" data-trade="sell">💰 팔았어요</button></div>
+${S.log.length?`<ul class="log">${S.log.slice(-5).reverse().map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:''}</div>
+<div class="box"><label class="l">아직 빈 미션 (${n.buy.length}칸)</label><div class="need">${n.buy.map(i=>`<span class="buy">${i+1}번</span>`).join('')||'<span>없어요! 👍</span>'}</div>
+<label class="l" style="margin-top:10px">팔 수 있는 남는 정답지</label><div class="need">${n.sell.map(([i,k])=>`<span class="sell">${esc(CARDS[i])} ×${k}</span>`).join('')||'<span>없어요</span>'}</div></div></div>
+<p class="hint">경매 방법은 선생님 TV 화면을 보세요: 첫째 ‘써서 내기’ → 둘째 ‘올려 부르기’ → 셋째 ‘값 정해 팔기’.</p>`}},
+ {s:4,r:()=>{const f=filled(),r=right();return `${head('완성','미션지 완성 확인','15칸을 다 붙였으면 확인해요. 몇 개가 맞았는지만 알려 줘요!')}
+<div class="box"><p class="q">붙인 칸: <b>${f} / 15</b>${S.checks?` · 확인한 횟수 ${S.checks}번`:''}</p>
+<div class="chips" style="margin-top:10px"><button class="tap go" id="chk" ${f<15?'disabled':''}>🔍 정답 확인</button></div>
+${S.last!=null?`<p class="fb ${S.last===15?'ok':'no'}" style="font-size:20px;margin-top:10px">${S.last===15?`🎉 15개 모두 맞았어요! (${esc(S.doneAt)}) 손을 들고 선생님께 알려요!`:`15개 중 <b>${S.last}개</b> 맞았어요. 틀린 칸을 찾아 바꿔 보세요.`}</p>`:''}</div>
+${S.last===15?`<div class="mis">${MIS.map((m,i)=>`<div class="mrow"><i>${i+1}</i><p class="q">${esc(m[0])}</p><span class="tap slot ok">✔ ${esc(CARDS[S.slot[i]])}</span></div>`).join('')}</div>`:''}
+${window.WS&&WS.inFrame?'<div class="box spot"><p class="q">놀이가 끝나면 아래쪽 <b>📤 선생님께 제출</b>을 눌러요.</p></div>':'<div class="chips"><button class="tap" id="rs">처음부터 새로 하기</button></div>'}`}}
+];
+let loads=0;
+function render(){
+ const p=P[S.page];
+ sheet.innerHTML=p.r();sheet.scrollTop=0;
+ sheet.style.animation='none';void sheet.offsetWidth;sheet.style.animation='';
+ const counts=STAGES.map((_,s)=>P.map((q,i)=>[q,i]).filter(([q])=>q.s===s).map(([,i])=>i));
+ $('band').innerHTML=STAGES.map((t,s)=>`<div class="stg ${p.s===s?'on':''}"><span class="nm">${innerWidth<1200?SHORT[s]:t}</span><span class="pp">${counts[s].map((i,j)=>`<button data-step="${i}" class="${i===S.page?'cur':(i<S.page?'done':'')}" title="${NAMES[i]}" aria-label="${NAMES[i]}"><b>${s===0?'▶':j+1}</b><span class="sr"> ${NAMES[i]}</span></button>`).join('')}</span></div>`).join('');
+ if(loads++<4)$('next').classList.add('nudge');else $('next').classList.remove('nudge');
+ $('prev').disabled=S.page===0;$('next').disabled=S.page===P.length-1;
+ $('pg').textContent=(S.page+1)+' / '+P.length;
+ $("who").textContent=S.team?S.team+"모둠":WHO;
+ save();
+}
+function go(i){S.page=Math.max(0,Math.min(P.length-1,i));render()}
+$('prev').onclick=()=>go(S.page-1);$('next').onclick=()=>go(S.page+1);
+$('band').onclick=e=>{const b=e.target.closest('[data-step]');if(b)go(+b.dataset.step)};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')go(S.page+1);if(e.key==='ArrowLeft')go(S.page-1)});
+addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{const a=document.activeElement;if(!/INPUT|TEXTAREA/.test(a&&a.tagName))render()},200)});
+if(window.WS&&WS.inFrame)document.body.classList.add('inframe');
+sheet.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S[k]=e.target.value;save();$('who').textContent=S.team?S.team+'모둠':WHO}});
+function modal(t,body,yes,yesTxt){$('mtext').textContent=t;$('mbody').innerHTML=body||'';$('myes').style.display=yes?'':'none';$('myes').textContent=yesTxt||'네';$('mno').textContent=yes?'취소':'닫기';$('modal').classList.add('show');$('myes').onclick=()=>{if(yes()!==false)$('modal').classList.remove('show')};$('mno').onclick=()=>$('modal').classList.remove('show')}
+function ask(t,yes){modal(t,'',yes,'네')}
+function picker(i){const v=S.slot[i];modal(`${i+1}번 미션에 붙일 정답지를 골라요`,`<p class="hint">${esc(MIS[i][0])}</p><div class="pick">${CARDS.map((c,j)=>{const n=left(j)+(v===j?1:0);return `<button class="tap ${v===j?'sel':''}" data-put="${j}" ${n<=0?'disabled':''}>${esc(c)} <small>(${n}장)</small></button>`}).join('')}</div>${v!=null?'<div class="chips"><button class="tap" data-put="-1">칸 비우기</button></div>':''}<p class="hint">카드가 0장이면 경매에서 사 와야 해요.</p>`);
+ $('mbody').onclick=e=>{const b=e.target.closest('[data-put]');if(!b||b.disabled)return;const j=+b.dataset.put;if(j<0)delete S.slot[i];else S.slot[i]=j;S.last=null;$('modal').classList.remove('show');render()}}
+function trade(kind){let card=-1,price='';const list=CARDS.map((c,j)=>kind==='sell'&&left(j)<=0?'':`<button class="tap" data-tc="${j}">${esc(c)}${kind==='sell'?` <small>(${left(j)}장)</small>`:''}</button>`).join('');
+ modal(kind==='buy'?'🛒 어떤 정답지를 샀나요?':'💰 어떤 정답지를 팔았나요?',`<div class="pick" id="tcs">${list}</div><label class="l" for="tp">값 (엽전)</label><input type="text" id="tp" inputmode="numeric" placeholder="예: 7">`,()=>{const p=parseInt($('tp').value,10);if(card<0||!(p>=0)){$('mtext').textContent='카드를 고르고 값을 숫자로 써요!';return false}
+  if(kind==='buy'){if(p>S.coins){$('mtext').textContent='엽전이 모자라요!';return false}S.coins-=p;S.have[card]=(S.have[card]||0)+1;S.log.push(`${CARDS[card]} 삼 (−${p})`)}
+  else{S.coins+=p;S.have[card]=(S.have[card]||0)-1;S.log.push(`${CARDS[card]} 팖 (+${p})`)}render()},'적기');
+ $('tcs').onclick=e=>{const b=e.target.closest('[data-tc]');if(!b)return;card=+b.dataset.tc;$('tcs').querySelectorAll('.tap').forEach(x=>x.classList.toggle('sel',x===b))}}
+sheet.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t||t.disabled)return;const d=t.dataset;
+ if(d.inc){S.have[d.inc]=(S.have[d.inc]||0)+1;render();return}
+ if(d.dec){const i=+d.dec;if((S.have[i]||0)<=0)return;if(left(i)<=0){modal('이 카드는 미션지에 붙어 있어요. 먼저 칸에서 떼어 주세요.','',null);return}S.have[i]--;if(!S.have[i])delete S.have[i];render();return}
+ if(d.slot){picker(+d.slot);return}
+ if(d.trade){trade(d.trade);return}
+ if(t.id==='chk'){S.checks++;S.last=right();if(S.last===15&&!S.doneAt){const n=new Date();S.doneAt=n.getHours()+'시 '+String(n.getMinutes()).padStart(2,'0')+'분 '+String(n.getSeconds()).padStart(2,'0')+'초'}render();return}
+ if(t.id==='rs')ask('모두 지우고 처음부터 할까요?',()=>{try{localStorage.removeItem(KEY)}catch(er){}location.reload()});
+});
+try{if(window.WSAuto)WSAuto.use({form:false,
+ progress:()=>Math.round((filled()+(S.last===15?15:0))/30*100),
+ scores:()=>({mis:S.last!=null?S.last+'/15':null}),
+ answers:()=>{const o={team:S.team,mem:S.mem};MIS.forEach((m,i)=>o['m'+(i+1)]=S.slot[i]!=null?CARDS[S.slot[i]]+(S.slot[i]===m[1]?' ✓':' ✗'):'');o.coins=String(S.coins);o.done=S.doneAt;o.log=S.log.join(' / ');return o},
+ fields:()=>[{id:'team',label:'모둠',sec:'시작'},{id:'mem',label:'모둠원',sec:'시작'},...MIS.map((m,i)=>({id:'m'+(i+1),label:(i+1)+'. '+m[0].slice(0,50),sec:'미션지'})),{id:'coins',label:'남은 엽전',sec:'경매'},{id:'done',label:'완성 시각',sec:'경매',optional:true},{id:'log',label:'경매 기록',sec:'경매',optional:true}]})}catch(e){console.warn(e)}
+const h=window.claude&&window.claude.hot;
+if(h){h.snapshot(()=>S);h.ready(d=>{if(d&&d.page!=null)S=Object.assign(S,d);render()})}else render();
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
  "id": "soc-5-2-03-01",
- "version": 1,
+ "version": 2,
  "subject": "사회",
  "grade": 5,
  "semester": 2,
@@ -308,7 +308,8 @@
         "1번",
         "2번",
         "3번"
-       ]
+       ],
+       "answer": "3번"
       }
      ]
     },
@@ -389,5 +390,6 @@
     }
    ]
   }
- ]
+ ],
+ "teacherUrl": "https://claude.ai/artifact/P6XFKtrX8RoFeGP7c2izKY"
 }

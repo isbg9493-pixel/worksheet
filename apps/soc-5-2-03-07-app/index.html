@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script src="../../engine/bridge.js"></script>
+<script src="../../engine/autobridge.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6·25 전쟁의 과정과 결과</title>
+<meta name="claude:search" content="초등 5학년 2학기 사회 6·25 전쟁의 과정과 결과 학생용 웹학습지. 애치슨 라인, 북침과 남침, 전쟁 과정 연표 빈칸(북한군 기습, 서울 함락, 낙동강 방어선, 인천 상륙 작전, 서울 수복, 평양 점령, 1·4 후퇴, 휴전 협정)과 전선 변화 그림, 이산가족·휴전선 등 전쟁의 결과, 참전 용사에게 편지 쓰기.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--paper:light-dark(#fff,#1c1c1e);--paper2:light-dark(#f2f2f7,#2c2c2e);
+--ink:light-dark(#000,#fff);--sub:light-dark(#5b5b62,#ababb3);--line:light-dark(#d1d1d6,#3a3a3c);--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.24));
+--acc:light-dark(#0062ce,#3f9eff);--accf:light-dark(#0071ec,#0974df);--acct:light-dark(#e5f0ff,#0a2a4d);
+--ok:light-dark(#1a7f37,#30d158);--okbg:light-dark(#e8f7ee,#0f3a1f);--no:light-dark(#c41e12,#ff6961);--nobg:light-dark(#fdecea,#3d1714);
+--spot:light-dark(#fff6d6,#3a300c);--spotl:light-dark(#8a6100,#ffd60a);
+--c0:light-dark(#0062ce,#64aaff);--c0b:light-dark(#e5f0ff,#0d2440);--c1:light-dark(#1a7f37,#30d158);--c1b:light-dark(#e8f7ee,#0f3a1f);--c2:light-dark(#b25000,#ff9f0a);--c2b:light-dark(#fff1e0,#3d2608);
+--red:var(--accf);--red2:var(--acc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;word-break:keep-all;overflow-x:clip;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.jua{font-family:inherit;font-weight:700;letter-spacing:-.01em}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accf);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 머리 */
+header{background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding:8px 16px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{margin:0;font-size:20px;line-height:1.2}
+.top .who{margin-left:auto;font-size:15px;color:var(--sub)}
+.band{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.band .stg{flex:1 0 auto;background:var(--fill);border-radius:14px;padding:5px 10px;display:flex;align-items:center;justify-content:center;gap:8px}
+.band .stg.on{background:var(--acct)}
+.band .nm{font-size:15px;font-weight:600;color:var(--sub);line-height:1.1}
+.band .stg.on .nm{color:var(--acc)}
+.band .pp{display:flex;gap:5px}
+.band .pp button{width:40px;height:40px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;padding:0;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.band .pp button.done{color:var(--sub)}
+.band .pp button.cur{background:var(--accf);color:#fff}
+@media(max-width:820px){.band .stg{flex-direction:column;gap:4px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nudge{animation:nudge 1.6s ease-in-out 4}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+/* 본문 */
+main{flex:1;display:flex;justify-content:center;padding:12px;overflow:hidden}
+.sheet{width:100%;max-width:1180px;background:var(--paper);border-radius:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:20px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ptitle h2{margin:0;font-size:30px;line-height:1.15}
+.ptitle .tag{background:var(--acct);color:var(--acc);border-radius:999px;padding:3px 12px;font-size:15px;font-weight:600}
+.lead{margin:0;color:var(--sub);font-size:17px}
+.q{font-size:21px;font-weight:600;line-height:1.4;margin:0}
+.box{background:var(--paper2);border-radius:16px;padding:14px 16px}
+.spot{background:var(--spot)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+/* 단추: 누르는 것은 그림자 + 눌림 */
+.tap{border:1.5px solid var(--line);background:var(--paper);color:var(--acc);border-radius:14px;padding:10px 18px;min-height:48px;cursor:pointer;font-size:18px;font-weight:600;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s,background .15s;position:relative}
+.tap:hover{background:var(--acct)}
+.tap:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.tap.sel{background:var(--accf);color:#fff;border-color:var(--accf);box-shadow:0 3px 0 color-mix(in srgb,var(--accf) 60%,#000)}
+.tap.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok);box-shadow:0 3px 0 var(--ok)}
+.tap.no{background:var(--nobg);border-color:var(--no);color:var(--no);box-shadow:0 3px 0 var(--no);animation:shake .3s}
+.tap.go{background:var(--accf);color:#fff;border-color:var(--accf);box-shadow:0 3px 0 color-mix(in srgb,var(--accf) 60%,#000)}
+.tap.go:hover{background:color-mix(in srgb,var(--accf) 88%,#000)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.fb{font-size:18px;font-weight:600;min-height:1.5em;margin:0}
+.fb.ok{color:var(--ok)}.fb.no{color:var(--no)}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 14px;font-size:18px;outline:none}
+textarea{min-height:70px;resize:vertical}
+textarea:focus,input[type=text]:focus{border-color:var(--accf);box-shadow:0 0 0 4px color-mix(in srgb,var(--accf) 25%,transparent)}
+::placeholder{color:var(--sub);opacity:.8}
+label.l{display:block;font-size:18px;font-weight:600;margin-bottom:6px}
+.hint{font-size:14px;color:var(--sub);font-weight:400}
+.ans{display:none;background:var(--okbg);color:var(--ok);border-radius:12px;padding:8px 12px;margin-top:8px;font-weight:600}
+.ans.show{display:block}
+/* 아래 */
+footer{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:4px 14px 10px;max-width:1212px;width:100%;margin:0 auto}
+footer .nav{min-width:140px;font-size:19px;padding:8px 20px}
+footer .nav[disabled]{opacity:.35;pointer-events:none}
+footer .pg{color:var(--sub);font-weight:600}
+body.inframe footer{padding-left:200px}
+/* 짝 맞추기 */
+.match{display:grid;grid-template-columns:170px 1fr;gap:12px 16px;align-items:center}
+.match .k{font-size:19px;font-weight:700;background:var(--paper2);border-radius:12px;padding:10px 12px;text-align:center}
+@media(max-width:640px){.match{grid-template-columns:1fr}}
+/* 해설·대사·지문: 색 하나 = 뜻 하나 */
+[data-b2="해설"],[data-b3][data-v="해설"]{color:var(--c0)}[data-b2="대사"],[data-b3][data-v="대사"]{color:var(--c1)}[data-b2="지문"],[data-b3][data-v="지문"]{color:var(--c2)}
+.flip{perspective:900px;cursor:pointer;min-height:290px;border:0;background:none;padding:0;text-align:left;--c:var(--c0);--cb:var(--c0b)}
+.flip[data-flip="1"]{--c:var(--c1);--cb:var(--c1b)}.flip[data-flip="2"]{--c:var(--c2);--cb:var(--c2b)}
+.flip .in{position:relative;width:100%;height:100%;min-height:290px;transition:transform .5s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:18px;display:flex;flex-direction:column;gap:10px}
+.flip .f{background:var(--cb);color:var(--c);align-items:center;justify-content:center;border:1.5px solid color-mix(in srgb,var(--c) 30%,transparent);box-shadow:0 4px 0 color-mix(in srgb,var(--c) 35%,transparent)}
+.flip .f b{font-size:52px;font-weight:800}
+.flip .f small{font-size:16px;font-weight:600;background:var(--paper);color:var(--ink);border-radius:999px;padding:5px 14px;animation:nudge 1.6s ease-in-out 4}
+.flip .b{background:var(--paper);border:2px solid var(--c);transform:rotateY(180deg);overflow:auto}
+.flip .b h3{margin:0;font-size:26px;color:var(--c)}
+.flip .exq{margin:auto 0 0;background:var(--paper2);border-left:5px solid var(--c);border-radius:10px;padding:10px 12px;font-size:18px}
+.flip mark{background:var(--c2b);color:var(--c2);border-radius:4px;padding:0 3px;font-weight:600}
+.src{font-size:13px;color:var(--sub)}
+.sort{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.sort .card{width:100%;max-width:760px;background:var(--paper2);border-radius:18px;padding:24px;font-size:24px;line-height:1.55;font-weight:500}
+.sort .btns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.sort .btns .tap{min-width:150px;font-size:23px;padding:14px 20px}
+.prog{display:flex;gap:6px;justify-content:center}
+.prog i{width:28px;height:8px;border-radius:4px;background:var(--fill)}
+.prog i.ok{background:var(--ok)}.prog i.no{background:var(--c2)}.prog i.cur{background:var(--accf)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.role{background:var(--paper2);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.role b{font-size:20px;font-weight:700}
+.timer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.timer .t{font-size:46px;font-weight:700;line-height:1;min-width:130px;font-variant-numeric:tabular-nums}
+.stars{display:flex;gap:4px}
+.stars button{border:0;background:none;font-size:34px;line-height:1;cursor:pointer;color:var(--line);min-width:44px;min-height:44px;padding:0}
+.stars button.on{color:#f2b600}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.sum div{background:var(--paper2);border-radius:14px;padding:8px 12px;font-size:16px}
+.sum h3{margin:0 0 6px;font-size:17px;color:var(--acc)}
+.sum p{margin:2px 0;white-space:pre-wrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+.modal.show{display:flex}
+.modal div{background:var(--paper);border-radius:18px;padding:22px;max-width:420px;display:flex;flex-direction:column;gap:14px}
+
+.story{background:var(--paper2);border-radius:18px;padding:16px 20px;font-size:19px;line-height:1.75}
+.story b{color:var(--acc)}
+.story .who{display:block;font-size:14px;color:var(--sub);font-weight:600;margin-bottom:4px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px);gap:16px;align-items:start}
+@media(max-width:700px){.row2{grid-template-columns:1fr}}
+figure{margin:0;display:flex;flex-direction:column;gap:4px}
+figure img{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#111}
+figcaption{font-size:13px;color:var(--sub)}
+.cands{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cand{border:1.5px solid var(--line);background:var(--paper);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;box-shadow:0 3px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.cand:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.cand.sel{border-color:var(--accf);box-shadow:0 3px 0 var(--accf);background:var(--acct)}
+.cand .ph{height:120px;border-radius:10px;background:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cand .ph img{height:100%;width:100%;object-fit:contain}
+.cand .ph span{font-size:44px;font-weight:800;color:#fff}
+.cand b{font-size:19px}
+.cand small{font-size:15px;color:var(--sub);line-height:1.45}
+.cand .pick{align-self:flex-start;font-size:14px;font-weight:700;color:var(--acc)}
+.blank{display:inline-block;min-width:120px;border-bottom:2.5px solid var(--accf);text-align:center;font-weight:700;color:var(--acc);padding:0 6px}
+.blank.empty{color:var(--sub);font-weight:400}
+.reveal{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.think textarea{min-height:64px}
+.think .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.think .msg{font-size:15px;color:var(--sub)}
+.svgfig{background:var(--paper2);border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.svgfig svg{width:100%;height:auto}
+.svgfig span{font-size:14px;color:var(--sub);text-align:center}
+.ev{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;background:var(--paper2);border-radius:14px;padding:10px 12px}
+.ev .d{font-weight:700;font-size:16px;color:var(--acc)}
+.ev .t{font-size:18px;font-weight:600}
+.ev .chips{margin-top:6px}
+.ev .tap{font-size:16px;padding:6px 12px;min-height:40px}
+.evs{display:flex;flex-direction:column;gap:8px}
+.fronts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fronts svg{max-width:150px;width:100%}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:14px;align-items:start}
+@media(max-width:860px){.lay{grid-template-columns:1fr}.ev{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>6·25 전쟁의 과정과 결과</h1><span class="who" id="who">사회 5-2 · 6·25 전쟁</span></div>
+  <nav class="band" id="band"></nav>
+</header>
+<main><section class="sheet" id="sheet"></section></main>
+<footer>
+  <button class="tap nav" id="prev">◀ 이전</button>
+  <span class="pg" id="pg"></span>
+  <button class="tap nav go" id="next">다음 ▶</button>
+</footer>
+<div class="modal" id="modal"><div><p class="q" id="mtext"></p><div class="chips"><button class="tap" id="mno">아니요</button><button class="tap go" id="myes">네</button></div></div></div>
+<script>
+{
+const KEY='ws-soc-5-2-03-07';
+const WHO='사회 5-2 · 6·25 전쟁의 과정과 결과';
+const STAGES=['시작','1 전쟁이 일어나다','2 전쟁의 과정','3 전쟁의 결과','정리'];
+const SHORT=['시작','1 전쟁 전','2 과정','3 결과','정리'];
+const NAMES=['시작','애치슨 라인','북침? 남침?','과정 ① 남쪽으로','과정 ② 반격','과정 ③ 중국군','과정 ④ 휴전','전쟁이 남긴 것','편지 쓰기','내 학습지'];
+let S={page:0,num:'',name:'',ach:'',achOp:0,ev:{},q:{},to:'',letter:'',self:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const sheet=$('sheet');
+
+/* 전쟁의 과정 (선생님 학습지 「6.25 한국전쟁 과정과 결과」 표) — f: 북한군이 내려온 끝(위 0 ~ 아래 220), up: 반격 화살표 */
+const EV=[
+ {k:'e1',d:'1950년 6월 25일 새벽 4시',t:'( ㉠ )이 남한을 기습 침공함',o:['북한군','중국군','소련군'],a:'북한군',f:96},
+ {k:'e2',d:'1950년 6월 28일',t:'북한이 서울을 ( ㉡ )일 만에 점령',o:['3','7','30'],a:'3',f:112},
+ {k:'n1',d:'1950년 7월 7일',t:'국제 연합(UN)군 참전: 22개국 195만 명',f:140},
+ {k:'e3',d:'1950년 8~9월',t:'( ㉢ ) 방어선을 만들고 막아 냄',o:['낙동강','한강','압록강'],a:'낙동강',f:182},
+ {k:'e4',d:'1950년 9월 15일',t:'( ㉣ ) 상륙 작전 성공',o:['인천','부산','원산'],a:'인천',f:182,inc:1},
+ {k:'e5',d:'1950년 9월 28일',t:'국군과 UN군, ( ㉤ ) 수복 성공',o:['서울','평양','부산'],a:'서울',f:92},
+ {k:'e6',d:'1950년 10월 20일',t:'국군과 UN군, ( ㉥ ) 점령',o:['평양','서울','부산'],a:'평양',f:40},
+ {k:'e7',d:'1951년 1월 ( ㉦ )',t:'중국군에 밀려 서울을 다시 빼앗김 (1·4 후퇴)',o:['1월 4일','6월 25일','3월 15일'],a:'1월 4일',f:150},
+ {k:'n2',d:'1951년 3월 15일',t:'서울을 다시 되찾음 (재수복)',f:96},
+ {k:'e8',d:'1953년 7월 27일',t:'( ㉧ ) 결정 — 싸움을 멈추기로 함',o:['휴전(정전 협정)','통일','항복'],a:'휴전(정전 협정)',f:100,arm:1}
+];
+const Q={
+ nam:{q:'북한이 남한을 침입한 것을 무엇이라고 할까요?',o:['북침','남침'],a:'남침',w:'북쪽이 남쪽을 침략했으니 ‘남침’이에요. 6·25 전쟁은 북한의 남침으로 시작되었어요.'},
+ line:{q:'휴전 뒤 남과 북을 가르는 경계가 된 선은?',o:['휴전선(군사 분계선)','38도선','애치슨 라인'],a:'휴전선(군사 분계선)',w:'휴전선 남북으로 2km씩은 군대를 두지 않는 비무장 지대(DMZ)예요.'},
+ fam:{q:'전쟁으로 헤어져 지금도 서로 만나지 못하는 가족을 뭐라고 할까요?',o:['이산가족','대가족','다문화 가족'],a:'이산가족',w:'남북으로 흩어진 가족은 1,000만 명에 이른다고 해요.'},
+ dmg:{q:'6·25 전쟁의 결과로 알맞지 않은 것은?',o:['남과 북이 하나로 통일되었다','수많은 군인과 민간인이 죽거나 다쳤다','집, 도로, 공장, 다리 등이 크게 부서졌다'],a:'남과 북이 하나로 통일되었다',w:'전쟁은 끝나지 않고 ‘멈춘’ 상태로, 분단은 더 굳어졌어요.'}
+};
+const TO=['전쟁으로 고통받은 사람들에게','나라를 위해 싸운 국군에게','먼 나라에서 온 UN군 참전 용사에게'];
+const SELF=['6·25 전쟁이 일어난 까닭을 말할 수 있어요.','6·25 전쟁의 과정을 순서대로 말할 수 있어요.','6·25 전쟁이 남긴 결과를 두 가지 이상 말할 수 있어요.'];
+
+function head(tag,title,lead){return `<div class="ptitle"><span class="tag">${tag}</span><h2>${title}</h2></div>${lead?`<p class="lead">${lead}</p>`:''}`}
+function quiz(k){const x=Q[k],v=S.q[k];return `<div class="box"><p class="q">${x.q}</p><div class="chips" style="margin-top:10px">${x.o.map(o=>`<button class="tap ${v===o?(o===x.a?'ok':'no'):''}" data-qz="${k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>
+<p class="fb ${v?(v===x.a?'ok':'no'):''}" style="margin-top:8px">${v?(v===x.a?'맞아요! '+x.w:'다시 골라 봐요.'):''}</p></div>`}
+function stars(k){const v=S.self[k]||0;return `<div class="stars">${[1,2,3].map(n=>`<button data-star="${k}" data-v="${n}" class="${n<=v?'on':''}" aria-label="별 ${n}개">★</button>`).join('')}</div>`}
+function ev(x){const v=S.ev[x.k];const t=x.o&&v===x.a?x.t.replace(/\( ㉠ \)|\( ㉡ \)|\( ㉢ \)|\( ㉣ \)|\( ㉤ \)|\( ㉥ \)|\( ㉦ \)|\( ㉧ \)/,`<span class="blank">${esc(x.k==='e7'?'4일':v)}</span>`):esc(x.t);const d=x.k==='e7'&&v===x.a?'1951년 1월 4일':x.d;
+ return `<div class="ev"><span class="d">${esc(d)}</span><div><div class="t">${t}</div>${x.o?`<div class="chips">${x.o.map(o=>`<button class="tap ${v===o?(o===x.a?'ok':'no'):''}" data-ev="${x.k}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}</div></div>`}
+/* 전선 막대 (직접 그린 그림): 위=북쪽, 아래=남쪽 */
+const PL=[['압록강',14],['평양',46],['38도선',92],['서울',108],['대전',146],['낙동강',182],['부산',206]];
+function front(x){const f=x.f,ok=!x.o||S.ev[x.k]===x.a;
+ return `<svg viewBox="0 0 120 230" role="img" aria-label="${esc(x.d)} 전선"><rect x="34" y="6" width="34" height="214" rx="12" fill="#cfe0f7"/><path d="M34 18a12 12 0 0 1 12-12h10a12 12 0 0 1 12 12V${f}H34z" fill="${ok?'#e8a0a0':'#e5e5ea'}"/>
+${x.arm?`<line x1="28" y1="${f-6}" x2="74" y2="${f+6}" stroke="#222" stroke-width="3" stroke-dasharray="5 3"/>`:`<line x1="28" y1="${f}" x2="74" y2="${f}" stroke="#222" stroke-width="3"/>`}
+${PL.map(([n,y])=>`<line x1="68" y1="${y}" x2="74" y2="${y}" stroke="#8e8e93"/><text x="76" y="${y+4}" font-size="11" fill="currentColor">${n}</text>`).join('')}
+${x.inc?`<path d="M10 104h20" stroke="#0062ce" stroke-width="4"/><path d="M28 98l8 6-8 6z" fill="#0062ce"/><text x="2" y="96" font-size="10" fill="#0062ce">인천</text>`:''}
+<text x="51" y="228" font-size="9" text-anchor="middle" fill="currentColor">${esc(x.d.replace(/ 새벽 4시/,'').replace(/^19/,'’').replace(/년 /,'.').replace(/월 /,'.').replace(/일$/,''))}</text></svg>`}
+const ACH=`<svg viewBox="0 0 320 230" role="img" aria-label="애치슨 라인을 나타낸 그림"><rect width="320" height="230" rx="14" fill="#dbe8f5"/>
+<path d="M0 40q60-20 90 20t40 80q-10 40-60 90H0z" fill="#e9e3d3"/><text x="18" y="120" font-size="13" fill="#555">중국 대륙</text>
+<circle cx="116" cy="92" r="11" fill="#f2c94c"/><text x="98" y="78" font-size="12" font-weight="700">한반도</text>
+<circle cx="120" cy="170" r="7" fill="#f2c94c"/><text x="92" y="190" font-size="12" font-weight="700">타이완</text>
+<path d="M170 70q20 20 10 50t-20 40" stroke="#888" stroke-width="10" fill="none" stroke-linecap="round"/><text x="196" y="110" font-size="12">일본</text>
+<circle cx="150" cy="188" r="4" fill="#888"/><text x="158" y="192" font-size="11">오키나와</text><circle cx="150" cy="222" r="6" fill="#888"/><text x="160" y="224" font-size="11">필리핀</text>
+<path d="M310 20Q230 40 205 70T165 150T150 188T150 222" stroke="#c41e12" stroke-width="3" fill="none"/><text x="236" y="30" font-size="12" fill="#c41e12" font-weight="700">애치슨 라인</text>
+<text x="236" y="46" font-size="10" fill="#c41e12">(1950.1.12)</text></svg>`;
+
+const P=[
+ {s:0,r:()=>`${head('시작','6·25 전쟁의 과정과 결과','1950년 6월 25일, 한반도에 전쟁이 일어났어요.')}
+<div class="story"><span class="who">선생님의 말</span>광복 뒤 남과 북에 따로 정부가 세워졌어요. 북한은 소련과 중국의 도움을 받아 군대를 키우며 전쟁을 준비했어요. 오늘은 전쟁이 <b>어떻게 일어나 어떻게 흘러갔고, 무엇을 남겼는지</b> 따라가 봐요.</div>
+<div class="grid2"><div><label class="l" for="num">번호</label><input type="text" id="num" data-k="num" inputmode="numeric" value="${esc(S.num)}" placeholder="예: 7"></div><div><label class="l" for="nm">이름</label><input type="text" id="nm" data-k="name" value="${esc(S.name)}" placeholder="이름을 써요"></div></div>
+<p class="hint">쓴 내용은 저절로 저장돼요. 아래 '다음'을 눌러 시작해요.</p>`},
+ {s:1,r:()=>`${head('전쟁 전','‘애치슨 라인’이 뜻하는 것은?','1950년 1월, 미국 국무 장관 애치슨이 “미국이 지킬 태평양 방어선”을 발표했어요.')}
+<div class="row2" style="grid-template-columns:minmax(0,1fr) minmax(0,330px)"><div class="box think"><p class="q">지도를 보고, ‘애치슨 라인’이 의미하는 것은 무엇일지 생각해서 써 봐요.</p><label class="l" for="t_ach" style="margin-top:8px">나의 생각</label><textarea data-k="ach" id="t_ach" rows="3" placeholder="예: 한반도는 선의 …">${esc(S.ach)}</textarea>
+<div class="row"><button class="tap ${S.achOp?'ok':''}" data-ach="1">${S.achOp?'✔ 정답 닫기':'👆 정답 보기'}</button><span class="msg" id="m_ach">${S.achOp?'':'먼저 내 생각을 쓰고 열어 봐요.'}</span></div>
+<div class="ans ${S.achOp?'show':''}" style="font-weight:500;color:var(--ink);line-height:1.7">애치슨 라인은 미국이 꼭 지키겠다고 한 방어선이에요. 그런데 <b>한반도와 타이완이 이 선 밖</b>에 있었어요. 북한은 “남한에 쳐들어가도 미국이 돕지 않을 것”이라고 여겨 전쟁을 일으키는 데 자신감을 얻었어요.</div></div>
+<div class="svgfig">${ACH}<span>애치슨 라인 (직접 그린 그림)</span></div></div>`},
+ {s:1,r:()=>`${head('용어 정리','다음 낱말을 꼭 기억하세요!','')}${quiz('nam')}
+<div class="box spot"><p class="q">1950년 6월 25일 새벽 4시, 북한군은 소련제 탱크를 앞세우고 38도선을 넘어 남쪽으로 쳐들어왔어요. 일요일 새벽이라 국군 가운데 많은 병사가 휴가를 나가 있었어요.</p></div>`},
+ {s:2,r:()=>`${head('과정 ①','북한군, 남쪽으로 밀고 내려오다','빈칸에 들어갈 말을 골라요. 오른쪽 막대에서 빨간 곳이 북한군이 차지한 곳이에요.')}
+<div class="lay"><div class="evs">${EV.slice(0,4).map(ev).join('')}</div><div class="svgfig"><div class="fronts">${[EV[0],EV[1],EV[3]].map(front).join('')}</div><span>전선의 변화 (위가 북쪽 · 직접 그린 그림)</span></div></div>`},
+ {s:2,r:()=>`${head('과정 ②','인천 상륙 작전, 반격이 시작되다','국군과 UN군은 바다로 돌아가 적의 뒤쪽을 쳤어요.')}
+<div class="lay"><div class="evs">${EV.slice(4,7).map(ev).join('')}</div><div class="svgfig"><div class="fronts">${EV.slice(4,7).map(front).join('')}</div><span>전선의 변화 (직접 그린 그림)</span></div></div>`},
+ {s:2,r:()=>`${head('과정 ③','중국군이 들어오다','압록강 가까이 올라갔을 때, 많은 중국군이 전쟁에 뛰어들었어요.')}
+<div class="lay"><div class="evs">${EV.slice(7,9).map(ev).join('')}<div class="box"><p class="q" style="font-size:18px">추운 겨울, 많은 사람이 피란길에 올랐어요. 흥남 부두에서는 배 한 척에 피란민 1만 4천여 명을 태워 구한 일(흥남 철수)도 있었어요.</p></div></div><div class="svgfig"><div class="fronts">${EV.slice(7,9).map(front).join('')}</div><span>전선의 변화 (직접 그린 그림)</span></div></div>`},
+ {s:2,r:()=>`${head('과정 ④','싸움을 멈추다','서울을 되찾은 뒤 2년 넘게 38도선 근처에서 밀고 밀리는 싸움이 이어졌어요.')}
+<div class="lay"><div class="evs">${ev(EV[9])}${quiz('line')}</div><div class="svgfig"><div class="fronts" style="grid-template-columns:1fr">${front(EV[9])}</div><span>점선: 휴전선 (직접 그린 그림)</span></div></div>`},
+ {s:3,r:()=>`${head('결과','전쟁이 남긴 것','3년 동안의 전쟁은 한반도에 깊은 상처를 남겼어요.')}
+<div class="grid2" style="align-items:start">${quiz('fam')}${quiz('dmg')}</div>`},
+ {s:3,r:()=>`${head('편지 쓰기','전쟁으로 고통받은 사람들과 나라를 위해 싸운 군인들에게','누구에게 쓸지 고르고 편지를 써 봐요.')}
+<div class="box"><label class="l">받는 사람</label><div class="chips">${TO.map(t=>`<button class="tap ${S.to===t?'sel':''}" data-to="${esc(t)}">${S.to===t?'✔ ':''}${t}</button>`).join('')}</div></div>
+<div class="box"><label class="l" for="t_letter">편지</label><textarea data-k="letter" id="t_letter" rows="6" placeholder="예: 안녕하세요. 저는 한려초등학교 5학년 …">${esc(S.letter)}</textarea></div>
+<p class="hint" style="text-align:center;font-size:17px">🌸 한반도에 하루빨리 평화가 찾아오길!</p>`},
+ {s:4,r:()=>{const evs=EV.filter(x=>x.o),got=evs.filter(x=>S.ev[x.k]===x.a).length,gq=Object.keys(Q).filter(k=>S.q[k]===Q[k].a).length,nm=(S.num?S.num+'번 ':'')+(S.name||'');return `${head('정리','내 학습지',esc(nm||'이름을 시작 쪽에 써 주세요'))}
+<div class="sum">
+<div><h3>애치슨 라인 (나의 생각)</h3><p>${esc(S.ach)}</p></div>
+<div><h3>전쟁의 과정 빈칸</h3><p>${got} / ${evs.length} 맞힘</p></div>
+<div><h3>고르기 문제</h3><p>${gq} / ${Object.keys(Q).length} 맞힘</p></div>
+<div><h3>편지 (${esc(S.to||'받는 사람 안 고름')})</h3><p>${esc(S.letter)}</p></div>
+<div><h3>스스로 돌아보기</h3>${SELF.map((t,i)=>`<div class="srow"><span style="font-size:15px">${t}</span>${stars(i)}</div>`).join('')}</div></div>
+${window.WS&&WS.inFrame?'<div class="box spot"><p class="q">다 썼으면 아래쪽 <b>📤 선생님께 제출</b> 단추를 눌러요. 고치고 다시 내도 돼요.</p></div>':'<div class="chips"><button class="tap" id="rs">처음부터 새로 쓰기</button></div>'}`}}
+];
+let loads=0;
+function render(){
+ const p=P[S.page];
+ sheet.innerHTML=p.r();sheet.scrollTop=0;
+ sheet.style.animation='none';void sheet.offsetWidth;sheet.style.animation='';
+ const counts=STAGES.map((_,s)=>P.map((q,i)=>[q,i]).filter(([q])=>q.s===s).map(([,i])=>i));
+ $('band').innerHTML=STAGES.map((t,s)=>`<div class="stg ${p.s===s?'on':''}"><span class="nm">${innerWidth<1200?SHORT[s]:t}</span><span class="pp">${counts[s].map((i,j)=>`<button data-step="${i}" class="${i===S.page?'cur':(i<S.page?'done':'')}" title="${NAMES[i]}" aria-label="${NAMES[i]}"><b>${s===0?'▶':j+1}</b><span class="sr"> ${NAMES[i]}</span></button>`).join('')}</span></div>`).join('');
+ if(loads++<4)$('next').classList.add('nudge');else $('next').classList.remove('nudge');
+ $('prev').disabled=S.page===0;$('next').disabled=S.page===P.length-1;
+ $('pg').textContent=(S.page+1)+' / '+P.length;
+ $('who').textContent=(S.num||S.name)?((S.num?S.num+'번 ':'')+S.name):WHO;
+ save();
+}
+function go(i){S.page=Math.max(0,Math.min(P.length-1,i));render()}
+$('prev').onclick=()=>go(S.page-1);$('next').onclick=()=>go(S.page+1);
+$('band').onclick=e=>{const b=e.target.closest('[data-step]');if(b)go(+b.dataset.step)};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')go(S.page+1);if(e.key==='ArrowLeft')go(S.page-1)});
+addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{const a=document.activeElement;if(!/INPUT|TEXTAREA/.test(a&&a.tagName))render()},200)});
+function ask(t,yes){$('mtext').textContent=t;$('modal').classList.add('show');$('myes').onclick=()=>{$('modal').classList.remove('show');yes()};$('mno').onclick=()=>$('modal').classList.remove('show')}
+if(window.WS&&WS.inFrame)document.body.classList.add('inframe');
+sheet.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){S[k]=e.target.value;save();if(k==='num'||k==='name')$('who').textContent=(S.num?S.num+'번 ':'')+S.name}});
+sheet.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.qz){const x=Q[d.qz];if(S.q[d.qz]===x.a)return;S.q[d.qz]=d.v;render();return}
+ if(d.ev){const x=EV.find(y=>y.k===d.ev);if(S.ev[d.ev]===x.a)return;S.ev[d.ev]=d.v;render();return}
+ if(d.ach){if(!S.achOp&&(S.ach||'').trim().length<2){const m=$('m_ach');m.textContent='✏️ 먼저 내 생각을 두 글자 이상 써요!';$('t_ach').focus();return}S.achOp=S.achOp?0:1;render();return}
+ if(d.to){S.to=d.to;render();return}
+ if(d.star){S.self[d.star]=+d.v;render();return}
+ if(t.id==='rs')ask('지금까지 쓴 내용을 모두 지우고 처음부터 쓸까요?',()=>{try{localStorage.removeItem(KEY)}catch(er){}location.reload()});
+});
+const EVQ=EV.filter(x=>x.o);
+try{if(window.WSAuto)WSAuto.use({form:false,
+ progress:()=>{const f=[S.ach.trim(),S.achOp,...EVQ.map(x=>S.ev[x.k]===x.a),...Object.keys(Q).map(k=>S.q[k]===Q[k].a),S.to,S.letter.trim().length>=20,Object.keys(S.self).length===3];return Math.round(f.filter(Boolean).length/f.length*100)},
+ scores:()=>({ev:Object.keys(S.ev).length?EVQ.filter(x=>S.ev[x.k]===x.a).length+'/'+EVQ.length:null,quiz:Object.keys(S.q).length?Object.keys(Q).filter(k=>S.q[k]===Q[k].a).length+'/'+Object.keys(Q).length:null}),
+ answers:()=>{const o={ach:S.ach};EVQ.forEach(x=>o[x.k]=S.ev[x.k]?S.ev[x.k]+(S.ev[x.k]===x.a?' ✓':' ✗'):'');Object.keys(Q).forEach(k=>o['q_'+k]=S.q[k]?S.q[k]+(S.q[k]===Q[k].a?' ✓':' ✗'):'');o.to=S.to;o.letter=S.letter;o.self=SELF.map((t,i)=>t+' '+'★'.repeat(S.self[i]||0)).join(' / ');return o},
+ fields:()=>[{id:'ach',label:'애치슨 라인이 의미하는 것 (나의 생각)',sec:'1 전쟁이 일어나다'},...EVQ.map(x=>({id:x.k,label:x.d+' '+x.t,sec:'2 전쟁의 과정'})),...Object.keys(Q).map(k=>({id:'q_'+k,label:Q[k].q,sec:'고르기'})),{id:'to',label:'편지 받는 사람',sec:'3 전쟁의 결과'},{id:'letter',label:'편지',sec:'3 전쟁의 결과'},{id:'self',label:'스스로 돌아보기',sec:'정리'}]})}catch(e){console.warn(e)}
+const h=window.claude&&window.claude.hot;
+if(h){h.snapshot(()=>S);h.ready(d=>{if(d&&d.page!=null)S=Object.assign(S,d);render()})}else render();
+}
+</script>
+</body>
+</html>
