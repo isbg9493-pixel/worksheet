@@ -187,6 +187,7 @@ database.rules.json   Realtime DB 보안 규칙 (선생님 이메일 포함, 바
 - 저장소 쪽(sheet.js `renderApp`/`bindApp`)이 앱을 액자(iframe)로 띄우고 같은 주소(origin)의 메시지만 받음. src는 `apps/…/….html` 형식만 허용.
 - 예시: `apps/kor-5-2-06-46-app` (처음 만든 46차시 HTML을 연결한 것)
 - **넓게 보기** (2026-12-17, sheet.js `renderApp` · ws.css `.appwrap.wide`): 웹앱 액자는 기본으로 화면 가득(위에 얇은 띠 `.appbar` = 제목 + [줄이기]). 줄이면 학습지 정보·상태가 다시 보이는 예전 크기(높이 620px~). 고른 쪽은 기기에 기억(`ws:appwide`, '0'이면 줄임).
+- 🎤 **웹앱 안 녹음 칸**(2026-12-20, 78차시): json `fields` 에 `"audio": true` 를 단 칸은 녹음 칸 — 앱이 `<script type="module">import * as A from '../../engine/audio.js'</script>` 로 json 학습지와 같은 녹음 화면(`audioHTML`·`mountAudio`)을 쓰고, `setAudioScope` 에는 부모가 boot(`sessionStorage['ws:boot:{앱id}'].scope` = sheet.js 의 dKey)로 넘겨준 값을 넣는다 → 소리는 같은 IndexedDB 열쇠에 저장되고, 앱이 답으로 녹음 길이(초)를 보내면 제출 때 sheet.js `submitAudio` 가 `audio/{학습지}/{반-번호}` 로 올린다. 현황판 ▶ 듣기·녹음 모아 듣기 그대로. 액자는 `allow="microphone"`. 예시: `apps/kor-5-2-06-78-app` (1차·2차 낭독 녹음).
 - 긴 앱은 **한 화면에 한 단계**(단계 띠 + 이전/다음 단추)로 만든다 — 액자 안에서 길게 스크롤하면 보이는 면적이 좁다. 예시: `apps/soc-5-2-01-pungsok-app`.
 
 ## 데이터 구조 (Firebase Realtime DB)
@@ -257,3 +258,4 @@ config/pseudo                     true면 가명 모드 (선생님만 쓰기)
 - 학생 화면에서 확대 막기(user-scalable=no, maximum-scale=1) 금지. 꼭 막아야 하면 이유를 이 파일에 적는다.
 - 본문 글씨 16px 이상, 보조 글씨도 12px 이상(가능하면 13px).
 - 교실 TV 화면 글씨는 clamp()로 화면 크기에 맞춰 키운다.
+- **새 학습지는 애플 HIG 스타일로 만든다** (광호 선생님 요청, 2026-12-20 — 78차시가 '너무 시뻘겋다'): 시스템 글꼴(`-apple-system, "Apple SD Gothic Neo", "Noto Sans KR"`) + `word-break: keep-all`, 바탕은 그룹 회색(#f2f2f7 / 어두우면 #000) 위에 흰 카드(#fff / #1c1c1e), 머리는 반투명 흰 막대 + 얇은 선. **넓은 면을 진한 색으로 칠하지 않는다** — 강조색 하나(파랑 #0071ec, 글씨용 #0062ce)는 주요 행동·지금 위치에만. 정답 초록 #1a7f37, 틀림 빨강 #c41e12 (둘 다 흰 바탕 4.5:1 이상). 색 하나 = 뜻 하나(예: 해설 파랑·대사 초록·지문 주황). 누르는 것은 위 화면 원칙대로 그림자 + 눌림 + 👆. 예시: `apps/kor-5-2-06-78-app`.

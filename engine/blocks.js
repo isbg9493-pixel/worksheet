@@ -234,7 +234,8 @@ export function buildModel(sheet) {
 
 /* 웹앱 학습지: json의 fields가 곧 엑셀·현황판 칸, 점수는 앱이 보낸 값(A._scores) */
 function appModel(sheet) {
-  const cols = (sheet.fields || []).map(f => ({ id: f.id, label: f.label, req: !f.optional, sec: f.sec || '앱', tab: 'app', mark: null, val: A => String(A[f.id] ?? '').trim() }));
+  // audio:true 칸 = 앱 안 녹음(engine/audio.js 를 앱이 불러 씀, 같은 scope). 답은 녹음 길이(초), 제출 때 sheet.js submitAudio 가 소리를 따로 올림 (2026-12-20)
+  const cols = (sheet.fields || []).map(f => ({ id: f.id, label: f.label, req: !f.optional, sec: f.sec || '앱', tab: 'app', mark: null, ...(f.audio ? { audio: true, val: A => hasAudio(A[f.id]) ? `(녹음 ${secText(A[f.id])})` : '' } : { val: A => String(A[f.id] ?? '').trim() }) }));
   const filled = (c, A) => !!c.val(A);
   const req = cols.filter(c => c.req);
   const scores = A => (sheet.scores || []).map(d => { const [g, m] = String((A._scores || {})[d.key] || '0/0').split('/').map(Number); return { key: d.key, label: d.label, got: g || 0, max: m || 0 }; });

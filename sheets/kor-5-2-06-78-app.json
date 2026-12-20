@@ -1,0 +1,235 @@
+{
+ "id": "kor-5-2-06-78-app",
+ "type": "app",
+ "version": 1,
+ "subject": "국어",
+ "grade": 5,
+ "semester": 2,
+ "unit": "6. 작품을 감상해요",
+ "lesson": "78차시",
+ "pages": "274~279쪽",
+ "title": "극본의 구성 요소 알아보기",
+ "goal": "극본의 구성 요소를 알아봅시다.",
+ "defaultClass": 1,
+ "src": "apps/kor-5-2-06-78-app/index.html",
+ "scores": [
+  {
+   "key": "a2",
+   "label": "극본 살펴보기"
+  },
+  {
+   "key": "b2",
+   "label": "구성 요소 찾기(한 번에)"
+  },
+  {
+   "key": "b3",
+   "label": "뜻 정리"
+  }
+ ],
+ "fields": [
+  {
+   "id": "a1",
+   "label": "극본이란?",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "a2_1",
+   "label": "극본의 맨 앞에 있는 내용",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "a2_2",
+   "label": "막이 시작한 뒤에 있는 내용",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "a2_3",
+   "label": "괄호 ( ) 속에 있는 내용",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "why",
+   "label": "괄호 속 말과 대사를 같이 쓰는 까닭",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "a3_1",
+   "label": "할아버지께서는 솔이와 토움이를 만나기 전에 무엇을 하고 계셨나요?",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "a3_2",
+   "label": "솔이와 토움이는 무엇을 찾으러 가는 길인가요?",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "a3_3",
+   "label": "아름골이 까막골이 된 까닭은 무엇인가요?",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "b2_1",
+   "label": "[구성 요소 찾기] 배경: 깊은 산골 허름한 초가집 앞 평상",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "b2_2",
+   "label": "[구성 요소 찾기] 할아버지: 그곳은 원래 아름골이라 하여 보임누리꽃이 지천으로 만발한 아름",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "b2_3",
+   "label": "[구성 요소 찾기] (기억을 더듬으며)",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "b2_4",
+   "label": "[구성 요소 찾기] 허름한 초가집 한 채가 무대 오른쪽에 있다.",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "b2_5",
+   "label": "[구성 요소 찾기] 토움: 왠지…… 쪼끔 무서워지려고 그래…….",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "b2_6",
+   "label": "[구성 요소 찾기] (무섭다는 듯 솔이 뒤로 살짝 몸을 숨기며)",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "b2_7",
+   "label": "[구성 요소 찾기] 할아버지: 옛날 우리 할아버지의 할아버지의 할아버지의 할…….",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "b2_8",
+   "label": "[구성 요소 찾기] (솔이는 토움이 손을 잡고 퇴장하고, 할아버지는 다시 거문고를 튕긴다.)",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "b3_1",
+   "label": "[뜻] 극본에서 인물이 직접 하는 말",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "b3_2",
+   "label": "[뜻] 인물의 표정, 행동, 말투 같은 것을 설명하려고 괄호로 표현한 부분",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "b3_3",
+   "label": "[뜻] 대체로 극본의 첫 부분에서 때, 곳, 등장인물, 무대 배경 같은 것을 설",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "roles",
+   "label": "모둠 역할",
+   "sec": "활동3",
+   "optional": false
+  },
+  {
+   "id": "mine",
+   "label": "내가 맡은 역할",
+   "sec": "활동3",
+   "optional": false
+  },
+  {
+   "id": "voice",
+   "label": "목소리",
+   "sec": "활동3",
+   "optional": false
+  },
+  {
+   "id": "face",
+   "label": "표정",
+   "sec": "활동3",
+   "optional": false
+  },
+  {
+   "id": "act",
+   "label": "행동",
+   "sec": "활동3",
+   "optional": false
+  },
+  {
+   "id": "c3",
+   "label": "우리 모둠 낭독 별점",
+   "sec": "활동3",
+   "optional": false
+  },
+  {
+   "id": "rec1",
+   "label": "1차 낭독 녹음",
+   "sec": "활동3",
+   "audio": true,
+   "optional": false
+  },
+  {
+   "id": "good",
+   "label": "우리 모둠이 잘한 점",
+   "sec": "활동3",
+   "optional": false
+  },
+  {
+   "id": "learn",
+   "label": "다른 모둠에게 배울 점",
+   "sec": "활동3",
+   "optional": false
+  },
+  {
+   "id": "rec2",
+   "label": "고쳐서 2차 녹음",
+   "sec": "활동3",
+   "audio": true,
+   "optional": false
+  },
+  {
+   "id": "d1_1",
+   "label": "구성 요소 1과 뜻",
+   "sec": "정리",
+   "optional": false
+  },
+  {
+   "id": "d1_2",
+   "label": "구성 요소 2과 뜻",
+   "sec": "정리",
+   "optional": false
+  },
+  {
+   "id": "d1_3",
+   "label": "구성 요소 3과 뜻",
+   "sec": "정리",
+   "optional": false
+  },
+  {
+   "id": "self",
+   "label": "스스로 돌아보기",
+   "sec": "정리",
+   "optional": false
+  }
+ ],
+ "std": [
+  "6국05-03",
+  "6국05-04"
+ ]
+}
