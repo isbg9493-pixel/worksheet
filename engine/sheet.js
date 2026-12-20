@@ -203,10 +203,10 @@ function renderApp() {
   if (!/^apps\/[a-z0-9-]+\/[\w.-]+\.html$/.test(src)) { $('#main').innerHTML = '<p class="banner">앱 주소가 올바르지 않아요.</p>'; return; }
   // 앱이 불러지기 전에 학생 정보·이어쓰기 상태를 같은 탭 sessionStorage에 놓아 둠 (autobridge.js가 바로 읽음)
   try { sessionStorage.setItem('ws:boot:' + src.split('/')[1], JSON.stringify({ who: { cls: who.cls, num: who.num, name: who.name, preview: !!who.preview, key: who.key || '' }, state: A._app || null, submitted: remote, scope: dKey, sheet: sheet.id })); } catch (e) { }   // scope: 앱 안 녹음 칸이 같은 IndexedDB 열쇠를 쓰게
-  $('#main').innerHTML = `<div class="appwrap" id="appWrap"><div class="appbar"><span>${esc(sheet.title)}</span>${who.preview && guideUrl(sheet) ? `<a class="tguide" href="${esc(guideUrl(sheet))}" target="_blank" rel="noopener">📘 교사용 ↗</a>` : ''}<button type="button" id="appWide"></button></div><iframe id="appFrame" src="${esc(src)}" title="${esc(sheet.title)}" allow="microphone"></iframe></div>`;
+  $('#main').innerHTML = `<div class="appwrap" id="appWrap"><div class="appbar"><span>${esc(sheet.title)}</span>${who.preview && guideUrl(sheet) ? `<a class="tguide" href="${esc(guideUrl(sheet))}" target="_blank" rel="noopener">📘 교사용 ↗</a>` : ''}<button type="button" id="appSend" hidden>📤 제출</button><button type="button" id="appWide"></button></div><iframe id="appFrame" src="${esc(src)}" title="${esc(sheet.title)}" allow="microphone"></iframe></div>`;
   // 넓게 보기: 액자를 화면 가득 채움(기본). 줄이면 위쪽 학습지 정보·상태가 다시 보임. 고른 쪽을 기기에 기억(ws:appwide)
   const wrap = $('#appWrap'), wb = $('#appWide');
-  const setWide = on => { wrap.classList.toggle('wide', on); document.documentElement.classList.toggle('appwide', on); wb.textContent = on ? '👆 작게 보기' : '👆 넓게 보기'; wb.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+  const setWide = on => { wrap.classList.toggle('wide', on); document.documentElement.classList.toggle('appwide', on); const nar = matchMedia('(max-width:700px)').matches; wb.textContent = on ? (nar ? '👆 작게' : '👆 작게 보기') : (nar ? '👆 넓게' : '👆 넓게 보기'); wb.setAttribute('aria-pressed', on ? 'true' : 'false'); };
   let wide = true; try { wide = localStorage.getItem('ws:appwide') !== '0'; } catch (e) { }
   setWide(wide);
   wb.onclick = () => { wide = !wide; try { localStorage.setItem('ws:appwide', wide ? '1' : '0'); } catch (e) { } setWide(wide); };
@@ -218,6 +218,8 @@ function bindApp() {
     if (!fr || e.source !== fr.contentWindow || e.origin !== location.origin || !e.data || e.data.ws !== 1 || !who) return;
     const { type, data } = e.data, post = (t, d) => fr.contentWindow.postMessage({ ws: 1, type: t, data: d }, location.origin);
     if (type === 'ready') post('hello', { who: { cls: who.cls, num: who.num, name: who.name, preview: !!who.preview }, state: A._app || null, submitted: remote });
+    if (type === 'dockable') { const b = $('#appSend'); if (b) { b.hidden = false; b.textContent = String(data || '📤 제출').replace('선생님께 ', ''); b.onclick = () => post('dock', { send: 1 }); } post('dock', { bar: 1 }); }
+    if (type === 'docklabel') { const b = $('#appSend'); if (b) b.textContent = String(data || '').replace('선생님께 ', ''); }
     if (type === 'save') { A._app = String(data || '').slice(0, 200000); persist(); }
     if (type === 'progress') { A._done = +data || 0; persist(); pushLive(); }
     if (type === 'submit') {

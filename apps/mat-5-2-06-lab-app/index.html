@@ -241,6 +241,9 @@ textarea{width:100%;min-height:70px;resize:vertical}
   .three{grid-template-columns:1fr}
 }
 @media (max-width:620px){
+  .grid2>*,.two>*,.three>*,.cases>*{min-width:0}
+  .row{flex-wrap:wrap}
+  .row input,.field input{min-width:0;max-width:100%}
   .two{grid-template-columns:1fr}
   .brand h1{font-size:20px}
   .situ .tx{font-size:20px}.situ .em{font-size:42px}

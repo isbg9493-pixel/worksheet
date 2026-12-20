@@ -197,6 +197,8 @@ body.d2-on{overflow:hidden}
 .appbar .tguide{flex:none;margin-left:auto;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;background:var(--card);color:var(--main);border:1.5px solid var(--line);text-decoration:none}
 .appbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:700}
 .appbar button{flex:none;font:inherit;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;border:0;background:var(--main);color:#fff;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.28)}
+#appSend{display:none;background:#2f6b3a}
+@media(max-width:700px){#appSend:not([hidden]){display:inline-block}.appbar{gap:6px;padding:6px 8px 6px 12px}.appbar button,.appbar .tguide{padding:6px 10px;font-size:13px}.appbar .tguide{margin-left:0}.appbar span{flex:1}}
 .appbar button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
 .appwrap.wide{position:fixed;inset:0;z-index:40;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 .appwrap.wide iframe{flex:1;height:auto;min-height:0}

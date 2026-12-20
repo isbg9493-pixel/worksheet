@@ -155,7 +155,8 @@
 #wsTip{max-width:260px;background:#fffdf7;color:#3b2f22;border:1px solid #e6dcc6;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.15)}
 #wsTip b{display:block;margin-bottom:6px}#wsTip .row{display:flex;gap:6px;justify-content:flex-start;margin-top:8px}
 #wsTip .row button{padding:7px 12px;font-size:14px;box-shadow:none}#wsTip .row .no{background:#cfc6b4;color:#3b2f22}
-@media print{#wsDock{display:none}}`;
+@media print{#wsDock{display:none}}
+@media(max-width:700px){html.ws-bar #wsSend{display:none}html.ws-bar body{padding-bottom:0!important}html.ws-bar #wsDock{left:10px;right:10px;bottom:auto;top:8px}html.ws-bar #wsTip{max-width:none}}`;
     document.head.appendChild(css);
     const d = document.createElement('div'); d.id = 'wsDock'; d.setAttribute('data-ws-skip', '');
     d.innerHTML = '<div id="wsTip" hidden></div><button type="button" id="wsSend">📤 선생님께 제출</button>';
@@ -171,11 +172,17 @@
       tip.querySelector('.yes').onclick = () => { tip.innerHTML = '보내는 중…'; btn.disabled = true; WS.submit(r); };
     };
   }
+  // 📱 휴대폰(폭 700px 이하): 떠 있는 제출 단추가 앱 아래 단추를 가리지 않게, 학습지 위 띠(sheet.js #appSend)에 제출 단추를 맡김
+  const toParent = (type, data) => { if (WS.inFrame) window.parent.postMessage({ ws: 1, type, data }, location.origin); };
+  WS.on('dock', d => {
+    if (d && d.bar) document.documentElement.classList.add('ws-bar');
+    if (d && d.send && btn && !btn.disabled) btn.click();
+  });
   WS.on('submitted', r => {
     if (!tip) return;
     btn.disabled = false; tip.hidden = false;
     tip.innerHTML = r && r.ok ? `<b>✅ 제출했어요!</b>${r.count > 1 ? r.count + '번째 제출 · ' : ''}선생님이 볼 수 있어요.` : `<b>제출하지 못했어요</b>${(r && r.msg) || ''}`;
-    if (r && r.ok) btn.textContent = '📤 다시 제출';
+    if (r && r.ok) { btn.textContent = '📤 다시 제출'; toParent('docklabel', '📤 다시 제출'); }
     setTimeout(() => { tip.hidden = true; }, 5000);
   });
 
@@ -188,6 +195,7 @@
   };
   const start = () => {
     ui();
+    toParent('dockable', btn.textContent);
     scan(document);
     new MutationObserver(ms => ms.forEach(x => x.addedNodes.forEach(n => n.nodeType === 1 && scan(n)))).observe(document.body, { childList: true, subtree: true });
     setTimeout(() => { if (hook.form !== false) document.querySelectorAll(CTRL).forEach(record); later(); }, 600);
