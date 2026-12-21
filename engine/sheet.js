@@ -10,6 +10,7 @@ import { studentWorkbook, studentFileName, saveWB, imageWorkbookBytes, saveBytes
 import { snapSheet } from './snap.js';
 import { snapApp } from './appsnap.js';
 import { startGroup } from './group.js';
+import { goPage } from './follow.js';
 
 const params = new URLSearchParams(location.search);
 const sheetId = params.get('id');
@@ -17,6 +18,7 @@ const TEACHER = { cls: 0, num: 0, name: '선생님', preview: true };
 let sheet, model, who = null, A = {}, dKey = null, submittedAt = null, stamp = null;
 let pendingMe = null;
 let G = null;   // 👥 모둠 학습지 연결 (engine/group.js)
+let follow = null, followAt = 0;   // 📢 선생님 따라오기 (수업 모드 → state/{학습지}/follow = {on, p, at})
 let fb = null, closed = false, remote = null, cur = null, exOpen = false;
 
 const SUBMIT = { id: '_submit', name: '제출' };
@@ -58,6 +60,7 @@ async function init() {
       if (!who) showGate();
       await anonUser(fb);
       fb.D.onValue(fb.D.ref(fb.db, `state/${sheet.id}/closed`), s => { closed = s.val() === true; paintSubmit(); paintStatus(); }, () => { });
+      fb.D.onValue(fb.D.ref(fb.db, `state/${sheet.id}/follow`), s => { follow = s.val(); applyFollow(); }, () => { });
       if (who) { checkRemote(); pushLive(true); joinGroup(); }
     } catch (e) { console.warn(e); if (!who) showGate(); banner('제출 서버 로그인에 실패했어요. 인터넷 연결을 확인해 주세요.'); }
   });
@@ -143,8 +146,20 @@ async function enterAs({ cls, num, name, key, preview }) {
   persist();
   renderWork();
   remote = null; stamp = null; paintSubmit.done = false;
-  if (fb) { checkRemote(); pushLive(true); joinGroup(); } else paintStatus();
+  if (fb) { checkRemote(); pushLive(true); joinGroup(); followAt = 0; setTimeout(() => applyFollow(true), 300); } else paintStatus();
   armIdle();
+}
+
+/* ---------- 📢 선생님 따라오기 (2026-12-21): 수업 모드에서 선생님이 쪽을 넘기면 학생 화면도 그 쪽으로 ---------- */
+function applyFollow(force) {
+  const on = !!(follow && follow.on && who && !who.preview && Date.now() - (+follow.at || 0) < 3 * 3600e3);   // 3시간 지난 따라오기는 끝난 수업으로 봄
+  let pill = document.getElementById('followPill');
+  if (on && !pill) { pill = document.createElement('div'); pill.id = 'followPill'; pill.setAttribute('role', 'status'); pill.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:50;background:rgba(0,98,206,.92);color:#fff;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.2);white-space:nowrap'; pill.textContent = '📢 선생님 화면을 따라가요'; document.body.append(pill); }
+  if (!on) { if (pill) pill.remove(); return; }
+  if (!force && follow.at === followAt) return;
+  followAt = follow.at;
+  let n = 0; const tryGo = () => { if (!goPage(document, follow.p) && ++n < 12) setTimeout(tryGo, 400); };   // 웹앱은 액자가 늦게 열릴 수 있어서 몇 번 더
+  tryGo();
 }
 
 /* ---------- 👥 모둠 학습지 (2026-12-21): 같은 모둠이 칸을 함께 씀. 칸마다 저장 + 쓰는 중 잠금이라 서로 덮어쓰지 않음 ---------- */

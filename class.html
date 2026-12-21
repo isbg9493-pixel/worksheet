@@ -50,6 +50,23 @@ aside{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}
 .gate{max-width:560px;margin:12vh auto;background:var(--paper);border-radius:20px;padding:24px;text-align:center}
 .gate a{color:var(--acc);font-weight:700}
 @media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:65vh auto}}
+/* 🖼 슬라이드 함께 보기 (2026-12-21) */
+main.sl{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+main.sl aside{position:fixed;right:12px;top:64px;bottom:12px;width:min(380px,92vw);z-index:20;background:var(--bg);border-radius:20px;padding:8px;box-shadow:0 10px 40px rgba(0,0,0,.25);transform:translateX(110%);transition:transform .25s}
+main.sl.drawer aside{transform:none}
+@media(prefers-reduced-motion:reduce){main.sl aside{transition:none}}
+.slide{background:var(--paper);border-radius:18px;border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.slide .sv{flex:1;display:flex;align-items:center;justify-content:center;background:#111;min-height:0;cursor:zoom-in}
+.slide .sv img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.slide .sbar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-top:1px solid var(--line);flex-wrap:wrap}
+.slide .sbar .n{font-variant-numeric:tabular-nums;font-weight:700;min-width:5.5em;text-align:center}
+.slide .stg{display:flex;gap:4px;overflow-x:auto;padding:0 8px 8px}
+.slide .stg button{flex:0 0 auto;font:inherit;font-size:13px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper2);color:var(--ink);padding:4px 10px;white-space:nowrap;cursor:pointer}
+.slide .stg button.on{background:var(--acct);border-color:var(--acc);color:var(--acc);font-weight:700}
+#bigSlide{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+#bigSlide img{max-width:100vw;max-height:100vh;object-fit:contain}
+.t.follow.on{background:var(--ok);border-color:var(--ok);box-shadow:0 2px 0 #0f5a25}
+@media(max-width:900px){main.sl{grid-template-columns:1fr;grid-template-rows:45vh 60vh}}
 </style>
 </head>
 <body>
@@ -58,6 +75,10 @@ aside{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}
   <select id="pick" aria-label="학습지 고르기"></select>
   <select id="cls" aria-label="반"></select>
   <button class="t on" type="button" id="ans">✓ 정답 채움</button>
+  <button class="t follow" type="button" id="follow" title="켜면 선생님이 넘기는 쪽으로 학생 화면도 넘어가요">📢 학생도 따라오기: 끔</button>
+  <button class="t" type="button" id="slBtn" hidden>🖼 슬라이드</button>
+  <button class="t" type="button" id="drawerBtn" hidden>📊 우리 반</button>
+  <label class="t" for="packIn" title="교사용 슬라이드 묶음(zip)을 이 아이패드에 넣어요. 서버에 올리지 않아요">📂 슬라이드 넣기</label><input type="file" id="packIn" accept=".zip,application/zip" hidden>
   <a class="t" id="tguide" target="_blank" rel="noopener" hidden>📘 교사용 ↗</a>
   <a class="t" id="tboard" href="teacher.html" target="_blank" rel="noopener">📋 현황판 ↗</a>
 </header>
@@ -65,9 +86,12 @@ aside{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}
 <script type="module">
 import { firebase, authReady, isTeacher, loadSheet, loadCatalog, esc, validId, readLS, writeLS, timeStr } from './engine/common.js';
 import { buildModel } from './engine/blocks.js';
+import { pageOf, goPage } from './engine/follow.js';
+import { unzipSync, strFromU8 } from './vendor/fflate.js';
 const q = new URLSearchParams(location.search), $ = s => document.querySelector(s);
 let id = q.get('id') || readLS('ws:t:classid') || '', cls = +(q.get('cls') || readLS('ws:t:cls') || 1) || 1, withAns = readLS('ws:t:classans') !== false;
 let fb, sheet, model, subs = {}, live = {}, roster = {}, unsub = [], curTab = '';
+let pack = null, slOn = readLS('ws:t:slides') !== false, si = 0, urls = [], follow = null, curP = -1;
 const names = () => (readLS('ws:t:names') || {})[cls] || {};
 const nameOf = n => names()[n] || ((roster[n] || {}).name) || `${n}번`;
 const guideUrl = sh => { const u = String((sh && sh.teacherUrl) || ''); return /^https:\/\/claude\.ai\/[\w\/-]+$/.test(u) ? u : ''; };
@@ -78,9 +102,14 @@ const guideUrl = sh => { const u = String((sh && sh.teacherUrl) || ''); return /
   const cat = await loadCatalog().catch(() => []);
   $('#pick').innerHTML = '<option value="">학습지를 골라요</option>' + cat.map(c => `<option value="${esc(c.id)}" ${c.id === id ? 'selected' : ''}>${esc(c.subject)} ${c.grade}-${c.semester} · ${esc(c.lesson || '')} · ${esc(c.title)}</option>`).join('');
   $('#cls').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === cls ? 'selected' : ''}>${i + 1}반</option>`).join('');
-  $('#pick').onchange = e => { id = e.target.value; writeLS('ws:t:classid', id); open(); };
+  $('#pick').onchange = e => { if (follow && follow.on && id) fb.D.set(fb.D.ref(fb.db, `state/${id}/follow`), { on: false, p: 0, at: Date.now() }).catch(() => { }); follow = null; paintFollow(); id = e.target.value; writeLS('ws:t:classid', id); open(); };
   $('#cls').onchange = e => { cls = +e.target.value; writeLS('ws:t:cls', cls); watchRoster(); paint(); };
   $('#ans').onclick = () => { withAns = !withAns; writeLS('ws:t:classans', withAns); paintAnsBtn(); loadFrame(); };
+  $('#follow').onclick = toggleFollow;
+  $('#slBtn').onclick = () => { slOn = !slOn; writeLS('ws:t:slides', slOn); layout(); };
+  $('#drawerBtn').onclick = () => $('#main').classList.toggle('drawer');
+  $('#packIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadPack(f); };
+  document.addEventListener('keydown', e => { if (!pack || !slOn || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); goSlide(si + 1, true); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goSlide(si - 1, true); } if (e.key === 'Escape') { const b = $('#bigSlide'); if (b) b.remove(); } });
   paintAnsBtn(); watchRoster(); open();
   setInterval(paint, 20000);
 })();
@@ -102,7 +131,7 @@ async function open() {
   document.title = '수업 모드 · ' + sheet.title;
   const g = guideUrl(sheet); $('#tguide').hidden = !g; if (g) $('#tguide').href = g;
   $('#tboard').href = `teacher.html?id=${encodeURIComponent(id)}`;
-  $('#main').innerHTML = `<section class="frame"><div class="fbar"><span id="fnote">학생 화면 (선생님 미리보기 · 제출 안 됨)</span></div><iframe id="fr" title="학생 화면" allow="microphone"></iframe></section>
+  $('#main').innerHTML = `<section class="slide" id="slide" hidden><div class="sv" id="sv" title="눌러서 크게"></div><div class="sbar"><button class="t" type="button" id="sPrev">◀</button><span class="n" id="sNum"></span><button class="t" type="button" id="sNext">▶</button><span class="hint" id="sStage" style="margin:0;flex:1"></span></div><div class="stg" id="sStg"></div></section><section class="frame"><div class="fbar"><span id="fnote">학생 화면 (선생님 미리보기 · 제출 안 됨)</span></div><iframe id="fr" title="학생 화면" allow="microphone"></iframe></section>
     <aside><div class="card"><h2>우리 반 <span id="clock"></span></h2><div class="nums" id="nums"></div><p class="hint" id="numsHint"></p></div>
     <div class="card" id="tabCard"><h2>지금 어느 탭에 있나 <span>👆 누르면 왼쪽도 그 탭</span></h2><div class="tabs" id="tabs"></div><div id="stuck"></div></div>
     <div class="card" id="grpCard" hidden><h2>👥 모둠별 <span>같이 쓰는 모둠 학습지</span></h2><div class="grid" id="grpGrid"></div></div>
@@ -113,16 +142,102 @@ async function open() {
   unsub.push(D.onValue(D.ref(fb.db, `live/${id}`), s => { live = s.val() || {}; paint(); }, () => { }));
   // 👥 모둠 학습지(2026-12-21): 모둠으로 쓰기가 켜져 있으면 모둠별 카드
   unsub.push(D.onValue(D.ref(fb.db, `state/${id}/group`), s => { gOn = s.val() === true || sheet.group === true; paint(); }, () => { }));
+  unsub.push(D.onValue(D.ref(fb.db, `state/${id}/follow`), s => { follow = s.val(); paintFollow(); }, () => { }));
   $('#tabs').onclick = e => { const b = e.target.closest('[data-goto]'); if (b) goTab(b.dataset.goto); };
+  $('#sPrev').onclick = () => goSlide(si - 1, true); $('#sNext').onclick = () => goSlide(si + 1, true);
+  $('#sv').onclick = () => { const u = urls[si]; if (!u) return; const d = document.createElement('div'); d.id = 'bigSlide'; d.innerHTML = `<img src="${u}" alt="">`; d.onclick = () => d.remove(); document.body.append(d); };
+  $('#sStg').onclick = e => { const b = e.target.closest('[data-sp]'); if (b) { const k = pack.manifest.slides.findIndex(x => x.p === +b.dataset.sp); if (k >= 0) goSlide(k, true); } };
+  await usePack();
+}
+
+/* ---------- 🖼 슬라이드 묶음 (2026-12-21): 교사용 슬라이드는 저작권 때문에 서버·공개 저장소에 못 올림 →
+   선생님이 받은 zip 을 이 아이패드에 넣어 두고(IndexedDB 'ws-slides'), 이 화면에서만 본다. 서버로 보내는 것 없음.
+   zip 안: {차시}/manifest.json = { sid, title, slides:[{f, n, p, st}] } (p = 학생 학습지 쪽 번호 0부터) + {차시}/sNNN.jpg */
+const idb = () => new Promise((res, rej) => { const r = indexedDB.open('ws-slides', 1); r.onupgradeneeded = () => r.result.createObjectStore('packs'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function idbGet(k) { const db = await idb(); return new Promise(res => { const r = db.transaction('packs').objectStore('packs').get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); }); }
+async function idbPut(k, v) { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction('packs', 'readwrite'); t.objectStore('packs').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+async function loadPack(file) {
+  const lab = document.querySelector('label[for=packIn]'); const old = lab.textContent; lab.textContent = '⏳ 넣는 중…';
+  try {
+    const z = unzipSync(new Uint8Array(await file.arrayBuffer())), byDir = {};
+    Object.keys(z).forEach(k => { const m = k.match(/^(?:.*\/)?([^\/]+)\/([^\/]+)$/); if (m) (byDir[m[1]] = byDir[m[1]] || {})[m[2]] = z[k]; });
+    let n = 0, ids = [];
+    for (const [dir, fs] of Object.entries(byDir)) {
+      if (!fs['manifest.json']) continue;
+      const man = JSON.parse(strFromU8(fs['manifest.json'])); if (!validId(man.sid || '')) continue;
+      const files = {}; man.slides.forEach(x => { if (fs[x.f]) files[x.f] = new Blob([fs[x.f]], { type: 'image/jpeg' }); });
+      await idbPut(man.sid, { manifest: man, files, at: Date.now() }); n++; ids.push(man.title || man.sid);
+    }
+    alert(n ? `슬라이드 ${n}차시를 이 아이패드에 넣었어요.\n${ids.join('\n')}` : '이 zip 에는 수업 모드 슬라이드가 없어요. 교사용 슬라이드 묶음(zip)을 골라 주세요.');
+    if (n) await usePack();
+  } catch (e) { alert('슬라이드를 넣지 못했어요: ' + (e.message || e)); }
+  lab.textContent = old;
+}
+async function usePack() {
+  urls.forEach(u => URL.revokeObjectURL(u)); urls = []; pack = null;
+  if (sheet) pack = await idbGet(id).catch(() => null);
+  if (pack) { urls = pack.manifest.slides.map(x => pack.files[x.f] ? URL.createObjectURL(pack.files[x.f]) : ''); si = 0; }
+  layout();
+  if (pack) { const p = pageOf($('#fr') && $('#fr').contentDocument || document); goSlide(Math.max(0, slideOfPage(p)), false); }
+}
+const slideOfPage = p => pack ? pack.manifest.slides.findIndex(x => x.p === p) : -1;
+function layout() {
+  const has = !!pack, on = has && slOn, m = $('#main'), sl = $('#slide');
+  $('#slBtn').hidden = !has; $('#slBtn').classList.toggle('on', on); $('#slBtn').textContent = on ? '🖼 슬라이드 켬' : '🖼 슬라이드 끔';
+  $('#drawerBtn').hidden = !on;
+  m.classList.toggle('sl', on); if (!on) m.classList.remove('drawer');
+  if (sl) sl.hidden = !on;
+  if (on) paintSlide();
+}
+function paintSlide() {
+  if (!pack || !$('#sv')) return;
+  const S = pack.manifest.slides, x = S[si]; if (!x) return;
+  $('#sv').innerHTML = urls[si] ? `<img src="${urls[si]}" alt="슬라이드 ${x.n}">` : '<p style="color:#fff">그림 없음</p>';
+  $('#sNum').textContent = `${si + 1} / ${S.length}`;
+  $('#sStage').textContent = x.st || '';
+  const ps = [...new Set(S.map(y => y.p))];
+  $('#sStg').innerHTML = ps.map(p => { const y = S.find(z => z.p === p); return `<button type="button" data-sp="${p}" class="${p === x.p ? 'on' : ''}">${esc(y.st || (p + 1) + '쪽')}</button>`; }).join('');
+  const on = $('#sStg .on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (urls[si + 1]) { const im = new Image(); im.src = urls[si + 1]; }   // 다음 장 미리 읽기
+}
+// 슬라이드 넘기기 → 그 슬라이드의 학생 쪽으로 왼쪽 학생 화면도(그리고 따라오기면 학생들도)
+function goSlide(k, user) {
+  if (!pack) return; const S = pack.manifest.slides;
+  si = Math.max(0, Math.min(S.length - 1, k)); paintSlide();
+  if (!user) return;
+  const p = S[si].p;
+  setPage(p);
+  let n = 0; const tryGo = () => { const d = $('#fr') && $('#fr').contentDocument; if (d && pageOf(d) === p) return; if ((!d || !goPage(d, p)) && ++n < 12) setTimeout(tryGo, 400); };   // 웹앱은 액자가 늦게 열릴 수 있어서
+  tryGo();
+}
+
+/* ---------- 📢 학생도 따라오기: state/{학습지}/follow = { on, p, at } (선생님만 쓰기, 규칙 변경 없음) ---------- */
+function paintFollow() { const b = $('#follow'), on = !!(follow && follow.on); b.classList.toggle('on', on); b.textContent = on ? '📢 학생도 따라오는 중' : '📢 학생도 따라오기: 끔'; }
+async function toggleFollow() {
+  if (!sheet) return;
+  const on = !(follow && follow.on), d = $('#fr') && $('#fr').contentDocument, p = d ? pageOf(d) : -1;
+  try { await fb.D.set(fb.D.ref(fb.db, `state/${id}/follow`), { on, p: Math.max(0, p), at: Date.now() }); }
+  catch (e) { alert('바꾸지 못했어요: ' + (e.message || e)); }
+}
+function setPage(p) {
+  if (p < 0 || p === curP) return; curP = p;
+  if (follow && follow.on) fb.D.set(fb.D.ref(fb.db, `state/${id}/follow`), { on: true, p, at: Date.now() }).catch(() => { });
 }
 function loadFrame() {
   const f = $('#fr'); if (!f || !sheet) return;
   f.src = `sheet.html?id=${encodeURIComponent(id)}&preview=1${withAns && sheet.type !== 'app' ? '&answers=1' : ''}`;
   $('#fnote').textContent = sheet.type === 'app' ? '학생 화면 (웹앱 · 선생님 미리보기 · 제출 안 됨 · 정답은 📘 교사용에서)' : `학생 화면 (선생님 미리보기 · 제출 안 됨${withAns ? ' · 정답 채움' : ''})`;
-  f.onload = () => { try { const d = f.contentDocument; d.addEventListener('click', () => setTimeout(syncTab, 50)); syncTab(); } catch (e) { } };
+  f.onload = () => { curP = -1; try { const d = f.contentDocument; d.addEventListener('click', () => setTimeout(syncTab, 80)); const hook = () => { const a = d.getElementById('appFrame'); if (a && !a.dataset.hooked) { a.dataset.hooked = '1'; a.addEventListener('load', () => { try { a.contentDocument.addEventListener('click', () => setTimeout(syncTab, 120)); } catch (e) { } }); } }; hook(); setTimeout(hook, 800); syncTab(); } catch (e) { } };
 }
-function syncTab() { try { const b = $('#fr').contentDocument.querySelector('[data-tab][aria-selected="true"]'); const t = b ? b.dataset.tab : ''; if (t !== curTab) { curTab = t; paint(); } } catch (e) { } }
-setInterval(syncTab, 1500);
+function syncTab() {
+  try {
+    const d = $('#fr').contentDocument, b = d.querySelector('[data-tab][aria-selected="true"]'); const t = b ? b.dataset.tab : ''; if (t !== curTab) { curTab = t; paint(); }
+    // 왼쪽 학생 화면에서 쪽을 넘겼으면: 슬라이드도 그 쪽 첫 장으로, 따라오기면 학생들도
+    const p = pageOf(d);
+    if (p >= 0 && p !== curP) { setPage(p); if (pack && pack.manifest.slides[si] && pack.manifest.slides[si].p !== p) { const k = slideOfPage(p); if (k >= 0) { si = k; paintSlide(); } } }
+  } catch (e) { }
+}
+setInterval(syncTab, 1000);
 function goTab(t) { try { const b = $('#fr').contentDocument.querySelector(`[data-tab="${t}"]`); if (b) { b.click(); curTab = t; paint(); } } catch (e) { } }
 
 const tabOfQ = qid => { const c = model && model.cols.find(c => c.id === qid); return c ? c.tab : ''; };
