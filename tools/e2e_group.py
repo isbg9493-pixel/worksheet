@@ -36,6 +36,9 @@ with sync_playwright() as pw:
     if t.locator('#cls option[value="1"]').count(): t.select_option('#cls', '1'); time.sleep(.3)
     t.click('#tgroup'); time.sleep(.6)
     ok(DB(t)['state'][SHEET].get('group') is True,'모둠으로 쓰기 켜짐')
+    ok('이제 모둠이' in t.inner_text('#toast'),'켤 때 알림: 이제 모둠이 같이 써요')
+    t.click('#tgroup'); time.sleep(.6); ok(not DB(t)['state'][SHEET].get('group') and '껐어요' in t.inner_text('#toast'),'끌 때 알림: 모둠 쓰기를 껐어요')
+    t.click('#tgroup'); time.sleep(.6)
     def stu(k):
         s=page(); s.goto(BASE+f'sheet.html?id={SHEET}'); time.sleep(1.2)
         s.fill('#door2 input[name=k]',k); s.click('#door2 .d2-s .d2-btn'); time.sleep(1.8); return s
@@ -78,6 +81,9 @@ with sync_playwright() as pw:
     ok(den=='denied','다른 모둠의 답 읽기 거절')
     t.click('[data-tab=subs]'); time.sleep(.8); print('grpLine:',t.inner_text('#grpLine'))
     cm=page(TEACHER); cm.goto(BASE+f'class.html?id={SHEET}&cls=1'); time.sleep(2.5)
+    for _ in range(12):
+        if not cm.locator('#grpCard').is_hidden() and '해님' in cm.inner_text('#grpGrid'): break
+        time.sleep(.5)
     ok(not cm.locator('#grpCard').is_hidden() and '해님' in cm.inner_text('#grpGrid'),'수업 모드: 모둠별 카드'); print('cm:',cm.inner_text('#grpGrid').replace('\n',' | '))
     # phone
     a.set_viewport_size({'width':390,'height':844}); time.sleep(.4)

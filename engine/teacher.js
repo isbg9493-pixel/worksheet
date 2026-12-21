@@ -280,7 +280,8 @@ function bindGroups() {
   $('#tgroup').onclick = async () => {
     if (!sheet) return;
     if (sheet.group === true) return toast('이 학습지는 처음부터 모둠 학습지로 만들어졌어요.');
-    try { await fb.D.set(fb.D.ref(fb.db, `state/${sheet.id}/group`), gOn ? null : true); toast(gOn ? '모둠 쓰기를 껐어요. 이제 각자 써요.' : '이제 모둠이 같이 써요. 학생은 학습지를 새로 열면 모둠 화면이 돼요.'); }
+    const on = !gOn;   // 누르기 전에 정해 둠 — 저장하는 사이 gOn 이 이미 바뀌어 알림이 거꾸로 나왔음
+    try { await fb.D.set(fb.D.ref(fb.db, `state/${sheet.id}/group`), on ? true : null); toast(on ? '이제 모둠이 같이 써요. 학생은 학습지를 새로 열면 모둠 화면이 돼요.' : '모둠 쓰기를 껐어요. 이제 각자 써요.'); }
     catch (e) { toast(/permission/i.test(String(e.code || e.message)) ? '거절됐어요. 설정 탭에서 새 보안 규칙을 게시했는지 확인해 주세요.' : e.message); }
   };
 }
@@ -580,7 +581,8 @@ function bind() {
   $('#cls').onchange = () => { writeLS('ws:t:cls', $('#cls').value); sel = null; draftSel = draftRec = null; $('#detail').hidden = true; paintBoard(); };
   $('#size').oninput = () => { writeLS('ws:t:size', $('#size').value); paintBoard(); };
   $('#toggle').onclick = async () => {
-    try { await fb.D.set(fb.D.ref(fb.db, `state/${sheet.id}/closed`), !closed); toast(!closed ? '제출을 닫았어요.' : '제출을 열었어요.'); }
+    const shut = !closed;   // 누르기 전에 정해 둠 (저장 사이 closed 가 먼저 바뀜)
+    try { await fb.D.set(fb.D.ref(fb.db, `state/${sheet.id}/closed`), shut); toast(shut ? '제출을 닫았어요.' : '제출을 열었어요.'); }
     catch (e) { toast('바꾸지 못했어요: ' + e.message); }
   };
   $('#copy').onclick = async () => { try { await navigator.clipboard.writeText($('#url').textContent); toast('주소를 복사했어요.'); } catch (e) { toast('복사하지 못했어요. 주소를 길게 눌러 복사해 주세요.'); } };
