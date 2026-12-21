@@ -527,6 +527,7 @@ function bind() {
   $('#audios').onclick = showAudios;
   $('#imgMany').onclick = showImgPicker;
   $('#kBundle').onclick = teacherBundle;
+  $('#blankBundle').onclick = blankBundle;
   $('#wipeAudio').onclick = async () => {
     if (!(await ask(`「${sheet.title}」 녹음을 모든 반 모두 지울까요?\n글로 쓴 답과 제출 기록은 그대로 남아요. 되돌릴 수 없어요.`, '녹음 지우기'))) return;
     stopPlay(); audioCache.clear();
@@ -682,6 +683,10 @@ function exportRecs(list, tag) {
 
 /* ---------- 📚 학생별 학습지 묶어 받기 (2026-12-19, bundle.js) ----------
    고른 학생의 차시마다: 서버 임시저장(drafts/{열쇠}/{id}) → 없으면 제출 기록(subs/{id}/{반-번호}) → 없으면 빈 학습지 */
+// 📄 빈 학습지·정답지를 넘버스(엑셀)로 (2026-12-21) — 그림으로 넣고, 시트 나누기·놓는 방향·답 쓰는 칸·빈/정답을 골라서
+function blankBundle() {
+  openBundle({ title: '빈 학습지·정답지를 넘버스(엑셀)로 · 학생이 넘버스에서 바로 쓸 수 있게', blank: true, who: { cls: 0, num: 0, name: '' }, pick: sheet ? [sheet.id] : [], load: async () => null });
+}
 function teacherBundle() {
   const students = [];
   Object.keys(roster).map(Number).sort((a, b) => a - b).forEach(cls => Object.keys(roster[cls] || {}).map(Number).sort((a, b) => a - b).forEach(num => {

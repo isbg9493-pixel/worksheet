@@ -156,35 +156,75 @@ export const zipFiles = entries => zipSync(Object.fromEntries(entries.map(([n, b
    parts = [{ tab: 시트 이름(≤31자), title: 맨 위 한 줄, note?: 둘째 줄, images: [{blob,w,h,name}] }]
    layout 'v' = 쪽을 세로로 이어 붙임 · 'h' = 가로로 나란히(넘버스·엑셀에서 옆으로 넘겨 보기) */
 const COLW = 10, COLPX = Math.floor(COLW * 7 + 5);   // 열 너비(글자 10칸 = 75px) — 가로로 놓을 때 자리 계산
-export async function bundleWorkbookBytes(parts, layout = 'v') {
+/* 묶음 엑셀 (2026-12-19, 2026-12-21 넘버스에서 쓰기 옵션)
+   parts: [{ tab, title, note, images:[{name,blob,w,h}], qs?: [[문항 글…] 쪽마다] }]
+   opt.layout 'v' 세로로 이어서 · 'h' 가로로 나란히
+   opt.split  'lesson' 차시마다 시트 · 'page' 쪽마다 시트 · 'one' 한 시트에 모두
+   opt.table  true 면 쪽마다 '답 쓰는 칸' 표(번호·문항·답)를 사진 옆(세로)·아래(가로)에 넣는다 — 넘버스에서 바로 써 넣기 */
+export async function bundleWorkbookBytes(parts, layout = 'v', opt = {}) {
+  if (typeof layout === 'object') { opt = layout; layout = opt.layout || 'v'; }
+  const split = opt.split || 'lesson', table = !!opt.table;
   const x = X(), wb = x.utils.book_new(), used = new Set();
   const safe = s => { let t = String(s || '학습지').replace(/[\\/?*\[\]:]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 28) || '학습지', n = 2, b = t; while (used.has(t)) t = (b.slice(0, 25) + ' ' + n++); used.add(t); return t; };
-  const names = parts.map(p => safe(p.tab));
-  parts.forEach((p, i) => {
-    const ws = x.utils.aoa_to_sheet([[p.title || ''], [p.note || '']]);
-    ws['!cols'] = layout === 'h' ? Array.from({ length: 12 * Math.max(1, p.images.length) }, () => ({ wch: COLW })) : [{ wch: 12 }];
+  // 시트 계획: { name, items:[{ head?:[제목, 안내], im, qs }] }
+  const plan = [];
+  if (split === 'one') plan.push({ name: parts.length === 1 ? parts[0].tab : '학습지 모음', items: parts.flatMap(p => p.images.map((im, k) => ({ head: k === 0 ? [p.title, p.note] : null, im, qs: (p.qs || [])[k] || [] }))) });
+  else if (split === 'page') parts.forEach(p => p.images.forEach((im, k) => plan.push({ name: `${String(p.tab).slice(0, 20).trim()} ${k + 1}쪽`, items: [{ head: [`${p.title} · ${im.name || (k + 1) + '쪽'}`, p.note], im, qs: (p.qs || [])[k] || [] }] })));
+  else parts.forEach(p => plan.push({ name: p.tab, items: p.images.map((im, k) => ({ head: k === 0 ? [p.title, p.note] : null, im, qs: (p.qs || [])[k] || [] })) }));
+  const gapCols = Math.ceil((SHOW_W + 30) / COLPX), TW = 11;   // 사진 한 장 = 열 gapCols 개, 답 표 = 열 11개(번호 1 + 문항 5 + 답 5)
+  const names = plan.map(pl => safe(pl.name)), pos = [];
+  plan.forEach((pl, i) => {
+    const aoa = [], merges = [], rowsH = [], P = [];
+    const put = (r, c, v) => { while (aoa.length <= r) aoa.push([]); aoa[r][c] = v; };
+    let row = 0, colBase = 0;
+    pl.items.forEach((it, k) => {
+      const h = Math.round(SHOW_W * it.im.h / it.im.w), hr = Math.ceil(h / ROW_PX);
+      if (layout === 'h') {
+        const c0 = k * (gapCols + (table ? 0 : 0));
+        if (it.head) { put(0, c0, it.head[0] || ''); put(1, c0, it.head[1] || ''); }
+        P.push({ col: c0, row: 3 });
+        if (table && it.qs.length) {
+          let r = 3 + hr + 1;
+          put(r, c0, '번호'); put(r, c0 + 1, '문항'); put(r, c0 + 6, '답 (여기에 써요)'); merges.push({ s: { r, c: c0 + 1 }, e: { r, c: c0 + 5 } }, { s: { r, c: c0 + 6 }, e: { r, c: Math.min(c0 + gapCols - 1, c0 + 10) } });
+          it.qs.forEach((q, j) => { r++; put(r, c0, j + 1); put(r, c0 + 1, q); put(r, c0 + 6, ''); merges.push({ s: { r, c: c0 + 1 }, e: { r, c: c0 + 5 } }, { s: { r, c: c0 + 6 }, e: { r, c: Math.min(c0 + gapCols - 1, c0 + 10) } }); rowsH[r] = { hpx: 34 }; });
+        }
+      } else {
+        if (it.head) { put(row, 0, it.head[0] || ''); put(row + 1, 0, it.head[1] || ''); row += 3; }
+        P.push({ col: 0, row });
+        if (table && it.qs.length) {
+          const c0 = gapCols; let r = row;
+          put(r, c0, '번호'); put(r, c0 + 1, '문항'); put(r, c0 + 6, '답 (여기에 써요)'); merges.push({ s: { r, c: c0 + 1 }, e: { r, c: c0 + 5 } }, { s: { r, c: c0 + 6 }, e: { r, c: c0 + 10 } });
+          it.qs.forEach((q, j) => { r++; put(r, c0, j + 1); put(r, c0 + 1, q); put(r, c0 + 6, ''); merges.push({ s: { r, c: c0 + 1 }, e: { r, c: c0 + 5 } }, { s: { r, c: c0 + 6 }, e: { r, c: c0 + 10 } }); rowsH[r] = { hpx: 34 }; });
+        }
+        row += hr + 2;
+      }
+    });
+    if (!aoa.length) aoa.push(['']);
+    const ws = x.utils.aoa_to_sheet(aoa.map(r => Array.from(r, v => v === undefined ? null : v)));
+    const ncol = layout === 'h' ? gapCols * Math.max(1, pl.items.length) : (table ? gapCols + TW : 12);
+    ws['!cols'] = Array.from({ length: ncol }, () => ({ wch: COLW }));
+    if (merges.length) ws['!merges'] = merges;
+    if (rowsH.length) ws['!rows'] = Array.from(rowsH, v => v || undefined);
     x.utils.book_append_sheet(wb, ws, names[i]);
+    pos.push(P);
   });
   const files = unzipSync(new Uint8Array(x.write(wb, { type: 'array', bookType: 'xlsx' })));
   const wbx = strFromU8(files['xl/workbook.xml']), rels = strFromU8(files['xl/_rels/workbook.xml.rels']);
   const rids = [...wbx.matchAll(/<sheet [^>]*r:id="([^"]+)"/g)].map(m => m[1]);
   let ct = strFromU8(files['[Content_Types].xml']), img = 0;
   if (!/Extension="jpeg"/i.test(ct)) ct = ct.replace('<Override', '<Default Extension="jpeg" ContentType="image/jpeg"/><Override');
-  for (let s = 0; s < parts.length; s++) {
+  for (let s = 0; s < plan.length; s++) {
     const rid = rids[s];
     const target = (rels.match(new RegExp(`<Relationship [^>]*Id="${rid}"[^>]*Target="([^"]+)"`)) || rels.match(new RegExp(`<Relationship [^>]*Target="([^"]+)"[^>]*Id="${rid}"`)) || [])[1];
     const sheetPath = 'xl/' + String(target || `worksheets/sheet${s + 1}.xml`).replace(/^\/?xl\//, '').replace(/^\//, '');
     const sheetFile = sheetPath.split('/').pop(), sheetRels = `xl/worksheets/_rels/${sheetFile}.rels`, dn = s + 1;
-    let anchors = '', drels = '', row = 3;
-    const gapCols = Math.ceil((SHOW_W + 30) / COLPX);
-    for (let k = 0; k < parts[s].images.length; k++) {
-      const im = parts[s].images[k]; img++;
-      const w = SHOW_W, h = Math.round(SHOW_W * im.h / im.w);
+    let anchors = '', drels = '';
+    for (let k = 0; k < plan[s].items.length; k++) {
+      const im = plan[s].items[k].im; img++;
+      const w = SHOW_W, h = Math.round(SHOW_W * im.h / im.w), { col, row: r0 } = pos[s][k];
       files[`xl/media/ws_b${img}.jpeg`] = [new Uint8Array(await im.blob.arrayBuffer()), { level: 0 }];
       drels += `<Relationship Id="rIdB${k + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/ws_b${img}.jpeg"/>`;
-      const col = layout === 'h' ? k * gapCols : 0, r0 = layout === 'h' ? 3 : row;
       anchors += `<xdr:oneCellAnchor><xdr:from><xdr:col>${col}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${r0}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx="${w * EMU}" cy="${h * EMU}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${k + 2}" name="${xe(names[s])} ${k + 1}" descr="${xe(im.name || '')}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rIdB${k + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${w * EMU}" cy="${h * EMU}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`;
-      if (layout !== 'h') row += Math.ceil(h / ROW_PX) + 2;
     }
     if (!anchors) continue;
     files[`xl/drawings/ws_bdraw${dn}.xml`] = strToU8(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${anchors}</xdr:wsDr>`);
