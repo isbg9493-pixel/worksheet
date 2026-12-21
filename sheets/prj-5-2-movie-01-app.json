@@ -1,0 +1,181 @@
+{
+ "id": "prj-5-2-movie-01-app",
+ "type": "app",
+ "version": 1,
+ "subject": "프로젝트",
+ "grade": 5,
+ "semester": 2,
+ "unit": "영화로 배우기",
+ "lesson": "와일드 로봇",
+ "title": "영화 〈와일드 로봇〉 보고 짧은 극본 쓰기",
+ "goal": "영화를 보고 이야기의 구성 요소를 정리하고, 한 장면을 극본으로 쓰며 인권과 환경을 생각해 봅시다.",
+ "defaultClass": 1,
+ "src": "apps/prj-5-2-movie-01-app/index.html",
+ "scores": [
+  {
+   "key": "el",
+   "label": "인물·사건·배경"
+  },
+  {
+   "key": "ord",
+   "label": "사건 순서(처음에)"
+  }
+ ],
+ "fields": [
+  {
+   "id": "bingo",
+   "label": "장면 빙고",
+   "sec": "보는 중",
+   "optional": false
+  },
+  {
+   "id": "b_1",
+   "label": "[인물·사건·배경] 로봇 로즈",
+   "sec": "이야기 정리",
+   "optional": false
+  },
+  {
+   "id": "b_2",
+   "label": "[인물·사건·배경] 사람이 살지 않는 야생의 섬",
+   "sec": "이야기 정리",
+   "optional": false
+  },
+  {
+   "id": "b_3",
+   "label": "[인물·사건·배경] 로즈가 혼자 남은 알을 지키고 돌본다.",
+   "sec": "이야기 정리",
+   "optional": false
+  },
+  {
+   "id": "b_4",
+   "label": "[인물·사건·배경] 눈보라가 치는 추운 겨울",
+   "sec": "이야기 정리",
+   "optional": false
+  },
+  {
+   "id": "b_5",
+   "label": "[인물·사건·배경] 아기 기러기 브라이트빌",
+   "sec": "이야기 정리",
+   "optional": false
+  },
+  {
+   "id": "b_6",
+   "label": "[인물·사건·배경] 브라이트빌이 기러기 떼와 먼 길을 떠난다.",
+   "sec": "이야기 정리",
+   "optional": false
+  },
+  {
+   "id": "ord",
+   "label": "사건 순서",
+   "sec": "이야기 정리",
+   "optional": false
+  },
+  {
+   "id": "fav",
+   "label": "내 명장면",
+   "sec": "이야기 정리",
+   "optional": false
+  },
+  {
+   "id": "favw",
+   "label": "그 장면이 기억에 남는 까닭",
+   "sec": "이야기 정리",
+   "optional": false
+  },
+  {
+   "id": "topic",
+   "label": "고른 주제",
+   "sec": "생각 나누기",
+   "optional": false
+  },
+  {
+   "id": "h1",
+   "label": "[인권] 처음에 동물들은 로즈를 어떻게 대했나요?",
+   "sec": "생각 나누기",
+   "optional": true
+  },
+  {
+   "id": "h2",
+   "label": "[인권] 왜 그랬을까요?",
+   "sec": "생각 나누기",
+   "optional": true
+  },
+  {
+   "id": "h3",
+   "label": "[인권] 내가 로즈라면 어떤 마음이었을까요?",
+   "sec": "생각 나누기",
+   "optional": true
+  },
+  {
+   "id": "h4",
+   "label": "[인권] 우리 반에서 다름을 존중하려면?",
+   "sec": "생각 나누기",
+   "optional": true
+  },
+  {
+   "id": "e1",
+   "label": "[환경] 섬의 동물들은 겨울을 어떻게 살아남았나요?",
+   "sec": "생각 나누기",
+   "optional": true
+  },
+  {
+   "id": "e2",
+   "label": "[환경] 로즈는 자연을 어떻게 대했나요?",
+   "sec": "생각 나누기",
+   "optional": true
+  },
+  {
+   "id": "e3",
+   "label": "[환경] 사람(기술)과 자연이 함께 살려면?",
+   "sec": "생각 나누기",
+   "optional": true
+  },
+  {
+   "id": "e4",
+   "label": "[환경] 내가 할 수 있는 일",
+   "sec": "생각 나누기",
+   "optional": true
+  },
+  {
+   "id": "sc",
+   "label": "극본으로 쓴 장면",
+   "sec": "극본 쓰기",
+   "optional": false
+  },
+  {
+   "id": "script",
+   "label": "내 극본",
+   "sec": "극본 쓰기",
+   "optional": false
+  },
+  {
+   "id": "read",
+   "label": "낭독 별점",
+   "sec": "극본 쓰기",
+   "optional": false
+  },
+  {
+   "id": "rec1",
+   "label": "낭독 녹음",
+   "sec": "극본 쓰기",
+   "optional": true,
+   "audio": true
+  },
+  {
+   "id": "one",
+   "label": "영화 한 문장",
+   "sec": "정리",
+   "optional": false
+  }
+ ],
+ "std": [
+  "6국05-03",
+  "6국05-05",
+  "6도03-01",
+  "6도04-02"
+ ],
+ "topics": [
+  "demo",
+  "env"
+ ]
+}
