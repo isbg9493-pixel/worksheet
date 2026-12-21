@@ -55,7 +55,31 @@ main.sl{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
 main.sl aside{position:fixed;right:12px;top:64px;bottom:12px;width:min(380px,92vw);z-index:20;background:var(--bg);border-radius:20px;padding:8px;box-shadow:0 10px 40px rgba(0,0,0,.25);transform:translateX(110%);transition:transform .25s}
 main.sl.drawer aside{transform:none}
 @media(prefers-reduced-motion:reduce){main.sl aside{transition:none}}
-.slide{background:var(--paper);border-radius:18px;border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.lcol{display:flex;flex-direction:column;gap:10px;min-height:0}
+.lcol[hidden]{display:none}
+.lcol .slide{flex:0 0 52%}
+.slide{background:var(--paper);border-radius:18px;border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:0 0 52%}
+/* 📘 발문·정답·수업 팁 (교사용 합침, 2026-12-21) — 내용은 슬라이드 묶음(zip) 안에만, 서버·저장소에 없음 */
+.tnote{flex:1;min-height:0;overflow:auto;background:var(--paper);border-radius:18px;border:1px solid var(--line);padding:12px 14px}
+.tnote .nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.tnote .pgb{font-size:13px;font-weight:700;color:var(--acc);background:var(--acct);border-radius:999px;padding:3px 10px}
+.tnote h3{margin:12px 0 6px;font-size:17px}
+.tnote h3.cur::before{content:'▶ ';color:var(--acc)}
+.tnote .qas{display:flex;flex-direction:column;gap:8px}
+.qa{background:var(--paper2);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.qa .q{font-size:17px;font-weight:600;line-height:1.4}
+.qa .a{background:var(--okbg);color:var(--ok);border-radius:10px;padding:6px 10px;font-weight:600}
+body.hid .qa .a{color:transparent;background:repeating-linear-gradient(45deg,var(--line) 0 8px,transparent 8px 16px);cursor:pointer}
+body.hid .qa .a.peek{color:var(--ok);background:var(--okbg)}
+.kind{align-self:flex-start;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid currentColor}
+.k-pick{color:#0062ce;background:#e5f0ff}.k-write{color:#8a4b00;background:#fff3e0}.k-cho{color:#6b3fa0;background:#f3ecfb}.k-match{color:#0b6e6e;background:#e3f6f5}.k-tap{color:#3a3a3c;background:#f2f2f7}.k-say{color:#5b5b62;background:transparent;border-style:dashed}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.op{font-size:15px;border:1px solid var(--line);border-radius:10px;padding:3px 10px;background:var(--paper)}
+.op.ok{border-color:var(--ok);color:var(--ok);font-weight:700}.op.ok::before{content:'✓ '}
+body.hid .op.ok{border-color:var(--line);color:inherit;font-weight:400}body.hid .op.ok::before{content:''}
+.tips{margin:4px 0 0;padding-left:20px;color:var(--sub);font-size:15px}.tips li{margin:3px 0}
+.tmr{display:inline-flex;align-items:center;gap:6px;margin:6px 0}.tmr b{font-size:24px;font-variant-numeric:tabular-nums}
+.slide{background:var(--paper);border-radius:18px;border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:0 0 52%}
 .slide .sv{flex:1;display:flex;align-items:center;justify-content:center;background:#111;min-height:0;cursor:zoom-in}
 .slide .sv img{max-width:100%;max-height:100%;object-fit:contain;display:block}
 .slide .sbar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-top:1px solid var(--line);flex-wrap:wrap}
@@ -136,6 +160,7 @@ const guideUrl = sh => { const u = String((sh && sh.teacherUrl) || ''); return /
   $('#drawerBtn').onclick = () => $('#main').classList.toggle('drawer');
   $('#packIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadPack(f); };
   document.addEventListener('keydown', e => { if (document.body.classList.contains('show') && e.key === 'Escape' && !document.fullscreenElement) { setShow(false); return; } if (!pack || (!slOn && !document.body.classList.contains('show')) || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || (document.body.classList.contains('show') && (e.key === ' ' || e.key === 'Enter'))) { e.preventDefault(); goSlide(si + 1, true); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goSlide(si - 1, true); } if (e.key === 'Escape') { const b = $('#bigSlide'); if (b) b.remove(); } });
+  document.body.classList.toggle('hid', readLS('ws:t:hidans') === true);
   paintAnsBtn(); watchRoster(); open();
   setInterval(paint, 20000);
 })();
@@ -157,7 +182,7 @@ async function open() {
   document.title = '수업 모드 · ' + sheet.title;
   const g = guideUrl(sheet); $('#tguide').hidden = !g; if (g) $('#tguide').href = g;
   $('#tboard').href = `teacher.html?id=${encodeURIComponent(id)}`;
-  $('#main').innerHTML = `<section class="slide" id="slide" hidden><div class="sv" id="sv" title="눌러서 크게"></div><div class="sbar"><button class="t" type="button" id="sPrev">◀</button><span class="n" id="sNum"></span><button class="t" type="button" id="sNext">▶</button><span class="hint" id="sStage" style="margin:0;flex:1"></span></div><div class="stg" id="sStg"></div></section><section class="frame"><div class="fbar"><span id="fnote">학생 화면 (선생님 미리보기 · 제출 안 됨)</span></div><iframe id="fr" title="학생 화면" allow="microphone"></iframe></section>
+  $('#main').innerHTML = `<div class="lcol" id="lcol" hidden><section class="slide" id="slide"><div class="sv" id="sv" title="눌러서 크게"></div><div class="sbar"><button class="t" type="button" id="sPrev">◀</button><span class="n" id="sNum"></span><button class="t" type="button" id="sNext">▶</button><span class="hint" id="sStage" style="margin:0;flex:1"></span></div><div class="stg" id="sStg"></div></section><section class="tnote" id="tnote"></section></div><section class="frame"><div class="fbar"><span id="fnote">학생 화면 (선생님 미리보기 · 제출 안 됨)</span></div><iframe id="fr" title="학생 화면" allow="microphone"></iframe></section>
     <aside><div class="card"><h2>우리 반 <span id="clock"></span></h2><div class="nums" id="nums"></div><p class="hint" id="numsHint"></p></div>
     <div class="card" id="tabCard"><h2>지금 어느 탭에 있나 <span>👆 누르면 왼쪽도 그 탭</span></h2><div class="tabs" id="tabs"></div><div id="stuck"></div></div>
     <div class="card" id="grpCard" hidden><h2>👥 모둠별 <span>같이 쓰는 모둠 학습지</span></h2><div class="grid" id="grpGrid"></div></div>
@@ -212,11 +237,11 @@ async function usePack() {
 }
 const slideOfPage = p => pack ? pack.manifest.slides.findIndex(x => x.p === p) : -1;
 function layout() {
-  const has = !!pack, on = has && slOn, m = $('#main'), sl = $('#slide');
+  const has = !!pack, on = has && slOn, m = $('#main');
   $('#slBtn').hidden = !has; $('#slBtn').classList.toggle('on', on); $('#slBtn').textContent = on ? '🖼 슬라이드 켬' : '🖼 슬라이드 끔';
   $('#drawerBtn').hidden = !on;
   m.classList.toggle('sl', on); if (!on) m.classList.remove('drawer');
-  if (sl) sl.hidden = !on;
+  if ($('#lcol')) $('#lcol').hidden = !on;
   if (on) paintSlide();
 }
 function paintSlide() {
@@ -229,7 +254,37 @@ function paintSlide() {
   $('#sStg').innerHTML = ps.map(p => { const y = S.find(z => z.p === p); return `<button type="button" data-sp="${p}" class="${p === x.p ? 'on' : ''}">${esc(y.st || (p + 1) + '쪽')}</button>`; }).join('');
   const on = $('#sStg .on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (urls[si + 1]) { const im = new Image(); im.src = urls[si + 1]; }   // 다음 장 미리 읽기
+  paintNote();
 }
+const KIND = { pick: ['✅ 고르기', 'k-pick'], write: ['✏️ 직접 쓰기', 'k-write'], cho: ['🔤 초성 보고 쓰기', 'k-cho'], match: ['🔗 짝짓기', 'k-match'], order: ['🔢 순서 맞추기', 'k-pick'], tap: ['👆 눌러서 하기', 'k-tap'], star: ['⭐ 별점', 'k-tap'], letter: ['✉️ 편지 쓰기', 'k-write'], draw: ['🎨 그리기', 'k-write'], rec: ['🎤 녹음', 'k-write'], say: ['💬 말로 (학습지 칸 없음)', 'k-say'], group: ['👥 모둠 활동', 'k-tap'] };
+let hid = readLS('ws:t:hidans') === true, noteKey = '', tmr = null, tLeft = 0, tMax = 0;
+function qaHTML(e) {
+  const [q, a, k, o] = Array.isArray(e) ? e : [], kd = KIND[k];
+  const ok = v => v === a || (Array.isArray(a) && a.includes(v));
+  const opts = Array.isArray(o) && o.length ? `<div class="opts">${o.map(v => `<span class="op${ok(v) ? ' ok' : ''}">${esc(v)}</span>`).join('')}</div>` : '';
+  const ans = Array.isArray(a) ? a.join(' · ') : (a || '');
+  return `<div class="qa">${kd ? `<span class="kind ${kd[1]}">${kd[0]}</span>` : ''}<div class="q">${esc(q)}</div>${opts}${ans ? `<div class="a">${k === 'write' || k === 'letter' || k === 'draw' ? '예시 답: ' : ''}${esc(ans)}</div>` : ''}</div>`;
+}
+const fmt = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
+function paintTimer() { const b = $('#tmT'); if (b) b.textContent = tLeft > 0 ? fmt(tLeft) : '끝!'; const g = $('#tmGo'); if (g) g.textContent = tmr ? '멈춤' : (tLeft < tMax && tLeft > 0 ? '이어서' : '시작'); }
+// 📘 지금 학생 쪽(왼쪽 학생 화면의 쪽, 모르면 슬라이드의 쪽)의 발문·정답·수업 팁
+function paintNote() {
+  const el = $('#tnote'); if (!el || !pack) return;
+  const man = pack.manifest, S = man.slides, x = S[si]; if (!x) return;
+  const Ts = man.T || [];
+  if (!Ts.length) { el.innerHTML = '<p class="hint">이 슬라이드 묶음에는 발문·정답이 없어요. 새 묶음(zip)을 받아 다시 넣어 주세요.</p>'; return; }
+  const p = curP >= 0 && Ts.some(t => t.p === curP) ? curP : x.p;
+  let list = Ts.filter(t => t.p === p); if (!list.length) list = Ts.filter(t => (t.sl || []).includes(x.n));
+  const key = p + ':' + x.n + ':' + hid; if (key === noteKey) return; noteKey = key;
+  const tm = list.find(t => t.timer);
+  if (tm && tMax !== tm.timer && !tmr) { tMax = tm.timer; tLeft = tm.timer; }
+  el.innerHTML = `<div class="nh"><span class="pgb">학생 ${p + 1}쪽</span><button class="t" type="button" id="hidBtn" style="margin-left:auto">${hid ? '정답 보이기' : '정답 가리기'}</button></div>`
+    + (tm ? `<div class="tmr">⏱ <b id="tmT"></b><button class="t" type="button" id="tmGo"></button><button class="t" type="button" id="tmRs">다시</button></div>` : '')
+    + list.map(t => `<h3 class="${(t.sl || []).includes(x.n) ? 'cur' : ''}">${esc(t.t)}</h3><div class="qas">${(t.qa || []).map(qaHTML).join('')}</div>${(t.tip || []).length ? `<ul class="tips">${t.tip.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}`).join('');
+  $('#hidBtn').onclick = () => { hid = !hid; writeLS('ws:t:hidans', hid); document.body.classList.toggle('hid', hid); noteKey = ''; paintNote(); };
+  if (tm) { paintTimer(); $('#tmGo').onclick = () => { if (tmr) { clearInterval(tmr); tmr = null; } else { if (tLeft <= 0) tLeft = tMax; tmr = setInterval(() => { tLeft--; if (tLeft <= 0) { clearInterval(tmr); tmr = null; tLeft = 0; } paintTimer(); }, 1000); } paintTimer(); }; $('#tmRs').onclick = () => { clearInterval(tmr); tmr = null; tLeft = tMax; paintTimer(); }; }
+}
+document.addEventListener('click', e => { const a = e.target.closest('.tnote .a'); if (a && hid) a.classList.toggle('peek'); });
 // 슬라이드 넘기기 → 그 슬라이드의 학생 쪽으로 왼쪽 학생 화면도(그리고 따라오기면 학생들도)
 function goSlide(k, user) {
   if (!pack) return; const S = pack.manifest.slides;
@@ -266,7 +321,7 @@ async function toggleFollow() {
   catch (e) { alert('바꾸지 못했어요: ' + (e.message || e)); }
 }
 function setPage(p) {
-  if (p < 0 || p === curP) return; curP = p;
+  if (p < 0 || p === curP) return; curP = p; paintNote();
   if (follow && follow.on) fb.D.set(fb.D.ref(fb.db, `state/${id}/follow`), { on: true, p, at: Date.now() }).catch(() => { });
 }
 function loadFrame() {
