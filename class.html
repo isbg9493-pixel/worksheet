@@ -7,41 +7,90 @@
 <meta name="claude:search" content="웹학습지 저장소의 선생님용 수업 모드 화면. 선생님 아이패드에서 학생 학습지를 정답이 채워진 모습으로 띄우고, 옆에 우리 반 학생들이 지금 어느 탭에 있는지, 제출·쓰는 중·하다 멈춤·안 열음 인원과 오래 머무는 문항을 실시간으로 보여 줍니다.">
 <link rel="icon" href="icons/icon-192.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--paper:light-dark(#fff,#1c1c1e);--paper2:light-dark(#f2f2f7,#2c2c2e);--ink:light-dark(#000,#fff);--sub:light-dark(#5b5b62,#ababb3);--line:light-dark(#d1d1d6,#3a3a3c);--acc:light-dark(#0062ce,#3f9eff);--accf:light-dark(#0071ec,#0974df);--acct:light-dark(#e5f0ff,#0a2a4d);--ok:light-dark(#1a7f37,#30d158);--okbg:light-dark(#e8f7ee,#0f2a17);--warn:light-dark(#8a5300,#ffb340);--warnbg:light-dark(#fff3e0,#2e2210);--no:light-dark(#c41e12,#ff6961)}
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--paper:light-dark(#fff,#1c1c1e);--paper2:light-dark(#f2f2f7,#2c2c2e);--ink:light-dark(#000,#fff);--sub:light-dark(#5b5b62,#ababb3);--line:light-dark(#d1d1d6,#3a3a3c);--acc:light-dark(#0062ce,#3f9eff);--accf:light-dark(#0071ec,#0974df);--acct:light-dark(#e5f0ff,#0a2a4d);--ok:light-dark(#1a7f37,#30d158);--okbg:light-dark(#e8f7ee,#0f2a17);--warn:light-dark(#8a5300,#ffb340);--warnbg:light-dark(#fff3e0,#2e2210);--no:light-dark(#c41e12,#ff6961);--fz:1}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;display:flex;flex-direction:column}
-header{background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-header h1{margin:0;font-size:19px;flex:1 1 220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header h1 small{font-size:13px;color:var(--sub);font-weight:500;margin-left:6px}
+/* 위 띠 (2026-12-22 정리): 수업 중에 누르는 것만 · 나머지는 [⋯] */
+header{background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:relative;z-index:30}
+body.attnOn header{box-shadow:inset 0 -4px 0 #b35c00}
+header h1{margin:0;font-size:19px;white-space:nowrap;flex:0 0 auto}
+header h1 small{display:none}
 select,.t{font:inherit;font-size:15px;font-weight:600;min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--acc);padding:5px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 0 var(--line)}
 .t:active{transform:translateY(1px);box-shadow:none}
 .t.on{background:var(--accf);color:#fff;border-color:var(--accf);box-shadow:0 2px 0 #004a9e}
-select{box-shadow:none;max-width:46vw}
+select{box-shadow:none}
+#pick{flex:1 1 240px;max-width:520px}
+.live{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:auto}
+.sw{font:inherit;font-size:15px;font-weight:600;min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);padding:5px 10px 5px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 2px 0 var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sw:active{transform:translateY(1px);box-shadow:none}
+.sw .tk{width:30px;height:18px;border-radius:999px;background:var(--line);position:relative;flex:0 0 auto}
+.sw .tk::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .2s}
+.sw[aria-checked=true] .tk::after{left:14px}
+.sw[aria-checked=true]{background:#0062ce;border-color:#0062ce;color:#fff;box-shadow:0 2px 0 #00408a}
+.sw[aria-checked=true] .tk{background:rgba(255,255,255,.45)}
+.sw.follow[aria-checked=true]{background:#1a7f37;border-color:#1a7f37;box-shadow:0 2px 0 #0f5a25}
+.sw.attn[aria-checked=true]{background:#b35c00;border-color:#b35c00;box-shadow:0 2px 0 #6b3700}
+.sw.on{background:#0062ce;border-color:#0062ce;color:#fff;box-shadow:0 2px 0 #00408a}
+.sw.black[aria-checked=true]{background:#1c1c1e;border-color:#1c1c1e;box-shadow:0 2px 0 #000}
+@media(prefers-reduced-motion:reduce){.sw .tk::after{transition:none}}
+.more{position:relative}
+#moreBtn{font-size:20px;min-width:46px;justify-content:center}
+#moreMenu{position:absolute;right:0;top:calc(100% + 6px);z-index:50;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.22);padding:8px;width:min(360px,94vw);max-height:80vh;overflow:auto;display:flex;flex-direction:column;gap:2px}
+#moreMenu[hidden]{display:none}
+#moreMenu .mi{font:inherit;font-size:15px;text-align:left;background:transparent;border:0;border-radius:10px;padding:9px 12px;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px;text-decoration:none;min-height:42px;width:100%}
+#moreMenu .mi:hover,#moreMenu .mi:focus-visible{background:var(--paper2)}
+#moreMenu .mi[hidden]{display:none}
+#moreMenu .mi .v{margin-left:auto;font-size:13px;color:var(--sub);font-weight:600}
+#moreMenu .mi[aria-checked=true] .v{color:var(--acc)}
+#moreMenu .mh{font-size:13px;color:var(--sub);font-weight:700;padding:8px 12px 2px}
+#moreMenu hr{border:0;border-top:1px solid var(--line);margin:4px 6px;width:auto}
+#moreMenu .seg2{display:flex;gap:4px;padding:2px 8px 6px}
+#moreMenu .seg2 button{flex:1;font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--sub);padding:7px;cursor:pointer;min-height:40px}
+#moreMenu .seg2 button[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:var(--acct)}
+#moreMenu .keys{font-size:13px;color:var(--sub);padding:4px 12px 8px;line-height:1.8}
+kbd{border:1px dashed var(--line);border-radius:6px;padding:0 6px;font:inherit;font-size:13px;background:var(--paper2)}
+/* 본문 */
 main{flex:1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:12px;padding:12px;min-height:0}
-.frame{background:var(--paper);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+main.sl{grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr)}
+main:not(.sl) .rcol{display:contents}
+main:not(.sl) .rseg{display:none}
+main:not(.sl) .rcol>.tnote{display:none}
+.rcol{display:flex;flex-direction:column;gap:10px;min-height:0}
+.rseg{display:flex;gap:4px;background:var(--paper2);border-radius:12px;padding:3px;border:1px solid var(--line);flex:0 0 auto}
+.rseg button{flex:1;font:inherit;font-size:15px;font-weight:600;border:0;border-radius:9px;padding:6px;background:transparent;color:var(--sub);cursor:pointer;min-height:40px}
+.rseg button[aria-selected=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.rseg button[hidden]{display:none}
+main.sl .rcol>*:not(.rseg){flex:1;min-height:0}
+main.sl .rcol:not([data-v=stu])>.frame{display:none}
+main.sl .rcol:not([data-v=cls])>aside{display:none}
+main.sl .rcol:not([data-v=note])>.tnote{display:none}
+.frame{background:var(--paper);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;min-height:0;position:relative}
 .frame .fbar{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--sub)}
 .frame iframe{flex:1;width:100%;border:0;min-height:0}
+.frame .fload{display:none;position:absolute;inset:34px 0 0;align-items:center;justify-content:center;color:var(--sub);background:var(--paper)}
+.frame.ld .fload{display:flex}
 aside{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}
 .card{background:var(--paper);border-radius:18px;padding:12px 14px;border:1px solid var(--line)}
-.card h2{margin:0 0 8px;font-size:15px;color:var(--sub);font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
+.card h2{margin:0 0 8px;font-size:15px;color:var(--sub);font-weight:700;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.card h2 span{font-weight:500;font-size:13px}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
 .nums div{background:var(--paper2);border-radius:12px;padding:6px 2px}
 .nums b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
 .nums span{font-size:13px;color:var(--sub)}
 .nums .s b{color:var(--ok)}.nums .w b{color:var(--acc)}.nums .p b{color:var(--warn)}
 .tabs{display:flex;flex-direction:column;gap:4px}
-.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;border-radius:12px;background:var(--paper2);border:1.5px solid transparent;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;border-radius:12px;background:var(--paper2);border:1.5px solid transparent;cursor:pointer;font:inherit;color:inherit;text-align:left;min-height:40px}
 .trow.cur{border-color:var(--acc);background:var(--acct)}
 .trow .tn{font-weight:600;font-size:15px}
 .trow .who{grid-column:1/-1;font-size:13px;color:var(--sub)}
 .trow .c{font-weight:800;font-variant-numeric:tabular-nums;color:var(--acc)}
 .stk{display:block;background:var(--warnbg);color:var(--warn);border-radius:12px;padding:6px 10px;margin-top:4px;font-size:14px}
-.stk.hot{background:#fde7e5;color:var(--no)}
+.stk.hot{background:light-dark(#fde7e5,#3a1512);color:var(--no)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
 .st{border-radius:12px;padding:6px 8px;background:var(--paper2);font-size:13px;line-height:1.3;border:1.5px solid transparent}
 .st b{display:block;font-size:15px}
-.st small{color:var(--sub)}
+.st small{color:var(--sub);display:block}
 .st.sub{background:var(--okbg)}.st.sub small{color:var(--ok)}
 .st.live{background:var(--acct);border-color:var(--acc)}
 .st.paused{background:var(--warnbg)}
@@ -49,78 +98,138 @@ aside{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}
 .hint{font-size:13px;color:var(--sub);margin:4px 0 0}
 .gate{max-width:560px;margin:12vh auto;background:var(--paper);border-radius:20px;padding:24px;text-align:center}
 .gate a{color:var(--acc);font-weight:700}
-@media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:65vh auto}}
-/* 🖼 슬라이드 함께 보기 (2026-12-21) */
-main.sl{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
-main.sl aside{position:fixed;right:12px;top:64px;bottom:12px;width:min(380px,92vw);z-index:20;background:var(--bg);border-radius:20px;padding:8px;box-shadow:0 10px 40px rgba(0,0,0,.25);transform:translateX(110%);transition:transform .25s}
-main.sl.drawer aside{transform:none}
-@media(prefers-reduced-motion:reduce){main.sl aside{transition:none}}
+/* 🖼 슬라이드 + 다음 장 + 경과 시간 (발표자 보기, 2026-12-22) */
 .lcol{display:flex;flex-direction:column;gap:10px;min-height:0}
 .lcol[hidden]{display:none}
-.lcol .slide{flex:0 0 52%}
-.slide{background:var(--paper);border-radius:18px;border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:0 0 52%}
-/* 📘 발문·정답·수업 팁 (교사용 합침, 2026-12-21) — 내용은 슬라이드 묶음(zip) 안에만, 서버·저장소에 없음 */
-.tnote{flex:1;min-height:0;overflow:auto;background:var(--paper);border-radius:18px;border:1px solid var(--line);padding:12px 14px}
-.tnote .nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.tnote .pgb{font-size:13px;font-weight:700;color:var(--acc);background:var(--acct);border-radius:999px;padding:3px 10px}
-.tnote h3{margin:12px 0 6px;font-size:17px}
-.tnote h3.cur::before{content:'▶ ';color:var(--acc)}
-.tnote .qas{display:flex;flex-direction:column;gap:8px}
-.qa{background:var(--paper2);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.qa .q{font-size:17px;font-weight:600;line-height:1.4}
-.qa .a{background:var(--okbg);color:var(--ok);border-radius:10px;padding:6px 10px;font-weight:600}
-body.hid .qa .a{color:transparent;background:repeating-linear-gradient(45deg,var(--line) 0 8px,transparent 8px 16px);cursor:pointer}
-body.hid .qa .a.peek{color:var(--ok);background:var(--okbg)}
-.kind{align-self:flex-start;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid currentColor}
-.k-pick{color:#0062ce;background:#e5f0ff}.k-write{color:#8a4b00;background:#fff3e0}.k-cho{color:#6b3fa0;background:#f3ecfb}.k-match{color:#0b6e6e;background:#e3f6f5}.k-tap{color:#3a3a3c;background:#f2f2f7}.k-say{color:#5b5b62;background:transparent;border-style:dashed}
-.opts{display:flex;flex-wrap:wrap;gap:6px}
-.op{font-size:15px;border:1px solid var(--line);border-radius:10px;padding:3px 10px;background:var(--paper)}
-.op.ok{border-color:var(--ok);color:var(--ok);font-weight:700}.op.ok::before{content:'✓ '}
-body.hid .op.ok{border-color:var(--line);color:inherit;font-weight:400}body.hid .op.ok::before{content:''}
-.tips{margin:4px 0 0;padding-left:20px;color:var(--sub);font-size:15px}.tips li{margin:3px 0}
-.tmr{display:inline-flex;align-items:center;gap:6px;margin:6px 0}.tmr b{font-size:24px;font-variant-numeric:tabular-nums}
-.slide{background:var(--paper);border-radius:18px;border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;min-height:0;flex:0 0 52%}
-.slide .sv{flex:1;display:flex;align-items:center;justify-content:center;background:#111;min-height:0;cursor:zoom-in}
+.slide{background:var(--paper);border-radius:18px;border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;flex:0 0 auto}
+.stop{display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,15vw,240px)}
+.slide .sv{background:#111;display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;max-height:min(56vh,620px);width:100%;cursor:zoom-in;min-height:0;position:relative}
 .slide .sv img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.slide .sv.blk::after{content:'⬛ TV 꺼짐';position:absolute;left:10px;top:10px;background:#000;color:#fff;font-size:14px;font-weight:700;border-radius:999px;padding:4px 12px}
+.side{display:flex;flex-direction:column;gap:8px;padding:8px;border-left:1px solid var(--line);background:var(--paper2)}
+.side .lb{font-size:13px;color:var(--sub);font-weight:700}
+.nextv{background:#111;border-radius:10px;aspect-ratio:16/9;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;padding:0;width:100%;color:#fff;font:inherit;font-size:13px}
+.nextv img{width:100%;height:100%;object-fit:contain;display:block}
+.nextv.end{background:var(--paper);color:var(--sub);cursor:default;border:1px dashed var(--line)}
+.side .nst{font-size:13px;color:var(--ink);font-weight:600;line-height:1.3}
+.side .nmd{font-size:13px;color:var(--acc);font-weight:700}
+.elap{margin-top:auto;font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.elap b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+.elap button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--paper);color:var(--acc);border-radius:8px;padding:2px 8px;cursor:pointer;min-height:30px}
 .slide .sbar{display:flex;gap:6px;align-items:center;padding:6px 8px;border-top:1px solid var(--line);flex-wrap:wrap}
 .slide .sbar .n{font-variant-numeric:tabular-nums;font-weight:700;min-width:5.5em;text-align:center}
 .slide .stg{display:flex;gap:4px;overflow-x:auto;padding:0 8px 8px}
-.slide .stg button{flex:0 0 auto;font:inherit;font-size:13px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper2);color:var(--ink);padding:4px 10px;white-space:nowrap;cursor:pointer}
+.slide .stg button{flex:0 0 auto;font:inherit;font-size:13px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper2);color:var(--ink);padding:4px 10px;white-space:nowrap;cursor:pointer;min-height:32px}
 .slide .stg button.on{background:var(--acct);border-color:var(--acc);color:var(--acc);font-weight:700}
 #bigSlide{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
 #bigSlide img{max-width:100vw;max-height:100vh;object-fit:contain}
-.t.follow.on{background:var(--ok);border-color:var(--ok);box-shadow:0 2px 0 #0f5a25}
-/* 🎬 슬라이드 영상·소리 (2026-12-22) */
+/* 📘 발문·정답·수업 팁 — 글씨 크기는 [가−][가+] (--fz) */
+.tnote{flex:1;min-height:0;overflow:auto;background:var(--paper);border-radius:18px;border:1px solid var(--line);padding:12px 14px;font-size:calc(16px * var(--fz))}
+.tnote .nh{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:16px}
+.tnote .nh .t{min-height:36px;font-size:14px}
+.tnote .pgb{font-size:13px;font-weight:700;color:var(--acc);background:var(--acct);border-radius:999px;padding:3px 10px}
+.tnote h3{margin:.7em 0 .35em;font-size:1.06em}
+.tnote h3.cur::before{content:'▶ ';color:var(--acc)}
+.tnote .qas{display:flex;flex-direction:column;gap:8px}
+.qa{background:var(--paper2);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.qa .q{font-size:1.06em;font-weight:600;line-height:1.4}
+.qa .a{background:var(--okbg);color:var(--ok);border-radius:10px;padding:6px 10px;font-weight:600}
+body.hid .qa .a{color:transparent;background:repeating-linear-gradient(45deg,var(--line) 0 8px,transparent 8px 16px);cursor:pointer}
+body.hid .qa .a.peek{color:var(--ok);background:var(--okbg)}
+.kind{align-self:flex-start;font-size:max(13px,.8em);font-weight:700;border-radius:999px;padding:2px 10px;border:1px solid currentColor}
+.k-pick{color:#0062ce;background:#e5f0ff}.k-write{color:#8a4b00;background:#fff3e0}.k-cho{color:#6b3fa0;background:#f3ecfb}.k-match{color:#0b6e6e;background:#e3f6f5}.k-tap{color:#3a3a3c;background:#f2f2f7}.k-say{color:var(--sub);background:transparent;border-style:dashed}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.op{font-size:.94em;border:1px solid var(--line);border-radius:10px;padding:3px 10px;background:var(--paper)}
+.op.ok{border-color:var(--ok);color:var(--ok);font-weight:700}.op.ok::before{content:'✓ '}
+body.hid .op.ok{border-color:var(--line);color:inherit;font-weight:400}body.hid .op.ok::before{content:''}
+.tips{margin:4px 0 0;padding-left:20px;color:var(--sub);font-size:.94em}.tips li{margin:3px 0}
+.stmr{display:inline-flex;align-items:center;gap:6px;margin:6px 0;font-size:15px}
+/* 🎬 슬라이드 영상·소리 */
 .mbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-top:1px solid var(--line);background:var(--acct)}
 .mbar[hidden]{display:none}
 .mbar .t{min-height:36px;font-size:14px}
 .mbar .ms{font-size:13px;color:var(--acc);font-weight:700}
-#showV video{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;display:block;background:#000;z-index:1}
-#showV.vid .zone{display:none}
-#showV .sbar{z-index:3}#showV .msg,#showV .tapme{z-index:3}
-#showV .tapme{position:fixed;inset:auto 0 70px 0;text-align:center;color:#fff;font-size:18px;cursor:pointer}
-/* 📺 발표 화면 · 👀 주목 (2026-12-21) */
+/* ⏱ 타이머 창 */
+#tmrPop{position:absolute;z-index:55;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.22);padding:12px;width:min(320px,94vw);display:flex;flex-direction:column;gap:8px}
+#tmrPop[hidden]{display:none}
+#tmrPop .big{font-size:44px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+#tmrPop .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#tmrPop .row .t{min-width:58px;justify-content:center}
+#jump{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:95;background:rgba(0,0,0,.82);color:#fff;font-size:36px;font-weight:800;border-radius:20px;padding:14px 26px;pointer-events:none}
+#jump[hidden]{display:none}
+/* 📱 아이패드 리모컨 화면 (2026-12-22): 큰 ◀ ▶ · 큰 스위치 · 오른쪽은 발문·정답 / 우리 반 */
+.rnav,.rsw{display:none}
+body.remote .rnav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:8px}
+.rnav .big{font:inherit;font-size:30px;font-weight:800;min-height:68px;border-radius:16px;border:1.5px solid var(--line);background:var(--paper);color:var(--acc);box-shadow:0 3px 0 var(--line);cursor:pointer;touch-action:manipulation}
+.rnav .big:active{transform:translateY(2px);box-shadow:none}
+.rnav .n{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;min-width:4.5em}
+body.remote .rsw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:0 8px 8px}
+body.remote .rsw .sw{min-height:56px;font-size:17px;justify-content:space-between}
+body.remote .rsw .sw{white-space:normal;text-align:left;line-height:1.2}
+body.remote header .live{display:none}
+body.remote .slide .sbar{display:none}
+body.remote .slide .sv{touch-action:pan-y}
+body.remote main.sl{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+body.remote .stop{grid-template-columns:minmax(0,1fr) clamp(120px,14vw,200px)}
+/* 📺 발표 화면 */
 body.show>*:not(#showV){display:none!important}
 #showV{display:none}
 body.show #showV{display:flex;position:fixed;inset:0;background:#000;align-items:center;justify-content:center;z-index:60}
 #showV [hidden]{display:none!important}
 #showV.idle,#showV.idle *{cursor:none}
 #showV img{max-width:100vw;max-height:100vh;object-fit:contain;display:block}
-#showV .msg{color:#fff;font-size:22px;text-align:center;padding:24px;cursor:default}
-#showV .sbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(30,30,30,.85);color:#fff;border-radius:999px;padding:6px 10px;font-size:14px;font-weight:600;opacity:0;transition:opacity .3s;cursor:default}
+#showV video{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;display:block;background:#000;z-index:1}
+#showV.vid .zone{display:none}
+#showV .msg{color:#fff;font-size:22px;text-align:center;padding:24px;cursor:default;z-index:3}
+#showV .sbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(30,30,30,.85);color:#fff;border-radius:999px;padding:6px 10px;font-size:14px;font-weight:600;opacity:0;transition:opacity .3s;cursor:default;z-index:9;max-width:96vw;flex-wrap:wrap;justify-content:center}
 #showV:hover .sbar,#showV .sbar.on{opacity:1}
 #showV .sbar button{font:inherit;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:6px 12px;cursor:pointer}
-#showV .zone{position:fixed;top:0;bottom:70px;width:30%;background:transparent;border:0;cursor:pointer}
+#showV .sbar button[aria-pressed=true]{background:#fff;color:#000}
+#showV .zone{position:fixed;top:0;bottom:70px;width:30%;background:transparent;border:0;cursor:pointer;z-index:2}
 #showV .zl{left:0}#showV .zr{right:0}
+#showV .tapme{position:fixed;inset:auto 0 70px 0;text-align:center;color:#fff;font-size:18px;cursor:pointer;z-index:3}
+#shBlack{position:fixed;inset:0;background:#000;z-index:8}
+#shAttn{position:fixed;left:0;right:0;top:0;z-index:6;background:#b35c00;color:#fff;font-size:clamp(28px,5vw,80px);font-weight:800;text-align:center;padding:2vh 2vw;line-height:1.2}
+#shTmr{position:fixed;right:2vw;bottom:10vh;z-index:6;background:rgba(0,0,0,.78);color:#fff;border-radius:28px;padding:1vh 2.4vw;font-size:clamp(40px,8vw,140px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1;border:3px solid rgba(255,255,255,.35)}
+#shTmr.low{background:#b35c00}
+#shTmr.end{background:#c41e12;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){#shTmr.end{animation:none}}
+#shQr{position:fixed;inset:0;z-index:7;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center}
+#shQr .qc{background:#fff;color:#000;border-radius:28px;padding:3vh 4vw;text-align:center;max-height:96vh;max-width:96vw}
+#shQr .qc svg{width:min(62vh,70vw);height:auto;display:block;margin:0 auto}
+#shQr h2{font-size:clamp(24px,3.4vw,52px);margin:0 0 1.5vh}
+#shQr p{font-size:clamp(16px,1.6vw,26px);margin:1.2vh 0 0;word-break:break-all;color:#333}
 .t.gh-on{color:var(--ok);border-color:var(--ok)}
 #ghDlg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}
 #ghDlg .box{background:var(--paper);border-radius:20px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
 #ghDlg h2{margin:0 0 8px;font-size:20px}#ghDlg ol{padding-left:22px;margin:8px 0}#ghDlg li{margin:6px 0}
 #ghDlg input{width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper2);color:var(--ink)}
 #ghDlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
-#ghDlg kbd{border:1px dashed var(--line);border-radius:6px;padding:0 6px;font:inherit;font-size:14px;background:var(--paper2)}
-.t.attn.on{background:var(--warn);border-color:var(--warn);color:#fff;box-shadow:0 2px 0 #5c3700}
-@media(max-width:900px){main.sl{grid-template-columns:1fr;grid-template-rows:45vh 60vh}}
+/* 좁은 화면(아이패드 세로·휴대폰): 한 줄로 쌓고 페이지가 스크롤 */
+@media(max-width:900px){
+  html,body{height:auto}
+  main,main.sl,body.remote main.sl{grid-template-columns:1fr;min-height:auto}
+  main:not(.sl)>.rcol>.frame,main:not(.sl) .frame{height:70vh;flex:none}
+  main.sl .rcol>*:not(.rseg){flex:none}
+  main.sl .rcol>.frame{height:75vh}
+  aside{overflow:visible}
+  .tnote{overflow:visible}
+  .lcol .tnote{max-height:none}
+}
+@media(max-width:600px){
+  html,body{overflow-x:hidden}
+  header{padding:8px}
+  header h1{font-size:17px}
+  .stop,body.remote .stop{grid-template-columns:1fr}
+  .side{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:120px minmax(0,1fr);align-items:start}
+  .side .lb{grid-column:1/-1}
+  .elap{grid-column:1/-1;margin-top:0}
+  .sw,.t,select{font-size:14px}
+  .nums b{font-size:22px}
+  body.remote .rsw{grid-template-columns:1fr 1fr}
+  body.remote .rsw .sw{font-size:15px;min-height:52px;padding:6px 8px 6px 10px}
+}
 </style>
 </head>
 <body>
@@ -128,19 +237,37 @@ body.show #showV{display:flex;position:fixed;inset:0;background:#000;align-items
   <h1 id="ttl">🧑‍🏫 수업 모드<small id="sub"></small></h1>
   <select id="pick" aria-label="학습지 고르기"></select>
   <select id="cls" aria-label="반"></select>
-  <button class="t on" type="button" id="ans">✓ 정답 채움</button>
-  <button class="t follow" type="button" id="follow" title="켜면 선생님이 넘기는 쪽으로 학생 화면도 넘어가요">📢 학생도 따라오기: 끔</button>
-  <button class="t attn" type="button" id="attn" title="켜면 학생 아이패드 화면을 가리고 '선생님을 봐 주세요'를 띄워요">👀 주목: 끔</button>
-  <button class="t" type="button" id="showBtn" title="슬라이드만 크게 보이는 발표 창을 새로 열어요 — 미러링 모니터·TV 쪽으로 끌어다 놓고 [⛶ 전체 화면]">📺 발표 화면 열기 ↗ (새 창)</button>
-  <button class="t" type="button" id="slBtn" hidden>🖼 슬라이드</button>
-  <button class="t" type="button" id="drawerBtn" hidden>📊 우리 반</button>
-  <button class="t" type="button" id="ghBtn" title="비공개 교사용 저장소에서 슬라이드·발문·정답을 바로 읽어 와요 (한 번만 연결)">🔑 교사용 저장소 연결</button>
+  <div class="live" id="live">
+    <button class="sw follow" type="button" role="switch" aria-checked="false" data-act="follow" id="follow" title="켜면 선생님이 넘기는 쪽으로 학생 아이패드도 넘어가요">📢 학생도 따라오기<span class="tk"></span></button>
+    <button class="sw attn" type="button" role="switch" aria-checked="false" data-act="attn" id="attn" title="켜면 학생 아이패드를 가리고 '선생님을 봐 주세요'를 띄워요 (TV에도)">👀 주목<span class="tk"></span></button>
+    <button class="sw tmr" type="button" data-act="tmr" id="tmrBtn" aria-haspopup="dialog" title="타이머 — TV(발표 창)에 크게 나와요">⏱ 타이머</button>
+    <button class="sw black" type="button" role="switch" aria-checked="false" data-act="black" id="blackBtn" title="TV(발표 창)를 잠깐 검게 — 키보드·리모컨 B">⬛ TV 끄기<span class="tk"></span></button>
+    <button class="t" type="button" data-act="show" id="showBtn" title="슬라이드만 크게 보이는 발표 창을 새로 열어요 — TV 쪽 모니터로 끌어다 놓고 [⛶ 전체 화면]">📺 발표 창 ↗</button>
+  </div>
   <span class="hint" id="ghMsg" style="margin:0"></span>
-  <label class="t" for="packIn" style="display:none" title="교사용 슬라이드 묶음(zip)을 이 아이패드에 넣어요. 서버에 올리지 않아요">📂 슬라이드 넣기</label><input type="file" id="packIn" accept=".zip,application/zip" hidden>
-  <a class="t" id="tguide" target="_blank" rel="noopener" hidden>📘 교사용 ↗</a>
-  <a class="t" id="tboard" href="teacher.html" target="_blank" rel="noopener">📋 현황판 ↗</a>
+  <div class="more">
+    <button class="t" type="button" id="moreBtn" aria-haspopup="menu" aria-expanded="false" aria-label="더 보기 (설정)" title="설정·연결">⋯</button>
+    <div id="moreMenu" role="menu" hidden>
+      <div class="mh">화면 모양</div>
+      <div class="seg2" role="group" aria-label="화면 모양"><button type="button" data-lay="pc" aria-pressed="true">🖥 PC 화면</button><button type="button" data-lay="remote" aria-pressed="false">📱 리모컨 화면</button></div>
+      <button class="mi" type="button" role="menuitemcheckbox" aria-checked="true" id="ans">✓ 학생 화면에 정답 채우기<span class="v"></span></button>
+      <button class="mi" type="button" role="menuitemcheckbox" aria-checked="true" id="slBtn" hidden>🖼 슬라이드 함께 보기<span class="v"></span></button>
+      <button class="mi" type="button" role="menuitemcheckbox" aria-checked="false" id="nmBtn">🙈 학생 이름 가리기<span class="v"></span></button>
+      <hr><div class="mh">TV (발표 창)</div>
+      <button class="mi" type="button" role="menuitemcheckbox" aria-checked="false" id="qrBtn">📱 학생 접속 QR 크게 띄우기<span class="v"></span></button>
+      <hr><div class="mh">연결</div>
+      <button class="mi" type="button" role="menuitem" id="ghBtn">🔑 교사용 저장소 연결<span class="v"></span></button>
+      <label class="mi" for="packIn" role="menuitem" title="교사용 슬라이드 묶음(zip)을 이 기기에 넣어요. 서버에 올리지 않아요">📂 슬라이드 묶음(zip) 넣기</label><input type="file" id="packIn" accept=".zip,application/zip" hidden>
+      <a class="mi" role="menuitem" id="tguide" target="_blank" rel="noopener" hidden>📘 교사용 ↗ (새 창)</a>
+      <a class="mi" role="menuitem" id="tboard" href="teacher.html" target="_blank" rel="noopener">📋 현황판 ↗ (새 창)</a>
+      <hr><div class="keys">⌨️ 키보드·발표 리모컨<br><kbd>→</kbd> <kbd>PageDown</kbd> 다음 · <kbd>←</kbd> <kbd>PageUp</kbd> 이전<br><kbd>B</kbd> TV 끄기·켜기 · <kbd>Home</kbd> <kbd>End</kbd> 처음·끝<br>숫자 + <kbd>Enter</kbd> 그 장으로 (예: 12 Enter)</div>
+    </div>
+  </div>
 </header>
+<div id="tmrPop" role="dialog" aria-label="타이머" hidden></div>
+<div id="jump" hidden></div>
 <main id="main"><p style="color:var(--sub)">불러오는 중…</p></main>
+<script src="vendor/qrcode.js"></script>
 <script type="module">
 import { firebase, authReady, isTeacher, loadSheet, loadCatalog, esc, validId, readLS, writeLS, timeStr } from './engine/common.js';
 import { buildModel } from './engine/blocks.js';
@@ -154,9 +281,16 @@ let showWin = null;   // 📺 열어 둔 발표 창 — 학습지를 바꾸면 �
 let attn = null, showRemote = false, lastShowAt = 0;
 const TAB = Math.random().toString(36).slice(2, 9);
 let pack = null, slOn = readLS('ws:t:slides') !== false, si = 0, urls = [], follow = null, curP = -1;
+// 2026-12-22 화면 개선: TV 상태(검은 화면·QR) · 함께 쓰는 타이머 · 이름 가리기 · 글씨 크기 · 리모컨 화면
+let tv = null, T = null, hidNm = readLS('ws:t:hidenm') === true, fz = +readLS('ws:t:fz') || 1, jumpBuf = '', jumpT = 0;
+let remote = readLS('ws:t:remote'); if (typeof remote !== 'boolean') remote = matchMedia('(pointer:coarse)').matches;   // 처음엔 터치 기기(아이패드)면 리모컨 화면
+let rv = readLS(remote ? 'ws:t:rvR' : 'ws:t:rv') || (remote ? 'note' : 'cls');
+const isShow = () => document.body.classList.contains('show');
 const names = () => (readLS('ws:t:names') || {})[cls] || {};
-const nameOf = n => names()[n] || ((roster[n] || {}).name) || `${n}번`;
+const nameOf = n => hidNm ? `${n}번` : (names()[n] || ((roster[n] || {}).name) || `${n}번`);
+const label = n => hidNm ? `${n}번` : `${n} ${nameOf(n)}`;
 const guideUrl = sh => { const u = String((sh && sh.teacherUrl) || ''); return /^https:\/\/claude\.ai\/[\w\/-]+$/.test(u) ? u : ''; };
+document.documentElement.style.setProperty('--fz', fz);
 
 (async () => {
   fb = await firebase(); const u = fb && await authReady(fb);
@@ -164,39 +298,104 @@ const guideUrl = sh => { const u = String((sh && sh.teacherUrl) || ''); return /
   const cat = await loadCatalog().catch(() => []);
   $('#pick').innerHTML = '<option value="">학습지를 골라요</option>' + cat.map(c => `<option value="${esc(c.id)}" ${c.id === id ? 'selected' : ''}>${esc(c.subject)} ${c.grade}-${c.semester} · ${esc(c.lesson || '')} · ${esc(c.title)}</option>`).join('');
   $('#cls').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === cls ? 'selected' : ''}>${i + 1}반</option>`).join('');
-  $('#pick').onchange = e => { if (follow && follow.on && id) fb.D.set(fb.D.ref(fb.db, `state/${id}/follow`), { on: false, p: 0, at: Date.now() }).catch(() => { }); if (attn && attn.on && id) fb.D.set(fb.D.ref(fb.db, `state/${id}/attn`), { on: false, at: Date.now() }).catch(() => { }); follow = null; attn = null; paintFollow(); paintAttn(); id = e.target.value; writeLS('ws:t:classid', id); open(); try { if (showWin && !showWin.closed && id) showWin.location.replace(`class.html?id=${encodeURIComponent(id)}&cls=${cls}&show=1`); } catch (x) { } };
-  $('#cls').onchange = e => { cls = +e.target.value; writeLS('ws:t:cls', cls); watchRoster(); paint(); };
-  $('#ans').onclick = () => { withAns = !withAns; writeLS('ws:t:classans', withAns); paintAnsBtn(); loadFrame(); };
-  $('#follow').onclick = toggleFollow;
-  $('#attn').onclick = toggleAttn;
-  // 📺 발표 화면은 새 창으로 (2026-12-21 '그 창을 미러링 모니터로 옮기기 편하게') — 같은 브라우저라 로그인·받아 둔 슬라이드를 그대로 씀
-  $('#showBtn').onclick = () => {
-    if (!id) return alert('학습지를 먼저 골라 주세요.');
-    const u = `class.html?id=${encodeURIComponent(id)}&cls=${cls}&show=1`;
-    const w = window.open(u, 'ws-show', 'popup=yes,width=1280,height=760'); showWin = w;
-    if (!w) { if (confirm('새 창이 막혔어요(팝업 차단). 이 창을 발표 화면으로 바꿀까요?')) setShow(true); } else w.focus();
+  $('#pick').onchange = e => {
+    const old = id, off = (k, v) => fb.D.set(fb.D.ref(fb.db, `state/${old}/${k}`), v).catch(() => { });
+    if (old) { if (follow && follow.on) off('follow', { on: false, p: 0, at: Date.now() }); if (attn && attn.on) off('attn', { on: false, at: Date.now() }); if (tv && (tv.black || tv.qr)) off('tv', { black: false, qr: false, at: Date.now() }); }
+    follow = null; attn = null; tv = null; T = null; paintFollow(); paintAttn(); paintTv(); paintT();
+    id = e.target.value; writeLS('ws:t:classid', id); open();
+    try { if (showWin && !showWin.closed && id) showWin.location.replace(`class.html?id=${encodeURIComponent(id)}&cls=${cls}&show=1`); } catch (x) { }
   };
+  $('#cls').onchange = e => { cls = +e.target.value; writeLS('ws:t:cls', cls); watchRoster(); paint(); };
+  // 수업 중 스위치 — 위 띠와 리모컨 화면에 같은 단추가 둘씩 있어서 data-act 로 한 번에
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
+    if (a === 'follow') toggleFollow(); else if (a === 'attn') toggleAttn(); else if (a === 'black') setTv({ black: !(tv && tv.black) });
+    else if (a === 'tmr') openTmr(b); else if (a === 'show') openShowWin(); else if (a === 'prev') goSlide(si - 1, true); else if (a === 'next') goSlide(si + 1, true);
+  });
+  // [⋯] 설정 메뉴
+  const mm = $('#moreMenu'), mb = $('#moreBtn');
+  mb.onclick = e => { e.stopPropagation(); menu(mm.hidden); };
+  document.addEventListener('click', e => { if (!mm.hidden && !e.target.closest('.more')) menu(false); if (!$('#tmrPop').hidden && !e.target.closest('#tmrPop,[data-act=tmr]')) $('#tmrPop').hidden = true; });
+  mm.addEventListener('click', e => {
+    const l = e.target.closest('[data-lay]'); if (l) { setRemote(l.dataset.lay === 'remote'); return; }
+    if (e.target.closest('#tguide,#tboard,#ghBtn,label[for=packIn]')) setTimeout(() => menu(false), 0);
+  });
+  $('#ans').onclick = () => { withAns = !withAns; writeLS('ws:t:classans', withAns); paintMenu(); loadFrame(); };
+  $('#slBtn').onclick = () => { slOn = !slOn; writeLS('ws:t:slides', slOn); layout(); };
+  $('#nmBtn').onclick = () => { hidNm = !hidNm; writeLS('ws:t:hidenm', hidNm); paintMenu(); paint(); };
+  $('#qrBtn').onclick = () => setTv({ qr: !(tv && tv.qr) });
   const sv = document.createElement('div'); sv.id = 'showV';
-  sv.innerHTML = '<div class="msg" id="shMsg" hidden></div><img id="shImg" alt=""><video id="shVid" hidden controls playsinline preload="auto"></video><audio id="shAud" hidden></audio><div class="tapme" id="shTap" hidden>🔊 화면을 한 번 눌러 주세요 (소리 허용)</div><button class="zone zl" aria-label="이전 슬라이드"></button><button class="zone zr" aria-label="다음 슬라이드"></button><div class="sbar" id="shBar"><button id="shPrev">◀</button><span id="shNo"></span><button id="shNext">▶</button><span id="shMedia"></span><button id="shFull">⛶ 전체 화면</button><button id="shOut">✕ 수업 모드로</button></div>';
+  sv.innerHTML = '<div class="msg" id="shMsg" hidden></div><img id="shImg" alt=""><video id="shVid" hidden controls playsinline preload="auto"></video><audio id="shAud" hidden></audio><div class="tapme" id="shTap" hidden>🔊 화면을 한 번 눌러 주세요 (소리 허용)</div><button class="zone zl" aria-label="이전 슬라이드"></button><button class="zone zr" aria-label="다음 슬라이드"></button>'
+    + '<div id="shAttn" hidden>👀 선생님을 봐 주세요</div><div id="shTmr" hidden></div><div id="shQr" hidden></div><div id="shBlack" hidden title="눌러서 다시 켜기"></div>'
+    + '<div class="sbar" id="shBar"><button id="shPrev" aria-label="이전">◀</button><span id="shNo"></span><button id="shNext" aria-label="다음">▶</button><span id="shMedia"></span><button id="shBlk" aria-pressed="false" title="B">⬛ 끄기</button><button id="shQrB" aria-pressed="false">📱 QR</button><button id="shFull">⛶ 전체 화면</button><button id="shOut">✕ 수업 모드로</button></div>';
   document.body.append(sv);
   sv.querySelector('.zl').onclick = () => goSlide(si - 1, true); sv.querySelector('.zr').onclick = () => goSlide(si + 1, true);
   $('#shPrev').onclick = () => goSlide(si - 1, true); $('#shNext').onclick = () => goSlide(si + 1, true);
+  $('#shBlk').onclick = () => setTv({ black: !(tv && tv.black) }); $('#shBlack').onclick = () => setTv({ black: false });
+  $('#shQrB').onclick = () => setTv({ qr: !(tv && tv.qr) }); $('#shQr').onclick = () => setTv({ qr: false });
   $('#shOut').onclick = () => { if (q.get('show') === '1' && window.opener) { window.close(); return; } setShow(false); };
   $('#shFull').onclick = () => { const el = document.documentElement; (el.requestFullscreen ? el.requestFullscreen() : Promise.reject()).catch(() => alert('전체 화면을 못 켜요. 키보드 F11(맥은 ⌃⌘F)을 눌러 주세요.')); };
   { let idleT = 0; const wake = () => { sv.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => sv.classList.add('idle'), 3000); }; sv.addEventListener('mousemove', wake); sv.addEventListener('mousedown', wake); }   // 마우스는 3초 가만히 있을 때만 숨김
   if (q.get('show') === '1') { setShow(true); document.title = '📺 발표 화면'; if (window.opener) $('#shOut').textContent = '✕ 창 닫기'; }
-  $('#slBtn').onclick = () => { slOn = !slOn; writeLS('ws:t:slides', slOn); layout(); };
-  $('#drawerBtn').onclick = () => $('#main').classList.toggle('drawer');
   $('#packIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadPack(f); };
-  document.addEventListener('keydown', e => { if (document.body.classList.contains('show') && e.key === 'Escape' && !document.fullscreenElement) { setShow(false); return; } if (!pack || (!slOn && !document.body.classList.contains('show')) || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || (document.body.classList.contains('show') && (e.key === ' ' || e.key === 'Enter'))) { e.preventDefault(); goSlide(si + 1, true); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goSlide(si - 1, true); } if (e.key === 'Escape') { const b = $('#bigSlide'); if (b) b.remove(); } });
+  document.addEventListener('keydown', onKey);
   document.body.classList.toggle('hid', readLS('ws:t:hidans') === true);
   $('#ghBtn').onclick = ghDialog;
   await loadTok();
-  paintAnsBtn(); watchRoster(); open();
+  paintMenu(); watchRoster(); open();
   setInterval(paint, 20000);
+  setInterval(tick, 500);
 })();
 
-function paintAnsBtn() { const b = $('#ans'); b.classList.toggle('on', withAns); b.textContent = withAns ? '✓ 정답 채움' : '정답 없이'; }
+function menu(on) {
+  const m = $('#moreMenu'); m.hidden = !on; $('#moreBtn').setAttribute('aria-expanded', String(on)); if (!on) return;
+  paintMenu();
+  // 단추 오른쪽 끝에 맞추되 화면 밖으로 나가지 않게 (휴대폰에서 단추가 왼쪽 줄로 내려가도)
+  const r = $('#moreBtn').getBoundingClientRect(), w = Math.min(360, innerWidth - 16);
+  Object.assign(m.style, { position: 'fixed', right: 'auto', width: w + 'px', left: Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px', top: (r.bottom + 6) + 'px', maxHeight: Math.max(240, innerHeight - r.bottom - 16) + 'px' });
+}
+function paintMenu() {
+  const set = (s, on, txt) => { const b = $(s); if (!b) return; b.setAttribute('aria-checked', String(!!on)); const v = b.querySelector('.v'); if (v) v.textContent = txt !== undefined ? txt : on ? '켬' : '끔'; };
+  set('#ans', withAns); set('#slBtn', slOn); set('#nmBtn', hidNm); set('#qrBtn', tv && tv.qr, tv && tv.qr ? 'TV에 나옴' : '끔');
+  document.querySelectorAll('#moreMenu [data-lay]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.lay === 'remote') === remote)));
+}
+function paintAnsBtn() { paintMenu(); }
+function setRemote(on) { remote = on; writeLS('ws:t:remote', on); rv = readLS(on ? 'ws:t:rvR' : 'ws:t:rv') || (on ? 'note' : 'cls'); paintMenu(); layout(); }
+function openShowWin() {
+  if (!id) return alert('학습지를 먼저 골라 주세요.');
+  const u = `class.html?id=${encodeURIComponent(id)}&cls=${cls}&show=1`;
+  const w = window.open(u, 'ws-show', 'popup=yes,width=1280,height=760'); showWin = w;
+  if (!w) { if (confirm('새 창이 막혔어요(팝업 차단). 이 창을 발표 화면으로 바꿀까요?')) setShow(true); } else w.focus();
+}
+// ⌨️ 키보드·발표 리모컨 — 학생 화면(액자) 안을 누른 뒤에도 되게 액자 문서에도 같은 처리를 붙인다 (loadFrame)
+function onKey(e) {
+  const tg = e.target, tag = (tg && tg.tagName) || '';
+  if (/INPUT|TEXTAREA|SELECT/.test(tag) || (tg && tg.isContentEditable)) return;
+  if (e.key === 'Escape') {
+    if (!$('#moreMenu').hidden) return menu(false);
+    if (!$('#tmrPop').hidden) { $('#tmrPop').hidden = true; return; }
+    const b = $('#bigSlide'); if (b) { b.remove(); return; }
+    if (isShow() && !document.fullscreenElement && !window.opener) setShow(false);
+    return;
+  }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!pack || (!slOn && !isShow())) return;
+  const n = pack.manifest.slides.length, dg = /^(?:Digit|Numpad)(\d)$/.exec(e.code || '');
+  if (dg) { e.preventDefault(); jumpBuf = (jumpBuf + dg[1]).replace(/^0+/, '').slice(-3); return showJump(); }
+  if (jumpBuf && e.key === 'Backspace') { e.preventDefault(); jumpBuf = jumpBuf.slice(0, -1); return showJump(); }
+  if (jumpBuf && (e.key === 'Enter' || e.code === 'NumpadEnter')) { e.preventDefault(); const k = +jumpBuf; jumpBuf = ''; showJump(); return goSlide(Math.min(n, Math.max(1, k)) - 1, true); }
+  if (e.code === 'KeyB' || e.code === 'Period') { e.preventDefault(); return setTv({ black: !(tv && tv.black) }); }
+  if (e.key === 'Home') { e.preventDefault(); return goSlide(0, true); }
+  if (e.key === 'End') { e.preventDefault(); return goSlide(n - 1, true); }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || (isShow() && (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowDown'))) { e.preventDefault(); return goSlide(si + 1, true); }
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp' || (isShow() && e.key === 'ArrowUp')) { e.preventDefault(); return goSlide(si - 1, true); }
+}
+function showJump() {
+  const j = $('#jump'); clearTimeout(jumpT);
+  j.hidden = !jumpBuf; j.textContent = jumpBuf ? `→ ${jumpBuf}번 장 (Enter)` : '';
+  if (jumpBuf) jumpT = setTimeout(() => { jumpBuf = ''; j.hidden = true; }, 4000);
+}
+
 function watchRoster() {
   if (watchRoster.u) watchRoster.u();
   watchRoster.u = fb.D.onValue(fb.D.ref(fb.db, `roster/${cls}`), s => { roster = s.val() || {}; paint(); }, () => { });
@@ -213,11 +412,29 @@ async function open() {
   document.title = '수업 모드 · ' + sheet.title;
   const g = guideUrl(sheet); $('#tguide').hidden = !g; if (g) $('#tguide').href = g;
   $('#tboard').href = `teacher.html?id=${encodeURIComponent(id)}`;
-  $('#main').innerHTML = `<div class="lcol" id="lcol" hidden><section class="slide" id="slide"><div class="sv" id="sv" title="눌러서 크게"></div><div class="sbar"><button class="t" type="button" id="sPrev">◀</button><span class="n" id="sNum"></span><button class="t" type="button" id="sNext">▶</button><span class="hint" id="sStage" style="margin:0;flex:1"></span></div><div class="mbar" id="mbar" hidden></div><div class="stg" id="sStg"></div></section><section class="tnote" id="tnote"></section></div><section class="frame"><div class="fbar"><span id="fnote">학생 화면 (선생님 미리보기 · 제출 안 됨)</span></div><iframe id="fr" title="학생 화면" allow="microphone"></iframe></section>
+  $('#main').innerHTML = `<div class="lcol" id="lcol" hidden><section class="slide" id="slide">
+      <div class="stop"><div class="sv" id="sv" title="눌러서 크게 · 아이패드는 옆으로 밀어서 넘기기"></div>
+        <div class="side"><span class="lb">다음 장</span><button class="nextv" type="button" id="nextv" data-act="next" aria-label="다음 장으로"></button><span class="nst" id="nst"></span><span class="nmd" id="nmd"></span>
+        <div class="elap">⏱ 수업 <b id="elapT">0:00</b><button type="button" id="elapRs" title="수업 시간을 0부터 다시 재요">↺ 0부터</button></div></div></div>
+      <div class="sbar"><button class="t" type="button" id="sPrev" aria-label="이전 슬라이드">◀</button><span class="n" id="sNum"></span><button class="t" type="button" id="sNext" aria-label="다음 슬라이드">▶</button><span class="hint" id="sStage" style="margin:0;flex:1"></span></div>
+      <div class="rnav"><button class="big" type="button" data-act="prev" aria-label="이전 슬라이드">◀</button><span class="n" id="rNum"></span><button class="big" type="button" data-act="next" aria-label="다음 슬라이드">▶</button></div>
+      <div class="mbar" id="mbar" hidden></div><div class="rsw" id="rsw"></div><div class="stg" id="sStg"></div></section><section class="tnote" id="tnote"></section></div>
+    <div class="rcol" id="rcol" data-v="cls"><div class="rseg" role="tablist" aria-label="오른쪽에 볼 것"><button type="button" role="tab" data-rv="note">📘 발문·정답</button><button type="button" role="tab" data-rv="cls">📊 우리 반</button><button type="button" role="tab" data-rv="stu">🧒 학생 화면</button></div>
+    <section class="frame ld"><div class="fbar"><span id="fnote">학생 화면 (선생님 미리보기 · 제출 안 됨)</span></div><iframe id="fr" title="학생 화면" allow="microphone"></iframe><div class="fload">학생 화면 여는 중…</div></section>
     <aside><div class="card"><h2>우리 반 <span id="clock"></span></h2><div class="nums" id="nums"></div><p class="hint" id="numsHint"></p></div>
-    <div class="card" id="tabCard"><h2>지금 어느 탭에 있나 <span>👆 누르면 왼쪽도 그 탭</span></h2><div class="tabs" id="tabs"></div><div id="stuck"></div></div>
+    <div class="card" id="tabCard"><h2>지금 어느 탭에 있나 <span>👆 누르면 학생 화면도 그 탭</span></h2><div class="tabs" id="tabs"></div><div id="stuck"></div></div>
     <div class="card" id="grpCard" hidden><h2>👥 모둠별 <span>같이 쓰는 모둠 학습지</span></h2><div class="grid" id="grpGrid"></div></div>
-    <div class="card"><h2>학생별 <span>파랑 쓰는 중 · 초록 제출 · 주황 하다 멈춤</span></h2><div class="grid" id="grid"></div></div></aside>`;
+    <div class="card"><h2>학생별 <span>파랑 쓰는 중 · 초록 제출 · 주황 하다 멈춤</span></h2><div class="grid" id="grid"></div></div></aside></div>`;
+  // 리모컨 화면용 큰 스위치 = 위 띠 스위치를 그대로 복사 (data-act 로 같이 움직임)
+  [...$('#live').children].forEach(b => { const c = b.cloneNode(true); c.removeAttribute('id'); $('#rsw').append(c); });
+  $('#rcol').querySelector('.rseg').onclick = e => { const b = e.target.closest('[data-rv]'); if (!b) return; rv = b.dataset.rv; writeLS(document.body.classList.contains('remote') ? 'ws:t:rvR' : 'ws:t:rv', rv); layout(); };
+  $('#elapRs').onclick = () => { writeLS('ws:t:start:' + id, Date.now()); tick(); };
+  { const k = 'ws:t:start:' + id, v = +readLS(k) || 0; if (!v || Date.now() - v > 3 * 3600e3) writeLS(k, Date.now()); }   // 수업 시간: 이 차시를 연 때부터 (3시간 지나면 새로)
+  // 아이패드: 슬라이드를 옆으로 밀어서 넘기기
+  { let sx = 0, sy = 0, swiped = 0; const el = $('#sv');
+    el.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    el.addEventListener('touchend', e => { const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) { swiped = Date.now(); goSlide(si + (dx < 0 ? 1 : -1), true); } }, { passive: true });
+    el.addEventListener('click', e => { if (Date.now() - swiped < 600) e.stopImmediatePropagation(); }, true); }
   loadFrame();
   const D = fb.D;
   unsub.push(D.onValue(D.ref(fb.db, `subs/${id}`), s => { subs = s.val() || {}; paint(); }, () => { }));
@@ -226,6 +443,8 @@ async function open() {
   unsub.push(D.onValue(D.ref(fb.db, `state/${id}/group`), s => { gOn = s.val() === true || sheet.group === true; paint(); }, () => { }));
   unsub.push(D.onValue(D.ref(fb.db, `state/${id}/follow`), s => { follow = s.val(); paintFollow(); }, () => { }));
   unsub.push(D.onValue(D.ref(fb.db, `state/${id}/attn`), s => { attn = s.val(); paintAttn(); }, () => { }));
+  unsub.push(D.onValue(D.ref(fb.db, `state/${id}/tv`), s => { const v = s.val(); tv = v && Date.now() - (+v.at || 0) < 3 * 3600e3 ? v : null; paintTv(); }, () => { }));   // ⬛ TV 끄기 · 📱 QR
+  unsub.push(D.onValue(D.ref(fb.db, `state/${id}/tmr`), s => { T = s.val(); paintT(); }, () => { }));   // ⏱ 함께 쓰는 타이머
   unsub.push(D.onValue(D.ref(fb.db, `state/${id}/media`), s => { const v = s.val(); if (!v || v.by === TAB || !(+v.at > mediaCmdAt) || Date.now() - v.at > 60000) return; mediaCmdAt = +v.at; if (+v.k !== si && pack) { showRemote = true; try { goSlide(+v.k, true); } finally { showRemote = false; } } playMedia(+v.k, +v.i, v.cmd, v.t); }, () => { }));
   // 📺 다른 창(발표 화면·아이패드)이 넘긴 슬라이드 → 이 창도
   unsub.push(D.onValue(D.ref(fb.db, `state/${id}/show`), s => { const v = s.val(); if (!v || v.by === TAB || !(+v.at > lastShowAt) || Date.now() - v.at > 3 * 3600e3) return; lastShowAt = +v.at; if (!pack) return; showRemote = true; try { goSlide(+v.k, true); } finally { showRemote = false; } }, () => { }));
@@ -270,27 +489,40 @@ async function usePack() {
 }
 const slideOfPage = p => pack ? pack.manifest.slides.findIndex(x => x.p === p) : -1;
 function layout() {
-  const has = !!pack, on = has && slOn, m = $('#main');
-  $('#slBtn').hidden = !has; $('#slBtn').classList.toggle('on', on); $('#slBtn').textContent = on ? '🖼 슬라이드 켬' : '🖼 슬라이드 끔';
-  $('#drawerBtn').hidden = !on;
-  m.classList.toggle('sl', on); if (!on) m.classList.remove('drawer');
+  const has = !!pack, on = has && slOn, m = $('#main'), R = on && remote;
+  $('#slBtn').hidden = !has; paintMenu();
+  m.classList.toggle('sl', on);
+  document.body.classList.toggle('remote', R);
   if ($('#lcol')) $('#lcol').hidden = !on;
+  // 발문·정답 자리: PC = 슬라이드 아래 · 리모컨 화면 = 오른쪽 탭
+  const tn = $('#tnote'), rc = $('#rcol'), lc = $('#lcol');
+  if (tn && rc && lc) { if (R) { if (tn.parentNode !== rc) rc.insertBefore(tn, rc.children[1]); } else if (tn.parentNode !== lc) lc.append(tn); }
+  if (rc) {
+    const ok = R ? ['note', 'cls', 'stu'] : ['cls', 'stu']; if (!ok.includes(rv)) rv = ok[0];
+    rc.dataset.v = rv; rc.querySelectorAll('[data-rv]').forEach(b => { b.hidden = !ok.includes(b.dataset.rv); b.setAttribute('aria-selected', String(b.dataset.rv === rv)); });
+  }
   if (on) paintSlide();
 }
 function paintSlide() {
   if (!pack || !$('#sv')) return;
   const S = pack.manifest.slides, x = S[si]; if (!x) return;
   $('#sv').innerHTML = urls[si] ? `<img src="${urls[si]}" alt="슬라이드 ${x.n}">` : '<p style="color:#fff">그림 없음</p>';
-  $('#sNum').textContent = `${si + 1} / ${S.length}`;
+  $('#sNum').textContent = $('#rNum').textContent = `${si + 1} / ${S.length}`;
   $('#sStage').textContent = x.st || '';
+  // 다음 장 미리 보기 (발표자 보기)
+  const nx = S[si + 1], nb = $('#nextv');
+  nb.classList.toggle('end', !nx); nb.disabled = !nx;
+  nb.innerHTML = nx ? (urls[si + 1] ? `<img src="${urls[si + 1]}" alt="다음 슬라이드 ${nx.n}">` : `${si + 2}번 장`) : '마지막 장이에요';
+  $('#nst').textContent = nx && nx.st && nx.st !== x.st ? `다음 단계 ▸ ${nx.st}` : '';
+  const nm = nx ? mediaOf(si + 1) : []; $('#nmd').textContent = nm.length ? `다음 장에 ${nm.some(m => m.k === 'v') ? '🎬 영상' : '🔊 소리'}` : '';
   const ps = [...new Set(S.map(y => y.p))];
   $('#sStg').innerHTML = ps.map(p => { const y = S.find(z => z.p === p); return `<button type="button" data-sp="${p}" class="${p === x.p ? 'on' : ''}">${esc(y.st || (p + 1) + '쪽')}</button>`; }).join('');
   const on = $('#sStg .on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (urls[si + 1]) { const im = new Image(); im.src = urls[si + 1]; }   // 다음 장 미리 읽기
-  paintNote(); paintMediaBar();
+  paintNote(); paintMediaBar(); paintTv();
 }
 const KIND = { pick: ['✅ 고르기', 'k-pick'], write: ['✏️ 직접 쓰기', 'k-write'], cho: ['🔤 초성 보고 쓰기', 'k-cho'], match: ['🔗 짝짓기', 'k-match'], order: ['🔢 순서 맞추기', 'k-pick'], tap: ['👆 눌러서 하기', 'k-tap'], star: ['⭐ 별점', 'k-tap'], letter: ['✉️ 편지 쓰기', 'k-write'], draw: ['🎨 그리기', 'k-write'], rec: ['🎤 녹음', 'k-write'], say: ['💬 말로 (학습지 칸 없음)', 'k-say'], group: ['👥 모둠 활동', 'k-tap'] };
-let hid = readLS('ws:t:hidans') === true, noteKey = '', tmr = null, tLeft = 0, tMax = 0;
+let hid = readLS('ws:t:hidans') === true, noteKey = '';
 function qaHTML(e) {
   const [q, a, k, o] = Array.isArray(e) ? e : [], kd = KIND[k];
   const ok = v => v === a || (Array.isArray(a) && a.includes(v));
@@ -299,8 +531,7 @@ function qaHTML(e) {
   return `<div class="qa">${kd ? `<span class="kind ${kd[1]}">${kd[0]}</span>` : ''}<div class="q">${esc(q)}</div>${opts}${ans ? `<div class="a">${k === 'write' || k === 'letter' || k === 'draw' ? '예시 답: ' : ''}${esc(ans)}</div>` : ''}</div>`;
 }
 const fmt = x => `${Math.floor(x / 60)}:${String(x % 60).padStart(2, '0')}`;
-function paintTimer() { const b = $('#tmT'); if (b) b.textContent = tLeft > 0 ? fmt(tLeft) : '끝!'; const g = $('#tmGo'); if (g) g.textContent = tmr ? '멈춤' : (tLeft < tMax && tLeft > 0 ? '이어서' : '시작'); }
-// 📘 지금 학생 쪽(왼쪽 학생 화면의 쪽, 모르면 슬라이드의 쪽)의 발문·정답·수업 팁
+// 📘 지금 학생 쪽(학생 화면의 쪽, 모르면 슬라이드의 쪽)의 발문·정답·수업 팁
 function paintNote() {
   const el = $('#tnote'); if (!el || !pack) return;
   const man = pack.manifest, S = man.slides, x = S[si]; if (!x) return;
@@ -310,12 +541,65 @@ function paintNote() {
   let list = Ts.filter(t => t.p === p); if (!list.length) list = Ts.filter(t => (t.sl || []).includes(x.n));
   const key = p + ':' + x.n + ':' + hid; if (key === noteKey) return; noteKey = key;
   const tm = list.find(t => t.timer);
-  if (tm && tMax !== tm.timer && !tmr) { tMax = tm.timer; tLeft = tm.timer; }
-  el.innerHTML = `<div class="nh"><span class="pgb">학생 ${p + 1}쪽</span><button class="t" type="button" id="hidBtn" style="margin-left:auto">${hid ? '정답 보이기' : '정답 가리기'}</button></div>`
-    + (tm ? `<div class="tmr">⏱ <b id="tmT"></b><button class="t" type="button" id="tmGo"></button><button class="t" type="button" id="tmRs">다시</button></div>` : '')
+  el.innerHTML = `<div class="nh"><span class="pgb">학생 ${p + 1}쪽</span><span style="margin-left:auto;display:flex;gap:6px"><button class="t fzb" type="button" data-fz="-1" aria-label="글씨 작게">가−</button><button class="t fzb" type="button" data-fz="1" aria-label="글씨 크게">가+</button><button class="t" type="button" id="hidBtn">${hid ? '정답 보이기' : '정답 가리기'}</button></span></div>`
+    + (tm ? `<div class="stmr">⏱ 이 단계 <b>${fmt(tm.timer)}</b><button class="t" type="button" data-tstart="${+tm.timer}">▶ 타이머 시작 (TV에도)</button></div>` : '')
     + list.map(t => `<h3 class="${(t.sl || []).includes(x.n) ? 'cur' : ''}">${esc(t.t)}</h3><div class="qas">${(t.qa || []).map(qaHTML).join('')}</div>${(t.tip || []).length ? `<ul class="tips">${t.tip.map(v => `<li>${esc(v)}</li>`).join('')}</ul>` : ''}`).join('');
   $('#hidBtn').onclick = () => { hid = !hid; writeLS('ws:t:hidans', hid); document.body.classList.toggle('hid', hid); noteKey = ''; paintNote(); };
-  if (tm) { paintTimer(); $('#tmGo').onclick = () => { if (tmr) { clearInterval(tmr); tmr = null; } else { if (tLeft <= 0) tLeft = tMax; tmr = setInterval(() => { tLeft--; if (tLeft <= 0) { clearInterval(tmr); tmr = null; tLeft = 0; } paintTimer(); }, 1000); } paintTimer(); }; $('#tmRs').onclick = () => { clearInterval(tmr); tmr = null; tLeft = tMax; paintTimer(); }; }
+}
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-fz]'); if (f) { fz = Math.round(Math.min(1.8, Math.max(.85, fz + (+f.dataset.fz) * .15)) * 100) / 100; writeLS('ws:t:fz', fz); document.documentElement.style.setProperty('--fz', fz); return; }
+  const s = e.target.closest('[data-tstart]'); if (s) return tStart(+s.dataset.tstart);
+});
+
+/* ---------- ⏱ 함께 쓰는 타이머 (2026-12-22): state/{학습지}/tmr = { run, end(끝나는 시각), left(남은 초), max } → 모든 창, TV 오른쪽 아래에 크게 ---------- */
+const tRem = () => !T ? 0 : T.run ? Math.max(0, Math.ceil((+T.end - Date.now()) / 1000)) : Math.max(0, Math.round(+T.left || 0));
+function setT(v) { T = v; paintT(); if (fb && id) fb.D.set(fb.D.ref(fb.db, `state/${id}/tmr`), v ? { ...v, at: Date.now() } : null).catch(() => { }); }
+function tStart(sec) { const left = sec || tRem() || (T && +T.max) || 180; setT({ run: true, end: Date.now() + left * 1000, left, max: sec || (T && +T.max) || left }); }
+function tPause() { if (T) setT({ run: false, left: tRem(), max: +T.max || tRem() }); }
+function tAdd(d) { const r = Math.max(0, tRem() + d), mx = Math.max(+(T && T.max) || 0, r); setT(T && T.run ? { run: true, end: Date.now() + r * 1000, left: r, max: mx } : { run: false, left: r, max: mx }); }
+function openTmr(btn) {
+  const p = $('#tmrPop'); if (!p.hidden) { p.hidden = true; return; }
+  p.innerHTML = `<div class="big" id="tpBig"></div>
+    <div class="row">${[1, 3, 5, 10].map(m => `<button class="t" type="button" data-tp="${m * 60}">${m}분</button>`).join('')}</div>
+    <div class="row"><button class="t" type="button" data-tadd="-60">−1분</button><button class="t" type="button" data-tadd="-10">−10초</button><button class="t" type="button" data-tadd="10">+10초</button><button class="t" type="button" data-tadd="60">+1분</button></div>
+    <div class="row"><button class="t on" type="button" id="tpGo"></button><button class="t" type="button" id="tpRs">↺ 처음으로</button><button class="t" type="button" id="tpOff">✕ 끄기</button></div>
+    <p class="hint" style="text-align:center">누르면 바로 시작 · TV(발표 창) 오른쪽 아래에 크게 나와요</p>`;
+  p.onclick = e => {
+    const a = e.target.closest('[data-tp]'); if (a) return tStart(+a.dataset.tp);
+    const d = e.target.closest('[data-tadd]'); if (d) return tAdd(+d.dataset.tadd);
+    if (e.target.closest('#tpGo')) return T && T.run && tRem() > 0 ? tPause() : tStart();
+    if (e.target.closest('#tpRs')) return T && setT({ run: false, left: +T.max, max: +T.max });
+    if (e.target.closest('#tpOff')) { setT(null); p.hidden = true; }
+  };
+  const r = btn.getBoundingClientRect(); p.style.position = 'fixed'; p.style.top = Math.min(innerHeight - 330, r.bottom + 6) + 'px'; p.style.left = Math.max(8, Math.min(innerWidth - 330, r.left)) + 'px';
+  p.hidden = false; paintT();
+}
+function paintT() {
+  const rem = tRem(), has = !!T, done = has && T.run && rem === 0;
+  document.querySelectorAll('[data-act=tmr]').forEach(b => { b.classList.toggle('on', has && (T.run || rem > 0)); b.textContent = !has ? '⏱ 타이머' : done ? '⏱ 끝!' : `⏱ ${fmt(rem)}${T.run ? '' : ' 멈춤'}`; });
+  const big = $('#tpBig'); if (big) { big.textContent = has ? (done ? '끝!' : fmt(rem)) : '0:00'; const g = $('#tpGo'); if (g) g.textContent = has && T.run && rem > 0 ? '⏸ 멈춤' : has && rem > 0 && rem < +T.max ? '▶ 이어서' : '▶ 시작'; }
+  const st = $('#shTmr'); if (st) { const gone = !has || (done && Date.now() - +T.end > 15000); st.hidden = gone; if (!gone) { st.textContent = done ? '끝!' : fmt(rem); st.classList.toggle('low', !done && T.run && rem <= 10); st.classList.toggle('end', done); } }
+}
+/* ---------- ⬛ TV 끄기 · 📱 학생 접속 QR (2026-12-22): state/{학습지}/tv = { black, qr, at } → 발표 창 ---------- */
+function setTv(p) { if (!id) return; tv = { black: !!(tv && tv.black), qr: !!(tv && tv.qr), ...p, at: Date.now() }; paintTv(); fb.D.set(fb.D.ref(fb.db, `state/${id}/tv`), tv).catch(e => alert('바꾸지 못했어요: ' + (e.message || e))); }
+function paintTv() {
+  const bl = !!(tv && tv.black), qr = !!(tv && tv.qr);
+  document.querySelectorAll('[data-act=black]').forEach(b => { b.setAttribute('aria-checked', String(bl)); b.firstChild.textContent = bl ? '⬛ TV 꺼짐' : '⬛ TV 끄기'; });
+  const sv = $('#sv'); if (sv) sv.classList.toggle('blk', bl);
+  paintMenu();
+  if (!$('#showV')) return;
+  $('#shBlack').hidden = !bl; $('#shBlk').setAttribute('aria-pressed', String(bl)); $('#shQrB').setAttribute('aria-pressed', String(qr));
+  const box = $('#shQr'); box.hidden = !qr;
+  if (qr && sheet && box.dataset.id !== id) {
+    const url = new URL('sheet.html?id=' + encodeURIComponent(id), location.href).href;
+    let svg = ''; try { const c = qrcode(0, 'M'); c.addData(url); c.make(); svg = c.createSvgTag({ cellSize: 8, margin: 2, scalable: true }); } catch (e) { }
+    box.innerHTML = `<div class="qc"><h2>📱 ${esc(sheet.title)}</h2>${svg}<p>카메라로 찍고 <b>책장 열쇠</b>로 들어와요</p><p style="font-size:clamp(13px,1.1vw,18px)">${esc(url)}</p></div>`; box.dataset.id = id;
+  }
+}
+// 0.5초마다: 타이머 숫자 · 수업 시간
+function tick() {
+  if (T) paintT();
+  const e = $('#elapT'); if (e && id) { const s = Math.max(0, Math.floor((Date.now() - (+readLS('ws:t:start:' + id) || Date.now())) / 1000)); e.textContent = s >= 3600 ? `${Math.floor(s / 3600)}:${fmt(s % 3600).padStart(5, '0')}` : fmt(s); }
 }
 document.addEventListener('click', e => { const a = e.target.closest('.tnote .a'); if (a && hid) a.classList.toggle('peek'); });
 // 슬라이드 넘기기 → 그 슬라이드의 학생 쪽으로 왼쪽 학생 화면도(그리고 따라오기면 학생들도)
@@ -323,6 +607,7 @@ function goSlide(k, user) {
   if (!pack) return; const S = pack.manifest.slides;
   si = Math.max(0, Math.min(S.length - 1, k)); paintSlide(); paintShow();
   if (!user) return;
+  if (tv && tv.black) setTv({ black: false });   // 넘기면 TV 다시 켜짐 (파워포인트처럼)
   sendShow();
   const p = S[si].p;
   setPage(p);
@@ -340,7 +625,7 @@ async function ghGet(path, as) {
   return as === 'blob' ? r.blob() : r.json();
 }
 async function loadTok() { try { const v = (await fb.D.get(fb.D.ref(fb.db, 'tcfg/gh'))).val(); ghTok = v && v.t || null; } catch (e) { ghTok = null; } paintGh(); }
-function paintGh(msg) { const b = $('#ghBtn'); b.classList.toggle('gh-on', !!ghTok); b.textContent = ghTok ? '🔑 교사용 저장소 연결됨' : '🔑 교사용 저장소 연결'; if (msg !== undefined) $('#ghMsg').textContent = msg; }
+function paintGh(msg) { const b = $('#ghBtn'); b.innerHTML = `🔑 교사용 저장소 연결<span class="v">${ghTok ? '✓ 연결됨' : '안 됨'}</span>`; b.setAttribute('aria-checked', String(!!ghTok)); if (msg !== undefined) $('#ghMsg').textContent = msg; }
 const ghWhy = e => e && (e.status === 401 || e.status === 403) ? '열쇠가 만료됐거나 맞지 않아요. [🔑]를 눌러 새 열쇠를 넣어 주세요.' : e && e.status === 404 ? '저장소를 찾지 못했어요. 열쇠를 만들 때 worksheet-teacher 를 골랐는지 확인해 주세요.' : '교사용 저장소에 연결하지 못했어요. 인터넷을 확인해 주세요.';
 async function ghSync(force) {
   if (!ghTok || !sheet || ghBusy) return;
@@ -404,6 +689,7 @@ function paintShow() {
   if (mediaAt !== si) { stopMedia(); im.hidden = false; }
   const ms = mediaOf(si), sm = $('#shMedia');   // 발표 창에서도 바로 틀 수 있게
   if (sm) sm.innerHTML = ms.map((m, i) => `<button data-mp="${i}">${m.k === 'v' ? '🎬 영상' : '🔊 소리'}${ms.length > 1 ? ' ' + (i + 1) : ''}</button>`).join('');
+  paintTv(); paintT(); $('#shAttn').hidden = !(attn && attn.on);
   if (ms.length) { const b = $('#shBar'); b.classList.add('on'); clearTimeout(paintShow.t); paintShow.t = setTimeout(() => b.classList.remove('on'), 4000); }
 }
 
@@ -463,11 +749,16 @@ document.addEventListener('click', e => {
 function setShow(on) { document.body.classList.toggle('show', on); if (on) { paintShow(); const b = $('#shBar'); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 2500); } else if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); }
 
 /* ---------- 👀 주목: state/{학습지}/attn = {on, at} → 학생 화면을 가리고 '선생님을 봐 주세요' (sheet.js applyAttn) ---------- */
-function paintAttn() { const b = $('#attn'), on = !!(attn && attn.on); b.classList.toggle('on', on); b.textContent = on ? '👀 주목 중 (눌러서 풀기)' : '👀 주목: 끔'; }
+function paintAttn() {
+  const on = !!(attn && attn.on);
+  document.querySelectorAll('[data-act=attn]').forEach(b => { b.setAttribute('aria-checked', String(on)); b.firstChild.textContent = on ? '👀 주목 중' : '👀 주목'; });
+  document.body.classList.toggle('attnOn', on);
+  const a = $('#shAttn'); if (a) a.hidden = !on;   // TV에도
+}
 async function toggleAttn() { if (!sheet) return; const on = !(attn && attn.on); try { await fb.D.set(fb.D.ref(fb.db, `state/${id}/attn`), { on, at: Date.now() }); } catch (e) { alert('바꾸지 못했어요: ' + (e.message || e)); } }
 
 /* ---------- 📢 학생도 따라오기: state/{학습지}/follow = { on, p, at } (선생님만 쓰기, 규칙 변경 없음) ---------- */
-function paintFollow() { const b = $('#follow'), on = !!(follow && follow.on); b.classList.toggle('on', on); b.textContent = on ? '📢 학생도 따라오는 중' : '📢 학생도 따라오기: 끔'; }
+function paintFollow() { const on = !!(follow && follow.on); document.querySelectorAll('[data-act=follow]').forEach(b => { b.setAttribute('aria-checked', String(on)); b.firstChild.textContent = on ? '📢 학생도 따라오는 중' : '📢 학생도 따라오기'; }); }
 async function toggleFollow() {
   if (!sheet) return;
   const on = !(follow && follow.on), d = $('#fr') && $('#fr').contentDocument, p = d ? pageOf(d) : -1;
@@ -482,7 +773,8 @@ function loadFrame() {
   const f = $('#fr'); if (!f || !sheet) return;
   f.src = `sheet.html?id=${encodeURIComponent(id)}&preview=1${withAns && sheet.type !== 'app' ? '&answers=1' : ''}`;
   $('#fnote').textContent = sheet.type === 'app' ? '학생 화면 (웹앱 · 선생님 미리보기 · 제출 안 됨 · 정답은 📘 교사용에서)' : `학생 화면 (선생님 미리보기 · 제출 안 됨${withAns ? ' · 정답 채움' : ''})`;
-  f.onload = () => { curP = -1; try { const d = f.contentDocument; d.addEventListener('click', () => setTimeout(syncTab, 80)); const hook = () => { const a = d.getElementById('appFrame'); if (a && !a.dataset.hooked) { a.dataset.hooked = '1'; a.addEventListener('load', () => { try { a.contentDocument.addEventListener('click', () => setTimeout(syncTab, 120)); } catch (e) { } }); } }; hook(); setTimeout(hook, 800); syncTab(); } catch (e) { } };
+  const fr = f.closest('.frame'); if (fr) fr.classList.add('ld');   // 다 열릴 때까지 '여는 중…'
+  f.onload = () => { curP = -1; setTimeout(() => fr && fr.classList.remove('ld'), 250); try { const d = f.contentDocument; d.addEventListener('click', () => setTimeout(syncTab, 80)); d.addEventListener('keydown', onKey); const hook = () => { const a = d.getElementById('appFrame'); if (a && !a.dataset.hooked) { a.dataset.hooked = '1'; const on = () => { try { a.contentDocument.addEventListener('click', () => setTimeout(syncTab, 120)); a.contentDocument.addEventListener('keydown', onKey); } catch (e) { } }; a.addEventListener('load', on); on(); } }; hook(); setTimeout(hook, 800); setTimeout(hook, 2500); syncTab(); } catch (e) { } };   // 학생 화면을 누른 뒤에도 리모컨·키보드가 되게
 }
 function syncTab() {
   try {
@@ -526,7 +818,7 @@ function paint() {
   const tName = t => { const x = (sheet.tabs || []).find(y => y.id === t); return x ? x.name : ''; };
   $('#grid').innerHTML = nums.map(n => { const s = stateOf(n), l = lv[n], t = tabOf(n);
     const info = s === 'sub' ? `제출 ${esc(mine[n].done || '')}` : s === 'live' ? `${esc(l.done || '')}${t && tName(t) ? ' · ' + esc(tName(t)) : ''}` : s === 'paused' ? `⏸ ${esc(l.done || '')} · ${esc(timeStr(l.at))}` : '안 열음';
-    return `<div class="st ${s === 'none' ? '' : s}${s === 'live' && t && t === curTab ? ' here' : ''}"><b>${n} ${esc(nameOf(n))}</b><small>${info}</small></div>`; }).join('') || '<p class="hint">아직 아무도 없어요.</p>';
+    return `<div class="st ${s === 'none' ? '' : s}${s === 'live' && t && t === curTab ? ' here' : ''}"><b>${esc(label(n))}</b><small>${info}</small></div>`; }).join('') || '<p class="hint">아직 아무도 없어요.</p>';
   const gk = Object.keys(groups).sort((a, b) => +a.slice(1) - +b.slice(1));
   $('#grpCard').hidden = !gOn;
   if (gOn) $('#grpGrid').innerHTML = gk.map(g => {
