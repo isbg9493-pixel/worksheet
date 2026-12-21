@@ -227,9 +227,16 @@
         }
       }
     },
+    "tcfg": {
+      ".read": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+      "gh": {
+        ".validate": "newData.hasChildren(['t','at']) && newData.child('t').isString() && newData.child('t').val().length <= 300 && newData.child('at').isNumber()"
+      }
+    },
     "_rv": {
       "$v": {
-        ".read": "$v === 'r20261221a'"
+        ".read": "$v === 'r20261221b'"
       }
     }
   }

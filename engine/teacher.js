@@ -490,7 +490,7 @@ async function loadRules() {
 /* 규칙이 게시됐는지 서버에 직접 물어본다(2026-12-16). 예전엔 [④ 게시했어요]를 누른 기기에만 기억해서
    다른 기기·다른 브라우저에서는 게시했는데도 알림이 다시 떴다. database.rules.json 의 _rv/{RULES_VER} 는
    그 판 규칙이 게시돼 있을 때만 읽힌다 → 읽히면 최신, 거절되면 옛 규칙. 규칙을 바꾸면 둘을 같이 올린다. */
-const RULES_VER = 'r20261221a';
+const RULES_VER = 'r20261221b';
 async function rulesLive() {
   if (!fb || !fb.D) return null;
   try { await fb.D.get(fb.D.ref(fb.db, '_rv/' + RULES_VER)); return true; } catch (e) { return /permission/i.test(String(e && (e.code || e.message))) ? false : null; }

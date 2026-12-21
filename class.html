@@ -101,6 +101,13 @@ body.show #showV{display:flex;position:fixed;inset:0;background:#000;align-items
 #showV .sbar button{font:inherit;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:999px;padding:6px 12px;cursor:pointer}
 #showV .zone{position:fixed;top:0;bottom:70px;width:30%;background:transparent;border:0;cursor:pointer}
 #showV .zl{left:0}#showV .zr{right:0}
+.t.gh-on{color:var(--ok);border-color:var(--ok)}
+#ghDlg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+#ghDlg .box{background:var(--paper);border-radius:20px;max-width:620px;width:100%;max-height:90vh;overflow:auto;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#ghDlg h2{margin:0 0 8px;font-size:20px}#ghDlg ol{padding-left:22px;margin:8px 0}#ghDlg li{margin:6px 0}
+#ghDlg input{width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper2);color:var(--ink)}
+#ghDlg .row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+#ghDlg kbd{border:1px dashed var(--line);border-radius:6px;padding:0 6px;font:inherit;font-size:14px;background:var(--paper2)}
 .t.attn.on{background:var(--warn);border-color:var(--warn);color:#fff;box-shadow:0 2px 0 #5c3700}
 @media(max-width:900px){main.sl{grid-template-columns:1fr;grid-template-rows:45vh 60vh}}
 </style>
@@ -116,7 +123,9 @@ body.show #showV{display:flex;position:fixed;inset:0;background:#000;align-items
   <button class="t" type="button" id="showBtn" title="이 창을 슬라이드만 크게 보이는 발표 화면으로 (PC·TV 쪽에서 눌러요)">📺 발표 화면으로</button>
   <button class="t" type="button" id="slBtn" hidden>🖼 슬라이드</button>
   <button class="t" type="button" id="drawerBtn" hidden>📊 우리 반</button>
-  <label class="t" for="packIn" title="교사용 슬라이드 묶음(zip)을 이 아이패드에 넣어요. 서버에 올리지 않아요">📂 슬라이드 넣기</label><input type="file" id="packIn" accept=".zip,application/zip" hidden>
+  <button class="t" type="button" id="ghBtn" title="비공개 교사용 저장소에서 슬라이드·발문·정답을 바로 읽어 와요 (한 번만 연결)">🔑 교사용 저장소 연결</button>
+  <span class="hint" id="ghMsg" style="margin:0"></span>
+  <label class="t" for="packIn" style="display:none" title="교사용 슬라이드 묶음(zip)을 이 아이패드에 넣어요. 서버에 올리지 않아요">📂 슬라이드 넣기</label><input type="file" id="packIn" accept=".zip,application/zip" hidden>
   <a class="t" id="tguide" target="_blank" rel="noopener" hidden>📘 교사용 ↗</a>
   <a class="t" id="tboard" href="teacher.html" target="_blank" rel="noopener">📋 현황판 ↗</a>
 </header>
@@ -129,6 +138,7 @@ import { unzipSync, strFromU8 } from './vendor/fflate.js';
 const q = new URLSearchParams(location.search), $ = s => document.querySelector(s);
 let id = q.get('id') || readLS('ws:t:classid') || '', cls = +(q.get('cls') || readLS('ws:t:cls') || 1) || 1, withAns = readLS('ws:t:classans') !== false;
 let fb, sheet, model, subs = {}, live = {}, roster = {}, unsub = [], curTab = '';
+let ghTok = null, ghIndex = null, ghBusy = false;
 let attn = null, showRemote = false, lastShowAt = 0;
 const TAB = Math.random().toString(36).slice(2, 9);
 let pack = null, slOn = readLS('ws:t:slides') !== false, si = 0, urls = [], follow = null, curP = -1;
@@ -161,6 +171,8 @@ const guideUrl = sh => { const u = String((sh && sh.teacherUrl) || ''); return /
   $('#packIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadPack(f); };
   document.addEventListener('keydown', e => { if (document.body.classList.contains('show') && e.key === 'Escape' && !document.fullscreenElement) { setShow(false); return; } if (!pack || (!slOn && !document.body.classList.contains('show')) || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === 'ArrowRight' || e.key === 'PageDown' || (document.body.classList.contains('show') && (e.key === ' ' || e.key === 'Enter'))) { e.preventDefault(); goSlide(si + 1, true); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goSlide(si - 1, true); } if (e.key === 'Escape') { const b = $('#bigSlide'); if (b) b.remove(); } });
   document.body.classList.toggle('hid', readLS('ws:t:hidans') === true);
+  $('#ghBtn').onclick = ghDialog;
+  await loadTok();
   paintAnsBtn(); watchRoster(); open();
   setInterval(paint, 20000);
 })();
@@ -202,6 +214,7 @@ async function open() {
   $('#sv').onclick = () => { const u = urls[si]; if (!u) return; const d = document.createElement('div'); d.id = 'bigSlide'; d.innerHTML = `<img src="${u}" alt="">`; d.onclick = () => d.remove(); document.body.append(d); };
   $('#sStg').onclick = e => { const b = e.target.closest('[data-sp]'); if (b) { const k = pack.manifest.slides.findIndex(x => x.p === +b.dataset.sp); if (k >= 0) goSlide(k, true); } };
   await usePack();
+  ghSync();
 }
 
 /* ---------- 🖼 슬라이드 묶음 (2026-12-21): 교사용 슬라이드는 저작권 때문에 서버·공개 저장소에 못 올림 →
@@ -295,6 +308,69 @@ function goSlide(k, user) {
   setPage(p);
   let n = 0; const tryGo = () => { const d = $('#fr') && $('#fr').contentDocument; if (d && pageOf(d) === p) return; if ((!d || !goPage(d, p)) && ++n < 12) setTimeout(tryGo, 400); };   // 웹앱은 액자가 늦게 열릴 수 있어서
   tryGo();
+}
+
+/* ---------- 🔑 교사용 저장소에서 바로 읽기 (2026-12-21 'zip 넣기가 번거롭다'): 비공개 저장소 worksheet-teacher 의
+   class-index.json → {폴더}/class.json(발문·정답·팁 + 슬라이드 목록) → slides/*.jpg 를 GitHub 읽기 전용 열쇠로 읽어 이 기기에 저장(IndexedDB, 판 v 가 바뀌면 다시).
+   열쇠는 Firebase tcfg/gh (선생님 구글 계정만 읽고 씀) — 한 기기에서 한 번 넣으면 선생님으로 로그인한 모든 기기에서 됨 ---------- */
+const GH = 'https://api.github.com/repos/isbg9493-pixel/worksheet-teacher/contents/';
+async function ghGet(path, as) {
+  const r = await fetch(GH + path.split('/').map(encodeURIComponent).join('/'), { headers: { Authorization: 'Bearer ' + ghTok, Accept: 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28' }, cache: 'no-store' });
+  if (!r.ok) { const e = new Error('GH' + r.status); e.status = r.status; throw e; }
+  return as === 'blob' ? r.blob() : r.json();
+}
+async function loadTok() { try { const v = (await fb.D.get(fb.D.ref(fb.db, 'tcfg/gh'))).val(); ghTok = v && v.t || null; } catch (e) { ghTok = null; } paintGh(); }
+function paintGh(msg) { const b = $('#ghBtn'); b.classList.toggle('gh-on', !!ghTok); b.textContent = ghTok ? '🔑 교사용 저장소 연결됨' : '🔑 교사용 저장소 연결'; if (msg !== undefined) $('#ghMsg').textContent = msg; }
+const ghWhy = e => e && (e.status === 401 || e.status === 403) ? '열쇠가 만료됐거나 맞지 않아요. [🔑]를 눌러 새 열쇠를 넣어 주세요.' : e && e.status === 404 ? '저장소를 찾지 못했어요. 열쇠를 만들 때 worksheet-teacher 를 골랐는지 확인해 주세요.' : '교사용 저장소에 연결하지 못했어요. 인터넷을 확인해 주세요.';
+async function ghSync(force) {
+  if (!ghTok || !sheet || ghBusy) return;
+  const sid = id; ghBusy = true;
+  try {
+    if (!ghIndex || force) ghIndex = await ghGet('class-index.json', 'json');
+    const ent = ghIndex[sid];
+    if (!ent) { paintGh(pack ? '' : '이 차시는 교사용 저장소에 아직 없어요.'); return; }
+    const have = await idbGet(sid).catch(() => null);
+    if (have && have.ver === ent.v) { paintGh(''); return; }
+    const man = await ghGet(ent.dir + '/class.json', 'json');
+    const files = {}, list = man.slides.map(x => x.f); let done = 0;
+    paintGh(`슬라이드 불러오는 중 0/${list.length}`);
+    const work = async () => { while (list.length) { const f = list.shift(); for (let t = 0; t < 3; t++) { try { files[f] = await ghGet(ent.dir + '/' + f, 'blob'); break; } catch (e) { if (e.status === 401 || e.status === 403 || t === 2) throw e; } } done++; paintGh(`슬라이드 불러오는 중 ${done}/${man.slides.length}`); } };
+    await Promise.all(Array.from({ length: 6 }, work));
+    await idbPut(sid, { manifest: man, files, at: Date.now(), ver: ent.v, src: 'gh' });
+    paintGh('');
+    if (sid === id) await usePack();
+  } catch (e) { console.warn('gh', e); paintGh(ghWhy(e)); }
+  finally { ghBusy = false; }
+}
+function ghDialog() {
+  const d = document.createElement('div'); d.id = 'ghDlg';
+  d.innerHTML = `<div class="box" role="dialog" aria-label="교사용 저장소 연결"><h2>🔑 교사용 저장소 연결 (한 번만)</h2>
+  <p class="hint" style="font-size:15px">슬라이드·발문·정답은 저작권 때문에 공개 사이트에 둘 수 없어서, 선생님만 보는 비공개 저장소에서 읽어 와요. 그 저장소를 <b>읽기만</b> 할 수 있는 열쇠(토큰)를 한 번 넣어 주세요. 한 기기에서 넣으면 선생님 구글 계정으로 로그인한 모든 기기(PC·아이패드)에서 돼요.</p>
+  <ol><li>GitHub 에 로그인 → <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">↗ 새 열쇠 만들기 (새 창)</a></li>
+  <li><kbd>Token name</kbd>: 수업모드 · <kbd>Expiration</kbd>: 가장 길게(1년)</li>
+  <li><kbd>Repository access</kbd> → <kbd>Only select repositories</kbd> → <b>worksheet-teacher</b> 하나만</li>
+  <li><kbd>Permissions</kbd> → <kbd>Repository permissions</kbd> → <kbd>Contents</kbd> 를 <b>Read-only</b> (다른 것은 건드리지 않기)</li>
+  <li>맨 아래 <kbd>Generate token</kbd> → 나온 <code>github_pat_…</code> 글자를 복사해 아래에 붙여 넣기</li></ol>
+  <input id="ghIn" type="password" autocomplete="off" placeholder="github_pat_… 붙여 넣기" value="">
+  <p class="hint" id="ghErr"></p>
+  <p class="hint">예비: 인터넷이 막힌 곳에서는 슬라이드 묶음(zip)을 <label for="packIn" style="color:var(--acc);text-decoration:underline;cursor:pointer">📂 직접 넣을 수도</label> 있어요.</p>
+  <div class="row">${ghTok ? '<button class="t" type="button" id="ghDel">연결 끊기</button>' : ''}<button class="t" type="button" id="ghNo">닫기</button><button class="t on" type="button" id="ghOk">연결하기</button></div></div>`;
+  document.body.append(d);
+  const close = () => d.remove();
+  d.onclick = e => { if (e.target === d) close(); };
+  $('#ghNo').onclick = close;
+  if ($('#ghDel')) $('#ghDel').onclick = async () => { if (!confirm('교사용 저장소 연결을 끊을까요? 이미 받아 둔 슬라이드는 이 기기에 남아요.')) return; try { await fb.D.set(fb.D.ref(fb.db, 'tcfg/gh'), null); ghTok = null; paintGh(''); close(); } catch (e) { $('#ghErr').textContent = '끊지 못했어요: ' + (e.message || e); } };
+  $('#ghOk').onclick = async () => {
+    const t = $('#ghIn').value.trim(); const err = $('#ghErr');
+    if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(t)) { err.textContent = 'github_pat_ 으로 시작하는 열쇠를 붙여 넣어 주세요.'; return; }
+    err.textContent = '확인하는 중…'; const old = ghTok; ghTok = t;
+    try { ghIndex = await ghGet('class-index.json', 'json'); }
+    catch (e) { ghTok = old; err.textContent = ghWhy(e); return; }
+    try { await fb.D.set(fb.D.ref(fb.db, 'tcfg/gh'), { t, at: Date.now() }); }
+    catch (e) { ghTok = old; err.textContent = /permission/i.test(String(e.code || e.message)) ? '저장이 거절됐어요. 현황판 설정 탭에서 새 보안 규칙을 게시했는지 확인해 주세요.' : '저장하지 못했어요: ' + (e.message || e); return; }
+    close(); paintGh(`연결됐어요 · 교사용 ${Object.keys(ghIndex).length}차시`); ghSync(true);
+  };
+  setTimeout(() => $('#ghIn').focus(), 50);
 }
 
 /* ---------- 📺 발표 화면 (2026-12-21): PC·TV 쪽 창에서 [📺 발표 화면으로] → 슬라이드만 크게. 어느 창에서 넘기든 state/{학습지}/show = {k, at, by} 로 모든 창이 같이.
