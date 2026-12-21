@@ -18,7 +18,7 @@ const TEACHER = { cls: 0, num: 0, name: '선생님', preview: true };
 let sheet, model, who = null, A = {}, dKey = null, submittedAt = null, stamp = null;
 let pendingMe = null;
 let G = null;   // 👥 모둠 학습지 연결 (engine/group.js)
-let follow = null, followAt = 0;   // 📢 선생님 따라오기 (수업 모드 → state/{학습지}/follow = {on, p, at})
+let follow = null, followAt = 0, attnV = null;   // 📢 선생님 따라오기 (수업 모드 → state/{학습지}/follow = {on, p, at})
 let fb = null, closed = false, remote = null, cur = null, exOpen = false;
 
 const SUBMIT = { id: '_submit', name: '제출' };
@@ -61,6 +61,7 @@ async function init() {
       await anonUser(fb);
       fb.D.onValue(fb.D.ref(fb.db, `state/${sheet.id}/closed`), s => { closed = s.val() === true; paintSubmit(); paintStatus(); }, () => { });
       fb.D.onValue(fb.D.ref(fb.db, `state/${sheet.id}/follow`), s => { follow = s.val(); applyFollow(); }, () => { });
+      fb.D.onValue(fb.D.ref(fb.db, `state/${sheet.id}/attn`), s => { attnV = s.val(); applyAttn(); }, () => { });
       if (who) { checkRemote(); pushLive(true); joinGroup(); }
     } catch (e) { console.warn(e); if (!who) showGate(); banner('제출 서버 로그인에 실패했어요. 인터넷 연결을 확인해 주세요.'); }
   });
@@ -146,7 +147,7 @@ async function enterAs({ cls, num, name, key, preview }) {
   persist();
   renderWork();
   remote = null; stamp = null; paintSubmit.done = false;
-  if (fb) { checkRemote(); pushLive(true); joinGroup(); followAt = 0; setTimeout(() => applyFollow(true), 300); } else paintStatus();
+  if (fb) { checkRemote(); pushLive(true); joinGroup(); followAt = 0; setTimeout(() => { applyFollow(true); applyAttn(); }, 300); } else paintStatus();
   armIdle();
 }
 
@@ -161,6 +162,21 @@ function applyFollow(force) {
   let n = 0; const tryGo = () => { if (!goPage(document, follow.p) && ++n < 12) setTimeout(tryGo, 400); };   // 웹앱은 액자가 늦게 열릴 수 있어서 몇 번 더
   tryGo();
 }
+
+/* ---------- 👀 주목 (2026-12-21): 수업 모드에서 선생님이 켜면 화면을 가리고 '선생님을 봐 주세요' (쓰던 답은 그대로) ---------- */
+function applyAttn() {
+  const on = !!(attnV && attnV.on && who && !who.preview && Date.now() - (+attnV.at || 0) < 3600e3);
+  let ov = document.getElementById('attnOv');
+  if (!on) { if (ov) ov.remove(); return; }
+  if (ov) return;
+  ov = document.createElement('div'); ov.id = 'attnOv'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-label', '선생님을 봐 주세요');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(242,242,247,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all';
+  ov.innerHTML = '<div style="font-size:clamp(64px,14vw,120px);line-height:1">👀</div><div style="font-size:clamp(26px,5vw,44px);font-weight:800;color:#000">선생님을 봐 주세요</div><div style="font-size:17px;color:#5b5b62">쓰던 답은 그대로 있어요. 선생님이 풀어 주면 다시 쓸 수 있어요.</div>';
+  ['click', 'touchstart', 'keydown', 'pointerdown'].forEach(t => ov.addEventListener(t, e => { e.stopPropagation(); }, true));
+  document.body.append(ov);
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+setInterval(() => { if (attnV && attnV.on) applyAttn(); }, 30000);   // 1시간 지나면 저절로 풀림
 
 /* ---------- 👥 모둠 학습지 (2026-12-21): 같은 모둠이 칸을 함께 씀. 칸마다 저장 + 쓰는 중 잠금이라 서로 덮어쓰지 않음 ---------- */
 async function joinGroup() {
