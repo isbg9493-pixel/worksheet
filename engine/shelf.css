@@ -128,3 +128,16 @@ main{padding-top:8px}
 .tbook.zero{opacity:.7}.tbook.cal{background:color-mix(in srgb,var(--t) 10%,var(--card))}
 .subchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.subchips .pill{min-height:32px;font-size:14px;padding:4px 10px}
 .g2 small{font-weight:400;color:var(--mute);font-size:13px}
+
+/* ↕️ 학습지 순서 바꾸기 (선생님, 2026-12-21) */
+.mvt{font:inherit;font-size:15px;font-weight:700;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid #d6c3a3;background:#fffdf8;color:#5b3d1e;cursor:pointer;box-shadow:0 2px 0 #d6c3a3}
+.mvt:active{transform:translateY(1px);box-shadow:none}
+.mvt.on{background:#0071ec;border-color:#0071ec;color:#fff;box-shadow:0 2px 0 #004a9e}
+.mv{list-style:none;margin:6px 0 16px;padding:0;display:flex;flex-direction:column;gap:6px}
+.mv li{display:flex;align-items:center;gap:10px;background:#fffdf8;border:1.5px solid #e6d8bf;border-radius:14px;padding:8px 10px}
+.mv .mn{min-width:28px;height:28px;border-radius:50%;background:#f1e6d2;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#5b3d1e}
+.mv .mt{flex:1;min-width:0;display:flex;flex-direction:column}
+.mv .mt small{color:#7a6a55;font-size:13px}
+.mv .mb{font:inherit;font-size:18px;width:44px;height:40px;border-radius:12px;border:1.5px solid #d6c3a3;background:#fff;cursor:pointer;box-shadow:0 2px 0 #d6c3a3}
+.mv .mb:disabled{opacity:.3;cursor:default;box-shadow:none}
+.mv .mb:not(:disabled):active{transform:translateY(1px);box-shadow:none}

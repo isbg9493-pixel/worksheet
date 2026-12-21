@@ -31,6 +31,7 @@ import { $, esc, ask, loadCatalog, hasFirebase, firebase, authReady, anonUser, i
 import { SUBJECTS, subjectOf } from './engine/subjects.js';
 import { getMe, setMe, clearMe, lookupKey, normKey, validKey } from './engine/keys.js';
 import { showDoor, closeDoor } from './engine/door.js';
+import { loadOrder, orderOf, saveOrder, clearOrder } from './engine/order.js';
 {
   const all = await loadCatalog();
   const num = s => parseInt(String(s || '').replace(/[^0-9]/g, ''), 10) || 0;
@@ -54,8 +55,17 @@ import { showDoor, closeDoor } from './engine/door.js';
   const href = c => `sheet.html?id=${encodeURIComponent(c.id)}`;
   const paper = c => { const s = subjectOf(c.subject); return `<a class="paper" style="--c:${s.main};--s:${s.soft}" href="${href(c)}"><span class="no">${esc(c.lesson)}</span>${c.type === 'app' ? '<span class="appb">앱</span>' : ''}<h3>${esc(c.title)}</h3><span class="goal">${esc(c.goal || '')}</span><span class="meta">${esc(s.name)} ${c.grade}-${c.semester} · ${esc(c.unit)}</span></a>`; };
   const row = c => { const s = subjectOf(c.subject); return `<a class="row" style="--c:${s.main}" href="${href(c)}"><span class="no">${esc(c.lesson)}</span><span><b>${esc(c.title)}</b>${c.type === 'app' ? ' <span class="appb">앱</span>' : ''}<span class="meta">${esc(s.name)} ${c.grade}-${c.semester} · ${esc(c.unit)}${c.goal ? ' · ' + esc(c.goal) : ''}</span></span><span class="go">›</span></a>`; };
+  // ↕️ 순서 바꾸기 화면: 단원마다 줄 + ▲▼ (draft 에 단원별 id 차례)
+  const moveList = l => {
+    const k = unitKey(l[0]); draft[k] = draft[k] || l.map(c => c.id);
+    const byId = Object.fromEntries(l.map(c => [c.id, c]));
+    const ids = draft[k].filter(id => byId[id]);
+    return `<ol class="mv" data-uk="${esc(k)}">${ids.map((id, i) => { const c = byId[id]; return `<li><span class="mn">${i + 1}</span><span class="mt"><b>${esc(c.title)}</b><small>${esc(c.lesson)}${c.type === 'app' ? ' · 앱' : ''}</small></span><button type="button" class="mb" data-mv="-1" data-id="${esc(id)}" data-uk="${esc(k)}" ${i ? '' : 'disabled'} aria-label="위로">▲</button><button type="button" class="mb" data-mv="1" data-id="${esc(id)}" data-uk="${esc(k)}" ${i < ids.length - 1 ? '' : 'disabled'} aria-label="아래로">▼</button></li>`; }).join('')}</ol>`;
+  };
   const items = list => st.view === 'grid' ? `<div class="grid">${list.map(paper).join('')}</div>` : `<div class="rows">${list.map(row).join('')}</div>`;
-  const ord = (a, b) => (a.grade - b.grade) || (a.semester - b.semester) || (subIdx(a) - subIdx(b)) || (unitNo(a) - unitNo(b)) || (num(a.lesson) - num(b.lesson));
+  let ORD = {}, isT = false, reorder = false, draft = null;   // ↕️ 선생님이 정한 단원 안 순서 (engine/order.js)
+  const unitKey = c => `${c.grade}-${c.semester}|${subjectOf(c.subject).name}|${c.unit}`;
+  const ord = (a, b) => (a.grade - b.grade) || (a.semester - b.semester) || (subIdx(a) - subIdx(b)) || (unitNo(a) - unitNo(b)) || String(a.unit).localeCompare(String(b.unit), 'ko') || (orderOf(ORD, a, all.indexOf(a)) - orderOf(ORD, b, all.indexOf(b)));
 
   /* ---------- 첫 화면: 책꽂이 ---------- */
   function home() {
@@ -102,7 +112,7 @@ import { showDoor, closeDoor } from './engine/door.js';
         const k1 = `${c.grade}학년 ${c.semester}학기`, k2 = (code === 'all' ? subjectOf(c.subject).name + ' · ' : '') + c.unit;
         g[k1] = g[k1] || {}; (g[k1][k2] = g[k1][k2] || []).push(c);
       });
-      body = Object.entries(g).map(([k1, u]) => `<h2 class="g1">${esc(k1)}</h2>${Object.entries(u).map(([k2, l]) => `<h3 class="g2">${esc(k2)}</h3>${items(l)}`).join('')}`).join('');
+      body = Object.entries(g).map(([k1, u]) => `<h2 class="g1">${esc(k1)}</h2>${Object.entries(u).map(([k2, l]) => `<h3 class="g2">${esc(k2)}</h3>${reorder ? moveList(l) : items(l)}`).join('')}`).join('');
     } else {
       body = items(list.slice().sort(st.sort === 'new' ? (a, b) => String(b.added || '').localeCompare(String(a.added || '')) || ord(a, b) : (a, b) => a.title.localeCompare(b.title, 'ko')));
     }
@@ -112,12 +122,26 @@ import { showDoor, closeDoor } from './engine/door.js';
         <div class="grp"><span class="lbl">학년</span>${['전체', ...grades].map(g => `<button type="button" class="pill${String(st.grade) === String(g) ? ' sel' : ''}" data-grade="${g}">${g === '전체' ? '전체' : g + '학년'}</button>`).join('')}
           <span class="lbl" style="margin-left:8px">학기</span>${['전체', 1, 2].map(x => `<button type="button" class="pill${String(st.sem) === String(x) ? ' sel' : ''}" data-sem="${x}">${x === '전체' ? '전체' : x + '학기'}</button>`).join('')}</div>
         <div class="grp">
+          ${isT && st.sort === 'unit' ? `<button type="button" id="mvBtn" class="mvt${reorder ? ' on' : ''}">${reorder ? '✕ 그만두기' : '↕️ 순서 바꾸기'}</button>${reorder ? '<button type="button" id="mvSave" class="mvt on">💾 순서 저장</button><button type="button" id="mvReset" class="mvt">처음 순서로</button>' : ''}` : ''}
           <select id="sort" aria-label="정렬"><option value="unit">학년·학기·단원순</option><option value="std">성취기준별</option><option value="new">최근 꽂은 순</option><option value="title">제목순</option></select>
           <div class="seg" role="group" aria-label="보기 방식"><button type="button" data-view="grid" class="${st.view === 'grid' ? 'sel' : ''}">${GRID}바둑판</button><button type="button" data-view="list" class="${st.view === 'list' ? 'sel' : ''}">${LIST}목록</button></div>
         </div>
       </div>
       ${body}</div>`;
     $('#sort').value = st.sort;
+    if ($('#mvBtn')) {
+      $('#mvBtn').onclick = () => { reorder = !reorder; draft = reorder ? {} : null; shelf(code); };
+      if ($('#mvSave')) $('#mvSave').onclick = async () => {
+        const ks = Object.keys(draft || {}); if (!ks.length) return toast('바꾼 것이 없어요.');
+        try { for (const k of ks) Object.assign(ORD, await saveOrder(fb, draft[k])); reorder = false; draft = null; toast('순서를 저장했어요. 학생 책꽂이에도 이 순서로 보여요.'); shelf(code); }
+        catch (e) { toast('저장하지 못했어요: ' + (e.message || e)); }
+      };
+      if ($('#mvReset')) $('#mvReset').onclick = async () => {
+        const ids = [...document.querySelectorAll('.mv [data-id]')].map(b => b.dataset.id);
+        if (!(await ask('이 책장에 보이는 학습지들을 처음 순서(차시 번호 순)로 되돌릴까요?', '되돌리기'))) return;
+        try { await clearOrder(fb, [...new Set(ids)]); ids.forEach(id => delete ORD[id]); draft = {}; toast('처음 순서로 되돌렸어요.'); shelf(code); } catch (e) { toast('되돌리지 못했어요: ' + (e.message || e)); }
+      };
+    }
     $('#sort').onchange = async () => { st.sort = $('#sort').value; writeLS('ws:sort', st.sort); if (st.sort === 'std') await loadStd(); shelf(code); };
   }
 
@@ -212,6 +236,7 @@ import { showDoor, closeDoor } from './engine/door.js';
     const vy = e.target.closest('[data-yt]'); if (vy) return vidOpen(vy.dataset.yt);
     const b = e.target.closest('[data-band]'); if (b) { st.band = b.dataset.band; st.ssub = '전체'; return stdPage(); }
     const ss = e.target.closest('[data-ssub]'); if (ss) { st.ssub = ss.dataset.ssub; return stdPage(); }
+    const mv = e.target.closest('[data-mv]'); if (mv && draft) { const a = draft[mv.dataset.uk], i = a.indexOf(mv.dataset.id), j = i + +mv.dataset.mv; if (i >= 0 && j >= 0 && j < a.length) { [a[i], a[j]] = [a[j], a[i]]; const y = mv.getBoundingClientRect().top; shelf(code); const nb = document.querySelector(`[data-mv="${mv.dataset.mv}"][data-id="${CSS.escape(mv.dataset.id)}"]`); if (nb) { window.scrollBy(0, nb.getBoundingClientRect().top - y); nb.focus(); } } return; }
     const v = e.target.closest('[data-view]'); if (v) { st.view = v.dataset.view; writeLS('ws:view', st.view); return code === 'std' ? stdPage() : code.startsWith('t-') ? topicPage(code.slice(2)) : shelf(code); }
   });
   addEventListener('hashchange', () => { if (opened) route(); });
@@ -219,8 +244,9 @@ import { showDoor, closeDoor } from './engine/door.js';
   /* ---------- 대문: 로그인해야 책꽂이가 열림 ----------
      선생님 = 구글 로그인(현황판 계정) / 학생 = 책장 열쇠 / 파일 모드(서버 없음)는 바로 열림 */
   let opened = false, fb = null;
-  const open = who => {
-    opened = true;
+  const open = async who => {
+    opened = true; isT = !!who.teacher;
+    if (fb) ORD = await loadOrder(fb);
     if (who.teacher) {
       $('#tbar').innerHTML = `<span class="who">${esc(who.email)}</span><a href="teacher.html">현황판</a><button type="button" id="lo">로그아웃</button>`;
       $('#lo').onclick = async () => { if (!(await ask('로그아웃할까요?', '로그아웃'))) return; await fb.A.signOut(fb.auth); location.hash = ''; gate(); toast('로그아웃했어요.'); };
