@@ -95,12 +95,16 @@ body.hid .op.ok{border-color:var(--line);color:inherit;font-weight:400}body.hid 
 .mbar[hidden]{display:none}
 .mbar .t{min-height:36px;font-size:14px}
 .mbar .ms{font-size:13px;color:var(--acc);font-weight:700}
-#showV video{max-width:100vw;max-height:100vh;display:block;background:#000}
+#showV video{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;display:block;background:#000;z-index:1}
+#showV.vid .zone{display:none}
+#showV .sbar{z-index:3}#showV .msg,#showV .tapme{z-index:3}
 #showV .tapme{position:fixed;inset:auto 0 70px 0;text-align:center;color:#fff;font-size:18px;cursor:pointer}
 /* 📺 발표 화면 · 👀 주목 (2026-12-21) */
 body.show>*:not(#showV){display:none!important}
 #showV{display:none}
-body.show #showV{display:flex;position:fixed;inset:0;background:#000;align-items:center;justify-content:center;z-index:60;cursor:none}
+body.show #showV{display:flex;position:fixed;inset:0;background:#000;align-items:center;justify-content:center;z-index:60}
+#showV [hidden]{display:none!important}
+#showV.idle,#showV.idle *{cursor:none}
 #showV img{max-width:100vw;max-height:100vh;object-fit:contain;display:block}
 #showV .msg{color:#fff;font-size:22px;text-align:center;padding:24px;cursor:default}
 #showV .sbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(30,30,30,.85);color:#fff;border-radius:999px;padding:6px 10px;font-size:14px;font-weight:600;opacity:0;transition:opacity .3s;cursor:default}
@@ -179,6 +183,7 @@ const guideUrl = sh => { const u = String((sh && sh.teacherUrl) || ''); return /
   $('#shPrev').onclick = () => goSlide(si - 1, true); $('#shNext').onclick = () => goSlide(si + 1, true);
   $('#shOut').onclick = () => { if (q.get('show') === '1' && window.opener) { window.close(); return; } setShow(false); };
   $('#shFull').onclick = () => { const el = document.documentElement; (el.requestFullscreen ? el.requestFullscreen() : Promise.reject()).catch(() => alert('전체 화면을 못 켜요. 키보드 F11(맥은 ⌃⌘F)을 눌러 주세요.')); };
+  { let idleT = 0; const wake = () => { sv.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => sv.classList.add('idle'), 3000); }; sv.addEventListener('mousemove', wake); sv.addEventListener('mousedown', wake); }   // 마우스는 3초 가만히 있을 때만 숨김
   if (q.get('show') === '1') { setShow(true); document.title = '📺 발표 화면'; if (window.opener) $('#shOut').textContent = '✕ 창 닫기'; }
   $('#slBtn').onclick = () => { slOn = !slOn; writeLS('ws:t:slides', slOn); layout(); };
   $('#drawerBtn').onclick = () => $('#main').classList.toggle('drawer');
@@ -418,7 +423,7 @@ async function mediaBlob(path) {
   try { const db = await midb(); db.transaction('m', 'readwrite').objectStore('m').put(b, path); } catch (e) { }
   return b;
 }
-function stopMedia() { const v = $('#shVid'), a = $('#shAud'); if (v) { v.pause(); v.hidden = true; } if (a) a.pause(); mediaAt = -1; }
+function stopMedia() { const v = $('#shVid'), a = $('#shAud'); const sv = $('#showV'); if (sv) sv.classList.remove('vid'); if (v) { v.pause(); v.hidden = true; } if (a) a.pause(); mediaAt = -1; }
 async function playMedia(k, i, cmd, t) {
   if (!document.body.classList.contains('show')) return;
   if (cmd === 'stop') { stopMedia(); $('#shImg').hidden = false; return; }
@@ -431,7 +436,7 @@ async function playMedia(k, i, cmd, t) {
     catch (e) { $('#shMsg').textContent = e.status === 401 || e.status === 403 || e.status === 404 ? '영상을 읽지 못했어요. GitHub 열쇠에 worksheet-media 저장소를 넣었는지 확인해 주세요.' : '영상을 불러오지 못했어요. 인터넷을 확인해 주세요.'; return; }
     $('#shMsg').hidden = true;
   }
-  if (m.k === 'v') { $('#shImg').hidden = true; el.hidden = false; }
+  if (m.k === 'v') { $('#shImg').hidden = true; el.hidden = false; $('#showV').classList.add('vid'); }
   mediaAt = k;
   if (Number.isFinite(+t) && Math.abs(el.currentTime - t) > 1.5) el.currentTime = +t;
   try { await el.play(); $('#shTap').hidden = true; }
