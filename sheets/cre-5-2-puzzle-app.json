@@ -1,0 +1,82 @@
+{
+ "id": "cre-5-2-puzzle-app",
+ "type": "app",
+ "version": 1,
+ "subject": "창체",
+ "grade": 5,
+ "semester": 2,
+ "unit": "학년 말 활동",
+ "lesson": "논리 퍼즐 놀이",
+ "title": "생각 쑥쑥 퍼즐 놀이터 (스도쿠·시카쿠·다리 잇기)",
+ "goal": "규칙을 지키며 논리 퍼즐을 풀고, 내가 찾은 풀이 작전을 정리하기",
+ "defaultClass": 1,
+ "src": "apps/cre-5-2-puzzle-app/index.html",
+ "std": [
+  "6수03-13",
+  "6수01-04"
+ ],
+ "scores": [
+  {
+   "key": "sdk",
+   "label": "스도쿠 푼/시작한 문제"
+  },
+  {
+   "key": "shk",
+   "label": "시카쿠 푼/시작한 문제"
+  },
+  {
+   "key": "brg",
+   "label": "다리 잇기 푼/시작한 문제"
+  }
+ ],
+ "fields": [
+  {
+   "id": "sdk",
+   "label": "스도쿠 푼 문제",
+   "sec": "퍼즐 기록",
+   "optional": false
+  },
+  {
+   "id": "shk",
+   "label": "시카쿠 푼 문제",
+   "sec": "퍼즐 기록",
+   "optional": false
+  },
+  {
+   "id": "brg",
+   "label": "다리 잇기 푼 문제",
+   "sec": "퍼즐 기록",
+   "optional": false
+  },
+  {
+   "id": "total",
+   "label": "모두 푼 문제 수",
+   "sec": "퍼즐 기록",
+   "optional": true
+  },
+  {
+   "id": "fav",
+   "label": "가장 재미있던 퍼즐",
+   "sec": "정리",
+   "optional": false
+  },
+  {
+   "id": "tip",
+   "label": "내가 찾은 풀이 작전",
+   "sec": "정리",
+   "optional": false
+  },
+  {
+   "id": "hard",
+   "label": "어려웠던 점과 이겨 낸 방법",
+   "sec": "정리",
+   "optional": false
+  },
+  {
+   "id": "self",
+   "label": "스스로 돌아보기",
+   "sec": "정리",
+   "optional": false
+  }
+ ]
+}
