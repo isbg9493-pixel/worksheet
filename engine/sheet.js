@@ -2,7 +2,7 @@
 // 상태 흐름: 불러오기 → 입장(서버 모드: 책장 열쇠 / 파일 모드: 반·번호·이름) → 작성(탭) → 제출(subs + 내 책장 shelves) → 완료(내 기기에 저장)
 import { $, $$, esc, toast, ask, loadSheet, applyTheme, draftKey, readLS, writeLS, removeLS, cleanupDrafts, firebase, anonUser, authReady, isTeacher, hasFirebase, timeStr } from './common.js';
 import { getMe, setMe, clearMe, lookupKey, normKey, validKey, showKey, isShared } from './keys.js';
-import { buildModel, boxHTML, sheetVideos } from './blocks.js';
+import { buildModel, boxHTML, sheetVideos, answerKey } from './blocks.js';
 import { hasDrawing } from './draw.js';
 import { setAudioScope, collectAudio, stopRecording, stopPlay, isRecording, hasAudio, MAX_CHARS } from './audio.js';
 import { showDoor, closeDoor } from './door.js';
@@ -119,7 +119,7 @@ function showGate() {
 async function enterAs({ cls, num, name, key, preview }) {
   closeDoor();
   draftLast = '';
-  dKey = preview ? `ws:${sheet.id}:preview` : draftKey(sheet.id, cls, num);
+  dKey = preview ? `ws:${sheet.id}:preview${params.get('answers') === '1' ? 'Ans' : ''}` : draftKey(sheet.id, cls, num);
   stopRecording(); stopPlay(); setAudioScope(dKey);
   let d = readLS(dKey);
   // 다른 기기에서 쓰던 답: 서버 임시저장(drafts)이 이 기기 것보다 새로우면 그걸로 이어 씀
@@ -134,6 +134,7 @@ async function enterAs({ cls, num, name, key, preview }) {
     if (!keep) d = null;
   }
   A = d && d.A ? d.A : {};
+  if (preview && params.get('answers') === '1') A = answerKey(sheet);   // 선생님: 정답 채운 학생 화면 (수업 모드·교사용 사진)
   submittedAt = d ? d.submittedAt || null : null;
   who = { cls, num, name, key: key || null, preview: !!preview };
   model.blocks.forEach(({ b, t }) => t.init && t.init(b, A));
@@ -332,7 +333,7 @@ function changed() { persist(); paintAll(); pushLive(); }
 let liveAt = 0, liveTimer = null, liveLast = '';
 /* 🧭 지금 어느 문항에 있는지(2026-12-16): 마지막으로 누르거나 쓴 칸(data-k = 문항 id)과 거기 머문 시간을 신호에 같이 보낸다
    → 현황판이 '여러 명이 오래 머무는 문항'을 보여 줘서 수업 중에 바로 짚어 줄 수 있다. 답 내용은 보내지 않는다(문항 id 와 시간만). */
-let curQ = '', curSince = 0, liveQ = '';
+let curQ = '', curSince = 0, liveQ = '', liveT = '';
 function noteQ(e) {
   const el = e.target && e.target.closest && e.target.closest('[data-k],[data-chips]'); if (!el) return;   // 입력칸(data-k)·고르기 단추 묶음(data-chips)
   const k = el.dataset.k || el.dataset.chips; if (!k || k === curQ) return;
@@ -345,10 +346,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pushL
 function pushLive(force) {
   if (!fb || !who || !who.key || who.preview) return;
   const done = model.doneRate(A) + '%', now = Date.now();
-  if (!force && done === liveLast && curQ === liveQ && now - liveAt < 60000) return;
+  if (!force && done === liveLast && curQ === liveQ && cur === liveT && now - liveAt < 60000) return;
   const send = () => {
-    liveAt = Date.now(); liveLast = model.doneRate(A) + '%'; liveQ = curQ;
+    liveAt = Date.now(); liveLast = model.doneRate(A) + '%'; liveQ = curQ; liveT = cur;
     const v = { key: who.key, done: liveLast, at: fb.D.serverTimestamp() };
+    if (cur && /^[\w-]{1,40}$/.test(cur)) v.t = cur;   // 지금 보고 있는 탭 (수업 모드 class.html '탭별 인원')
     if (curQ) { v.q = curQ.slice(0, 60); v.qs = Math.max(0, Math.round((Date.now() - curSince) / 1000)); }   // q = 문항 id, qs = 그 문항에 머문 초
     fb.D.set(fb.D.ref(fb.db, `live/${sheet.id}/${who.cls}-${who.num}`), v).catch(() => { });
   };

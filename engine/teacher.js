@@ -106,6 +106,7 @@ async function openSheet() {
   const url = new URL('sheet.html', location.href); url.search = '?id=' + sheet.id; url.hash = '';
   $('#url').textContent = url.href;
   const pv = new URL(url.href); pv.searchParams.set('preview', '1'); $('#preview').href = pv.href;
+  { const tc = $('#tclass'); if (tc) { tc.href = `class.html?id=${encodeURIComponent(sheet.id)}`; tc.onclick = () => { tc.href = `class.html?id=${encodeURIComponent(sheet.id)}&cls=${encodeURIComponent($('#cls').value || 1)}`; }; } }   // 🧑‍🏫 수업 모드(2026-12-21)
   { const tg = $('#tguide'), tu = guideUrl(sheet); if (tg) { tg.hidden = !tu; if (tu) tg.href = tu; } }
   { const tb = $('#tboard'), bs = (sheet.boards || []); if (tb) { tb.hidden = !bs.length; tb.onclick = () => { tb.href = `board.html?id=${encodeURIComponent(sheet.id)}&b=${encodeURIComponent((bs[0] || {}).id || '')}&cls=${encodeURIComponent($('#cls').value || 1)}`; }; tb.href = `board.html?id=${encodeURIComponent(sheet.id)}`; } }   // 🧷 반 게시판(선생님 TV 화면, board.html) 2026-12-20
   // 📘 교사용(슬라이드·정답): 선생님만 열리는 Claude 비공개 페이지 (2026-12-20)

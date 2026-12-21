@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수업 모드 · 선생님</title>
+<meta name="claude:search" content="웹학습지 저장소의 선생님용 수업 모드 화면. 선생님 아이패드에서 학생 학습지를 정답이 채워진 모습으로 띄우고, 옆에 우리 반 학생들이 지금 어느 탭에 있는지, 제출·쓰는 중·하다 멈춤·안 열음 인원과 오래 머무는 문항을 실시간으로 보여 줍니다.">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--paper:light-dark(#fff,#1c1c1e);--paper2:light-dark(#f2f2f7,#2c2c2e);--ink:light-dark(#000,#fff);--sub:light-dark(#5b5b62,#ababb3);--line:light-dark(#d1d1d6,#3a3a3c);--acc:light-dark(#0062ce,#3f9eff);--accf:light-dark(#0071ec,#0974df);--acct:light-dark(#e5f0ff,#0a2a4d);--ok:light-dark(#1a7f37,#30d158);--okbg:light-dark(#e8f7ee,#0f2a17);--warn:light-dark(#8a5300,#ffb340);--warnbg:light-dark(#fff3e0,#2e2210);--no:light-dark(#c41e12,#ff6961)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;display:flex;flex-direction:column}
+header{background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:19px;flex:1 1 220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 small{font-size:13px;color:var(--sub);font-weight:500;margin-left:6px}
+select,.t{font:inherit;font-size:15px;font-weight:600;min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--acc);padding:5px 12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px;box-shadow:0 2px 0 var(--line)}
+.t:active{transform:translateY(1px);box-shadow:none}
+.t.on{background:var(--accf);color:#fff;border-color:var(--accf);box-shadow:0 2px 0 #004a9e}
+select{box-shadow:none;max-width:46vw}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:12px;padding:12px;min-height:0}
+.frame{background:var(--paper);border-radius:18px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.frame .fbar{display:flex;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--sub)}
+.frame iframe{flex:1;width:100%;border:0;min-height:0}
+aside{display:flex;flex-direction:column;gap:10px;overflow:auto;min-height:0}
+.card{background:var(--paper);border-radius:18px;padding:12px 14px;border:1px solid var(--line)}
+.card h2{margin:0 0 8px;font-size:15px;color:var(--sub);font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.nums div{background:var(--paper2);border-radius:12px;padding:6px 2px}
+.nums b{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.nums span{font-size:13px;color:var(--sub)}
+.nums .s b{color:var(--ok)}.nums .w b{color:var(--acc)}.nums .p b{color:var(--warn)}
+.tabs{display:flex;flex-direction:column;gap:4px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 10px;border-radius:12px;background:var(--paper2);border:1.5px solid transparent;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.trow.cur{border-color:var(--acc);background:var(--acct)}
+.trow .tn{font-weight:600;font-size:15px}
+.trow .who{grid-column:1/-1;font-size:13px;color:var(--sub)}
+.trow .c{font-weight:800;font-variant-numeric:tabular-nums;color:var(--acc)}
+.stk{display:block;background:var(--warnbg);color:var(--warn);border-radius:12px;padding:6px 10px;margin-top:4px;font-size:14px}
+.stk.hot{background:#fde7e5;color:var(--no)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.st{border-radius:12px;padding:6px 8px;background:var(--paper2);font-size:13px;line-height:1.3;border:1.5px solid transparent}
+.st b{display:block;font-size:15px}
+.st small{color:var(--sub)}
+.st.sub{background:var(--okbg)}.st.sub small{color:var(--ok)}
+.st.live{background:var(--acct);border-color:var(--acc)}
+.st.paused{background:var(--warnbg)}
+.st.here{outline:3px solid var(--accf)}
+.hint{font-size:13px;color:var(--sub);margin:4px 0 0}
+.gate{max-width:560px;margin:12vh auto;background:var(--paper);border-radius:20px;padding:24px;text-align:center}
+.gate a{color:var(--acc);font-weight:700}
+@media(max-width:900px){main{grid-template-columns:1fr;grid-template-rows:65vh auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">🧑‍🏫 수업 모드<small id="sub"></small></h1>
+  <select id="pick" aria-label="학습지 고르기"></select>
+  <select id="cls" aria-label="반"></select>
+  <button class="t on" type="button" id="ans">✓ 정답 채움</button>
+  <a class="t" id="tguide" target="_blank" rel="noopener" hidden>📘 교사용 ↗</a>
+  <a class="t" id="tboard" href="teacher.html" target="_blank" rel="noopener">📋 현황판 ↗</a>
+</header>
+<main id="main"><p style="color:var(--sub)">불러오는 중…</p></main>
+<script type="module">
+import { firebase, authReady, isTeacher, loadSheet, loadCatalog, esc, validId, readLS, writeLS, timeStr } from './engine/common.js';
+import { buildModel } from './engine/blocks.js';
+const q = new URLSearchParams(location.search), $ = s => document.querySelector(s);
+let id = q.get('id') || readLS('ws:t:classid') || '', cls = +(q.get('cls') || readLS('ws:t:cls') || 1) || 1, withAns = readLS('ws:t:classans') !== false;
+let fb, sheet, model, subs = {}, live = {}, roster = {}, unsub = [], curTab = '';
+const names = () => (readLS('ws:t:names') || {})[cls] || {};
+const nameOf = n => names()[n] || ((roster[n] || {}).name) || `${n}번`;
+const guideUrl = sh => { const u = String((sh && sh.teacherUrl) || ''); return /^https:\/\/claude\.ai\/[\w\/-]+$/.test(u) ? u : ''; };
+
+(async () => {
+  fb = await firebase(); const u = fb && await authReady(fb);
+  if (!fb || !isTeacher(u)) { $('#main').innerHTML = `<div class="gate"><p>선생님 구글 로그인이 필요해요.</p><p><a href="teacher.html">현황판에서 로그인하기</a> 뒤 이 화면을 새로 고침해 주세요.</p></div>`; return; }
+  const cat = await loadCatalog().catch(() => []);
+  $('#pick').innerHTML = '<option value="">학습지를 골라요</option>' + cat.map(c => `<option value="${esc(c.id)}" ${c.id === id ? 'selected' : ''}>${esc(c.subject)} ${c.grade}-${c.semester} · ${esc(c.lesson || '')} · ${esc(c.title)}</option>`).join('');
+  $('#cls').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === cls ? 'selected' : ''}>${i + 1}반</option>`).join('');
+  $('#pick').onchange = e => { id = e.target.value; writeLS('ws:t:classid', id); open(); };
+  $('#cls').onchange = e => { cls = +e.target.value; writeLS('ws:t:cls', cls); watchRoster(); paint(); };
+  $('#ans').onclick = () => { withAns = !withAns; writeLS('ws:t:classans', withAns); paintAnsBtn(); loadFrame(); };
+  paintAnsBtn(); watchRoster(); open();
+  setInterval(paint, 20000);
+})();
+
+function paintAnsBtn() { const b = $('#ans'); b.classList.toggle('on', withAns); b.textContent = withAns ? '✓ 정답 채움' : '정답 없이'; }
+function watchRoster() {
+  if (watchRoster.u) watchRoster.u();
+  watchRoster.u = fb.D.onValue(fb.D.ref(fb.db, `roster/${cls}`), s => { roster = s.val() || {}; paint(); }, () => { });
+}
+async function open() {
+  unsub.forEach(f => f()); unsub = []; subs = {}; live = {}; curTab = '';
+  if (!validId(id)) { $('#main').innerHTML = '<div class="gate">위에서 학습지를 골라요.</div>'; $('#sub').textContent = ''; return; }
+  sheet = await loadSheet(id).catch(() => null);
+  if (!sheet) { $('#main').innerHTML = '<div class="gate">학습지를 찾지 못했어요.</div>'; return; }
+  model = buildModel(sheet);
+  $('#sub').textContent = `${sheet.subject} ${sheet.grade}-${sheet.semester} · ${sheet.lesson || ''} · ${sheet.title}`;
+  document.title = '수업 모드 · ' + sheet.title;
+  const g = guideUrl(sheet); $('#tguide').hidden = !g; if (g) $('#tguide').href = g;
+  $('#tboard').href = `teacher.html?id=${encodeURIComponent(id)}`;
+  $('#main').innerHTML = `<section class="frame"><div class="fbar"><span id="fnote">학생 화면 (선생님 미리보기 · 제출 안 됨)</span></div><iframe id="fr" title="학생 화면" allow="microphone"></iframe></section>
+    <aside><div class="card"><h2>우리 반 <span id="clock"></span></h2><div class="nums" id="nums"></div><p class="hint" id="numsHint"></p></div>
+    <div class="card" id="tabCard"><h2>지금 어느 탭에 있나 <span>👆 누르면 왼쪽도 그 탭</span></h2><div class="tabs" id="tabs"></div><div id="stuck"></div></div>
+    <div class="card"><h2>학생별 <span>파랑 쓰는 중 · 초록 제출 · 주황 하다 멈춤</span></h2><div class="grid" id="grid"></div></div></aside>`;
+  loadFrame();
+  const D = fb.D;
+  unsub.push(D.onValue(D.ref(fb.db, `subs/${id}`), s => { subs = s.val() || {}; paint(); }, () => { }));
+  unsub.push(D.onValue(D.ref(fb.db, `live/${id}`), s => { live = s.val() || {}; paint(); }, () => { }));
+  $('#tabs').onclick = e => { const b = e.target.closest('[data-goto]'); if (b) goTab(b.dataset.goto); };
+}
+function loadFrame() {
+  const f = $('#fr'); if (!f || !sheet) return;
+  f.src = `sheet.html?id=${encodeURIComponent(id)}&preview=1${withAns && sheet.type !== 'app' ? '&answers=1' : ''}`;
+  $('#fnote').textContent = sheet.type === 'app' ? '학생 화면 (웹앱 · 선생님 미리보기 · 제출 안 됨 · 정답은 📘 교사용에서)' : `학생 화면 (선생님 미리보기 · 제출 안 됨${withAns ? ' · 정답 채움' : ''})`;
+  f.onload = () => { try { const d = f.contentDocument; d.addEventListener('click', () => setTimeout(syncTab, 50)); syncTab(); } catch (e) { } };
+}
+function syncTab() { try { const b = $('#fr').contentDocument.querySelector('[data-tab][aria-selected="true"]'); const t = b ? b.dataset.tab : ''; if (t !== curTab) { curTab = t; paint(); } } catch (e) { } }
+setInterval(syncTab, 1500);
+function goTab(t) { try { const b = $('#fr').contentDocument.querySelector(`[data-tab="${t}"]`); if (b) { b.click(); curTab = t; paint(); } } catch (e) { } }
+
+const tabOfQ = qid => { const c = model && model.cols.find(c => c.id === qid); return c ? c.tab : ''; };
+function paint() {
+  if (!sheet || !$('#grid')) return;
+  const now = Date.now(), rosN = Object.keys(roster).map(Number);
+  const mine = {}; Object.entries(subs).forEach(([slot, r]) => { const [c, n] = slot.split('-').map(Number); if (c === cls) mine[n] = r; });
+  const lv = {}; Object.entries(live).forEach(([slot, r]) => { const [c, n] = slot.split('-').map(Number); if (c === cls) lv[n] = r; });
+  const max = Math.max(0, ...rosN, ...Object.keys(mine).map(Number), ...Object.keys(lv).map(Number));
+  const nums = Array.from({ length: max }, (_, i) => i + 1).filter(n => roster[n] || mine[n] || lv[n]);
+  const stateOf = n => mine[n] ? 'sub' : lv[n] && lv[n].at && now - lv[n].at < 15 * 60000 ? 'live' : lv[n] && lv[n].at ? 'paused' : 'none';
+  const tabOf = n => { const l = lv[n]; if (!l) return ''; return l.t || (l.q ? tabOfQ(l.q) : ''); };
+  const cnt = { sub: 0, live: 0, paused: 0, none: 0 }; nums.forEach(n => cnt[stateOf(n)]++);
+  $('#clock').textContent = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+  $('#nums').innerHTML = `<div class="s"><b>${cnt.sub}</b><span>제출</span></div><div class="w"><b>${cnt.live}</b><span>쓰는 중</span></div><div class="p"><b>${cnt.paused}</b><span>하다 멈춤</span></div><div><b>${cnt.none}</b><span>안 열음</span></div>`;
+  $('#numsHint').textContent = nums.length ? `${cls}반 ${nums.length}명 기준` : `${cls}반 명단이 아직 없어요 (현황판 '학생 책장 열쇠'에서 만들어요)`;
+  // 탭별 인원 (json 학습지)
+  const tabs = sheet.type === 'app' ? [] : sheet.tabs;
+  $('#tabCard').hidden = !tabs.length;
+  if (tabs.length) {
+    const at = {}; nums.filter(n => stateOf(n) === 'live').forEach(n => { const t = tabOf(n) || '?'; (at[t] = at[t] || []).push(n); });
+    $('#tabs').innerHTML = tabs.map(t => { const w = at[t.id] || []; return `<button type="button" class="trow${t.id === curTab ? ' cur' : ''}" data-goto="${esc(t.id)}"><span class="tn">${t.id === curTab ? '▶ ' : ''}${esc(t.name)}</span><span class="c">${w.length ? w.length + '명' : ''}</span>${w.length ? `<span class="who">${w.map(n => esc(nameOf(n))).join(' · ')}</span>` : ''}</button>`; }).join('')
+      + (at['?'] ? `<p class="hint">탭을 아직 알 수 없음: ${at['?'].map(n => esc(nameOf(n))).join(' · ')}</p>` : '');
+    // 지금 머무는 문항 (현황판과 같은 기준: 2명 이상이거나 2분 넘게)
+    const by = {}; nums.forEach(n => { const l = lv[n]; if (mine[n] || !l || !l.q || !l.at || now - l.at > 10 * 60000) return; const sec = (+l.qs || 0) + Math.max(0, (now - l.at) / 1000); (by[l.q] = by[l.q] || []).push({ n, sec }); });
+    const list = Object.keys(by).map(k => { const a = by[k], avg = a.reduce((x, y) => x + y.sec, 0) / a.length, c = model.cols.find(c => c.id === k); return { k, label: c ? String(c.label) : k, a, avg }; })
+      .filter(x => x.a.length >= 2 || x.avg >= 120).sort((x, y) => y.a.length - x.a.length || y.avg - x.avg).slice(0, 3);
+    $('#stuck').innerHTML = list.length ? '<p class="hint" style="margin-top:8px">🧭 오래 머무는 문항</p>' + list.map(x => `<span class="stk${x.a.length >= 3 || x.avg >= 180 ? ' hot' : ''}"><b>${esc(x.label.length > 30 ? x.label.slice(0, 30) + '…' : x.label)}</b> · ${x.a.length}명 · 평균 ${x.avg < 60 ? '1분 안쪽' : Math.round(x.avg / 60) + '분'} (${x.a.map(y => esc(nameOf(y.n))).join(', ')})</span>`).join('') : '';
+  }
+  const tName = t => { const x = (sheet.tabs || []).find(y => y.id === t); return x ? x.name : ''; };
+  $('#grid').innerHTML = nums.map(n => { const s = stateOf(n), l = lv[n], t = tabOf(n);
+    const info = s === 'sub' ? `제출 ${esc(mine[n].done || '')}` : s === 'live' ? `${esc(l.done || '')}${t && tName(t) ? ' · ' + esc(tName(t)) : ''}` : s === 'paused' ? `⏸ ${esc(l.done || '')} · ${esc(timeStr(l.at))}` : '안 열음';
+    return `<div class="st ${s === 'none' ? '' : s}${s === 'live' && t && t === curTab ? ' here' : ''}"><b>${n} ${esc(nameOf(n))}</b><small>${info}</small></div>`; }).join('') || '<p class="hint">아직 아무도 없어요.</p>';
+}
+</script>
+</body>
+</html>

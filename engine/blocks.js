@@ -205,6 +205,21 @@ export const T = {
   }
 };
 
+/* ---------- 정답 채운 답 (선생님 '정답 보기' · 수업 모드) ---------- */
+export function answerKey(sheet) {
+  const A = {};
+  if (sheet.type === 'app') return A;
+  (sheet.tabs || []).forEach(tab => (tab.boxes || []).forEach(box => (box.items || []).forEach(b => {
+    if (b.type === 'choice' && b.answer != null) A[b.id] = b.answer;
+    else if (b.type === 'words') b.items.forEach(w => { A[w.id] = w.answer; A['_c_' + w.id] = '1'; });
+    else if (b.type === 'match') b.items.forEach(i => { A[i.id] = i.mean; A['_c_' + i.id] = '1'; });
+    else if (b.type === 'order') { A[b.id] = b.items.map((_, i) => i); A[b.id + '_ok'] = '1'; }
+    else if ((b.type === 'text' || b.type === 'area') && b.example) A[b.id] = b.example;
+    else if (b.type === 'evidence') b.items.forEach(e => { if (e.example) A[e.id] = e.example; });
+  })));
+  return A;
+}
+
 /* ---------- 학습지 전체 모델 ---------- */
 export function buildModel(sheet) {
   if (sheet.type === 'app') return appModel(sheet);
