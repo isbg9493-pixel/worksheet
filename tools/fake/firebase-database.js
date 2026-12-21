@@ -23,6 +23,8 @@ function canRead(p, d) {
   if (['shelves', 'drafts'].includes(k[0]) && k[1]) return !!at(d, 'keys/' + k[1]);
   if (k[0] === 'stamps' && k[1]) return true;
   if (k[0] === 'members' && k[1]) return k[1] === u.uid;
+  if (k[0] === 'groups') return true;
+  if (k[0] === 'gdocs' && k.length >= 4) { const ms = at(d, 'members/' + u.uid + '/slot'); return typeof ms === 'string' && at(d, `groups/${k[2]}/${k[3]}/m/${ms}`) === true; }
   if (k[0] === 'boards' && k.length >= 4) { const ms = at(d, 'members/' + u.uid + '/slot'); return typeof ms === 'string' && ms.startsWith(k[3] + '-'); }
   return false;
 }
@@ -41,6 +43,15 @@ function canWrite(p, v, d) {
     if (k[5] === 'c' && k.length === 6) return ms === k[4] && k[4].startsWith(k[3] + '-') && open && (v == null || (typeof v.text === 'string' && v.text.length <= 300 && typeof v.card === 'string' && typeof v.at === 'number'));
     if (k[5] === 'hearts' && k.length === 7) return ms === k[6] && inCls && (v == null || v === true);
     if (k[5] === 'cm' && k.length === 7) { const old = at(d, p); return open && ((!old && v != null && v.slot === ms && inCls && typeof v.text === 'string' && v.text.length <= 150) || (old && v == null && old.slot === ms)); }
+    return false;
+  }
+  if (k[0] === 'gdocs' && k.length >= 5) {
+    const ms = at(d, 'members/' + u.uid + '/slot'), mem = typeof ms === 'string' && at(d, `groups/${k[2]}/${k[3]}/m/${ms}`) === true;
+    if (!mem) return false;
+    if (k[4] === 'f' && k.length === 6) return !closed(k[1]) && v != null && typeof v.v === 'string' && v.v.length <= 4000 && v.s === ms;
+    if (k[4] === 'lk' && k.length === 6) return v == null || v.s === ms;
+    if (k[4] === 'on' && k.length === 6) return k[5] === ms && v != null && typeof v.t === 'number';
+    if (k[4] === 'sub' && k.length === 5) return v != null && v.s === ms;
     return false;
   }
   if (k[0] === 'drafts' && k.length === 3) return !!at(d, 'keys/' + k[1]) && (v == null || (typeof v.A === 'string' && typeof v.at === 'number'));

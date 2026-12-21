@@ -15,6 +15,7 @@ import { showDoor, closeDoor } from './door.js';
 
 const STAMPS = ['참 잘했어요', '최고예요', '정성 가득', '멋진 생각'];
 let fb = null, user = null, catalog = [], sheet = null, model = null, subj = null;
+let groupsAll = {}, gDraft = null, gOn = false, unGroups = null;
 let subs = {}, closed = false, unsub = [], sel = null, roster = {}, stampAll = {}, unRoster = null, unStamps = null, cur = 'subs';
 let liveAll = {}, pseudo = false, unCfg = null, idleT = null;
 let draftSel = null, draftRec = null;   // 📝 임시저장 보기: 고른 학생 { cls, num, key } · 읽어 온 { A, at, v }
@@ -42,7 +43,7 @@ async function init() {
   }
   fb = await firebase();
   if (!fb) { $('#loginCard').hidden = true; $('#acctText').textContent = '서버 연결 실패'; offNote('Firebase에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); return; }
-  fb.A.onAuthStateChanged(fb.auth, u => { user = u; paintAcct(); startLive(); watchRoster(); watchStamps(); watchConfig(); armIdle(); });
+  fb.A.onAuthStateChanged(fb.auth, u => { user = u; paintAcct(); startLive(); watchRoster(); watchStamps(); watchGroups(); watchConfig(); armIdle(); });
 }
 
 function fillPicker(keep) {
@@ -126,6 +127,7 @@ function startLive() {
   const D = fb.D;
   unsub.push(D.onValue(D.ref(fb.db, `subs/${sheet.id}`), s => { subs = s.val() || {}; fillClassSelect($('#cls').value); paintBoard(); if (sel) paintDetail(); }, e => toast('제출 목록을 읽지 못했어요: ' + e.message)));
   unsub.push(D.onValue(D.ref(fb.db, `state/${sheet.id}/closed`), s => { closed = s.val() === true; paintToggle(); }, () => { }));
+  unsub.push(D.onValue(D.ref(fb.db, `state/${sheet.id}/group`), s => { gOn = s.val() === true || sheet.group === true; paintGroupToggle(); paintBoard(); }, () => { }));
   unsub.push(D.onValue(D.ref(fb.db, `live/${sheet.id}`), s => { liveAll = s.val() || {}; paintBoard(); }, () => { }));
 }
 // 1분마다 번호판 다시 그림 ('작성 중'이 오래되면 사라지게)
@@ -145,10 +147,21 @@ function watchRoster() {
   if (!fb || !isTeacher(user)) return;
   unRoster = fb.D.onValue(fb.D.ref(fb.db, 'roster'), s => { roster = s.val() || {}; paintBoard(); if (cur === 'keys') paintRoster(); }, () => { });
 }
+function watchGroups() {   // 👥 모둠(2026-12-21) groups/{반}/{g1…} = { name, m:{'반-번호':true} }
+  if (unGroups) unGroups(); unGroups = null;
+  if (!fb || !isTeacher(user)) return;
+  unGroups = fb.D.onValue(fb.D.ref(fb.db, 'groups'), s => { groupsAll = s.val() || {}; if (cur === 'keys' && !gDraft) paintGroups(); paintBoard(); }, () => { });
+}
 function watchStamps() {
   if (unStamps) unStamps(); unStamps = null;
   if (!fb || !isTeacher(user)) return;
   unStamps = fb.D.onValue(fb.D.ref(fb.db, 'stamps'), s => { stampAll = s.val() || {}; paintBoard(); if (sel) paintDetail(); }, () => { });
+}
+function paintGroupToggle() {
+  const b = $('#tgroup'); if (!b || !sheet) return;
+  b.hidden = !!model.app;   // 웹앱 학습지는 아직 모둠 쓰기 없음
+  b.textContent = gOn ? '👥 모둠으로 쓰는 중 (눌러서 끄기)' : '👥 모둠으로 쓰기: 끔';
+  b.classList.toggle('hot', gOn);
 }
 function paintToggle() { const b = $('#toggle'); b.className = 'pill ' + (closed ? 'shut' : 'open'); b.textContent = closed ? '제출 닫힘 (눌러서 열기)' : '제출 받는 중 (눌러서 닫기)'; }
 
@@ -188,6 +201,88 @@ function paintBoard() {
   $('#count').textContent = mine.length; $('#countOf').textContent = `/ ${nums.length}명 제출${writing ? ` · 작성 중 ${writing}명` : ''}${pausedN ? ` · 하다 멈춤 ${pausedN}명` : ''}`;
   paintStuck(cls, byNum);
   paintRates(mine);
+  paintGroupLine(cls, byNum);
+}
+/* 👥 모둠 학습지면 번호판 위에 모둠별 한 줄 — 모둠 안에서 가장 많이 한 사람의 진행률(같이 쓰니 모두 같아짐)·낸 사람 */
+function paintGroupLine(cls, byNum) {
+  let el = $('#grpLine');
+  if (!el) { el = document.createElement('div'); el.id = 'grpLine'; el.className = 'hint'; el.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:6px 0'; $('#board').before(el); }
+  const gs = groupsAll[cls] || {};
+  if (!gOn || !Object.keys(gs).length) { el.innerHTML = gOn ? '👥 모둠 학습지예요. 이 반은 아직 모둠이 없어요 — 학생 책장 열쇠 탭의 \'모둠 짜기\'에서 짜 주세요.' : ''; return; }
+  el.innerHTML = Object.keys(gs).sort((a, b) => +a.slice(1) - +b.slice(1)).map(g => {
+    const nums = Object.keys(gs[g].m || {}).map(x => +x.split('-')[1]).sort((a, b) => a - b);
+    const done = nums.some(n => byNum[n]);
+    const pr = Math.max(0, ...nums.map(n => parseInt((byNum[n] && byNum[n].done) || (liveAll[`${cls}-${n}`] || {}).done || 0) || 0));
+    return `<span class="pill ${done ? 'open' : ''}" style="font-size:14px">👥 ${esc(gs[g].name)} · ${done ? '✅ 냄' : pr + '%'} · ${nums.map(n => esc(nameOf(cls, n, n + '번'))).join(', ')}</span>`;
+  }).join('');
+}
+
+/* ---------- 👥 모둠 짜기 (학생 책장 열쇠 탭) ---------- */
+function gLoad(cls) {
+  const gs = groupsAll[cls] || {}, d = {};
+  Object.keys(gs).forEach(g => Object.keys(gs[g].m || {}).forEach(sl => d[+sl.split('-')[1]] = g));
+  const names = {}; Object.keys(gs).forEach(g => names[g] = gs[g].name);
+  return { cls, of: d, names };
+}
+function paintGroups() {
+  const cls = +$('#kCls').value || 1;
+  if (!gDraft || gDraft.cls !== cls) gDraft = null;
+  const D = gDraft || gLoad(cls), ros = roster[cls] || {};
+  const nums = Object.keys(ros).map(Number).sort((a, b) => a - b);
+  const used = Object.values(D.of).map(g => +String(g).slice(1));
+  const cnt = Math.max(+$('#gCount').value || 6, ...used, 2); $('#gCount').value = cnt;
+  if (!nums.length) { $('#gGrid').innerHTML = '<p class="hint">이 반은 아직 명단(열쇠)이 없어요. 위에서 열쇠를 먼저 만들어 주세요.</p>'; return; }
+  const gName = i => D.names['g' + i] || `${i}모둠`;
+  const cards = Array.from({ length: cnt }, (_, i) => i + 1).map(i => {
+    const ms = nums.filter(n => D.of[n] === 'g' + i);
+    return `<div class="box" style="margin:0;padding:10px"><b>${esc(gName(i))}</b> <span class="hint">${ms.length}명</span><div class="hint">${ms.map(n => esc(`${n} ${nameOf(cls, n, '')}`)).join(' · ') || '—'}</div></div>`;
+  }).join('');
+  $('#gGrid').innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:8px 0">${cards}</div>
+    <table class="ans"><thead><tr><th>번호</th><th>이름</th><th>모둠</th></tr></thead><tbody>${nums.map(n => `<tr><td>${n}</td><td>${esc(nameOf(cls, n, ''))}</td><td><select data-gnum="${n}"><option value="">없음</option>${Array.from({ length: cnt }, (_, i) => `<option value="g${i + 1}"${D.of[n] === 'g' + (i + 1) ? ' selected' : ''}>${esc(gName(i + 1))}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>`;
+}
+async function saveGroups() {
+  const cls = +$('#kCls').value; if (!(cls >= 1 && cls <= 20)) return toast('반을 먼저 써 주세요.');
+  const D = gDraft || gLoad(cls), out = {};
+  Object.entries(D.of).forEach(([n, g]) => { if (!g) return; (out[g] = out[g] || { name: String(D.names[g] || `${g.slice(1)}모둠`).slice(0, 20), m: {} }).m[`${cls}-${n}`] = true; });
+  try { await fb.D.set(fb.D.ref(fb.db, `groups/${cls}`), Object.keys(out).length ? out : null); gDraft = null; toast(`${cls}반 모둠 ${Object.keys(out).length}개를 저장했어요.`); $('#gMsg').textContent = ''; paintGroups(); }
+  catch (e) { toast(/permission/i.test(String(e.code || e.message)) ? '저장이 거절됐어요. 설정 탭에서 새 보안 규칙을 게시했는지 확인해 주세요.' : '저장하지 못했어요: ' + e.message); }
+}
+function bindGroups() {
+  $('#gGrid').addEventListener('change', e => {
+    const s = e.target.closest('[data-gnum]'); if (!s) return;
+    const cls = +$('#kCls').value || 1; gDraft = gDraft && gDraft.cls === cls ? gDraft : gLoad(cls);
+    gDraft.of[s.dataset.gnum] = s.value; $('#gMsg').textContent = '✏️ 고친 것이 있어요. [💾 모둠 저장]을 눌러야 학생 화면에 들어가요.'; paintGroups();
+  });
+  $('#gCount').oninput = () => paintGroups();
+  $('#kCls').addEventListener('input', () => { gDraft = null; $('#gMsg').textContent = ''; paintGroups(); });
+  $('#gSave').onclick = saveGroups;
+  $('#gClear').onclick = async () => {
+    const cls = +$('#kCls').value || 1;
+    if (!(await ask(`${cls}반 모둠을 모두 비울까요? (모둠 학습지에 같이 쓴 답은 그대로 남아요)`, '비우기'))) return;
+    gDraft = { cls, of: {}, names: {} }; $('#gMsg').textContent = '✏️ 비웠어요. [💾 모둠 저장]을 눌러야 반영돼요.'; paintGroups();
+  };
+  $('#gHub').onclick = async () => {
+    if (!window.HubRoster || !window.HubRoster.groups) return toast('체크보드 연결 도구를 불러오지 못했어요. 새로 고쳐 주세요.');
+    const b = $('#gHub'); b.disabled = true;
+    try {
+      const r = await window.HubRoster.groups({ key: 'ws:t:hub', mine: true });
+      if (!r.groups.length) toast('체크보드에 최근 석 달 모둠이 없어요. 여기서 직접 짜 주세요.');
+      else {
+        const cls = +$('#kCls').value || 1, ros = roster[cls] || {}, d = { cls, of: {}, names: {} }, miss = [];
+        r.groups.forEach((g, i) => { const gid = 'g' + (i + 1); d.names[gid] = g.name; g.nos.forEach((n, j) => { if (ros[n]) d.of[n] = gid; else miss.push(`${n} ${g.names[j] || ''}`.trim()); }); });
+        gDraft = d; $('#gCount').value = Math.max(2, r.groups.length);
+        $('#gMsg').textContent = `📋 체크보드 ${r.month} 모둠 ${r.groups.length}개를 가져왔어요. 확인하고 [💾 모둠 저장]을 눌러 주세요.` + (miss.length ? ` (열쇠가 없어 빠진 학생: ${miss.join(', ')})` : '');
+        paintGroups();
+      }
+    } catch (e) { const m = window.HubRoster.why(e); if (m) toast(m); }
+    b.disabled = false;
+  };
+  $('#tgroup').onclick = async () => {
+    if (!sheet) return;
+    if (sheet.group === true) return toast('이 학습지는 처음부터 모둠 학습지로 만들어졌어요.');
+    try { await fb.D.set(fb.D.ref(fb.db, `state/${sheet.id}/group`), gOn ? null : true); toast(gOn ? '모둠 쓰기를 껐어요. 이제 각자 써요.' : '이제 모둠이 같이 써요. 학생은 학습지를 새로 열면 모둠 화면이 돼요.'); }
+    catch (e) { toast(/permission/i.test(String(e.code || e.message)) ? '거절됐어요. 설정 탭에서 새 보안 규칙을 게시했는지 확인해 주세요.' : e.message); }
+  };
 }
 /* 🧭 지금 머무는 문항(2026-12-16): 아직 안 낸 학생들의 '작성 중' 신호에 담긴 문항 id(q)·머문 초(qs)를 모아,
    여러 명이 있거나 오래 머무는 문항을 번호판 위에 보여 준다. 머문 시간 = 신호 때까지 머문 시간 + 신호 뒤 지난 시간
@@ -311,6 +406,7 @@ function paintRoster() {
   $('#kTable').innerHTML = nums.length ? `<table class="ans"><thead><tr><th>번호</th><th>이름</th><th>책장 열쇠</th><th></th></tr></thead><tbody>${nums.map(n => `<tr><td>${n}</td><td>${esc(nameOf(cls, n, ''))}${pseudo ? ' <span class="hint">(이 기기에만)</span>' : ''}</td><td><code>${esc(showKey(ros[n].key))}</code></td><td style="white-space:nowrap"><button class="btn alt sm" type="button" data-kqr="${n}">QR</button> <button class="btn alt sm" type="button" data-reissue="${n}">재발급</button></td></tr>`).join('')}</tbody></table>`
     : '<p class="hint">아직 열쇠가 없어요. 위에 명단을 쓰고 "열쇠 만들기"를 눌러 주세요.</p>';
   $('#kPrint').disabled = !nums.length;
+  paintGroups();
 }
 
 function parseNames(text) {
@@ -394,7 +490,7 @@ async function loadRules() {
 /* 규칙이 게시됐는지 서버에 직접 물어본다(2026-12-16). 예전엔 [④ 게시했어요]를 누른 기기에만 기억해서
    다른 기기·다른 브라우저에서는 게시했는데도 알림이 다시 떴다. database.rules.json 의 _rv/{RULES_VER} 는
    그 판 규칙이 게시돼 있을 때만 읽힌다 → 읽히면 최신, 거절되면 옛 규칙. 규칙을 바꾸면 둘을 같이 올린다. */
-const RULES_VER = 'r20261220a';
+const RULES_VER = 'r20261221a';
 async function rulesLive() {
   if (!fb || !fb.D) return null;
   try { await fb.D.get(fb.D.ref(fb.db, '_rv/' + RULES_VER)); return true; } catch (e) { return /permission/i.test(String(e && (e.code || e.message))) ? false : null; }
@@ -557,7 +653,7 @@ function bind() {
   // 열쇠
   $('#kCls').oninput = () => { $('#kNames').dataset.touched = ''; paintRoster(); };
   $('#kNames').oninput = () => { $('#kNames').dataset.touched = '1'; };
-  $('#kMake').onclick = makeKeys;
+  $('#kMake').onclick = makeKeys; bindGroups();
   // 📋 체크보드 명단 가져오기(engine/hub-roster.js): 명단 칸에 채우기만 — 확인하고 [열쇠 만들기]를 눌러야 저장된다
   $('#kHub').onclick = async () => {
     if (!window.HubRoster) return toast('명단 가져오기 도구를 불러오지 못했어요. 새로 고쳐 주세요.');

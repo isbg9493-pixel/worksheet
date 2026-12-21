@@ -11,6 +11,9 @@
         },
         "boardClosed": {
           ".validate": "newData.isBoolean()"
+        },
+        "group": {
+          ".validate": "newData.isBoolean()"
         }
       }
     },
@@ -126,11 +129,6 @@
         ".validate": "newData.isBoolean()"
       }
     },
-    "_rv": {
-      "$v": {
-        ".read": "$v === 'r20261220a'"
-      }
-    },
     "drafts": {
       ".read": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
       ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
@@ -181,6 +179,57 @@
             }
           }
         }
+      }
+    },
+    "groups": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+      "$cls": {
+        "$gid": {
+          ".validate": "$gid.matches(/^g[0-9]{1,2}$/) && newData.hasChildren(['name','m']) && newData.child('name').isString() && newData.child('name').val().length <= 20",
+          "m": {
+            "$slot": {
+              ".validate": "newData.val() === true && $slot.beginsWith($cls + '-')"
+            }
+          }
+        }
+      }
+    },
+    "gdocs": {
+      "$sheet": {
+        "$cls": {
+          "$gid": {
+            ".read": "auth != null && ((auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true) || root.child('groups').child($cls).child($gid).child('m').child(root.child('members').child(auth.uid).child('slot').val()).val() === true)",
+            ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+            "f": {
+              "$k": {
+                ".write": "auth != null && root.child('groups').child($cls).child($gid).child('m').child(root.child('members').child(auth.uid).child('slot').val()).val() === true && root.child('state').child($sheet).child('closed').val() !== true",
+                ".validate": "$sheet.matches(/^[a-z0-9-]{3,60}$/) && $k.matches(/^[A-Za-z0-9_-]{1,60}$/) && newData.hasChildren(['v','s','at']) && newData.child('v').isString() && newData.child('v').val().length <= 4000 && newData.child('s').val() === root.child('members').child(auth.uid).child('slot').val() && newData.child('at').isNumber()"
+              }
+            },
+            "lk": {
+              "$k": {
+                ".write": "auth != null && root.child('groups').child($cls).child($gid).child('m').child(root.child('members').child(auth.uid).child('slot').val()).val() === true && (!newData.exists() || newData.child('s').val() === root.child('members').child(auth.uid).child('slot').val())",
+                ".validate": "newData.hasChildren(['s','at']) && newData.child('at').isNumber()"
+              }
+            },
+            "on": {
+              "$slot": {
+                ".write": "auth != null && root.child('groups').child($cls).child($gid).child('m').child(root.child('members').child(auth.uid).child('slot').val()).val() === true && $slot === root.child('members').child(auth.uid).child('slot').val()",
+                ".validate": "newData.hasChildren(['t']) && newData.child('t').isNumber() && (!newData.child('n').exists() || (newData.child('n').isString() && newData.child('n').val().length <= 20))"
+              }
+            },
+            "sub": {
+              ".write": "auth != null && root.child('groups').child($cls).child($gid).child('m').child(root.child('members').child(auth.uid).child('slot').val()).val() === true",
+              ".validate": "newData.hasChildren(['s','at']) && newData.child('s').val() === root.child('members').child(auth.uid).child('slot').val() && newData.child('at').isNumber()"
+            }
+          }
+        }
+      }
+    },
+    "_rv": {
+      "$v": {
+        ".read": "$v === 'r20261221a'"
       }
     }
   }

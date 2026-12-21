@@ -9,12 +9,14 @@ import { showDoor, closeDoor } from './door.js';
 import { studentWorkbook, studentFileName, saveWB, imageWorkbookBytes, saveBytes } from './export.js';
 import { snapSheet } from './snap.js';
 import { snapApp } from './appsnap.js';
+import { startGroup } from './group.js';
 
 const params = new URLSearchParams(location.search);
 const sheetId = params.get('id');
 const TEACHER = { cls: 0, num: 0, name: '선생님', preview: true };
 let sheet, model, who = null, A = {}, dKey = null, submittedAt = null, stamp = null;
 let pendingMe = null;
+let G = null;   // 👥 모둠 학습지 연결 (engine/group.js)
 let fb = null, closed = false, remote = null, cur = null, exOpen = false;
 
 const SUBMIT = { id: '_submit', name: '제출' };
@@ -56,7 +58,7 @@ async function init() {
       if (!who) showGate();
       await anonUser(fb);
       fb.D.onValue(fb.D.ref(fb.db, `state/${sheet.id}/closed`), s => { closed = s.val() === true; paintSubmit(); paintStatus(); }, () => { });
-      if (who) { checkRemote(); pushLive(true); }
+      if (who) { checkRemote(); pushLive(true); joinGroup(); }
     } catch (e) { console.warn(e); if (!who) showGate(); banner('제출 서버 로그인에 실패했어요. 인터넷 연결을 확인해 주세요.'); }
   });
 }
@@ -141,8 +143,36 @@ async function enterAs({ cls, num, name, key, preview }) {
   persist();
   renderWork();
   remote = null; stamp = null; paintSubmit.done = false;
-  if (fb) { checkRemote(); pushLive(true); } else paintStatus();
+  if (fb) { checkRemote(); pushLive(true); joinGroup(); } else paintStatus();
   armIdle();
+}
+
+/* ---------- 👥 모둠 학습지 (2026-12-21): 같은 모둠이 칸을 함께 씀. 칸마다 저장 + 쓰는 중 잠금이라 서로 덮어쓰지 않음 ---------- */
+async function joinGroup() {
+  if (G) { G.stop(); G = null; }
+  const gb = document.getElementById('gbarSlot'); if (gb) gb.innerHTML = '';
+  if (!fb || !who || who.preview || !who.key || model.app) return;
+  const me = who;
+  let u; try { u = await anonUser(fb); } catch (e) { return; }
+  const g = await startGroup({
+    fb, uid: u && u.uid, sheet, who, model,
+    getA: () => A,
+    applied: () => {   // 모둠원이 쓴 답이 들어옴 → 화면 칸 고치기(지금 쓰는 칸은 group.js 가 건드리지 않음)
+      $$('[data-k]').forEach(el => { const v = A[el.dataset.k]; if (typeof v === 'string' && el !== document.activeElement && el.value !== v) el.value = v; });
+      persist(); paintAll(); pushLive();
+    },
+    bar: () => { let el = document.getElementById('gbarSlot'); if (!el) { el = document.createElement('div'); el.id = 'gbarSlot'; $('#main').before(el); } return el; },
+    onSub: async (sub) => {   // 다른 모둠원이 냈어요 → 이 기기도 같은 답으로 제출(아직 그 뒤에 안 냈으면)
+      if (who !== me || (submittedAt && submittedAt >= sub.at) || G.subbing) return;
+      G.subbing = true;
+      const r = await submitCore();
+      G.subbing = false;
+      if (r.ok) { toast(`👥 ${sub.n || '모둠원'}이(가) 모둠 학습지를 냈어요. 내 책장에도 꽂혔어요.`); paintSubmit.done = true; if (cur === SUBMIT.id) paintDone(); paintStatus(); }
+    }
+  }).catch(e => { console.warn('group', e); return null; });
+  if (who !== me) { if (g && g.stop) g.stop(); return; }
+  if (g && g.none) { const el = document.createElement('div'); el.id = 'gbarSlot'; el.innerHTML = '<div class="gbar" style="background:#fff3e0;border:1.5px solid #f3c98b;border-radius:14px;padding:8px 12px;margin:0 0 10px">👥 모둠 학습지인데 아직 내 모둠이 없어요. 선생님께 말씀드리고, 우선 혼자 써도 돼요.</div>'; const old = document.getElementById('gbarSlot'); if (old) old.replaceWith(el); else $('#main').before(el); return; }
+  G = g; if (G) { G.push(); G.paint(); }
 }
 
 function persist() {
@@ -288,7 +318,7 @@ function bindOnce() {
       removeLS(dKey); A = {}; return enterAs(TEACHER);
     }
     if (who && who.key && !(await ask(`${who.name}이(가) 아닌가요?\n이 기기에서 열쇠를 지우고 다른 열쇠로 들어가요. 쓰던 답은 그대로 남아요.`, '다른 열쇠로', '취소'))) return;
-    stopRecording(); stopPlay(); persist(); pushDraft(true); if (who && who.key) clearMe(); who = null; dKey = null; showGate();
+    stopRecording(); stopPlay(); persist(); pushDraft(true); if (G) { G.stop(); G = null; } if (who && who.key) clearMe(); who = null; dKey = null; showGate();
   };
   document.addEventListener('click', e => {
     const tb = e.target.closest('[data-tab],[data-go]'); if (tb) return show(tb.dataset.tab || tb.dataset.go);
@@ -327,7 +357,7 @@ function bindOnce() {
   document.addEventListener('ws-msg', e => toast(e.detail));
   document.addEventListener('ws-full', () => toast('그림이 너무 커서 마지막 선은 저장하지 못했어요.'));
 }
-function changed() { persist(); paintAll(); pushLive(); }
+function changed() { persist(); paintAll(); pushLive(); if (G) G.push(); }
 
 /* ---------- 작성 중 신호: 선생님 번호판에 '작성 중 40%' (15초에 한 번까지만) ---------- */
 let liveAt = 0, liveTimer = null, liveLast = '';
@@ -406,7 +436,7 @@ async function doSubmit() {
   if (miss && !(await ask(`아직 ${miss}개가 비어 있어요.\n그래도 제출할까요?`, '제출할래요', '더 쓸래요'))) return;
   const btn = $('#doSubmit'); btn.disabled = true; btn.textContent = '보내는 중…';
   const r = await submitCore();
-  if (r.ok) { paintSubmit.done = true; paintDone(); paintStatus(); toast(r.msg || '제출했어요! 내 책장에 꽂혔어요.'); }
+  if (r.ok) { paintSubmit.done = true; paintDone(); paintStatus(); if (G) { await G.submitted(); toast(r.msg || '모둠 학습지를 냈어요! 모둠원 모두의 책장에 꽂혀요.'); } else toast(r.msg || '제출했어요! 내 책장에 꽂혔어요.'); }
   else { toast(r.msg); btn.disabled = false; btn.textContent = '다시 제출하기'; }
 }
 
