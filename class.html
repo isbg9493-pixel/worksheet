@@ -90,6 +90,13 @@ body.hid .op.ok{border-color:var(--line);color:inherit;font-weight:400}body.hid 
 #bigSlide{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
 #bigSlide img{max-width:100vw;max-height:100vh;object-fit:contain}
 .t.follow.on{background:var(--ok);border-color:var(--ok);box-shadow:0 2px 0 #0f5a25}
+/* 🎬 슬라이드 영상·소리 (2026-12-22) */
+.mbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;border-top:1px solid var(--line);background:var(--acct)}
+.mbar[hidden]{display:none}
+.mbar .t{min-height:36px;font-size:14px}
+.mbar .ms{font-size:13px;color:var(--acc);font-weight:700}
+#showV video{max-width:100vw;max-height:100vh;display:block;background:#000}
+#showV .tapme{position:fixed;inset:auto 0 70px 0;text-align:center;color:#fff;font-size:18px;cursor:pointer}
 /* 📺 발표 화면 · 👀 주목 (2026-12-21) */
 body.show>*:not(#showV){display:none!important}
 #showV{display:none}
@@ -166,7 +173,7 @@ const guideUrl = sh => { const u = String((sh && sh.teacherUrl) || ''); return /
     if (!w) { if (confirm('새 창이 막혔어요(팝업 차단). 이 창을 발표 화면으로 바꿀까요?')) setShow(true); } else w.focus();
   };
   const sv = document.createElement('div'); sv.id = 'showV';
-  sv.innerHTML = '<div class="msg" id="shMsg" hidden></div><img id="shImg" alt=""><button class="zone zl" aria-label="이전 슬라이드"></button><button class="zone zr" aria-label="다음 슬라이드"></button><div class="sbar" id="shBar"><button id="shPrev">◀</button><span id="shNo"></span><button id="shNext">▶</button><button id="shFull">⛶ 전체 화면</button><button id="shOut">✕ 수업 모드로</button></div>';
+  sv.innerHTML = '<div class="msg" id="shMsg" hidden></div><img id="shImg" alt=""><video id="shVid" hidden controls playsinline preload="auto"></video><audio id="shAud" hidden></audio><div class="tapme" id="shTap" hidden>🔊 화면을 한 번 눌러 주세요 (소리 허용)</div><button class="zone zl" aria-label="이전 슬라이드"></button><button class="zone zr" aria-label="다음 슬라이드"></button><div class="sbar" id="shBar"><button id="shPrev">◀</button><span id="shNo"></span><button id="shNext">▶</button><span id="shMedia"></span><button id="shFull">⛶ 전체 화면</button><button id="shOut">✕ 수업 모드로</button></div>';
   document.body.append(sv);
   sv.querySelector('.zl').onclick = () => goSlide(si - 1, true); sv.querySelector('.zr').onclick = () => goSlide(si + 1, true);
   $('#shPrev').onclick = () => goSlide(si - 1, true); $('#shNext').onclick = () => goSlide(si + 1, true);
@@ -201,7 +208,7 @@ async function open() {
   document.title = '수업 모드 · ' + sheet.title;
   const g = guideUrl(sheet); $('#tguide').hidden = !g; if (g) $('#tguide').href = g;
   $('#tboard').href = `teacher.html?id=${encodeURIComponent(id)}`;
-  $('#main').innerHTML = `<div class="lcol" id="lcol" hidden><section class="slide" id="slide"><div class="sv" id="sv" title="눌러서 크게"></div><div class="sbar"><button class="t" type="button" id="sPrev">◀</button><span class="n" id="sNum"></span><button class="t" type="button" id="sNext">▶</button><span class="hint" id="sStage" style="margin:0;flex:1"></span></div><div class="stg" id="sStg"></div></section><section class="tnote" id="tnote"></section></div><section class="frame"><div class="fbar"><span id="fnote">학생 화면 (선생님 미리보기 · 제출 안 됨)</span></div><iframe id="fr" title="학생 화면" allow="microphone"></iframe></section>
+  $('#main').innerHTML = `<div class="lcol" id="lcol" hidden><section class="slide" id="slide"><div class="sv" id="sv" title="눌러서 크게"></div><div class="sbar"><button class="t" type="button" id="sPrev">◀</button><span class="n" id="sNum"></span><button class="t" type="button" id="sNext">▶</button><span class="hint" id="sStage" style="margin:0;flex:1"></span></div><div class="mbar" id="mbar" hidden></div><div class="stg" id="sStg"></div></section><section class="tnote" id="tnote"></section></div><section class="frame"><div class="fbar"><span id="fnote">학생 화면 (선생님 미리보기 · 제출 안 됨)</span></div><iframe id="fr" title="학생 화면" allow="microphone"></iframe></section>
     <aside><div class="card"><h2>우리 반 <span id="clock"></span></h2><div class="nums" id="nums"></div><p class="hint" id="numsHint"></p></div>
     <div class="card" id="tabCard"><h2>지금 어느 탭에 있나 <span>👆 누르면 왼쪽도 그 탭</span></h2><div class="tabs" id="tabs"></div><div id="stuck"></div></div>
     <div class="card" id="grpCard" hidden><h2>👥 모둠별 <span>같이 쓰는 모둠 학습지</span></h2><div class="grid" id="grpGrid"></div></div>
@@ -214,6 +221,7 @@ async function open() {
   unsub.push(D.onValue(D.ref(fb.db, `state/${id}/group`), s => { gOn = s.val() === true || sheet.group === true; paint(); }, () => { }));
   unsub.push(D.onValue(D.ref(fb.db, `state/${id}/follow`), s => { follow = s.val(); paintFollow(); }, () => { }));
   unsub.push(D.onValue(D.ref(fb.db, `state/${id}/attn`), s => { attn = s.val(); paintAttn(); }, () => { }));
+  unsub.push(D.onValue(D.ref(fb.db, `state/${id}/media`), s => { const v = s.val(); if (!v || v.by === TAB || !(+v.at > mediaCmdAt) || Date.now() - v.at > 60000) return; mediaCmdAt = +v.at; if (+v.k !== si && pack) { showRemote = true; try { goSlide(+v.k, true); } finally { showRemote = false; } } playMedia(+v.k, +v.i, v.cmd, v.t); }, () => { }));
   // 📺 다른 창(발표 화면·아이패드)이 넘긴 슬라이드 → 이 창도
   unsub.push(D.onValue(D.ref(fb.db, `state/${id}/show`), s => { const v = s.val(); if (!v || v.by === TAB || !(+v.at > lastShowAt) || Date.now() - v.at > 3 * 3600e3) return; lastShowAt = +v.at; if (!pack) return; showRemote = true; try { goSlide(+v.k, true); } finally { showRemote = false; } }, () => { }));
   $('#tabs').onclick = e => { const b = e.target.closest('[data-goto]'); if (b) goTab(b.dataset.goto); };
@@ -274,7 +282,7 @@ function paintSlide() {
   $('#sStg').innerHTML = ps.map(p => { const y = S.find(z => z.p === p); return `<button type="button" data-sp="${p}" class="${p === x.p ? 'on' : ''}">${esc(y.st || (p + 1) + '쪽')}</button>`; }).join('');
   const on = $('#sStg .on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   if (urls[si + 1]) { const im = new Image(); im.src = urls[si + 1]; }   // 다음 장 미리 읽기
-  paintNote();
+  paintNote(); paintMediaBar();
 }
 const KIND = { pick: ['✅ 고르기', 'k-pick'], write: ['✏️ 직접 쓰기', 'k-write'], cho: ['🔤 초성 보고 쓰기', 'k-cho'], match: ['🔗 짝짓기', 'k-match'], order: ['🔢 순서 맞추기', 'k-pick'], tap: ['👆 눌러서 하기', 'k-tap'], star: ['⭐ 별점', 'k-tap'], letter: ['✉️ 편지 쓰기', 'k-write'], draw: ['🎨 그리기', 'k-write'], rec: ['🎤 녹음', 'k-write'], say: ['💬 말로 (학습지 칸 없음)', 'k-say'], group: ['👥 모둠 활동', 'k-tap'] };
 let hid = readLS('ws:t:hidans') === true, noteKey = '', tmr = null, tLeft = 0, tMax = 0;
@@ -387,8 +395,66 @@ function paintShow() {
   if (!document.body.classList.contains('show')) return;
   const msg = $('#shMsg'), im = $('#shImg');
   if (!pack) { msg.hidden = false; msg.textContent = sheet ? '이 컴퓨터에는 이 차시 슬라이드가 아직 없어요. [✕ 수업 모드로] → [📂 슬라이드 넣기]로 슬라이드 묶음(zip)을 한 번 넣어 주세요.' : '수업 모드에서 학습지를 먼저 골라 주세요.'; im.hidden = true; $('#shNo').textContent = ''; return; }
-  msg.hidden = true; im.hidden = false; im.src = urls[si] || ''; $('#shNo').textContent = `${si + 1} / ${pack.manifest.slides.length}`;
+  msg.hidden = true; im.src = urls[si] || ''; $('#shNo').textContent = `${si + 1} / ${pack.manifest.slides.length}`;
+  if (mediaAt !== si) { stopMedia(); im.hidden = false; }
+  const ms = mediaOf(si), sm = $('#shMedia');   // 발표 창에서도 바로 틀 수 있게
+  if (sm) sm.innerHTML = ms.map((m, i) => `<button data-mp="${i}">${m.k === 'v' ? '🎬 영상' : '🔊 소리'}${ms.length > 1 ? ' ' + (i + 1) : ''}</button>`).join('');
+  if (ms.length) { const b = $('#shBar'); b.classList.add('on'); clearTimeout(paintShow.t); paintShow.t = setTimeout(() => b.classList.remove('on'), 4000); }
 }
+
+/* ---------- 🎬 슬라이드 영상·소리 (2026-12-22): PPT 안 영상·효과음을 비공개 영상 저장소(worksheet-media)에서 읽어
+   발표 화면(📺 창)에서만 튼다. 수업 모드(아이패드)는 리모컨 — state/{학습지}/media = {k:슬라이드 순번, i:몇 번째, cmd:'play'|'pause'|'stop', t, at, by}.
+   받은 파일은 이 기기 IndexedDB 'media' 에 저장(다음엔 바로) ---------- */
+const MEDIA_REPO = 'https://api.github.com/repos/isbg9493-pixel/worksheet-media/contents/';
+let mediaAt = -1, mediaCmdAt = 0;
+const mediaOf = k => (pack && pack.manifest.slides[k] && pack.manifest.slides[k].m) || [];
+const midb = () => new Promise((res, rej) => { const r = indexedDB.open('ws-media', 1); r.onupgradeneeded = () => r.result.createObjectStore('m'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function mediaBlob(path) {
+  try { const db = await midb(); const hit = await new Promise(r => { const q = db.transaction('m').objectStore('m').get(path); q.onsuccess = () => r(q.result || null); q.onerror = () => r(null); }); if (hit) return hit; } catch (e) { }
+  if (!ghTok) throw Object.assign(new Error('no token'), { status: 401 });
+  const r = await fetch(MEDIA_REPO + path.split('/').map(encodeURIComponent).join('/'), { headers: { Authorization: 'Bearer ' + ghTok, Accept: 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28' } });
+  if (!r.ok) throw Object.assign(new Error('GH' + r.status), { status: r.status });
+  const b = await r.blob();
+  try { const db = await midb(); db.transaction('m', 'readwrite').objectStore('m').put(b, path); } catch (e) { }
+  return b;
+}
+function stopMedia() { const v = $('#shVid'), a = $('#shAud'); if (v) { v.pause(); v.hidden = true; } if (a) a.pause(); mediaAt = -1; }
+async function playMedia(k, i, cmd, t) {
+  if (!document.body.classList.contains('show')) return;
+  if (cmd === 'stop') { stopMedia(); $('#shImg').hidden = false; return; }
+  if (cmd === 'pause') { $('#shVid').pause(); $('#shAud').pause(); return; }
+  const m = mediaOf(k)[i]; if (!m) return;
+  const el = m.k === 'v' ? $('#shVid') : $('#shAud');
+  if (el.dataset.path !== m.f) {
+    $('#shMsg').hidden = false; $('#shMsg').textContent = '🎬 영상 불러오는 중…';
+    try { const b = await mediaBlob(m.f); if (el.src) URL.revokeObjectURL(el.src); el.src = URL.createObjectURL(b); el.dataset.path = m.f; }
+    catch (e) { $('#shMsg').textContent = e.status === 401 || e.status === 403 || e.status === 404 ? '영상을 읽지 못했어요. GitHub 열쇠에 worksheet-media 저장소를 넣었는지 확인해 주세요.' : '영상을 불러오지 못했어요. 인터넷을 확인해 주세요.'; return; }
+    $('#shMsg').hidden = true;
+  }
+  if (m.k === 'v') { $('#shImg').hidden = true; el.hidden = false; }
+  mediaAt = k;
+  if (Number.isFinite(+t) && Math.abs(el.currentTime - t) > 1.5) el.currentTime = +t;
+  try { await el.play(); $('#shTap').hidden = true; }
+  catch (e) { $('#shTap').hidden = false; $('#shTap').onclick = () => { $('#shTap').hidden = true; el.play().catch(() => { }); }; }   // 이 창을 한 번도 누르지 않았으면 브라우저가 소리 재생을 막음
+}
+function sendMedia(i, cmd) {
+  if (!fb || !id || !pack) return;
+  const at = Date.now(); mediaCmdAt = at;
+  fb.D.set(fb.D.ref(fb.db, `state/${id}/media`), { k: si, i, cmd, at, by: TAB }).catch(() => { });
+  if (document.body.classList.contains('show')) playMedia(si, i, cmd);
+}
+function paintMediaBar() {
+  const b = $('#mbar'); if (!b) return;
+  const ms = mediaOf(si);
+  b.hidden = !ms.length;
+  if (!ms.length) { b.innerHTML = ''; return; }
+  b.innerHTML = `<span class="ms">${ms.some(m => m.k === 'v') ? '🎬' : '🔊'} 이 슬라이드 ${ms.length > 1 ? ms.length + '개' : ''}</span>` + ms.map((m, i) => `<button class="t" type="button" data-mp="${i}" title="${m.k === 'v' ? '영상' : '소리'} ${esc(m.d || '')}">▶ ${m.k === 'v' ? '영상' : '소리'}${ms.length > 1 ? ' ' + (i + 1) : ''}${m.d ? ` (${Math.floor(m.d / 60)}:${String(Math.round(m.d % 60)).padStart(2, '0')})` : ''}</button>`).join('') + '<button class="t" type="button" data-mpause>⏸ 멈춤</button><button class="t" type="button" data-mstop>⏹ 그만</button><span class="hint" style="margin:0">📺 발표 화면에서 나와요</span>';
+}
+document.addEventListener('click', e => {
+  const p = e.target.closest('[data-mp]'); if (p) return sendMedia(+p.dataset.mp, 'play');
+  if (e.target.closest('[data-mpause]')) return sendMedia(0, 'pause');
+  if (e.target.closest('[data-mstop]')) return sendMedia(0, 'stop');
+});
 function setShow(on) { document.body.classList.toggle('show', on); if (on) { paintShow(); const b = $('#shBar'); b.classList.add('on'); setTimeout(() => b.classList.remove('on'), 2500); } else if (document.fullscreenElement) document.exitFullscreen().catch(() => { }); }
 
 /* ---------- 👀 주목: state/{학습지}/attn = {on, at} → 학생 화면을 가리고 '선생님을 봐 주세요' (sheet.js applyAttn) ---------- */
