@@ -27,7 +27,7 @@
 
 <script src="engine/appkit.js"></script>
 <script type="module">
-import { $, esc, ask, loadCatalog, hasFirebase, firebase, authReady, anonUser, isTeacher, toast, readLS, writeLS } from './engine/common.js';
+import { $, esc, ask, loadCatalog, hasFirebase, firebase, authReady, anonUser, isTeacher, toast, readLS, writeLS, removeLS } from './engine/common.js';
 import { SUBJECTS, subjectOf } from './engine/subjects.js';
 import { getMe, setMe, clearMe, lookupKey, normKey, validKey } from './engine/keys.js';
 import { showDoor, closeDoor } from './engine/door.js';
@@ -248,14 +248,42 @@ import { loadOrder, orderOf, saveOrder, clearOrder } from './engine/order.js';
     opened = true; isT = !!who.teacher;
     if (fb) ORD = await loadOrder(fb);
     if (who.teacher) {
-      $('#tbar').innerHTML = `<span class="who">${esc(who.email)}</span><a href="teacher.html">현황판</a><button type="button" id="lo">로그아웃</button>`;
-      $('#lo').onclick = async () => { if (!(await ask('로그아웃할까요?', '로그아웃'))) return; await fb.A.signOut(fb.auth); location.hash = ''; gate(); toast('로그아웃했어요.'); };
+      $('#tbar').innerHTML = `<span class="who">${esc(who.email)}</span><button type="button" id="asStu" title="명단의 '선생님' 학생으로 학생 화면을 그대로 써 봐요">🧒 테스트 학생으로</button><a href="teacher.html">현황판</a><button type="button" id="lo">로그아웃</button>`;
+      $('#asStu').onclick = () => asStudent();
+      $('#lo').onclick = async () => { if (!(await ask('로그아웃할까요?', '로그아웃'))) return; removeLS('ws:as'); await fb.A.signOut(fb.auth); location.hash = ''; gate(); toast('로그아웃했어요.'); };
     } else if (who.me) {
-      $('#tbar').innerHTML = `<a href="me.html" style="background:#c98b4f;color:#fff;border-color:#c98b4f">📚 ${esc(who.me.name)}의 책장</a><button type="button" id="lo">내가 아니에요</button>`;
-      $('#lo').onclick = async () => { if (!(await ask(`${who.me.name}이(가) 아닌가요?\n이 기기에서 열쇠를 지울게요.`, '지우기'))) return; clearMe(); location.hash = ''; gate(); };
+      $('#tbar').innerHTML = `<a href="me.html" style="background:#c98b4f;color:#fff;border-color:#c98b4f">📚 ${esc(who.me.name)}의 책장</a>${who.tUser ? '<span class="who">🧒 테스트 학생</span><button type="button" id="asT">🧑‍🏫 선생님으로</button>' : '<button type="button" id="lo">내가 아니에요</button>'}`;
+      if (who.tUser) { $('#asT').onclick = () => { writeLS('ws:as', 't'); clearMe(); open({ teacher: true, email: who.tUser.email }); toast('선생님으로 바꿨어요.'); }; }
+      else $('#lo').onclick = async () => { if (!(await ask(`${who.me.name}이(가) 아닌가요?\n이 기기에서 열쇠를 지울게요.`, '지우기'))) return; clearMe(); location.hash = ''; gate(); };
     } else $('#tbar').innerHTML = '<a href="teacher.html">선생님 현황판</a>';
     route();
   };
+  /* 🧒 선생님 로그인 → 선생님으로 / 테스트 학생(명단에서 이름이 '선생님'인 학생)으로 (2026-12-21)
+     테스트 학생으로 고르면 그 학생 열쇠를 이 기기에 넣어(ws:me) 학생 화면·내 책장을 그대로 쓴다. 고른 것은 기기에 기억(ws:as: t | s) */
+  async function findTestStudent() {
+    const ros = (await fb.D.get(fb.D.ref(fb.db, 'roster'))).val() || {}, local = readLS('ws:t:names') || {};
+    for (const cls of Object.keys(ros).sort((a, b) => a - b)) for (const num of Object.keys(ros[cls] || {}).sort((a, b) => a - b)) {
+      const r = ros[cls][num] || {}, nm = String((local[cls] || {})[num] || r.name || '').replace(/\s/g, '');
+      if (nm === '선생님' && r.key) return { key: r.key, cls: +cls, num: +num, name: '선생님' };
+    }
+    return null;
+  }
+  async function asStudent() {
+    let me = null; try { me = await findTestStudent(); } catch (e) { }
+    if (!me) { toast("명단에 이름이 '선생님'인 학생이 없어요. 현황판 열쇠 탭 명단에 '선생님'을 한 줄 넣고 열쇠를 만들어 주세요."); return false; }
+    setMe(me); writeLS('ws:as', 's'); open({ me, tUser: fb.auth.currentUser }); toast(`${me.cls}반 ${me.num}번 테스트 학생으로 들어왔어요.`); return true;
+  }
+  function chooseRole(u) {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(40,28,14,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+    d.innerHTML = `<div role="dialog" aria-label="어떻게 들어갈까요" style="background:#fffdf8;border-radius:22px;padding:22px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);text-align:center;font-family:inherit">
+      <h2 style="margin:0 0 6px">어떻게 들어갈까요?</h2><p style="margin:0 0 16px;color:#7a6a55;font-size:15px">${esc(u.email)}</p>
+      <button type="button" data-r="t" class="mvt" style="width:100%;margin-bottom:10px;min-height:56px;font-size:17px">🧑‍🏫 선생님으로<br><small style="font-weight:500">현황판 · 미리보기 · 수업 모드</small></button>
+      <button type="button" data-r="s" class="mvt" style="width:100%;min-height:56px;font-size:17px">🧒 테스트 학생(선생님)으로<br><small style="font-weight:500">학생 화면을 그대로 써 보고 제출까지</small></button>
+      <p style="margin:12px 0 0;color:#7a6a55;font-size:13px">위쪽 단추로 언제든 바꿀 수 있어요.</p></div>`;
+    document.body.append(d);
+    d.onclick = async e => { const b = e.target.closest('[data-r]'); if (!b) return; d.remove(); if (b.dataset.r === 's' && await asStudent()) return; writeLS('ws:as', 't'); clearMe(); open({ teacher: true, email: u.email }); };
+  }
   function gate(msg = '') {
     opened = false;
     $('#tbar').innerHTML = ''; $('#app').innerHTML = '';
@@ -275,7 +303,7 @@ import { loadOrder, orderOf, saveOrder, clearOrder } from './engine/order.js';
         const p = new fb.A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
         try {
           const c = await fb.A.signInWithPopup(fb.auth, p);
-          if (isTeacher(c.user)) { closeDoor(); open({ teacher: true, email: c.user.email }); return null; }
+          if (isTeacher(c.user)) { closeDoor(); chooseRole(c.user); return null; }
           await fb.A.signOut(fb.auth); return `${c.user.email}은(는) 선생님 계정이 아니에요.`;
         } catch (x) { return /cancelled|closed/i.test(x.code || '') ? '' : '로그인하지 못했어요: ' + (x.code || x.message); }
       }
@@ -289,7 +317,7 @@ import { loadOrder, orderOf, saveOrder, clearOrder } from './engine/order.js';
     if (!fb) { $('#app').innerHTML = '<p class="empty">서버에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>'; }
     else {
       const u = await authReady(fb), me = getMe();
-      if (isTeacher(u)) open({ teacher: true, email: u.email });
+      if (isTeacher(u)) { const as = readLS('ws:as'); if (as === 's' && me) open({ me, tUser: u }); else if (as === 't') { if (me) clearMe(); open({ teacher: true, email: u.email }); } else chooseRole(u); }
       else if (me) open({ me });
       else gate();
     }

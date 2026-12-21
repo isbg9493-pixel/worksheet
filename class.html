@@ -120,7 +120,7 @@ body.show #showV{display:flex;position:fixed;inset:0;background:#000;align-items
   <button class="t on" type="button" id="ans">✓ 정답 채움</button>
   <button class="t follow" type="button" id="follow" title="켜면 선생님이 넘기는 쪽으로 학생 화면도 넘어가요">📢 학생도 따라오기: 끔</button>
   <button class="t attn" type="button" id="attn" title="켜면 학생 아이패드 화면을 가리고 '선생님을 봐 주세요'를 띄워요">👀 주목: 끔</button>
-  <button class="t" type="button" id="showBtn" title="이 창을 슬라이드만 크게 보이는 발표 화면으로 (PC·TV 쪽에서 눌러요)">📺 발표 화면으로</button>
+  <button class="t" type="button" id="showBtn" title="슬라이드만 크게 보이는 발표 창을 새로 열어요 — 미러링 모니터·TV 쪽으로 끌어다 놓고 [⛶ 전체 화면]">📺 발표 화면 열기 ↗ (새 창)</button>
   <button class="t" type="button" id="slBtn" hidden>🖼 슬라이드</button>
   <button class="t" type="button" id="drawerBtn" hidden>📊 우리 반</button>
   <button class="t" type="button" id="ghBtn" title="비공개 교사용 저장소에서 슬라이드·발문·정답을 바로 읽어 와요 (한 번만 연결)">🔑 교사용 저장소 연결</button>
@@ -139,6 +139,7 @@ const q = new URLSearchParams(location.search), $ = s => document.querySelector(
 let id = q.get('id') || readLS('ws:t:classid') || '', cls = +(q.get('cls') || readLS('ws:t:cls') || 1) || 1, withAns = readLS('ws:t:classans') !== false;
 let fb, sheet, model, subs = {}, live = {}, roster = {}, unsub = [], curTab = '';
 let ghTok = null, ghIndex = null, ghBusy = false;
+let showWin = null;   // 📺 열어 둔 발표 창 — 학습지를 바꾸면 그 창도 같은 학습지로
 let attn = null, showRemote = false, lastShowAt = 0;
 const TAB = Math.random().toString(36).slice(2, 9);
 let pack = null, slOn = readLS('ws:t:slides') !== false, si = 0, urls = [], follow = null, curP = -1;
@@ -152,20 +153,26 @@ const guideUrl = sh => { const u = String((sh && sh.teacherUrl) || ''); return /
   const cat = await loadCatalog().catch(() => []);
   $('#pick').innerHTML = '<option value="">학습지를 골라요</option>' + cat.map(c => `<option value="${esc(c.id)}" ${c.id === id ? 'selected' : ''}>${esc(c.subject)} ${c.grade}-${c.semester} · ${esc(c.lesson || '')} · ${esc(c.title)}</option>`).join('');
   $('#cls').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === cls ? 'selected' : ''}>${i + 1}반</option>`).join('');
-  $('#pick').onchange = e => { if (follow && follow.on && id) fb.D.set(fb.D.ref(fb.db, `state/${id}/follow`), { on: false, p: 0, at: Date.now() }).catch(() => { }); if (attn && attn.on && id) fb.D.set(fb.D.ref(fb.db, `state/${id}/attn`), { on: false, at: Date.now() }).catch(() => { }); follow = null; attn = null; paintFollow(); paintAttn(); id = e.target.value; writeLS('ws:t:classid', id); open(); };
+  $('#pick').onchange = e => { if (follow && follow.on && id) fb.D.set(fb.D.ref(fb.db, `state/${id}/follow`), { on: false, p: 0, at: Date.now() }).catch(() => { }); if (attn && attn.on && id) fb.D.set(fb.D.ref(fb.db, `state/${id}/attn`), { on: false, at: Date.now() }).catch(() => { }); follow = null; attn = null; paintFollow(); paintAttn(); id = e.target.value; writeLS('ws:t:classid', id); open(); try { if (showWin && !showWin.closed && id) showWin.location.replace(`class.html?id=${encodeURIComponent(id)}&cls=${cls}&show=1`); } catch (x) { } };
   $('#cls').onchange = e => { cls = +e.target.value; writeLS('ws:t:cls', cls); watchRoster(); paint(); };
   $('#ans').onclick = () => { withAns = !withAns; writeLS('ws:t:classans', withAns); paintAnsBtn(); loadFrame(); };
   $('#follow').onclick = toggleFollow;
   $('#attn').onclick = toggleAttn;
-  $('#showBtn').onclick = () => setShow(true);
+  // 📺 발표 화면은 새 창으로 (2026-12-21 '그 창을 미러링 모니터로 옮기기 편하게') — 같은 브라우저라 로그인·받아 둔 슬라이드를 그대로 씀
+  $('#showBtn').onclick = () => {
+    if (!id) return alert('학습지를 먼저 골라 주세요.');
+    const u = `class.html?id=${encodeURIComponent(id)}&cls=${cls}&show=1`;
+    const w = window.open(u, 'ws-show', 'popup=yes,width=1280,height=760'); showWin = w;
+    if (!w) { if (confirm('새 창이 막혔어요(팝업 차단). 이 창을 발표 화면으로 바꿀까요?')) setShow(true); } else w.focus();
+  };
   const sv = document.createElement('div'); sv.id = 'showV';
   sv.innerHTML = '<div class="msg" id="shMsg" hidden></div><img id="shImg" alt=""><button class="zone zl" aria-label="이전 슬라이드"></button><button class="zone zr" aria-label="다음 슬라이드"></button><div class="sbar" id="shBar"><button id="shPrev">◀</button><span id="shNo"></span><button id="shNext">▶</button><button id="shFull">⛶ 전체 화면</button><button id="shOut">✕ 수업 모드로</button></div>';
   document.body.append(sv);
   sv.querySelector('.zl').onclick = () => goSlide(si - 1, true); sv.querySelector('.zr').onclick = () => goSlide(si + 1, true);
   $('#shPrev').onclick = () => goSlide(si - 1, true); $('#shNext').onclick = () => goSlide(si + 1, true);
-  $('#shOut').onclick = () => setShow(false);
+  $('#shOut').onclick = () => { if (q.get('show') === '1' && window.opener) { window.close(); return; } setShow(false); };
   $('#shFull').onclick = () => { const el = document.documentElement; (el.requestFullscreen ? el.requestFullscreen() : Promise.reject()).catch(() => alert('전체 화면을 못 켜요. 키보드 F11(맥은 ⌃⌘F)을 눌러 주세요.')); };
-  if (q.get('show') === '1') setShow(true);
+  if (q.get('show') === '1') { setShow(true); document.title = '📺 발표 화면'; if (window.opener) $('#shOut').textContent = '✕ 창 닫기'; }
   $('#slBtn').onclick = () => { slOn = !slOn; writeLS('ws:t:slides', slOn); layout(); };
   $('#drawerBtn').onclick = () => $('#main').classList.toggle('drawer');
   $('#packIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadPack(f); };
