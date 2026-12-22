@@ -10,7 +10,7 @@ import { studentWorkbook, studentFileName, saveWB, imageWorkbookBytes, saveBytes
 import { snapSheet } from './snap.js';
 import { snapApp } from './appsnap.js';
 import { startGroup } from './group.js';
-import { goPage } from './follow.js';
+import { goPage, pageOf } from './follow.js';
 
 const params = new URLSearchParams(location.search);
 const sheetId = params.get('id');
@@ -150,20 +150,65 @@ async function enterAs({ cls, num, name, key, preview }) {
   persist();
   renderWork();
   remote = null; stamp = null; paintSubmit.done = false;
-  if (fb) { checkRemote(); pushLive(true); joinGroup(); followAt = 0; setTimeout(() => { applyFollow(true); applyAttn(); }, 300); } else paintStatus();
+  if (fb) { checkRemote(); pushLive(true); joinGroup(); followAt = 0; workAt = 0; composing = false; setTimeout(() => { applyFollow(true); applyAttn(); }, 300); } else paintStatus();
   armIdle();
 }
 
 /* ---------- 📢 선생님 따라오기 (2026-12-21): 수업 모드에서 선생님이 쪽을 넘기면 학생 화면도 그 쪽으로 ---------- */
-function applyFollow(force) {
-  const on = !!(follow && follow.on && who && !who.preview && Date.now() - (+follow.at || 0) < 3 * 3600e3);   // 3시간 지난 따라오기는 끝난 수업으로 봄
+// ✍️ 쓰는 중이면 기다린다 (2026-12-22 '따라오기 때 글자가 분절돼요'): 글자 조합·펜 획·녹음 중이거나 마지막으로 쓴 지 FOLLOW_IDLE 이 안 됐으면
+//   쪽을 넘기지 않고 알림만 → 손을 멈추면 저절로, 또는 알림을 누르면 바로. 이미 그 쪽이면 아무것도 누르지 않는다(누르면 웹앱이 입력칸을 새로 그림).
+const FOLLOW_IDLE = 5000;
+let workAt = 0, composing = false, penDown = false, followP = -1, followT = 0;
+const isField = el => !!el && (/^(TEXTAREA|SELECT)$/.test(el.tagName) || (el.tagName === 'INPUT' && !/^(button|submit|checkbox|radio|range|file|color)$/i.test(el.type)) || el.isContentEditable);
+function watchWriting(d) {   // 학습지 문서와 웹앱 액자 문서에 한 번씩
+  if (!d || d.__wsWatch) return; d.__wsWatch = true;
+  const on = (t, f) => d.addEventListener(t, e => { if (e.isTrusted) f(e); }, { capture: true, passive: true });
+  const mark = e => { if (isField(e.target)) workAt = Date.now(); };
+  ['focusin', 'beforeinput', 'input', 'keydown'].forEach(t => on(t, mark));
+  on('compositionstart', () => { composing = true; workAt = Date.now(); }); on('compositionend', () => { composing = false; workAt = Date.now(); });
+  on('focusout', () => { composing = false; });
+  on('pointerdown', e => { if (e.target.tagName === 'CANVAS' || isField(e.target)) { penDown = true; workAt = Date.now(); } });
+  on('pointermove', () => { if (penDown) workAt = Date.now(); });
+  ['pointerup', 'pointercancel'].forEach(t => on(t, () => { if (penDown) { penDown = false; workAt = Date.now(); } }));
+}
+const appDoc = () => { try { const f = document.getElementById('appFrame'); return f ? f.contentDocument : null; } catch (e) { return null; } };
+function writingNow() {
+  const d = appDoc(); watchWriting(document); watchWriting(d);
+  if (isRecording() || (d && d.documentElement && d.documentElement.dataset.rec)) return true;
+  const since = Date.now() - workAt;
+  return since < FOLLOW_IDLE || ((composing || penDown) && since < 20000);   // 끝 신호를 놓쳐도 20초 뒤엔 풀림
+}
+watchWriting(document);
+setInterval(() => watchWriting(appDoc()), 1000);   // 웹앱 액자는 늦게 열리거나 새로 열릴 수 있음
+
+function followOn() { return !!(follow && follow.on && who && !who.preview && Date.now() - (+follow.at || 0) < 3 * 3600e3); }   // 3시간 지난 따라오기는 끝난 수업으로 봄
+function paintPill(wait) {
   let pill = document.getElementById('followPill');
-  if (on && !pill) { pill = document.createElement('div'); pill.id = 'followPill'; pill.setAttribute('role', 'status'); pill.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:50;background:rgba(0,98,206,.92);color:#fff;font-size:14px;font-weight:700;padding:6px 14px;border-radius:999px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.2);white-space:nowrap'; pill.textContent = '📢 선생님 화면을 따라가요'; document.body.append(pill); }
-  if (!on) { if (pill) pill.remove(); return; }
+  if (!followOn()) { if (pill) pill.remove(); return; }
+  if (!pill) { pill = document.createElement('button'); pill.type = 'button'; pill.id = 'followPill'; pill.setAttribute('aria-live', 'polite'); pill.onclick = () => followGo(true); document.body.append(pill); }
+  pill.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:50;border:0;font-family:inherit;color:#fff;font-weight:700;border-radius:999px;white-space:nowrap;max-width:96vw;' + (wait ? 'background:#8a4b00;font-size:15px;padding:0 16px;min-height:44px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)' : 'background:rgba(0,98,206,.92);font-size:14px;padding:6px 14px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.2)');
+  const tx = wait ? '✍️ 다 쓰면 선생님 쪽으로 가요 · 👆 지금 가기' : '📢 선생님 화면을 따라가요';
+  if (pill.textContent !== tx) pill.textContent = tx;
+}
+function applyFollow(force) {
+  if (!followOn()) { clearTimeout(followT); followP = -1; paintPill(false); return; }
   if (!force && follow.at === followAt) return;
   followAt = follow.at;
-  let n = 0; const tryGo = () => { if (!goPage(document, follow.p) && ++n < 12) setTimeout(tryGo, 400); };   // 웹앱은 액자가 늦게 열릴 수 있어서 몇 번 더
-  tryGo();
+  if (!force && !follow.pull && +follow.p === followP) return;   // 같은 쪽 신호가 또 온 것 — 이미 그 쪽으로 보냈음
+  followP = +follow.p; followGo(false);
+}
+function followGo(now) {   // now = 알림을 눌러서 바로
+  clearTimeout(followT);
+  let n = 0; const p = followP;
+  const step = () => {
+    if (!followOn() || p !== followP || p < 0) return;
+    if (pageOf(document) === p) { paintPill(false); return; }
+    if (!now && writingNow()) { paintPill(true); followT = setTimeout(step, 400); return; }
+    for (const d of [appDoc(), document]) { const el = d && d.activeElement; if (isField(el)) el.blur(); }   // 쓰던 글자를 먼저 마무리(저장)하고
+    paintPill(false);
+    followT = setTimeout(() => { if (p === followP && pageOf(document) !== p && !goPage(document, p) && ++n < 12) followT = setTimeout(step, 400); }, 60);   // 웹앱은 액자가 늦게 열릴 수 있어서 몇 번 더
+  };
+  followT = setTimeout(step, now ? 0 : 250);   // 선생님이 빠르게 여러 쪽을 넘기면 마지막 쪽으로만
 }
 
 /* ---------- 👀 주목 (2026-12-21): 수업 모드에서 선생님이 켜면 화면을 가리고 '선생님을 봐 주세요' (쓰던 답은 그대로) ---------- */

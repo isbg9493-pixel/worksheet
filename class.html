@@ -282,7 +282,7 @@ let ghTok = null, ghIndex = null, ghBusy = false;
 let showWin = null;   // 📺 열어 둔 발표 창 — 학습지를 바꾸면 그 창도 같은 학습지로
 let attn = null, showRemote = false, lastShowAt = 0;
 const TAB = Math.random().toString(36).slice(2, 9);
-let pack = null, slOn = readLS('ws:t:slides') !== false, si = 0, urls = [], follow = null, curP = -1;
+let pack = null, slOn = readLS('ws:t:slides') !== false, si = 0, urls = [], follow = null, curP = -1, touchAt = 0, fresh = false;
 // 2026-12-22 화면 개선: TV 상태(검은 화면·QR) · 함께 쓰는 타이머 · 이름 가리기 · 글씨 크기 · 리모컨 화면
 let tv = null, T = null, hidNm = readLS('ws:t:hidenm') === true, fz = +readLS('ws:t:fz') || 1, jumpBuf = '', jumpT = 0;
 let remote = readLS('ws:t:remote'); if (typeof remote !== 'boolean') remote = matchMedia('(pointer:coarse)').matches;   // 처음엔 터치 기기(아이패드)면 리모컨 화면
@@ -453,7 +453,7 @@ async function open() {
   $('#tabs').onclick = e => { const b = e.target.closest('[data-goto]'); if (b) goTab(b.dataset.goto); };
   $('#sPrev').onclick = () => goSlide(si - 1, true); $('#sNext').onclick = () => goSlide(si + 1, true);
   $('#sv').onclick = () => { const u = urls[si]; if (!u) return; const d = document.createElement('div'); d.id = 'bigSlide'; d.innerHTML = `<img src="${u}" alt="">`; d.onclick = () => d.remove(); document.body.append(d); };
-  $('#sStg').onclick = e => { const b = e.target.closest('[data-sp]'); if (b) { const k = pack.manifest.slides.findIndex(x => x.p === +b.dataset.sp); if (k >= 0) goSlide(k, true); } };
+  $('#sStg').onclick = e => { const b = e.target.closest('[data-sp]'); if (b) { const k = pack.manifest.slides.findIndex(x => x.p === +b.dataset.sp); if (k >= 0) goSlide(k, true, true); } };
   await usePack();
   ghSync();
 }
@@ -605,14 +605,14 @@ function tick() {
 }
 document.addEventListener('click', e => { const a = e.target.closest('.tnote .a'); if (a && hid) a.classList.toggle('peek'); });
 // 슬라이드 넘기기 → 그 슬라이드의 학생 쪽으로 왼쪽 학생 화면도(그리고 따라오기면 학생들도)
-function goSlide(k, user) {
+function goSlide(k, user, pull) {
   if (!pack) return; const S = pack.manifest.slides;
   si = Math.max(0, Math.min(S.length - 1, k)); paintSlide(); paintShow();
   if (!user) return;
   if (tv && tv.black) setTv({ black: false });   // 넘기면 TV 다시 켜짐 (파워포인트처럼)
   sendShow();
   const p = S[si].p;
-  setPage(p);
+  setPage(p, !showRemote, pull);
   let n = 0; const tryGo = () => { const d = $('#fr') && $('#fr').contentDocument; if (d && pageOf(d) === p) return; if ((!d || !goPage(d, p)) && ++n < 12) setTimeout(tryGo, 400); };   // 웹앱은 액자가 늦게 열릴 수 있어서
   tryGo();
 }
@@ -767,27 +767,32 @@ async function toggleFollow() {
   try { await fb.D.set(fb.D.ref(fb.db, `state/${id}/follow`), { on, p: Math.max(0, p), at: Date.now() }); }
   catch (e) { alert('바꾸지 못했어요: ' + (e.message || e)); }
 }
-function setPage(p) {
-  if (p < 0 || p === curP) return; curP = p; paintNote();
-  if (follow && follow.on) fb.D.set(fb.D.ref(fb.db, `state/${id}/follow`), { on: true, p, at: Date.now() }).catch(() => { });
+// send = 이 창에서 선생님이 직접 넘긴 것만 학생에게 알림. (예전엔 열린 창마다 다시 보내서 학생 화면이 여러 번 새로 그려졌음 — 2026-12-22)
+function setPage(p, send, pull) {   // pull = 지금 단계 칩을 다시 누름 → 혼자 다른 쪽에 있는 학생도 불러옴
+  if (p < 0) return; if (p !== curP) { curP = p; paintNote(); }
+  if (send && follow && follow.on && (pull || +follow.p !== p)) fb.D.set(fb.D.ref(fb.db, `state/${id}/follow`), { on: true, p, at: Date.now(), ...(pull ? { pull: true } : {}) }).catch(() => { });
 }
 function loadFrame() {
   const f = $('#fr'); if (!f || !sheet) return;
   f.src = `sheet.html?id=${encodeURIComponent(id)}&preview=1${withAns && sheet.type !== 'app' ? '&answers=1' : ''}`;
   $('#fnote').textContent = sheet.type === 'app' ? '학생 화면 (웹앱 · 선생님 미리보기 · 제출 안 됨 · 정답은 📘 교사용에서)' : `학생 화면 (선생님 미리보기 · 제출 안 됨${withAns ? ' · 정답 채움' : ''})`;
   const fr = f.closest('.frame'); if (fr) fr.classList.add('ld');   // 다 열릴 때까지 '여는 중…'
-  f.onload = () => { curP = -1; setTimeout(() => fr && fr.classList.remove('ld'), 250); try { const d = f.contentDocument; d.addEventListener('click', () => setTimeout(syncTab, 80)); d.addEventListener('keydown', onKey); const hook = () => { const a = d.getElementById('appFrame'); if (a && !a.dataset.hooked) { a.dataset.hooked = '1'; const on = () => { try { a.contentDocument.addEventListener('click', () => setTimeout(syncTab, 120)); a.contentDocument.addEventListener('keydown', onKey); } catch (e) { } }; a.addEventListener('load', on); on(); } }; hook(); setTimeout(hook, 800); setTimeout(hook, 2500); syncTab(); } catch (e) { } };   // 학생 화면을 누른 뒤에도 리모컨·키보드가 되게
+  fresh = true;
+  f.onload = () => { curP = -1; setTimeout(() => fr && fr.classList.remove('ld'), 250); try { const d = f.contentDocument; d.addEventListener('click', e => { if (e.isTrusted) touchAt = Date.now(); setTimeout(syncTab, 80); }); d.addEventListener('keydown', e => { if (e.isTrusted) touchAt = Date.now(); onKey(e); }); const hook = () => { const a = d.getElementById('appFrame'); if (a && !a.dataset.hooked) { a.dataset.hooked = '1'; const on = () => { try { const ad = a.contentDocument; if (ad.__wsHook) return; ad.__wsHook = true; ad.addEventListener('click', e => { if (e.isTrusted) touchAt = Date.now(); setTimeout(syncTab, 120); }); ad.addEventListener('keydown', e => { if (e.isTrusted) touchAt = Date.now(); onKey(e); }); } catch (e) { } }; a.addEventListener('load', on); on(); } }; hook(); setTimeout(hook, 800); setTimeout(hook, 2500); syncTab(); } catch (e) { } };   // 학생 화면을 누른 뒤에도 리모컨·키보드가 되게
 }
 function syncTab() {
   try {
     const d = $('#fr').contentDocument, b = d.querySelector('[data-tab][aria-selected="true"]'); const t = b ? b.dataset.tab : ''; if (t !== curTab) { curTab = t; paint(); }
     // 왼쪽 학생 화면에서 쪽을 넘겼으면: 슬라이드도 그 쪽 첫 장으로, 따라오기면 학생들도
     const p = pageOf(d);
-    if (p >= 0 && p !== curP) { setPage(p); if (pack && pack.manifest.slides[si] && pack.manifest.slides[si].p !== p) { const k = slideOfPage(p); if (k >= 0) { si = k; paintSlide(); paintShow(); sendShow(); } } }
+    const mine = Date.now() - touchAt < 1500;   // 방금 선생님이 학생 화면을 직접 누름
+    if (fresh && pack && p >= 0) { if (mine) fresh = false; else { const S = pack.manifest.slides[si]; if (S && S.p !== p) { goPage(d, S.p); return; } fresh = false; } }   // 새로 연 창: 학생 화면이 슬라이드 쪽에 맞춤(슬라이드·학생을 끌고 가지 않게)
+    if (p >= 0 && !mine) { setPage(p, false); return; }
+    if (p >= 0 && p !== curP) { setPage(p, true); if (pack && pack.manifest.slides[si] && pack.manifest.slides[si].p !== p) { const k = slideOfPage(p); if (k >= 0) { si = k; paintSlide(); paintShow(); sendShow(); } } }
   } catch (e) { }
 }
 setInterval(syncTab, 1000);
-function goTab(t) { try { const b = $('#fr').contentDocument.querySelector(`[data-tab="${t}"]`); if (b) { b.click(); curTab = t; paint(); } } catch (e) { } }
+function goTab(t) { try { const b = $('#fr').contentDocument.querySelector(`[data-tab="${t}"]`); if (b) { touchAt = Date.now(); b.click(); setTimeout(syncTab, 80); curTab = t; paint(); } } catch (e) { } }
 
 const tabOfQ = qid => { const c = model && model.cols.find(c => c.id === qid); return c ? c.tab : ''; };
 let gOn = false, groups = {};

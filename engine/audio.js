@@ -133,11 +133,11 @@ async function act(root, what) {
     const mime = pickMime(), opt = { audioBitsPerSecond: 48000 }; if (mime) opt.mimeType = mime;
     let mr; try { mr = new MediaRecorder(stream, opt); } catch (e) { try { mr = new MediaRecorder(stream); } catch (x) { stream.getTracks().forEach(t => t.stop()); return st.onMsg('녹음을 시작하지 못했어요.'); } }
     const chunks = [], max = +root.dataset.max || MAX_SEC;
-    rec = { id: st.id, mr, stream, t0: Date.now(), root };
+    rec = { id: st.id, mr, stream, t0: Date.now(), root }; document.documentElement.dataset.rec = '1';   // 따라오기가 녹음 중엔 쪽을 안 넘기게(sheet.js writingNow)
     mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
     mr.onstop = async () => {
       clearInterval(rec.timer); stream.getTracks().forEach(t => t.stop());
-      const sec = Math.max(1, Math.round((Date.now() - rec.t0) / 1000)); rec = null;
+      const sec = Math.max(1, Math.round((Date.now() - rec.t0) / 1000)); rec = null; delete document.documentElement.dataset.rec;
       const blob = new Blob(chunks, { type: mr.mimeType || mime || 'audio/mp4' });
       if (!blob.size) { paint(root, ''); return st.onMsg('녹음된 소리가 없어요. 다시 해 볼까요?'); }
       if (blob.size * 4 / 3 > MAX_CHARS) { paint(root, ''); return st.onMsg('녹음이 너무 커요. 조금 짧게 다시 녹음해 주세요.'); }
