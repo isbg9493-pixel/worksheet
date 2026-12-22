@@ -109,6 +109,7 @@ async function openSheet() {
   const pv = new URL(url.href); pv.searchParams.set('preview', '1'); $('#preview').href = pv.href;
   { const tc = $('#tclass'); if (tc) { tc.href = `class.html?id=${encodeURIComponent(sheet.id)}`; tc.onclick = () => { tc.href = `class.html?id=${encodeURIComponent(sheet.id)}&cls=${encodeURIComponent($('#cls').value || 1)}`; }; } }   // 🧑‍🏫 수업 모드(2026-12-21)
   { const tg = $('#tguide'), tu = guideUrl(sheet); if (tg) { tg.hidden = !tu; if (tu) tg.href = tu; } }
+  { const tl = $('#tlisten'); if (tl) { tl.hidden = !sheet.relay; if (sheet.relay) { tl.textContent = `🎧 ${sheet.relay} ↗ (새 창)`; tl.onclick = () => { tl.href = `listen.html?id=${encodeURIComponent(sheet.id)}&cls=${encodeURIComponent($('#cls').value || 1)}`; }; tl.href = `listen.html?id=${encodeURIComponent(sheet.id)}`; } } }   // 모둠 이어 듣기
   { const tb = $('#tboard'), bs = (sheet.boards || []); if (tb) { tb.hidden = !bs.length; tb.onclick = () => { tb.href = `board.html?id=${encodeURIComponent(sheet.id)}&b=${encodeURIComponent((bs[0] || {}).id || '')}&cls=${encodeURIComponent($('#cls').value || 1)}`; }; tb.href = `board.html?id=${encodeURIComponent(sheet.id)}`; } }   // 🧷 반 게시판(선생님 TV 화면, board.html) 2026-12-20
   // 📘 교사용(슬라이드·정답): 선생님만 열리는 Claude 비공개 페이지 (2026-12-20)
   fillClassSelect(readLS('ws:t:cls') || sheet.defaultClass || 1);
@@ -491,7 +492,7 @@ async function loadRules() {
 /* 규칙이 게시됐는지 서버에 직접 물어본다(2026-12-16). 예전엔 [④ 게시했어요]를 누른 기기에만 기억해서
    다른 기기·다른 브라우저에서는 게시했는데도 알림이 다시 떴다. database.rules.json 의 _rv/{RULES_VER} 는
    그 판 규칙이 게시돼 있을 때만 읽힌다 → 읽히면 최신, 거절되면 옛 규칙. 규칙을 바꾸면 둘을 같이 올린다. */
-const RULES_VER = 'r20261221b';
+const RULES_VER = 'r20261222a';
 async function rulesLive() {
   if (!fb || !fb.D) return null;
   try { await fb.D.get(fb.D.ref(fb.db, '_rv/' + RULES_VER)); return true; } catch (e) { return /permission/i.test(String(e && (e.code || e.message))) ? false : null; }
@@ -629,7 +630,7 @@ function bind() {
   $('#wipeAudio').onclick = async () => {
     if (!(await ask(`「${sheet.title}」 녹음을 모든 반 모두 지울까요?\n글로 쓴 답과 제출 기록은 그대로 남아요. 되돌릴 수 없어요.`, '녹음 지우기'))) return;
     stopPlay(); audioCache.clear();
-    try { await fb.D.remove(fb.D.ref(fb.db, `audio/${sheet.id}`)); toast('녹음을 지웠어요. 저장 공간이 비었어요.'); } catch (x) { toast('지우지 못했어요: ' + x.message); }
+    try { await fb.D.remove(fb.D.ref(fb.db, `audio/${sheet.id}`)); await fb.D.remove(fb.D.ref(fb.db, `gaudio/${sheet.id}`)); toast('녹음을 지웠어요. 저장 공간이 비었어요.'); } catch (x) { toast('지우지 못했어요: ' + x.message); }
   };
   // 녹음 ▶ 듣기 (상세 보기·녹음 모아 듣기 공용). 누를 때 그 녹음 하나만 내려받음
   document.addEventListener('click', e => { const b = e.target.closest('[data-tplay]'); if (b) playStudent(b); });
@@ -641,7 +642,7 @@ function bind() {
     const up = { [`subs/${sheet.id}`]: null, [`live/${sheet.id}`]: null, [`audio/${sheet.id}`]: null };
     if (alsoShelf) list.filter(r => r.key).forEach(r => { up[`shelves/${r.key}/${sheet.id}`] = null; up[`stamps/${r.key}/${sheet.id}`] = null; });
     try { const dr = await fb.D.get(fb.D.ref(fb.db, 'drafts')); Object.entries(dr.val() || {}).forEach(([k, v]) => { if (v && v[sheet.id]) up[`drafts/${k}/${sheet.id}`] = null; }); } catch (x) { }
-    try { await fb.D.update(fb.D.ref(fb.db), up); toast('지웠어요.'); } catch (x) { toast('지우지 못했어요: ' + x.message); }
+    try { await fb.D.update(fb.D.ref(fb.db), up); fb.D.remove(fb.D.ref(fb.db, `gaudio/${sheet.id}`)).catch(() => { }); toast('지웠어요.'); } catch (x) { toast('지우지 못했어요: ' + x.message); }
   };
   let merged = [];
   $('#files').onchange = async e => {

@@ -425,7 +425,7 @@ async function open() {
     <section class="frame ld"><div class="fbar"><span id="fnote">학생 화면 (선생님 미리보기 · 제출 안 됨)</span></div><iframe id="fr" title="학생 화면" allow="microphone"></iframe><div class="fload">학생 화면 여는 중…</div></section>
     <aside><div class="card"><h2>우리 반 <span id="clock"></span></h2><div class="nums" id="nums"></div><p class="hint" id="numsHint"></p></div>
     <div class="card" id="tabCard"><h2>지금 어느 탭에 있나 <span>👆 누르면 학생 화면도 그 탭</span></h2><div class="tabs" id="tabs"></div><div id="stuck"></div></div>
-    <div class="card" id="grpCard" hidden><h2>👥 모둠별 <span>같이 쓰는 모둠 학습지</span></h2><div class="grid" id="grpGrid"></div></div>
+    <div class="card" id="grpCard" hidden><h2>👥 모둠별 <span>같이 쓰는 모둠 학습지</span></h2><a class="hint" id="tlisten" target="_blank" rel="noopener" style="display:none;padding:10px 0;font-weight:700"></a><div class="grid" id="grpGrid"></div></div>
     <div class="card"><h2>학생별 <span>파랑 쓰는 중 · 초록 제출 · 주황 하다 멈춤</span></h2><div class="grid" id="grid"></div></div></aside></div>`;
   // 리모컨 화면용 큰 스위치 = 위 띠 스위치를 그대로 복사 (data-act 로 같이 움직임)
   [...$('#live').children].forEach(b => { const c = b.cloneNode(true); c.removeAttribute('id'); $('#rsw').append(c); });
@@ -823,6 +823,7 @@ function paint() {
     return `<div class="st ${s === 'none' ? '' : s}${s === 'live' && t && t === curTab ? ' here' : ''}"><b>${esc(label(n))}</b><small>${info}</small></div>`; }).join('') || '<p class="hint">아직 아무도 없어요.</p>';
   const gk = Object.keys(groups).sort((a, b) => +a.slice(1) - +b.slice(1));
   $('#grpCard').hidden = !gOn;
+  { const tl = $('#tlisten'), has = !!sheet.relay; tl.style.display = has ? 'inline-block' : 'none'; if (has) { tl.textContent = `🎧 ${sheet.relay} ↗ (새 창 — TV로 옮겨 틀어요)`; tl.href = `listen.html?id=${encodeURIComponent(sheet.id)}&cls=${cls}`; } }   // 모둠 이어 듣기
   if (gOn) $('#grpGrid').innerHTML = gk.map(g => {
     const ms = Object.keys(groups[g].m || {}).map(x => +x.split('-')[1]).sort((a, b) => a - b);
     const got = ms.filter(n => mine[n]).length, app = sheet.type === 'app';   // 웹앱은 각자 제출

@@ -25,6 +25,7 @@ function canRead(p, d) {
   if (k[0] === 'members' && k[1]) return k[1] === u.uid;
   if (k[0] === 'groups') return true;
   if (k[0] === 'gdocs' && k.length >= 4) { const ms = at(d, 'members/' + u.uid + '/slot'); return typeof ms === 'string' && at(d, `groups/${k[2]}/${k[3]}/m/${ms}`) === true; }
+  if (k[0] === 'gaudio' && k.length >= 4) { const ms = at(d, 'members/' + u.uid + '/slot'); return typeof ms === 'string' && at(d, `groups/${k[2]}/${k[3]}/m/${ms}`) === true; }
   if (k[0] === 'boards' && k.length >= 4) { const ms = at(d, 'members/' + u.uid + '/slot'); return typeof ms === 'string' && ms.startsWith(k[3] + '-'); }
   return false;
 }
@@ -54,6 +55,7 @@ function canWrite(p, v, d) {
     if (k[4] === 'sub' && k.length === 5) return v != null && v.s === ms;
     return false;
   }
+  if (k[0] === 'gaudio' && k.length === 6) { const ms = at(d, 'members/' + u.uid + '/slot'); return typeof ms === 'string' && at(d, `groups/${k[2]}/${k[3]}/m/${ms}`) === true && k[4] === ms && !closed(k[1]) && (v == null || (/^data:audio\//.test(v.d || '') && v.d.length <= 800000 && typeof v.sec === 'number' && typeof v.at === 'number')); }
   if (k[0] === 'drafts' && k.length === 3) return !!at(d, 'keys/' + k[1]) && (v == null || (typeof v.A === 'string' && typeof v.at === 'number'));
   return false;
 }

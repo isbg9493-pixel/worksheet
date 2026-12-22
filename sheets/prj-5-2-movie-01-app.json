@@ -1,7 +1,7 @@
 {
  "id": "prj-5-2-movie-01-app",
  "type": "app",
- "version": 2,
+ "version": 3,
  "subject": "프로젝트",
  "grade": 5,
  "semester": 2,
@@ -156,28 +156,63 @@
   },
   {
    "id": "r_0",
-   "label": "역할 녹음 · 해설",
+   "label": "줄 녹음 · 해설",
    "sec": "극본 쓰기",
    "optional": true,
    "audio": true
   },
   {
-   "id": "r_1",
-   "label": "역할 녹음 · 인물 1",
+   "id": "l_0",
+   "label": "줄 녹음 · 1번째 대사",
    "sec": "극본 쓰기",
    "optional": true,
    "audio": true
   },
   {
-   "id": "r_2",
-   "label": "역할 녹음 · 인물 2",
+   "id": "l_1",
+   "label": "줄 녹음 · 2번째 대사",
    "sec": "극본 쓰기",
    "optional": true,
    "audio": true
   },
   {
-   "id": "r_3",
-   "label": "역할 녹음 · 인물 3",
+   "id": "l_2",
+   "label": "줄 녹음 · 3번째 대사",
+   "sec": "극본 쓰기",
+   "optional": true,
+   "audio": true
+  },
+  {
+   "id": "l_3",
+   "label": "줄 녹음 · 4번째 대사",
+   "sec": "극본 쓰기",
+   "optional": true,
+   "audio": true
+  },
+  {
+   "id": "l_4",
+   "label": "줄 녹음 · 5번째 대사",
+   "sec": "극본 쓰기",
+   "optional": true,
+   "audio": true
+  },
+  {
+   "id": "l_5",
+   "label": "줄 녹음 · 6번째 대사",
+   "sec": "극본 쓰기",
+   "optional": true,
+   "audio": true
+  },
+  {
+   "id": "l_6",
+   "label": "줄 녹음 · 7번째 대사",
+   "sec": "극본 쓰기",
+   "optional": true,
+   "audio": true
+  },
+  {
+   "id": "l_7",
+   "label": "줄 녹음 · 8번째 대사",
    "sec": "극본 쓰기",
    "optional": true,
    "audio": true
@@ -212,5 +247,6 @@
   "demo",
   "env"
  ],
- "groupApp": true
+ "groupApp": true,
+ "relay": "모둠 극본 이어 듣기"
 }

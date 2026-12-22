@@ -7,6 +7,7 @@
 //   · 그리기·녹음 칸은 각자(함께 쓰지 않음).
 //   · 웹앱 학습지(2026-12-22): json 에 "groupApp": true 인 앱만. 앱이 정한 칸만 함께 쓰고(나머지는 각자) 제출도 각자. 액자와는 bridge.js 의 WS.group 으로 주고받음(o.paintApp).
 import { esc } from './common.js';
+import { groupClips } from './gaudio.js';
 
 const LOCK_MS = 25000, ON_MS = 45000;
 const GCSS = `.gbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#eef6ff;border:1.5px solid #b8d4f5;border-radius:14px;padding:8px 12px;margin:0 0 10px;font-size:15px;color:#0b3d75}
@@ -122,7 +123,7 @@ export async function startGroup(o) {
   }
   const tick = setInterval(() => { paintLocks(); paintBar(); }, 5000);
   return {
-    gid, name: G.name || gid, mates,
+    gid, name: G.name || gid, mates, clips: groupClips({ fb, sheetId: sheet.id, cls: who.cls, gid, slot }),   // 🎧 모둠 소리
     push, paint() { paintLocks(); paintBar(); },
     focus(k) { if (!share(k)) return; if (focusK && focusK !== k) unlock(focusK); focusK = k; lock(k); },
     blur(k) { if (!k || k !== focusK) return; focusK = ''; push(); unlock(k); },

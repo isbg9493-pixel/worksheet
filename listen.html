@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모둠 이어 듣기 · 선생님</title>
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--paper:light-dark(#fff,#1c1c1e);--ink:light-dark(#000,#fff);--sub:light-dark(#5b5b62,#ababb3);--line:light-dark(#d1d1d6,#3a3a3c);--acc:light-dark(#0062ce,#3f9eff);--accf:light-dark(#0071ec,#0974df);--spot:light-dark(#fff3c4,#4a3d00);--w:light-dark(#1a7f37,#30d158)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+header{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(20px,2.2vw,30px);flex:1 1 auto}h1 small{display:block;font-size:14px;color:var(--sub);font-weight:500}
+select,button.t{font:inherit;font-size:16px;font-weight:600;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--acc);padding:6px 14px;cursor:pointer;box-shadow:0 2px 0 var(--line)}
+button.t:active{transform:translateY(2px);box-shadow:none}
+button.t.on{background:var(--accf);color:#fff;border-color:var(--accf)}
+main{max-width:1500px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+#tabs{display:flex;flex-wrap:wrap;gap:8px}#tabs small{font-weight:500;opacity:.85}
+.card{background:var(--paper);border-radius:20px;padding:clamp(14px,1.6vw,28px)}
+.ln{font-size:clamp(20px,2.3vw,40px);line-height:1.5;padding:4px 14px;border-radius:14px;margin:4px 0}
+.ln b{color:var(--w);margin-right:.5em}.ln.no{opacity:.5}.ln.now{background:var(--spot);opacity:1}
+.ln small{font-size:max(13px,.5em);color:var(--sub);margin-left:.5em}
+.gate{max-width:520px;margin:12vh auto;background:var(--paper);border-radius:20px;padding:24px;text-align:center}a{color:var(--acc);font-weight:700}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">🎧 모둠 이어 듣기<small id="sub"></small></h1>
+<label>반 <select id="cls"></select></label>
+<button class="t" type="button" id="full">⛶ 전체 화면</button></header>
+<main id="main"><p style="color:var(--sub)">불러오는 중…</p></main>
+<script type="module">
+// 🎧 선생님·교실 TV: 모둠이 줄마다 나눠 녹음한 것을 순서대로 이어 듣기 (2026-12-22)
+// 앱이 함께 쓰는 칸 'pl' = JSON [{ c:소리id, w:역할, t:글, s:녹음한 slot('' 없음), n:초, v:판 }] 를 넣어 두면 어떤 학습지든 그대로 됨
+import { firebase, authReady, isTeacher, loadSheet, esc, validId } from './engine/common.js';
+import { groupClips } from './engine/gaudio.js';
+import { createRelay } from './engine/relay.js';
+const q = new URLSearchParams(location.search), id = q.get('id') || '', $ = s => document.querySelector(s);
+let cls = +(q.get('cls') || 1) || 1, gid = '', groups = {}, docs = {}, off = [], fb, held = false;
+const cache = new Map();
+const list = g => { try { const v = JSON.parse(JSON.parse(docs[g].f.pl.v)); return Array.isArray(v) ? v.slice(0, 60).map(x => ({ c: String(x.c || ''), w: String(x.w || ''), t: String(x.t || ''), s: String(x.s || ''), sec: +x.n || 0, v: String(x.v || ''), ok: !!x.s })) : []; } catch (e) { return []; } };
+const relay = createRelay({
+  label: '이어 듣기', items: () => list(gid),
+  load: async x => { const k = [cls, gid, x.s, x.c, x.v].join('|'); if (!cache.has(k)) { const d = await groupClips({ fb, sheetId: id, cls, gid, slot: x.s }).get(x.s, x.c); if (!d) return null; cache.set(k, d); } return cache.get(k); },
+  onLine: i => { document.querySelectorAll('.ln').forEach((e, j) => { e.classList.toggle('now', j === i); if (j === i) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); },
+  onEnd: () => { if (held) paint(); }
+});
+function paint() {
+  if (relay.playing()) { held = true; return; } held = false;
+  const gs = Object.keys(groups).sort((a, b) => +a.slice(1) - +b.slice(1));
+  if (!gs.length) { $('#main').innerHTML = '<div class="gate">이 반은 아직 모둠이 없어요. 현황판 \'학생 책장 열쇠\' 탭에서 모둠을 짜 주세요.</div>'; return; }
+  if (!groups[gid]) gid = gs[0];
+  const L = list(gid);
+  $('#main').innerHTML = `<div id="tabs">${gs.map(g => { const l = list(g); return `<button type="button" class="t ${g === gid ? 'on' : ''}" data-g="${esc(g)}" aria-pressed="${g === gid}">${esc(groups[g].name)} <small>${l.length ? l.filter(x => x.ok).length + '/' + l.length : '–'}</small></button>`; }).join('')}</div>
+  <div class="card"><div id="rl"></div></div>
+  <div class="card">${L.length ? L.map(x => `<p class="ln ${x.ok ? '' : 'no'}"><b>${esc(x.w)}</b>${esc(x.t)}${x.ok ? '' : '<small>녹음 없음</small>'}</p>`).join('') : '<p style="color:var(--sub)">아직 이 모둠이 쓴 것이 없어요.</p>'}</div>`;
+  relay.attach($('#rl'));
+}
+function watch() {
+  off.forEach(f => f()); docs = {}; groups = {};
+  off = [fb.D.onValue(fb.D.ref(fb.db, `groups/${cls}`), s => { groups = s.val() || {}; paint(); }), fb.D.onValue(fb.D.ref(fb.db, `gdocs/${id}/${cls}`), s => { docs = s.val() || {}; paint(); }, e => { $('#main').innerHTML = '<div class="gate">읽지 못했어요. 현황판에서 다시 로그인해 주세요.</div>'; })];
+}
+(async () => {
+  const gate = h => { $('#main').innerHTML = `<div class="gate">${h}</div>`; };
+  if (!validId(id)) return gate('학습지 주소가 올바르지 않아요.');
+  const sheet = await loadSheet(id).catch(() => null);
+  if (!sheet || !sheet.relay) return gate('이 학습지에는 이어 듣기가 없어요.');
+  $('#ttl').firstChild.textContent = `🎧 ${sheet.relay} `; $('#sub').textContent = sheet.title;
+  fb = await firebase(); const u = fb && await authReady(fb);
+  if (!fb || !isTeacher(u)) return gate(`<p>선생님 구글 로그인이 필요해요.</p><p><a href="teacher.html?id=${encodeURIComponent(id)}">현황판에서 로그인하기</a> 뒤 이 화면을 새로 고침해 주세요.</p>`);
+  $('#cls').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === cls ? 'selected' : ''}>${i + 1}반</option>`).join('');
+  $('#cls').onchange = e => { relay.stop(); cls = +e.target.value; gid = ''; watch(); };
+  $('#main').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { relay.stop(); gid = b.dataset.g; paint(); } });
+  $('#full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { }); };
+  watch();
+})();
+</script>
+</body>
+</html>

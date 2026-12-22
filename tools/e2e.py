@@ -135,7 +135,9 @@ try:
         check(den(f"await D.set(D.ref(null,'subs/{SHEET}/1-1'),{body.replace('num:2','num:1') % k1})"), '제출 닫힘 → 학생 제출 거절')
 
         print('⑦ 선생님 아닌 구글 계정')
-        x = page(); x.add_init_script("window.__GOOGLE={email:'someone@example.com'}"); x.goto(BASE + 'teacher.html'); time.sleep(1.2)
+        x = page(); x.add_init_script("window.__GOOGLE={email:'someone@example.com'}"); x.goto(BASE + 'teacher.html')
+        try: x.wait_for_selector('#door2', timeout=8000)   # 느린 컴퓨터에서 1.2초로 모자랄 때가 있었음
+        except Exception: pass
         check(x.locator('#door2').count() == 1, '로그인 전에는 문')
         x.click('#door2 [data-g]'); time.sleep(1.0)
         check(x.locator('#door2').count() == 1 and x.locator('#tabs').is_hidden(), '다른 계정은 현황판에 못 들어감'); x.close()

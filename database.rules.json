@@ -227,6 +227,35 @@
         }
       }
     },
+    "gaudio": {
+      ".read": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
+      "$sheet": {
+        "$cls": {
+          "$gid": {
+            ".read": "auth != null && root.child('groups').child($cls).child($gid).child('m').child(root.child('members').child(auth.uid).child('slot').val()).val() === true",
+            "$slot": {
+              "$c": {
+                ".write": "auth != null && root.child('groups').child($cls).child($gid).child('m').child(root.child('members').child(auth.uid).child('slot').val()).val() === true && $slot === root.child('members').child(auth.uid).child('slot').val() && root.child('state').child($sheet).child('closed').val() !== true",
+                ".validate": "$sheet.matches(/^[a-z0-9-]{3,60}$/) && $c.matches(/^[A-Za-z0-9_-]{1,30}$/) && newData.hasChildren(['d','sec','at'])",
+                "d": {
+                  ".validate": "newData.isString() && newData.val().beginsWith('data:audio/') && newData.val().length <= 800000"
+                },
+                "sec": {
+                  ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 60"
+                },
+                "at": {
+                  ".validate": "newData.isNumber()"
+                },
+                "$other": {
+                  ".validate": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "tcfg": {
       ".read": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
       ".write": "auth != null && auth.token.email === 'isbg9493@gmail.com' && auth.token.email_verified === true",
@@ -236,7 +265,7 @@
     },
     "_rv": {
       "$v": {
-        ".read": "$v === 'r20261221b'"
+        ".read": "$v === 'r20261222a'"
       }
     }
   }

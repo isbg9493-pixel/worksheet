@@ -290,7 +290,13 @@ function bindApp() {
     if (type === 'save') { A._app = String(data || '').slice(0, 200000); persist(); }
     if (type === 'progress') { A._done = +data || 0; persist(); pushLive(); }
     if (type === 'gready' && gLast) post('group', gLast);   // 👥 웹앱 모둠 (bridge.js WS.group)
-    if (type === 'gset' && G && data && typeof data === 'object') { Object.entries(data).slice(0, 80).forEach(([k, v]) => { if (typeof v === 'string' || typeof v === 'number') GA[k] = typeof v === 'string' ? v.slice(0, 1500) : v; }); G.push(); }
+    if (type === 'gset' && G && data && typeof data === 'object') { Object.entries(data).slice(0, 150).forEach(([k, v]) => { if (typeof v === 'string' || typeof v === 'number') GA[k] = typeof v === 'string' ? v.slice(0, 3500) : v; }); G.push(); }
+    if (type === 'gclip' && data) {   // 🎧 모둠 소리
+      const back = x => post('gclip', { rid: data.rid, ...x });
+      if (!G || !G.clips) back({ err: 'no group' });
+      else try { if (data.op === 'put') { await G.clips.put(String(data.id), String(data.d || ''), +data.sec); back({ d: 'ok' }); } else back({ d: await G.clips.get(String(data.slot), String(data.id)) }); }
+      catch (x) { console.warn('gclip', x); back({ err: /permission/i.test(String(x && (x.code || x.message))) ? 'permission' : 'fail' }); }
+    }
     if (type === 'gfocus' && G) G.focus(String(data || ''));
     if (type === 'gblur' && G) G.blur(String(data || ''));
     if (type === 'submit') {
