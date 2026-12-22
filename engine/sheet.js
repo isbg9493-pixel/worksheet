@@ -4,7 +4,7 @@ import { $, $$, esc, toast, ask, loadSheet, applyTheme, draftKey, readLS, writeL
 import { getMe, setMe, clearMe, lookupKey, normKey, validKey, showKey, isShared } from './keys.js';
 import { buildModel, boxHTML, sheetVideos, answerKey } from './blocks.js';
 import { hasDrawing } from './draw.js';
-import { setAudioScope, collectAudio, stopRecording, stopPlay, isRecording, hasAudio, MAX_CHARS } from './audio.js';
+import { setAudioScope, collectAudio, stopRecording, stopPlay, isRecording, hasAudio, MAX_CHARS, wipeClips } from './audio.js';
 import { showDoor, closeDoor } from './door.js';
 import { studentWorkbook, studentFileName, saveWB, imageWorkbookBytes, saveBytes } from './export.js';
 import { snapSheet } from './snap.js';
@@ -18,6 +18,7 @@ const TEACHER = { cls: 0, num: 0, name: '선생님', preview: true };
 let sheet, model, who = null, A = {}, dKey = null, submittedAt = null, stamp = null;
 let pendingMe = null;
 let G = null;   // 👥 모둠 학습지 연결 (engine/group.js)
+let recS = null;   // 🎤 녹음 보관 방식 { share, wipe } (engine/rec.js, json recMode)
 let GA = {}, gLast = null;   // 웹앱 모둠: 함께 쓰는 칸 값 · 앱에 마지막으로 보낸 모둠 상태
 let follow = null, followAt = 0, attnV = null;   // 📢 선생님 따라오기 (수업 모드 → state/{학습지}/follow = {on, p, at})
 let fb = null, closed = false, remote = null, cur = null, exOpen = false;
@@ -63,6 +64,7 @@ async function init() {
       fb.D.onValue(fb.D.ref(fb.db, `state/${sheet.id}/closed`), s => { closed = s.val() === true; paintSubmit(); paintStatus(); }, () => { });
       fb.D.onValue(fb.D.ref(fb.db, `state/${sheet.id}/follow`), s => { follow = s.val(); applyFollow(); }, () => { });
       fb.D.onValue(fb.D.ref(fb.db, `state/${sheet.id}/attn`), s => { attnV = s.val(); applyAttn(); }, () => { });
+      if (sheet.recMode) fb.D.onValue(fb.D.ref(fb.db, `state/${sheet.id}/rec`), s => { recS = s.val() || {}; applyRec(); }, () => { });
       if (who) { checkRemote(); pushLive(true); joinGroup(); }
     } catch (e) { console.warn(e); if (!who) showGate(); banner('제출 서버 로그인에 실패했어요. 인터넷 연결을 확인해 주세요.'); }
   });
@@ -269,7 +271,7 @@ function renderApp() {
   if (!/^apps\/[a-z0-9-]+\/[\w.-]+\.html$/.test(src)) { $('#main').innerHTML = '<p class="banner">앱 주소가 올바르지 않아요.</p>'; return; }
   // 앱이 불러지기 전에 학생 정보·이어쓰기 상태를 같은 탭 sessionStorage에 놓아 둠 (autobridge.js가 바로 읽음)
   try { sessionStorage.setItem('ws:boot:' + src.split('/')[1], JSON.stringify({ who: { cls: who.cls, num: who.num, name: who.name, preview: !!who.preview, key: who.key || '' }, state: A._app || null, submitted: remote, scope: dKey, sheet: sheet.id })); } catch (e) { }   // scope: 앱 안 녹음 칸이 같은 IndexedDB 열쇠를 쓰게
-  $('#main').innerHTML = `<div class="appwrap" id="appWrap"><div class="appbar"><span>${esc(sheet.title)}</span>${who.preview && guideUrl(sheet) ? `<a class="tguide" href="${esc(guideUrl(sheet))}" target="_blank" rel="noopener">📘 교사용 ↗</a>` : ''}<button type="button" id="appSend" hidden>📤 제출</button><button type="button" id="appWide"></button></div><iframe id="appFrame" src="${esc(src)}" title="${esc(sheet.title)}" allow="microphone"></iframe></div>`;
+  $('#main').innerHTML = `<div class="appwrap" id="appWrap"><div class="appbar"><span>${esc(sheet.title)}</span>${who.preview && guideUrl(sheet) ? `<a class="tguide" href="${esc(guideUrl(sheet))}" target="_blank" rel="noopener">📘 교사용 ↗</a>` : ''}<button type="button" id="appSend" hidden>📤 제출</button><button type="button" id="appWide"></button></div><iframe id="appFrame" src="${esc(src)}" title="${esc(sheet.title)}" allow="microphone; web-share"></iframe></div>`;
   // 넓게 보기: 액자를 화면 가득 채움(기본). 줄이면 위쪽 학습지 정보·상태가 다시 보임. 고른 쪽을 기기에 기억(ws:appwide)
   const wrap = $('#appWrap'), wb = $('#appWide');
   const setWide = on => { wrap.classList.toggle('wide', on); document.documentElement.classList.toggle('appwide', on); const nar = matchMedia('(max-width:700px)').matches; wb.textContent = on ? (nar ? '👆 작게' : '👆 작게 보기') : (nar ? '👆 넓게' : '👆 넓게 보기'); wb.setAttribute('aria-pressed', on ? 'true' : 'false'); };
@@ -289,6 +291,7 @@ function bindApp() {
     if (type === 'docklabel') { const b = $('#appSend'); if (b) b.textContent = String(data || '').replace('선생님께 ', ''); }
     if (type === 'save') { A._app = String(data || '').slice(0, 200000); persist(); }
     if (type === 'progress') { A._done = +data || 0; persist(); pushLive(); }
+    if (type === 'gready' && recS) applyRec();
     if (type === 'gready' && gLast) post('group', gLast);   // 👥 웹앱 모둠 (bridge.js WS.group)
     if (type === 'gset' && G && data && typeof data === 'object') { Object.entries(data).slice(0, 150).forEach(([k, v]) => { if (typeof v === 'string' || typeof v === 'number') GA[k] = typeof v === 'string' ? v.slice(0, 3500) : v; }); G.push(); }
     if (type === 'gclip' && data) {   // 🎧 모둠 소리
@@ -487,7 +490,15 @@ async function doSubmit() {
 }
 
 // 녹음: audio/{sheet}/{반-번호} 에 따로 (현황판에서 ▶ 누를 때만 내려받음). 실패해도 답 제출은 된 것으로 침
+// 🎤 선생님이 녹음을 지우면 이 기기에 남은 원본도 지움(그 학습지의 모든 학생 것) · 보관 방식은 앱에 알림
+async function applyRec() {
+  const w = +(recS && recS.wipe) || 0, k = 'ws:recwiped:' + sheet.id;
+  let done = 0; try { done = +localStorage.getItem(k) || 0; } catch (e) { }
+  if (w > done) { try { await wipeClips(`ws:${sheet.id}:`, w); localStorage.setItem(k, String(w)); } catch (e) { console.warn('wipe', e); } }
+  postApp('rec', { share: !!(recS && recS.share), wipe: w });
+}
 async function submitAudio(D) {
+  if (sheet.recMode && !(recS && recS.share)) return '';   // '이 아이패드에만' 이면 소리를 올리지 않음
   const ids = model.cols.filter(c => c.audio && hasAudio(A[c.id])).map(c => c.id);
   if (!ids.length) return '';
   try {

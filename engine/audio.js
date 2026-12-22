@@ -29,6 +29,14 @@ function tx(mode, fn) { return db().then(d => new Promise((ok, no) => { const t 
 const putClip = (id, rec) => tx('readwrite', s => s.put({ ...rec, at: Date.now() }, scope + '|' + id));
 export const getClip = (id, sc = scope) => tx('readonly', s => s.get(sc + '|' + id));
 const delClip = id => tx('readwrite', s => s.delete(scope + '|' + id));
+// 이 기기에서 열쇠가 pre 로 시작하고 before 이전에 만든 녹음을 지움. 지운 수를 돌려줌
+export function wipeClips(pre, before = Infinity) {
+  return db().then(d => new Promise((ok, no) => {
+    let n = 0; const t = d.transaction(ST, 'readwrite'), s = t.objectStore(ST);
+    s.openCursor().onsuccess = e => { const c = e.target.result; if (!c) return; if (String(c.key).startsWith(pre) && ((c.value && c.value.at) || 0) <= before) { c.delete(); n++; } c.continue(); };
+    t.oncomplete = () => ok(n); t.onerror = () => no(t.error);
+  }));
+}
 // 공용 아이패드 대비: 오래된 녹음은 자동 삭제
 function cleanup(d) {
   try {

@@ -53,13 +53,31 @@ with sync_playwright() as pw:
     b.close(); L(a,1).fill('나중에 고친 대사'); L(a,1).evaluate('e=>e.blur()'); a.wait_for_timeout(1500)
     b=stu(keys['1-2']); go(b,8); ok(L(b,1).input_value()=='나중에 고친 대사' and L(a,1).input_value()=='나중에 고친 대사','다시 들어온 B의 옛 답이 모둠 답을 안 덮음')
     go(b,1); ok(F(b).locator('.bingo button.sel').count()==0,'빙고는 각자')
+    # ① 기본: 녹음은 그 아이패드에만
+    J=lambda s,js: s.evaluate("(()=>{const w=document.getElementById('appFrame').contentWindow;return "+js+"})()")
+    NIDB="new Promise(ok=>{const r=indexedDB.open('ws-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips');r.onsuccess=()=>{const q=r.result.transaction('clips').objectStore('clips').getAllKeys();q.onsuccess=()=>{r.result.close();ok(q.result)}}})"
+    go(a,9); a.wait_for_timeout(800)
+    ok('한 대' in F(a).locator('.lead').inner_text() and F(a).locator('.rl [data-audio]').count()==3,'이 아이패드에만: 역할을 안 맡아도 모든 줄에 녹음 단추')
+    for c in ('x_r_0','x_l_0','x_l_1'):
+        F(a).locator(f'.rl [data-audio="{c}"] .arec').click(); a.wait_for_timeout(1200); F(a).locator(f'.rl [data-audio="{c}"] .arec').click(); a.wait_for_timeout(500)
+    ok('모두 모였어요 (3줄)' in F(a).locator('[data-relay]').inner_text(),'이 아이패드에서 3줄 모두 녹음')
+    F(a).locator('[data-mix] button').click(); a.wait_for_timeout(1500)
+    with a.expect_download() as dl: F(a).locator('[data-mix] button').click()
+    raw=open(dl.value.path(),'rb').read(); sec=(len(raw)-44)/48000
+    ok(raw[:4]==b'RIFF' and 3<sec<8 and any(raw[44+48000:44+96000]) and '가나다' not in dl.value.suggested_filename,f'한 파일로 받기: {dl.value.suggested_filename} {sec:.1f}초')
+    a.screenshot(path='/tmp/loc.png')
+    go(a,11); F(a).locator('#wsSend').click(); F(a).locator('#wsTip .yes').click(); a.wait_for_timeout(2500); d0=DB(t)
+    ok('1-1' in d0.get('subs',{}).get(SHEET,{}) and not d0.get('audio') and not d0.get('gaudio') and 'data:audio' not in json.dumps(d0),'제출해도 목소리는 서버에 하나도 없음')
+    go(b,9); b.wait_for_timeout(500); ok('0/3' in F(b).locator('[data-relay]').inner_text(),'친구 화면에는 안 보임(그 아이패드에만)')
+    # ② 선생님이 함께 듣기를 켬
+    t.bring_to_front(); t.click('#trec'); t.wait_for_timeout(400); ok('해외' in t.inner_text('.dlg'),'켤 때 서버에 저장된다고 알림'); t.click('.dlg [data-r="1"]'); a.wait_for_timeout(1800); go(a,9)
+    ok(F(a).locator('#roles').count()==1 and F(a).locator('.rl [data-audio]').count()==0 and '0/3' in F(a).locator('[data-relay]').inner_text() and not DB(t).get('gaudio'),'켜면 역할 방식으로 — 앞서 이 아이패드에만 녹음한 것은 저절로 올라가지 않음')
     go(a,9); go(b,9)
     F(b).locator('[data-role="1"]').click(); a.wait_for_timeout(1500)
     ok('라마바' in F(a).locator('[data-role="1"]').inner_text(),'역할: B가 맡은 로즈가 A 화면에 B 이름으로')
     F(a).locator('[data-role="1"]').click(); ok('맡은 역할' in F(a).locator('#mtext').inner_text(),'친구가 맡은 역할은 못 뺏음'); F(a).locator('#myes').click()
     mic=lambda s: [x.get_attribute('data-audio') for x in F(s).locator('.rl [data-audio]').all()]
     ok(mic(b)==['l_0'],'로즈를 맡으면 로즈 줄에만 녹음 단추: '+str(mic(b)))
-    J=lambda s,js: s.evaluate("(()=>{const w=document.getElementById('appFrame').contentWindow;return "+js+"})()")
     def rec(s,c,ms=1500):
         F(s).locator(f'.rl [data-audio="{c}"] .arec').click(); s.wait_for_timeout(ms)
     rec(b,'l_0')
@@ -85,7 +103,7 @@ with sync_playwright() as pw:
     ok(h.evaluate('window.__seq')==['해설','로즈','브라이트빌'],'선생님 화면에서도 순서대로: '+str(h.evaluate('window.__seq')))
     t.bring_to_front(); ok(t.is_visible('#tlisten') and '이어 듣기' in t.inner_text('#tlisten'),'현황판에 🎧 이어 듣기 단추')
     go(a,11); a.screenshot(path='/tmp/ga.png'); F(a).locator('#wsSend').click(); F(a).locator('#wsTip .yes').click(); a.wait_for_timeout(2500)
-    sb=DB(t).get('subs',{}).get(SHEET,{}); ok(set(sb)=={'1-1'} and '조심히 다녀와' in sb['1-1']['answers']['script'],'제출은 각자(모둠 극본 포함)')
+    sb=DB(t).get('subs',{}).get(SHEET,{}); ok(set(sb)=={'1-1'} and sb['1-1']['count']==2 and '조심히 다녀와' in sb['1-1']['answers']['script'],'제출은 각자(모둠 극본 포함)')
     ok(sb['1-1']['answers'].get('roles')=='해설, 브라이트빌' and 'l_0' not in sb['1-1']['answers'] and 'l_1' in sb['1-1']['answers'],'내가 녹음한 줄만 답에')
     t.wait_for_timeout(800); ok('냄 1/2명' in t.inner_text('#grpLine'),'현황판 모둠 줄: 냄 1/2명')
     c=stu(keys['1-3']); go(c,8); ok('조심히' not in F(c).locator('#sheet').inner_text() and '달님' in F(c).locator('#gbar').inner_text() if F(c).locator('#gbar').count() else True,'다른 모둠에는 안 보임')
@@ -95,6 +113,21 @@ with sync_playwright() as pw:
     au=DB(t).get('audio',{}).get(SHEET,{}).get('1-2',{}).get('items',{}); ok(list(au)==['l_0'] and au['l_0'].startswith('data:audio/'),'B의 녹음이 제출에도')
     go(b,9)
     b.set_viewport_size({'width':390,'height':844}); b.wait_for_timeout(500); ok(b.evaluate("(()=>{const d=document.getElementById('appFrame').contentDocument.documentElement;return d.scrollWidth<=d.clientWidth})()"),'휴대폰 폭 가로 스크롤 없음'); b.screenshot(path='/tmp/gp.png')
+    # ③ 지우기: 서버 + 열려 있는 기기 + 나중에 여는 기기
+    b.set_viewport_size({'width':1080,'height':810}); go(b,9)
+    n0=len(a.evaluate(NIDB)); go(a,0); b.close()
+    h.bring_to_front(); h.wait_for_timeout(500); h.click('#mx button'); h.wait_for_timeout(1500)
+    with h.expect_download() as dl: h.click('#mx button')
+    ok('해님' in dl.value.suggested_filename,'선생님도 한 파일로 받기: '+dl.value.suggested_filename); h.screenshot(path='/tmp/gl.png')
+    ok(bool(DB(t).get('gaudio',{}).get(SHEET)) and n0>0,f'지우기 전: 서버와 기기에 녹음 있음(기기 {n0}개)')
+    h.click('#wipe'); h.wait_for_timeout(400); h.click('.dlg [data-r="1"]'); h.wait_for_timeout(2500); print('  ',h.inner_text('.dlg').split('\n')[0]); 
+    d1=DB(t); ok(not d1.get('gaudio',{}).get(SHEET) and not d1.get('audio',{}).get(SHEET) and 'data:audio' not in json.dumps(d1),'서버에 목소리가 하나도 안 남음')
+    a.wait_for_timeout(1500); ok(a.evaluate(NIDB)==[],'열려 있던 아이패드의 원본도 지워짐')
+    go(a,9); ok('0/3' in F(a).locator('[data-relay]').inner_text(),'화면에서도 녹음 표시가 사라짐')
+    b=stu(keys['1-2']); b.wait_for_timeout(1500); go(b,9); b.wait_for_timeout(1500)
+    ok('0/3' in F(b).locator('[data-relay]').inner_text() and '0/3' in F(a).locator('[data-relay]').inner_text(),'닫혀 있던 친구가 다시 들어와도 지운 녹음 표시가 안 살아남')
+    ok('조심히 다녀와' in F(b).locator('.rl[data-c="l_0"]').inner_text() and 'script' in DB(t)['subs'][SHEET]['1-1']['answers'],'글로 쓴 극본은 그대로')
+    rec(b,'l_0',1200); F(b).locator('.rl [data-audio="l_0"] .arec').click(); a.wait_for_timeout(2500); ok('1/3' in F(a).locator('[data-relay]').inner_text(),'지운 뒤 새로 녹음하면 다시 됨')
 srv.terminate()
 ok(not errs,'화면 오류 없음 '+str(errs[:3]))
 print('모두 통과 ✅' if not bad[0] else f'실패 {bad[0]}'); sys.exit(1 if bad[0] else 0)

@@ -11,6 +11,7 @@ import { openBundle } from './bundle.js';
 import { newKey, showKey, shelfUrl } from './keys.js';
 import { renderDrawing, hasDrawing } from './draw.js';
 import { playSrc, stopPlay } from './audio.js';
+import { setShare, wipeRecordings } from './rec.js';
 import { showDoor, closeDoor } from './door.js';
 
 const STAMPS = ['참 잘했어요', '최고예요', '정성 가득', '멋진 생각'];
@@ -128,6 +129,7 @@ function startLive() {
   const D = fb.D;
   unsub.push(D.onValue(D.ref(fb.db, `subs/${sheet.id}`), s => { subs = s.val() || {}; fillClassSelect($('#cls').value); paintBoard(); if (sel) paintDetail(); }, e => toast('제출 목록을 읽지 못했어요: ' + e.message)));
   unsub.push(D.onValue(D.ref(fb.db, `state/${sheet.id}/closed`), s => { closed = s.val() === true; paintToggle(); }, () => { }));
+  recShare = false; paintRec(); if (sheet.recMode) unsub.push(D.onValue(D.ref(fb.db, `state/${sheet.id}/rec/share`), s => { recShare = s.val() === true; paintRec(); }, () => { }));
   unsub.push(D.onValue(D.ref(fb.db, `state/${sheet.id}/group`), s => { gOn = s.val() === true || sheet.group === true; paintGroupToggle(); paintBoard(); }, () => { }));
   unsub.push(D.onValue(D.ref(fb.db, `live/${sheet.id}`), s => { liveAll = s.val() || {}; paintBoard(); }, () => { }));
 }
@@ -158,6 +160,8 @@ function watchStamps() {
   if (!fb || !isTeacher(user)) return;
   unStamps = fb.D.onValue(fb.D.ref(fb.db, 'stamps'), s => { stampAll = s.val() || {}; paintBoard(); if (sel) paintDetail(); }, () => { });
 }
+let recShare = false;
+function paintRec() { const b = $('#trec'); if (!b || !sheet) return; b.hidden = !sheet.recMode; b.textContent = recShare ? '🎤 녹음: 모둠이 함께 듣기 · 서버 (눌러서 끄기)' : '🎤 녹음: 그 아이패드에만'; b.classList.toggle('hot', recShare); }
 function paintGroupToggle() {
   const b = $('#tgroup'); if (!b || !sheet) return;
   b.hidden = !!model.app && !sheet.groupApp;   // 웹앱은 모둠 쓰기를 갖춘 앱(json groupApp)만
@@ -277,6 +281,12 @@ function bindGroups() {
       }
     } catch (e) { const m = window.HubRoster.why(e); if (m) toast(m); }
     b.disabled = false;
+  };
+  $('#trec').onclick = async () => {
+    if (!sheet || !sheet.recMode) return;
+    const on = !recShare;
+    if (on && !(await ask("모둠이 각자 아이패드에서 녹음하고 함께 듣게 할까요?\n학생 목소리가 인터넷 서버(해외)에 저장돼요. 쓰고 나면 [녹음만 지우기]를 눌러 주세요.", '함께 듣기 켜기'))) return;
+    try { await setShare(fb, sheet.id, on); toast(on ? '이제 모둠이 서로의 녹음을 들어요.' : '이제 녹음은 그 아이패드에만 남아요. 이미 올라간 녹음은 [녹음만 지우기]로 지워 주세요.'); } catch (e) { toast('바꾸지 못했어요: ' + e.message); }
   };
   $('#tgroup').onclick = async () => {
     if (!sheet) return;
@@ -628,9 +638,9 @@ function bind() {
   $('#kBundle').onclick = teacherBundle;
   $('#blankBundle').onclick = blankBundle;
   $('#wipeAudio').onclick = async () => {
-    if (!(await ask(`「${sheet.title}」 녹음을 모든 반 모두 지울까요?\n글로 쓴 답과 제출 기록은 그대로 남아요. 되돌릴 수 없어요.`, '녹음 지우기'))) return;
+    if (!(await ask(`「${sheet.title}」 녹음을 모든 반 모두 지울까요?\n글로 쓴 답과 제출 기록은 그대로 남아요. 되돌릴 수 없어요.${sheet.recMode ? '\n학생 아이패드에 남은 원본도 지워져요 (닫혀 있는 기기는 다음에 이 학습지를 열 때).' : ''}`, '녹음 지우기'))) return;
     stopPlay(); audioCache.clear();
-    try { await fb.D.remove(fb.D.ref(fb.db, `audio/${sheet.id}`)); await fb.D.remove(fb.D.ref(fb.db, `gaudio/${sheet.id}`)); toast('녹음을 지웠어요. 저장 공간이 비었어요.'); } catch (x) { toast('지우지 못했어요: ' + x.message); }
+    try { await wipeRecordings(fb, sheet.id, !!sheet.recMode); toast('서버의 녹음을 모두 지웠어요. 남은 것이 없는지도 확인했어요.'); } catch (x) { toast('지우지 못했어요: ' + x.message); }
   };
   // 녹음 ▶ 듣기 (상세 보기·녹음 모아 듣기 공용). 누를 때 그 녹음 하나만 내려받음
   document.addEventListener('click', e => { const b = e.target.closest('[data-tplay]'); if (b) playStudent(b); });

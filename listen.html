@@ -31,16 +31,18 @@ main{max-width:1500px;margin:0 auto;padding:16px;display:flex;flex-direction:col
 <script type="module">
 // 🎧 선생님·교실 TV: 모둠이 줄마다 나눠 녹음한 것을 순서대로 이어 듣기 (2026-12-22)
 // 앱이 함께 쓰는 칸 'pl' = JSON [{ c:소리id, w:역할, t:글, s:녹음한 slot('' 없음), n:초, v:판 }] 를 넣어 두면 어떤 학습지든 그대로 됨
-import { firebase, authReady, isTeacher, loadSheet, esc, validId } from './engine/common.js';
+import { firebase, authReady, isTeacher, loadSheet, esc, validId, ask } from './engine/common.js';
 import { groupClips } from './engine/gaudio.js';
 import { createRelay } from './engine/relay.js';
+import { mountMix } from './engine/mix.js';
+import { wipeRecordings } from './engine/rec.js';
 const q = new URLSearchParams(location.search), id = q.get('id') || '', $ = s => document.querySelector(s);
-let cls = +(q.get('cls') || 1) || 1, gid = '', groups = {}, docs = {}, off = [], fb, held = false;
+let cls = +(q.get('cls') || 1) || 1, gid = '', groups = {}, docs = {}, off = [], fb, held = false, share = false, title = '';
 const cache = new Map();
 const list = g => { try { const v = JSON.parse(JSON.parse(docs[g].f.pl.v)); return Array.isArray(v) ? v.slice(0, 60).map(x => ({ c: String(x.c || ''), w: String(x.w || ''), t: String(x.t || ''), s: String(x.s || ''), sec: +x.n || 0, v: String(x.v || ''), ok: !!x.s })) : []; } catch (e) { return []; } };
+const load = async x => { const k = [cls, gid, x.s, x.c, x.v].join('|'); if (!cache.has(k)) { const d = await groupClips({ fb, sheetId: id, cls, gid, slot: x.s }).get(x.s, x.c); if (!d) return null; cache.set(k, d); } return cache.get(k); };
 const relay = createRelay({
-  label: '이어 듣기', items: () => list(gid),
-  load: async x => { const k = [cls, gid, x.s, x.c, x.v].join('|'); if (!cache.has(k)) { const d = await groupClips({ fb, sheetId: id, cls, gid, slot: x.s }).get(x.s, x.c); if (!d) return null; cache.set(k, d); } return cache.get(k); },
+  label: '이어 듣기', items: () => list(gid), load,
   onLine: i => { document.querySelectorAll('.ln').forEach((e, j) => { e.classList.toggle('now', j === i); if (j === i) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); },
   onEnd: () => { if (held) paint(); }
 });
@@ -51,9 +53,9 @@ function paint() {
   if (!groups[gid]) gid = gs[0];
   const L = list(gid);
   $('#main').innerHTML = `<div id="tabs">${gs.map(g => { const l = list(g); return `<button type="button" class="t ${g === gid ? 'on' : ''}" data-g="${esc(g)}" aria-pressed="${g === gid}">${esc(groups[g].name)} <small>${l.length ? l.filter(x => x.ok).length + '/' + l.length : '–'}</small></button>`; }).join('')}</div>
-  <div class="card"><div id="rl"></div></div>
+  <div class="card" style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center"><div id="rl"></div><div id="mx"></div><button type="button" class="t" id="wipe" style="margin-left:auto;color:light-dark(#c41e12,#ff6961)">🗑 녹음 모두 지우기</button></div>${share ? '' : '<div class="card" style="padding:14px 20px">🎤 지금은 녹음이 <b>학생 아이패드에만</b> 남아요. 여기서 함께 들으려면 현황판에서 [🎤 녹음] 단추로 바꿔 주세요.</div>'}
   <div class="card">${L.length ? L.map(x => `<p class="ln ${x.ok ? '' : 'no'}"><b>${esc(x.w)}</b>${esc(x.t)}${x.ok ? '' : '<small>녹음 없음</small>'}</p>`).join('') : '<p style="color:var(--sub)">아직 이 모둠이 쓴 것이 없어요.</p>'}</div>`;
-  relay.attach($('#rl'));
+  relay.attach($('#rl')); mountMix($('#mx'), { items: () => list(gid), load, name: () => `${title} ${groups[gid].name}`, before: () => relay.stop() });
 }
 function watch() {
   off.forEach(f => f()); docs = {}; groups = {};
@@ -64,12 +66,19 @@ function watch() {
   if (!validId(id)) return gate('학습지 주소가 올바르지 않아요.');
   const sheet = await loadSheet(id).catch(() => null);
   if (!sheet || !sheet.relay) return gate('이 학습지에는 이어 듣기가 없어요.');
-  $('#ttl').firstChild.textContent = `🎧 ${sheet.relay} `; $('#sub').textContent = sheet.title;
+  $('#ttl').firstChild.textContent = `🎧 ${sheet.relay} `; $('#sub').textContent = sheet.title; title = sheet.lesson || '모둠 극본';
   fb = await firebase(); const u = fb && await authReady(fb);
   if (!fb || !isTeacher(u)) return gate(`<p>선생님 구글 로그인이 필요해요.</p><p><a href="teacher.html?id=${encodeURIComponent(id)}">현황판에서 로그인하기</a> 뒤 이 화면을 새로 고침해 주세요.</p>`);
   $('#cls').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === cls ? 'selected' : ''}>${i + 1}반</option>`).join('');
   $('#cls').onchange = e => { relay.stop(); cls = +e.target.value; gid = ''; watch(); };
   $('#main').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { relay.stop(); gid = b.dataset.g; paint(); } });
+  fb.D.onValue(fb.D.ref(fb.db, `state/${id}/rec/share`), s => { share = s.val() === true || !sheet.recMode; paint(); });
+  $('#main').addEventListener('click', async e => {
+    if (!e.target.closest('#wipe')) return;
+    if (!(await ask('이 학습지의 녹음을 모든 반 모두 지울까요?\n서버와 학생 아이패드에서 지워지고 되돌릴 수 없어요. 글로 쓴 극본은 남아요.\n(닫혀 있는 아이패드는 다음에 이 학습지를 열 때 지워져요)', '녹음 모두 지우기'))) return;
+    relay.stop(); cache.clear();
+    try { await wipeRecordings(fb, id, !!sheet.recMode); await ask('녹음을 모두 지웠어요.\n서버에 남은 것이 없는지도 확인했어요.', '확인', '닫기'); } catch (x) { await ask('지우지 못했어요: ' + x.message, '확인', '닫기'); }
+  });
   $('#full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { }); };
   watch();
 })();

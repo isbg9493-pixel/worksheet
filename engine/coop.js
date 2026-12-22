@@ -59,7 +59,7 @@
       root.addEventListener('focusout', e => { const k = e.target.dataset && e.target.dataset.gk; if (k && k === busy) { busy = ''; if (on()) { push(); W.group.blur(k); } } setTimeout(flush, 300); });
       if (IN) { W.on('group', msg); W.group.ready(); }
       return {
-        who, on, bar, lockBy, push, flush, anyLock: () => on() ? Object.values(g.locks)[0] || '' : '',
+        who, on, bar, name: () => on() ? g.name : '', lockBy, push, flush, anyLock: () => on() ? Object.values(g.locks)[0] || '' : '',
         typed(k) { if (!on()) return; push(); if (Date.now() - at > 10000) { at = Date.now(); W.group.focus(k); } },
         after() { late = false; locks(); const a = document.activeElement; if (busy && !(a && a.dataset && a.dataset.gk === busy)) { const k = busy; busy = ''; if (on()) W.group.blur(k); } },
         put: (id, d, sec) => on() ? W.group.put(id, d, sec) : Promise.reject(new Error('no group')),

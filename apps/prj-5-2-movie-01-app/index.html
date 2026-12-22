@@ -199,8 +199,9 @@ const KEY='ws-prj-5-2-movie-01';
 const STAGES=['시작','보는 중','이야기 정리','생각 나누기','극본 쓰기','정리'];
 const NAMES=['시작','장면 빙고','인물·사건·배경','사건 순서','내 명장면','인권? 환경?','내 생각','장면 고르기','극본 쓰기','역할 녹음','함께 읽기','내 학습지'];
 let loads=0,TH=null;
-let C={on:()=>false,bar:()=>'',push(){},typed(){},after(){},flush(){},lockBy:()=>'',anyLock:()=>'',who:{num:0,name:'나',slot:'0-0'}},RL=null;   // 👥 협업(engine/coop.js) · ▶ 이어 듣기(engine/relay.js)
-let S={page:0,num:'',name:'',ord:null,bg:{},b:{},bi:0,o:[],oFirst:null,fav:'',favw:'',topic:'',h1:'',h2:[],h3:'',h4:'',e1:'',e2:[],e3:'',e4:'',sc:'',when:'',where:'',L:[],R:['','','',''],C:{},r_0:'',l_0:'',l_1:'',l_2:'',l_3:'',l_4:'',l_5:'',l_6:'',l_7:'',rec1:'',read:{},one:''};
+let C={on:()=>false,bar:()=>'',push(){},typed(){},after(){},flush(){},lockBy:()=>'',anyLock:()=>'',who:{num:0,name:'나',slot:'0-0'}},RL=null,REC={share:false};   // 🎤 share: 모둠이 서버로 함께 듣기(선생님이 켬), 아니면 이 아이패드에만
+// 👥 협업(engine/coop.js) · ▶ 이어 듣기(engine/relay.js)
+let S={page:0,num:'',name:'',ord:null,bg:{},b:{},bi:0,o:[],oFirst:null,fav:'',favw:'',topic:'',h1:'',h2:[],h3:'',h4:'',e1:'',e2:[],e3:'',e4:'',sc:'',when:'',where:'',L:[],R:['','','',''],C:{},X:{},wiped:0,r_0:'',l_0:'',l_1:'',l_2:'',l_3:'',l_4:'',l_5:'',l_6:'',l_7:'',rec1:'',x_rec1:'',read:{},one:''};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -250,8 +251,8 @@ const inG=()=>C.on();
 const lineLock=i=>['p','j','jt','t'].map(f=>C.lockBy('L'+i+'_'+f)).find(Boolean)||'';
 const CLIPS=['r_0','l_0','l_1','l_2','l_3','l_4','l_5','l_6','l_7'];
 function gFlat(){const o={sc:S.sc,when:S.when,where:S.where,Ln:S.L.length};S.L.forEach((l,i)=>['p','j','jt','t'].forEach(f=>o['L'+i+'_'+f]=l[f]||''));
- S.R.forEach((x,i)=>o['R'+i]=x);CLIPS.forEach(c=>o['C_'+c]=S.C[c]||'');
- o.pl=JSON.stringify(parts().map(x=>{const c=clip(x.c);return {c:x.c,w:x.w,t:x.t.slice(0,90),s:c&&c.up?c.s:'',n:c?c.sec:0,v:c?c.at:''}}));return o}
+ S.R.forEach((x,i)=>o['R'+i]=x);CLIPS.forEach(c=>o['C_'+c]=fresh1(S.C[c]));
+ o.pl=JSON.stringify(parts().map(x=>{const c=LOC()?null:clip(x.c);return {c:x.c,w:x.w,t:x.t.slice(0,90),s:c&&c.up?c.s:'',n:c?c.sec:0,v:c?c.at:''}}));return o}
 function gTake(v,busy){let ch=false;const put=(o,f,x)=>{if(x!=null&&(o[f]||'')!==x){o[f]=x;ch=true}};
  ['sc','when','where'].forEach(k=>{if(k!==busy)put(S,k,v[k])});S.R.forEach((_,i)=>put(S.R,i,v['R'+i]));CLIPS.forEach(c=>put(S.C,c,v['C_'+c]));
  if(v.Ln!=null){const n=Math.max(0,Math.min(8,+v.Ln||0));while(S.L.length<n){S.L.push({p:'',j:'',jt:'',t:''});ch=true}if(S.L.length>n){S.L.length=n;ch=true}}
@@ -262,22 +263,30 @@ const busyNow=()=>!!((window.AUD&&AUD.isRecording())||(RL&&RL.playing()));
 
 /* 🎤 소리: 줄마다 하나(l_줄번호), 해설은 r_0. 표시 S.C[소리] = '녹음한 자리|초|시각|그때 글 지문|올림(1)' */
 const hash=t=>{let h=5381;for(const c of t)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
-const clip=c=>{const a=String(S.C[c]||'').split('|');return a.length===5?{s:a[0],sec:+a[1],at:a[2],h:a[3],up:a[4]==='1'}:null};
+/* 🎤 보관 두 가지: '이 아이패드에만'(기본, 표시 S.X·소리 x_…, 서버로 안 감) / 모둠이 함께(표시 S.C, 서버 gaudio). 서로 섞지 않음 */
+const LOC=()=>!REC.share,aid=c=>(LOC()?'x_':'')+c,fresh1=v=>+String(v||'').split('|')[2]>(S.wiped||0)?v:'',canRec=x=>LOC()||mine(x.ri);
+const clip=c=>{const a=String(fresh1((LOC()?S.X:S.C)[c])).split('|');return a.length===5?{s:a[0],sec:+a[1],at:a[2],h:a[3],up:a[4]==='1'}:null};
 const myClip=c=>{const x=clip(c);return x&&x.s===C.who.slot?x:null};
 function parts(){const s=scn(),L=lines();if(!s||!L.length)return [];
  return [{c:'r_0',ri:0,w:'해설',t:`때는 ${S.when}, 곳은 ${S.where}. 나오는 인물은 ${[...new Set(L.map(l=>l.p))].join(', ')}.`},...S.L.map((l,i)=>({c:'l_'+i,ri:ROLES().indexOf(l.p),w:l.p,j:jiOf(l),t:(l.t||'').trim()})).filter(x=>x.t)]}
 const relayItems=()=>parts().map(x=>{const c=clip(x.c);return {...x,sec:c?c.sec:0,ok:!!c&&(c.s===C.who.slot||c.up)}});
 const heard=new Map();
-async function relayLoad(x){const c=clip(x.c);if(!c)return null;const k=[c.s,x.c,c.at].join('|');if(heard.has(k))return heard.get(k);let d=null;
- if(c.s===C.who.slot){try{const q=await AUD.getClip(x.c);if(q&&q.blob)d=await AUD.blobToDataURL(q.blob)}catch(e){}}
- if(!d)d=await C.get(c.s,x.c);if(d)heard.set(k,d);return d}
+async function relayLoad(x){const c=clip(x.c);if(!c)return null;const k=[c.s,aid(x.c),c.at].join('|');if(heard.has(k))return heard.get(k);let d=null;
+ if(c.s===C.who.slot){try{const q=await AUD.getClip(aid(x.c));if(q&&q.blob)d=await AUD.blobToDataURL(q.blob)}catch(e){}}
+ if(!d&&!LOC())d=await C.get(c.s,x.c);if(d)heard.set(k,d);return d}
 /* 녹음 → 모둠에 올린 뒤에 '녹음함'을 알림(친구가 아직 없는 소리를 찾지 않게) */
-async function sendClip(c){const m=myClip(c);if(!m||!inG())return;
+async function sendClip(c){const m=myClip(c);if(!m||!inG()||LOC())return;
  try{const q=await AUD.getClip(c);if(!q||!q.blob)return;await C.put(c,await AUD.blobToDataURL(q.blob),m.sec);
   const n=myClip(c);if(n&&n.at===m.at){S.C[c]=[n.s,n.sec,n.at,n.h,1].join('|');save();C.push();soft()}
  }catch(e){const f=document.querySelector('[data-amsg="'+c+'"]');if(f)f.textContent=/permission/.test(e.message)?'친구에게 보내지 못했어요. 선생님께 말씀드려요. (새 보안 규칙이 필요해요)':'아직 친구에게 보내지 못했어요. 인터넷을 확인해요.'}}
-function retryClips(){CLIPS.forEach(c=>{const m=myClip(c);if(m&&!m.up)sendClip(c)})}
-function onRec(c,v){S[c]=v;if(c!=='rec1'){const x=parts().find(p=>p.c===c);S.C[c]=+v>0&&x?[C.who.slot,v,Date.now(),hash(x.w+x.t),0].join('|'):'';if(+v>0&&inG())sendClip(c);else C.push()}save();if(S.page===9||S.page===10){mountRecs();soft();C.flush()}}
+function retryClips(){if(LOC())return;CLIPS.forEach(c=>{const m=myClip(c);if(m&&!m.up)sendClip(c)})}
+function onRec(id,v){const loc=id.startsWith('x_'),c=loc?id.slice(2):id;
+ if(c==='rec1')S[id]=v;else{const x=parts().find(p=>p.c===c);(loc?S.X:S.C)[c]=+v>0&&x?[C.who.slot,v,Date.now(),hash(x.w+x.t),0].join('|'):'';if(!loc){if(+v>0&&inG())sendClip(c);else C.push()}}
+ save();if(S.page===9||S.page===10){mountRecs();soft();C.flush()}}
+/* 선생님이 보관 방식을 바꾸거나 녹음을 지움 */
+function onRecMode(d){const was=REC.share;REC={share:!!d.share};const w=+d.wipe||0;
+ if(w>(S.wiped||0)){S.wiped=w;noRec();S.rec1=S.x_rec1='';heard.clear();save();C.push()}else if(was===REC.share)return;
+ if(RL)RL.stop();if(window.AUD&&AUD.isRecording())AUD.stopRecording();if(S.page>=9)render(1);if(REC.share)retryClips();C.push()}
 function soft(){const it=relayItems();document.querySelectorAll('.rl[data-c]').forEach(el=>{const x=it.find(p=>p.c===el.dataset.c);if(!x)return;const a=el.querySelector('.tx'),b=el.querySelector('.st'),o=el.querySelector('.old'),h=txt(x);if(a&&a.innerHTML!==h)a.innerHTML=h;if(b)b.innerHTML=stat(x);if(o)o.textContent=stale(x)});if(RL)RL.refresh();if($('roles'))$('roles').outerHTML=roleHTML()}
 const txt=x=>`<b>${esc(x.w)}</b> ${x.j?`<i>(${esc(x.j)})</i> `:''}${esc(x.t)}`;
 const stat=x=>x.ok?'🎤✓ '+x.sec+'초':(S.R[x.ri]?'아직 녹음 전':'맡은 사람 없음');
@@ -354,19 +363,19 @@ function script(){const hs='hs',s=scn(),L=lines();if(!s||!L.length)return '<p cl
 const ROLES=()=>{const s=scn();return s?['해설',...s.p]:[]};
 const me=()=>C.who.num+'|'+C.who.name;
 const mine=i=>S.R[i]&&S.R[i]===me();
-function noRec(){[...CLIPS].forEach(c=>{S[c]='';S.C[c]=''})}
+function noRec(){CLIPS.forEach(c=>{S.C[c]='';S.X[c]=''})}
 const used=(p,i)=>i===0||lines().some(l=>l.p===p);
 function roleHTML(){return `<div class="chips" id="roles">${ROLES().map((p,i)=>{if(!used(p,i)&&!S.R[i])return '';const w=S.R[i],m=mine(i),n=w&&!m?w.split('|')[1]:'';
  return `<button class="tap ${m?'sel':''}" data-role="${i}" aria-pressed="${!!m}" ${n?'data-who="'+esc(n)+'"':''}>${i?'🎭':'📖'} ${esc(p)}${w?' · '+(m?'나':esc(n)):''}${(()=>{const L=parts().filter(x=>x.ri===i),n=L.filter(x=>clip(x.c)).length;return n?(n===L.length?' 🎤✓':' 🎤 '+n+'/'+L.length):''})()}</button>`}).join('')}</div>`}
 function pRole(){const it=relayItems();
  if(!it.length)return `${head('극본 쓰기','역할 녹음')}${C.bar()}<div class="box spot"><p class="q">극본에 대사를 먼저 써야 해요.</p></div><div class="chips"><button class="tap go" data-go="8">👆 극본 쓰러 가기</button></div>`;
- return `${head('극본 쓰기','역할 녹음',inG()?'역할을 맡으면 내 줄에 녹음 단추가 나와요. 한 줄씩 녹음하고, 다 모이면 이어서 들어요.':'역할을 누르면 그 줄에 녹음 단추가 나와요. 목소리를 바꿔 여러 역할을 해 봐요.')}
-${C.bar()}${roleHTML()}<div data-relay></div>
-<div>${it.map(x=>{const m=mine(x.ri);return `<div class="rl ${m?'my':''} ${x.ri?'':'hs'}" data-c="${x.c}"><div class="tx">${txt(x)}</div>${m?recHTML(x.c):`<span class="st">${stat(x)}</span>`}<span class="old">${stale(x)}</span><p class="fb no" data-amsg="${x.c}" role="status"></p></div>`}).join('')}</div>`}
+ return `${head('극본 쓰기','역할 녹음',LOC()?'<b>아이패드 한 대</b>에 모여, 자기 차례 줄에서 녹음해요. 녹음은 이 아이패드에만 남아요.':inG()?'역할을 맡으면 내 줄에 녹음 단추가 나와요. 한 줄씩 녹음하고, 다 모이면 이어서 들어요.':'역할을 누르면 그 줄에 녹음 단추가 나와요. 목소리를 바꿔 여러 역할을 해 봐요.')}
+${C.bar()}${LOC()?'':roleHTML()}<div style="display:flex;flex-wrap:wrap;gap:8px 24px"><div data-relay></div>${LOC()?'<div data-mix></div>':''}</div>
+<div>${it.map(x=>{const m=canRec(x);return `<div class="rl ${m?'my':''} ${x.ri?'':'hs'}" data-c="${x.c}"><div class="tx">${txt(x)}</div>${m?recHTML(aid(x.c)):`<span class="st">${stat(x)}</span>`}<span class="old">${stale(x)}</span><p class="fb no" data-amsg="${aid(x.c)}" role="status"></p></div>`}).join('')}</div>${LOC()&&window.AUD?'<div class="chips"><button class="tap" data-wipeme>🗑 이 아이패드 녹음 모두 지우기</button></div>':''}`}
 function pRead(){return `${head('극본 쓰기','함께 읽기',inG()?'이어 들은 뒤, 한자리에 모여 맡은 역할대로 끝까지 읽어 봐요.':'처음부터 끝까지 이어 읽어요. 친구와 역할을 나누면 더 좋아요.')}
 ${C.bar()}<div data-relay></div>
 <div class="grid2"><div class="box" id="scr">${script()}</div><div class="box"><label class="l">낭독은 어땠나요? 별을 눌러요.</label>${RD.map((t,i)=>`<div class="srow"><span>${t}</span><div class="stars">${[1,2,3].map(n=>`<button data-star="${i}" data-v="${n}" class="${n<=(S.read[i]||0)?'on':''}" aria-label="${t}, 별 ${n}개">★</button>`).join('')}</div></div>`).join('')}</div></div>
-${recHTML('rec1','🎤 다 같이 읽은 것 녹음 (하고 싶으면)','한 사람 기기로 1분까지 녹음해요.')}`}
+${recHTML(aid('rec1'),'🎤 다 같이 읽은 것 녹음 (하고 싶으면)','한 사람 기기로 1분까지 녹음해요.')}`}
 
 function pEnd(){const nm=(S.num?S.num+'번 ':'')+(S.name||''),t=S.topic&&T[S.topic];
  const cell=(a,b)=>`<div><h3>${a}</h3><p>${esc(b)||'<span class="hint">비어 있어요</span>'}</p></div>`;
@@ -379,11 +388,11 @@ ${window.WS&&WS.inFrame?'<div class="box spot"><p class="q">다 썼으면 <b>�
 
 /* 녹음: 저장소 engine/audio.js */
 let SCOPE='';try{SCOPE=(JSON.parse(sessionStorage.getItem('ws:boot:prj-5-2-movie-01-app')||'null')||{}).scope||''}catch(e){}
-function recHTML(id,q,hint){if(!q)return window.AUD&&window.WS&&WS.inFrame&&SCOPE?AUD.audioHTML({id,q:'',max:id==='r_0'?30:20}):'<span class="st">저장소에서 열면 녹음돼요</span>';
+function recHTML(id,q,hint){if(!q)return window.AUD&&window.WS&&WS.inFrame&&SCOPE?AUD.audioHTML({id,q:'',max:/r_0$/.test(id)?30:20}):'<span class="st">저장소에서 열면 녹음돼요</span>';
  if(!(window.AUD&&window.WS&&WS.inFrame&&SCOPE))return `<div class="box"><p class="q" style="font-size:18px">${q}</p><p class="hint" style="margin:4px 0 0">녹음은 학습지 저장소에서 열면 할 수 있어요.</p></div>`;
  return `<div class="box">${AUD.audioHTML({id,q,hint,max:60})}<p class="fb no" data-amsg="${id}"></p></div>`}
-function mountRecs(){if(RL)RL.attach(document.querySelector('[data-relay]'));if(!window.AUD||!SCOPE)return;AUD.setAudioScope(SCOPE);document.querySelectorAll('[data-audio]').forEach(root=>{const id=root.dataset.audio;
- AUD.mountAudio(root,{id,value:id==='rec1'?S[id]||'':(myClip(id)?String(myClip(id).sec):''),onChange:v=>onRec(id,v),onClear:fn=>ask('녹음을 지울까요?',fn),onMsg:m=>{const f=document.querySelector('[data-amsg="'+id+'"]');if(f)f.textContent=m}})})}
+function mountRecs(){if(RL)RL.attach(document.querySelector('[data-relay]'));if(window.MIX)MIX.mountMix(document.querySelector('[data-mix]'),{items:relayItems,load:relayLoad,before:()=>RL&&RL.stop(),name:()=>'와일드 로봇 '+(inG()?C.name():'극본')+' '+S.sc,note:'선생님께만 보내요 (AirDrop)'});if(!window.AUD||!SCOPE)return;AUD.setAudioScope(SCOPE);document.querySelectorAll('[data-audio]').forEach(root=>{const id=root.dataset.audio;
+ AUD.mountAudio(root,{id,value:/rec1$/.test(id)?S[id]||'':(myClip(id.replace(/^x_/,''))?String(myClip(id.replace(/^x_/,'')).sec):''),onChange:v=>onRec(id,v),onClear:fn=>ask('녹음을 지울까요?',fn),onMsg:m=>{const f=document.querySelector('[data-amsg="'+id+'"]');if(f)f.textContent=m}})})}
 addEventListener('aud-ready',()=>{AUD.setAudioScope(SCOPE);RL=RELAY.createRelay({label:inG()?'우리 극본 듣기':'극본 이어 듣기',items:relayItems,load:relayLoad,onEnd:()=>C.flush(),
   onLine:i=>{const x=relayItems()[i];document.querySelectorAll('.rl[data-c]').forEach(e=>e.classList.toggle('now',!!x&&e.dataset.c===x.c));
    const ps=[...document.querySelectorAll('#scr .script p')];ps.forEach(p=>p.classList.remove('now'));if(x){(i===0?ps.slice(0,2):[ps[i+1]]).forEach(p=>p&&p.classList.add('now'))}}});
@@ -426,10 +435,11 @@ sheet.addEventListener('click',async e=>{
  if(d.sc){const s=SC.find(x=>x.k===d.sc);if(S.sc===s.k)return;const busy=()=>{const w=C.anyLock();if(w)ask(w+' 친구가 지금 쓰고 있어요. 다 쓴 뒤에 장면을 바꿔요.',()=>{},1);return w};if(busy())return;const ch=()=>{if(busy())return;fresh(s);C.push();render(1)};if(lines().length)ask(inG()?'장면을 바꾸면 모둠이 함께 쓰던 극본이 지워져요. 모둠 친구들과 정했나요?':'장면을 바꾸면 쓰던 극본이 지워져요. 바꿀까요?',ch);else ch();return}
  if(d.role!=null){const i=+d.role;if(d.who){ask(d.who+' 친구가 맡은 역할이에요. 바꾸려면 그 친구가 눌러서 빼야 해요.',()=>{},1);return}
   if(busyNow()){ask('녹음하거나 듣는 중이에요. 마친 뒤에 골라요.',()=>{},1);return}
-  const set=()=>{const on=!mine(i);S.R[i]=on?me():'';if(!on)myOf(i).forEach(c=>{S[c]='';S.C[c]=''});C.push();save();render(1)},myOf=n=>parts().filter(x=>x.ri===n&&myClip(x.c)).map(x=>x.c);
+  const set=()=>{const on=!mine(i);S.R[i]=on?me():'';if(!on)myOf(i).forEach(c=>{S.C[c]=''});C.push();save();render(1)},myOf=n=>LOC()?[]:parts().filter(x=>x.ri===n&&myClip(x.c)).map(x=>x.c);
   if(mine(i)&&myOf(i).length)ask('역할을 빼면 이 역할로 녹음한 것이 빠져요. 뺄까요?',set);else set();return}
+ if('wipeme' in d){ask('이 아이패드에 있는 극본 녹음을 모두 지울까요? 되돌릴 수 없어요.',async()=>{if(RL)RL.stop();if(AUD.isRecording())return;try{await AUD.wipeClips(SCOPE+'|x_')}catch(e){}S.X={};S.x_rec1='';heard.clear();save();render(1)});return}
  if('ladd' in d){const s=scn();S.L.push({p:s.p[S.L.length%s.p.length],j:'',jt:'',t:''});C.push();render(1);return}
- if('ldel' in d){const w=lineLock(S.L.length-1);if(w){ask(w+' 친구가 지금 그 줄을 쓰고 있어요.',()=>{},1);return}const n=S.L.length,del=()=>{if(S.L.length!==n||lineLock(n-1))return;const c='l_'+(S.L.length-1);S[c]='';S.C[c]='';S.L.pop();C.push();render(1)};if((S.L.at(-1).t||'').trim())ask('마지막 줄에 쓴 대사가 지워져요. 뺄까요?',del);else del();return}
+ if('ldel' in d){const w=lineLock(S.L.length-1);if(w){ask(w+' 친구가 지금 그 줄을 쓰고 있어요.',()=>{},1);return}const n=S.L.length,del=()=>{if(S.L.length!==n||lineLock(n-1))return;const c='l_'+(S.L.length-1);S.C[c]='';S.X[c]='';S.L.pop();C.push();render(1)};if((S.L.at(-1).t||'').trim())ask('마지막 줄에 쓴 대사가 지워져요. 뺄까요?',del);else del();return}
  if(d.star!=null){S.read[d.star]=+d.v;render(1);return}
  if(t.id==='cp'){const a=answers(),txt=FIELDS.filter(f=>a[f.id]).map(f=>f.label+' : '+a[f.id]).join('\n');try{await navigator.clipboard.writeText(txt);msg('복사했어요. 원하는 곳에 붙여 넣어요.','ok')}catch(er){msg('복사가 막혀 있어요. 선생님께 말씀드려요.','no')}}
  if(t.id==='rs')ask('지금까지 쓴 내용을 모두 지우고 처음부터 쓸까요?',()=>{try{localStorage.removeItem(KEY)}catch(er){}location.reload()});
@@ -444,7 +454,7 @@ function answers(){const mk=(v,a)=>v?v+(v===a?' ✓':' ✗'):'';const o={bingo:b
  o.fav=S.fav;o.favw=S.favw;o.topic=S.topic?T[S.topic].name:'';
  o.h1=mk(S.h1,T.h.qs[0].o[0]);o.h2=S.h2.join(', ');o.h3=S.h3;o.h4=S.h4;o.e1=mk(S.e1,T.e.qs[0].o[0]);o.e2=S.e2.join(', ');o.e3=S.e3;o.e4=S.e4;
  o.sc=S.sc;o.script=lines().length?['때: '+S.when+' / 곳: '+S.where,...lines().map(l=>l.p+': '+(jiOf(l)?'('+jiOf(l)+') ':'')+l.t)].join('\n'):'';
- o.read=Object.keys(S.read).length?RD.map((t,i)=>t+' '+'★'.repeat(S.read[i]||0)).join(' / '):'';o.roles=ROLES().filter((_,i)=>mine(i)).join(', ');const ps=parts().map(x=>x.c);CLIPS.forEach(c=>{const m=ps.includes(c)&&myClip(c);o[c]=m?String(m.sec):''});o.rec1=S.rec1||'';o.one=S.one;return o}
+ o.read=Object.keys(S.read).length?RD.map((t,i)=>t+' '+'★'.repeat(S.read[i]||0)).join(' / '):'';o.roles=ROLES().filter((_,i)=>mine(i)).join(', ');const ps=parts().map(x=>x.c);CLIPS.forEach(c=>{const m=!LOC()&&ps.includes(c)&&myClip(c);o[c]=m?String(m.sec):''});o.rec1=LOC()?'':S.rec1||'';o.one=S.one;return o}
 if(window.WS&&WS.inFrame)document.body.classList.add('inframe');
 try{if(window.WSAuto)WSAuto.use({form:false,
  progress:()=>{const k=S.topic||'h';const f=[Object.values(S.bg).some(Boolean),S.bi>=B.length,S.o.length===EV.length,S.fav,S.favw,S.topic,S[k+'1'],S[k+'2'].length,S[k+'3'],S[k+'4'],S.sc,lines().length>=4,Object.keys(S.read).length,S.one];return Math.round(f.filter(x=>typeof x==='string'?x.trim():x).length/f.length*100)},
@@ -452,9 +462,10 @@ try{if(window.WSAuto)WSAuto.use({form:false,
  answers,fields:()=>FIELDS})}catch(e){console.warn(e)}
 const h=window.claude&&window.claude.hot;
 if(h&&window.WS&&WS.inFrame){h.snapshot(()=>S);h.ready(d=>{if(d&&d.page!=null)S=Object.assign(S,d);render()})}else render();
+if(window.WS&&WS.inFrame)WS.on('rec',onRecMode);
 if(window.COOP){C=COOP.start({root:sheet,flat:gFlat,take:gTake,value:gValue,redraw:gDraw,hold:busyNow,soft,derived:['pl'],joined:()=>{if(window.AUD)retryClips();else addEventListener('aud-ready',retryClips)}});if(S.page>=9)render(1)}
 }
 </script>
-<script type="module">import * as A from '../../engine/audio.js';import * as R from '../../engine/relay.js';window.AUD=A;window.RELAY=R;dispatchEvent(new Event('aud-ready'));</script>
+<script type="module">import * as A from '../../engine/audio.js';import * as R from '../../engine/relay.js';import * as M from '../../engine/mix.js';window.AUD=A;window.MIX=M;window.RELAY=R;dispatchEvent(new Event('aud-ready'));</script>
 </body>
 </html>

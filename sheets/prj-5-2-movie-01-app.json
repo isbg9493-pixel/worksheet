@@ -1,7 +1,7 @@
 {
  "id": "prj-5-2-movie-01-app",
  "type": "app",
- "version": 3,
+ "version": 4,
  "subject": "프로젝트",
  "grade": 5,
  "semester": 2,
@@ -248,5 +248,6 @@
   "env"
  ],
  "groupApp": true,
- "relay": "모둠 극본 이어 듣기"
+ "relay": "모둠 극본 이어 듣기",
+ "recMode": true
 }
