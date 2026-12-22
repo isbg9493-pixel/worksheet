@@ -1,7 +1,7 @@
 {
  "id": "prj-5-2-movie-01-app",
  "type": "app",
- "version": 1,
+ "version": 2,
  "subject": "프로젝트",
  "grade": 5,
  "semester": 2,
@@ -149,6 +149,40 @@
    "optional": false
   },
   {
+   "id": "roles",
+   "label": "맡은 역할",
+   "sec": "극본 쓰기",
+   "optional": true
+  },
+  {
+   "id": "r_0",
+   "label": "역할 녹음 · 해설",
+   "sec": "극본 쓰기",
+   "optional": true,
+   "audio": true
+  },
+  {
+   "id": "r_1",
+   "label": "역할 녹음 · 인물 1",
+   "sec": "극본 쓰기",
+   "optional": true,
+   "audio": true
+  },
+  {
+   "id": "r_2",
+   "label": "역할 녹음 · 인물 2",
+   "sec": "극본 쓰기",
+   "optional": true,
+   "audio": true
+  },
+  {
+   "id": "r_3",
+   "label": "역할 녹음 · 인물 3",
+   "sec": "극본 쓰기",
+   "optional": true,
+   "audio": true
+  },
+  {
    "id": "read",
    "label": "낭독 별점",
    "sec": "극본 쓰기",
@@ -156,7 +190,7 @@
   },
   {
    "id": "rec1",
-   "label": "낭독 녹음",
+   "label": "다 같이 읽은 녹음",
    "sec": "극본 쓰기",
    "optional": true,
    "audio": true
@@ -177,5 +211,6 @@
  "topics": [
   "demo",
   "env"
- ]
+ ],
+ "groupApp": true
 }

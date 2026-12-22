@@ -825,10 +825,11 @@ function paint() {
   $('#grpCard').hidden = !gOn;
   if (gOn) $('#grpGrid').innerHTML = gk.map(g => {
     const ms = Object.keys(groups[g].m || {}).map(x => +x.split('-')[1]).sort((a, b) => a - b);
-    const st = ms.some(n => mine[n]) ? 'sub' : ms.some(n => stateOf(n) === 'live') ? 'live' : ms.some(n => stateOf(n) === 'paused') ? 'paused' : '';
+    const got = ms.filter(n => mine[n]).length, app = sheet.type === 'app';   // 웹앱은 각자 제출
+    const st = (app ? got > 0 && got === ms.length : got > 0) ? 'sub' : ms.some(n => stateOf(n) === 'live') ? 'live' : ms.some(n => stateOf(n) === 'paused') ? 'paused' : '';
     const pr = Math.max(0, ...ms.map(n => parseInt((mine[n] && mine[n].done) || (lv[n] && lv[n].done) || 0) || 0));
     const ts = [...new Set(ms.map(n => stateOf(n) === 'live' ? tName(tabOf(n)) : '').filter(Boolean))];
-    return `<div class="st ${st}"><b>${esc(groups[g].name)}</b><small>${st === 'sub' ? '✅ 냄' : pr + '%'}${ts.length ? ' · ' + ts.map(esc).join(', ') : ''}</small><small>${ms.map(n => esc(nameOf(n))).join(' · ')}</small></div>`;
+    return `<div class="st ${st}"><b>${esc(groups[g].name)}</b><small>${st === 'sub' ? '✅ 냄' : app && got ? `냄 ${got}/${ms.length}명` : pr + '%'}${ts.length ? ' · ' + ts.map(esc).join(', ') : ''}</small><small>${ms.map(n => esc(nameOf(n))).join(' · ')}</small></div>`;
   }).join('') || '<p class="hint">이 반은 아직 모둠이 없어요 (현황판 \'학생 책장 열쇠\' → 모둠 짜기).</p>';
 }
 </script>

@@ -159,7 +159,7 @@ function watchStamps() {
 }
 function paintGroupToggle() {
   const b = $('#tgroup'); if (!b || !sheet) return;
-  b.hidden = !!model.app;   // 웹앱 학습지는 아직 모둠 쓰기 없음
+  b.hidden = !!model.app && !sheet.groupApp;   // 웹앱은 모둠 쓰기를 갖춘 앱(json groupApp)만
   b.textContent = gOn ? '👥 모둠으로 쓰는 중 (눌러서 끄기)' : '👥 모둠으로 쓰기: 끔';
   b.classList.toggle('hot', gOn);
 }
@@ -211,9 +211,9 @@ function paintGroupLine(cls, byNum) {
   if (!gOn || !Object.keys(gs).length) { el.innerHTML = gOn ? '👥 모둠 학습지예요. 이 반은 아직 모둠이 없어요 — 학생 책장 열쇠 탭의 \'모둠 짜기\'에서 짜 주세요.' : ''; return; }
   el.innerHTML = Object.keys(gs).sort((a, b) => +a.slice(1) - +b.slice(1)).map(g => {
     const nums = Object.keys(gs[g].m || {}).map(x => +x.split('-')[1]).sort((a, b) => a - b);
-    const done = nums.some(n => byNum[n]);
+    const got = nums.filter(n => byNum[n]).length, done = model.app ? got > 0 && got === nums.length : got > 0;   // 웹앱은 각자 제출
     const pr = Math.max(0, ...nums.map(n => parseInt((byNum[n] && byNum[n].done) || (liveAll[`${cls}-${n}`] || {}).done || 0) || 0));
-    return `<span class="pill ${done ? 'open' : ''}" style="font-size:14px">👥 ${esc(gs[g].name)} · ${done ? '✅ 냄' : pr + '%'} · ${nums.map(n => esc(nameOf(cls, n, n + '번'))).join(', ')}</span>`;
+    return `<span class="pill ${done ? 'open' : ''}" style="font-size:14px">👥 ${esc(gs[g].name)} · ${done ? '✅ 냄' : model.app && got ? `냄 ${got}/${nums.length}명` : pr + '%'} · ${nums.map(n => esc(nameOf(cls, n, n + '번'))).join(', ')}</span>`;
   }).join('');
 }
 

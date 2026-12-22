@@ -18,6 +18,7 @@ const TEACHER = { cls: 0, num: 0, name: '선생님', preview: true };
 let sheet, model, who = null, A = {}, dKey = null, submittedAt = null, stamp = null;
 let pendingMe = null;
 let G = null;   // 👥 모둠 학습지 연결 (engine/group.js)
+let GA = {}, gLast = null;   // 웹앱 모둠: 함께 쓰는 칸 값 · 앱에 마지막으로 보낸 모둠 상태
 let follow = null, followAt = 0, attnV = null;   // 📢 선생님 따라오기 (수업 모드 → state/{학습지}/follow = {on, p, at})
 let fb = null, closed = false, remote = null, cur = null, exOpen = false;
 
@@ -182,18 +183,20 @@ setInterval(() => { if (attnV && attnV.on) applyAttn(); }, 30000);   // 1시간 
 async function joinGroup() {
   if (G) { G.stop(); G = null; }
   const gb = document.getElementById('gbarSlot'); if (gb) gb.innerHTML = '';
-  if (!fb || !who || who.preview || !who.key || model.app) return;
-  const me = who;
+  if (!fb || !who || who.preview || !who.key || (model.app && !sheet.groupApp)) return;
+  const me = who; GA = {}; gLast = null;
   let u; try { u = await anonUser(fb); } catch (e) { return; }
   const g = await startGroup({
     fb, uid: u && u.uid, sheet, who, model,
-    getA: () => A,
+    getA: () => model.app ? GA : A,
+    paintApp: d => { gLast = d; postApp('group', d); },
     applied: () => {   // 모둠원이 쓴 답이 들어옴 → 화면 칸 고치기(지금 쓰는 칸은 group.js 가 건드리지 않음)
+      if (model.app) return;   // 바로 뒤에 paintApp 으로 앱에 보냄
       $$('[data-k]').forEach(el => { const v = A[el.dataset.k]; if (typeof v === 'string' && el !== document.activeElement && el.value !== v) el.value = v; });
       persist(); paintAll(); pushLive();
     },
     bar: () => { let el = document.getElementById('gbarSlot'); if (!el) { el = document.createElement('div'); el.id = 'gbarSlot'; $('#main').before(el); } return el; },
-    onSub: async (sub) => {   // 다른 모둠원이 냈어요 → 이 기기도 같은 답으로 제출(아직 그 뒤에 안 냈으면)
+    onSub: model.app ? null : async (sub) => {   // 다른 모둠원이 냈어요 → 이 기기도 같은 답으로 제출(아직 그 뒤에 안 냈으면)
       if (who !== me || (submittedAt && submittedAt >= sub.at) || G.subbing) return;
       G.subbing = true;
       const r = await submitCore();
@@ -202,6 +205,7 @@ async function joinGroup() {
     }
   }).catch(e => { console.warn('group', e); return null; });
   if (who !== me) { if (g && g.stop) g.stop(); return; }
+  if (g && g.none && model.app) { gLast = { none: true }; postApp('group', gLast); return; }
   if (g && g.none) { const el = document.createElement('div'); el.id = 'gbarSlot'; el.innerHTML = '<div class="gbar" style="background:#fff3e0;border:1.5px solid #f3c98b;border-radius:14px;padding:8px 12px;margin:0 0 10px">👥 모둠 학습지인데 아직 내 모둠이 없어요. 선생님께 말씀드리고, 우선 혼자 써도 돼요.</div>'; const old = document.getElementById('gbarSlot'); if (old) old.replaceWith(el); else $('#main').before(el); return; }
   G = g; if (G) { G.push(); G.paint(); }
 }
@@ -274,6 +278,7 @@ function renderApp() {
   wb.onclick = () => { wide = !wide; try { localStorage.setItem('ws:appwide', wide ? '1' : '0'); } catch (e) { } setWide(wide); };
   paintStatus();
 }
+function postApp(type, data) { const f = document.getElementById('appFrame'); if (f && f.contentWindow) f.contentWindow.postMessage({ ws: 1, type, data }, location.origin); }
 function bindApp() {
   window.addEventListener('message', async e => {
     const fr = document.getElementById('appFrame');
@@ -284,6 +289,10 @@ function bindApp() {
     if (type === 'docklabel') { const b = $('#appSend'); if (b) b.textContent = String(data || '').replace('선생님께 ', ''); }
     if (type === 'save') { A._app = String(data || '').slice(0, 200000); persist(); }
     if (type === 'progress') { A._done = +data || 0; persist(); pushLive(); }
+    if (type === 'gready' && gLast) post('group', gLast);   // 👥 웹앱 모둠 (bridge.js WS.group)
+    if (type === 'gset' && G && data && typeof data === 'object') { Object.entries(data).slice(0, 80).forEach(([k, v]) => { if (typeof v === 'string' || typeof v === 'number') GA[k] = typeof v === 'string' ? v.slice(0, 1500) : v; }); G.push(); }
+    if (type === 'gfocus' && G) G.focus(String(data || ''));
+    if (type === 'gblur' && G) G.blur(String(data || ''));
     if (type === 'submit') {
       const r = data || {};
       model.cols.forEach(c => { if (r.answers && r.answers[c.id] != null) A[c.id] = String(r.answers[c.id]).slice(0, 3000); });

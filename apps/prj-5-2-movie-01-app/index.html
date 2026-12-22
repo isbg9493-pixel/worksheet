@@ -171,6 +171,12 @@ select{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);b
 .bingo{gap:6px}.bingo button{min-height:104px;font-size:14px;padding:6px 4px}.bingo .em{font-size:26px}
 .ln{grid-template-columns:1fr 1fr;background:var(--paper);padding:8px;border-radius:12px}.ln>:nth-child(n+3){grid-column:1/-1}
 .pickrow{grid-template-columns:1fr 1fr}.pickrow .tap{font-size:17px;padding:10px 6px}}
+/* 👥 모둠 */
+.gbar{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;background:var(--acct);border-radius:14px;padding:8px 12px;font-size:15px}
+.gbar .gm{display:inline-flex;align-items:center;gap:5px;background:var(--paper);border-radius:999px;padding:2px 10px;font-size:14px}
+.gbar .gm i{width:8px;height:8px;border-radius:50%;background:var(--line)}.gbar .gm.on i{background:#1a7f37}
+.glk{opacity:.6;pointer-events:none}.gwho{display:block;font-size:13px;font-weight:700;color:var(--c2);margin-top:3px}
+.script p{padding:1px 8px;border-radius:8px}.script .my{background:var(--spot,light-dark(#fff3c4,#4a3d00));font-weight:600}
 </style>
 </head>
 <body>
@@ -189,9 +195,10 @@ select{border:1.5px solid var(--line);background:var(--paper);color:var(--ink);b
 {
 const KEY='ws-prj-5-2-movie-01';
 const STAGES=['시작','보는 중','이야기 정리','생각 나누기','극본 쓰기','정리'];
-const NAMES=['시작','장면 빙고','인물·사건·배경','사건 순서','내 명장면','인권? 환경?','내 생각','장면 고르기','극본 쓰기','낭독하기','내 학습지'];
+const NAMES=['시작','장면 빙고','인물·사건·배경','사건 순서','내 명장면','인권? 환경?','내 생각','장면 고르기','극본 쓰기','역할 녹음','함께 읽기','내 학습지'];
 let loads=0,TH=null;
-let S={page:0,num:'',name:'',ord:null,bg:{},b:{},bi:0,o:[],oFirst:null,fav:'',favw:'',topic:'',h1:'',h2:[],h3:'',h4:'',e1:'',e2:[],e3:'',e4:'',sc:'',when:'',where:'',L:[],rec1:'',read:{},one:''};
+let GR=null,gk='',gAt=0,gWait=false;   // 👥 모둠 상태 · 지금 쓰는 칸 · 잠금 시각 · 미룬 다시 그리기
+let S={page:0,num:'',name:'',ord:null,bg:{},b:{},bi:0,o:[],oFirst:null,fav:'',favw:'',topic:'',h1:'',h2:[],h3:'',h4:'',e1:'',e2:[],e3:'',e4:'',sc:'',when:'',where:'',L:[],R:['','','',''],D:['','','',''],r_0:'',r_1:'',r_2:'',r_3:'',rec1:'',read:{},one:''};
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)S=Object.assign(S,d)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -235,7 +242,42 @@ const jiOf=l=>l.j==='*'?(l.jt||''):(l.j||'');
 const lines=()=>S.L.filter(l=>(l.t||'').trim());
 const bl=()=>LINES.filter(a=>a.every(i=>S.bg[S.ord[i]]));
 
-const P=[{s:0,r:pStart},{s:1,r:pBingo},{s:2,r:pEl},{s:2,r:pOrd},{s:2,r:pFav},{s:3,r:pTopic},{s:3,r:pThink},{s:4,r:pScene},{s:4,r:pWrite},{s:4,r:pRead},{s:5,r:pEnd}];
+/* 👥 모둠 함께 쓰기: 극본(장면·때·곳·대사 줄)만 함께, 나머지는 각자. 칸 = sc·when·where·Ln(줄 수)·L0_t … */
+const inG=()=>!!(GR&&!GR.none);
+const lockBy=k=>(GR&&GR.locks&&GR.locks[k])||'';
+const lineLock=i=>['p','j','jt','t'].map(f=>lockBy('L'+i+'_'+f)).find(Boolean)||'';
+function gFlat(){const o={sc:S.sc,when:S.when,where:S.where,Ln:S.L.length};S.L.forEach((l,i)=>['p','j','jt','t'].forEach(f=>o['L'+i+'_'+f]=l[f]||''));S.R.forEach((x,i)=>{o['R'+i]=x;o['D'+i]=S.D[i]});return o}
+function gPush(){if(inG()&&GR.synced)WS.group.set(gFlat())}
+function gTake(v){let ch=false;const put=(o,f,x)=>{if(x!=null&&o[f]!==x){o[f]=x;ch=true}};
+ if(v.sc!=null&&v.sc!==S.sc)noRec();
+ ['sc','when','where'].forEach(k=>{if(k!==gk)put(S,k,v[k])});S.R.forEach((_,i)=>{put(S.R,i,v['R'+i]);put(S.D,i,v['D'+i])});
+ if(v.Ln!=null){const n=Math.max(0,Math.min(8,+v.Ln||0));while(S.L.length<n){S.L.push({p:'',j:'',jt:'',t:''});ch=true}if(S.L.length>n){S.L.length=n;ch=true}}
+ S.L.forEach((l,i)=>['p','j','jt','t'].forEach(f=>{const k='L'+i+'_'+f;if(k!==gk)put(l,f,v[k])}));return ch}
+function gOnMsg(d){
+ if(d.none){GR=d;if(S.page===0||S.page>=7)gDraw();return}
+ const first=!GR||!GR.synced,ch=gTake(d.vals||{}),was=JSON.stringify([GR&&GR.mates,GR&&GR.locks]);
+ GR={name:d.name,mates:d.mates||[],locks:d.locks||{},synced:true};
+ if(first)gPush();if(ch)save();
+ if(first||ch||was!==JSON.stringify([GR.mates,GR.locks]))if(S.page===0||S.page>=7)gDraw()}
+/* 글자를 치는 중(한글 조합)에는 화면을 다시 그리지 않고, 칸을 떠나면 그린다. 그 사이 다른 칸의 글만 바꿔 준다 */
+function gDraw(){const a=document.activeElement;
+ if(a&&sheet.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){gWait=true;
+  sheet.querySelectorAll('[data-gk]').forEach(el=>{if(el===a)return;const k=el.dataset.gk,m=k.match(/^L(\d+)_(\w+)$/),v=m?(S.L[+m[1]]||{})[m[2]]:S[k];if(v!=null&&el.value!==v)el.value=v});gLocks();
+  const b=$('gbar');if(b)b.outerHTML=gBar();return}
+ /* 녹음하는 쪽은 녹음이 끊기지 않게 극본·역할·모둠 띠만 바꾼다. 내가 맡은 역할이 달라졌을 때만 다시 그림 */
+ if((S.page===9||S.page===10)&&$('scr')&&$('scr').dataset.mine===mineKey()&&$('gbar')){$('scr').innerHTML=script(S.page===9);$('gbar').outerHTML=gBar();if($('roles'))$('roles').outerHTML=roleHTML();return}
+ gWait=false;render(1)}
+function gLocks(){if(!inG())return;sheet.querySelectorAll('.gwho').forEach(x=>x.remove());
+ sheet.querySelectorAll('[data-gk]').forEach(el=>{const w=lockBy(el.dataset.gk);el.classList.toggle('glk',!!w);if(el.tagName==='SELECT')el.disabled=!!w;else el.readOnly=!!w;
+  if(w){const b=document.createElement('span');b.className='gwho';b.textContent='✏️ '+w+' 쓰는 중';el.after(b)}})}
+function gBar(){if(!GR)return '';
+ if(GR.none)return '<div class="gbar" id="gbar">👥 아직 내 모둠이 없어요. 선생님께 말씀드리고, 우선 혼자 써도 돼요.</div>';
+ return `<div class="gbar" id="gbar">👥 <b>${esc(GR.name)}</b> 함께 쓰기 ${GR.mates.map(m=>`<span class="gm ${m.on?'on':''}"><i></i>${esc(m.n)}${m.me?' (나)':''}</span>`).join('')}</div>`}
+sheet.addEventListener('focusin',e=>{const k=e.target.dataset&&e.target.dataset.gk;if(k&&inG()&&!lockBy(k)){gk=k;gAt=Date.now();WS.group.focus(k)}});
+sheet.addEventListener('focusout',e=>{const k=e.target.dataset&&e.target.dataset.gk;if(k&&k===gk){gk='';if(inG()){gPush();WS.group.blur(k)}}
+ setTimeout(()=>{const a=document.activeElement;if(gWait&&!(a&&sheet.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))gDraw()},300)});
+
+const P=[{s:0,r:pStart},{s:1,r:pBingo},{s:2,r:pEl},{s:2,r:pOrd},{s:2,r:pFav},{s:3,r:pTopic},{s:3,r:pThink},{s:4,r:pScene},{s:4,r:pWrite},{s:4,r:pRole},{s:4,r:pRead},{s:5,r:pEnd}];
 
 function head(tag,title,lead){return `<div class="ptitle"><span class="tag">${tag}</span><h2>${title}</h2></div>${lead?`<p class="lead">${lead}</p>`:''}`}
 function chips(k,opts,multi){const v=S[k];return `<div class="chips">${opts.map(o=>`<button class="tap ${(multi?(v||[]).includes(o):v===o)?'sel':''}" aria-pressed="${!!(multi?(v||[]).includes(o):v===o)}" data-pick="${k}" data-v="${esc(o)}" ${multi?'data-multi':''}>${esc(o)}</button>`).join('')}</div>`}
@@ -249,7 +291,7 @@ function pStart(){return `${head('시작','영화 보고, 내 장면을 극본�
 <div class="scene">${ART}</div>
 <div class="grid3">${[['🍿 보는 중','빙고만 톡톡. 쓰는 것은 없어요.'],['💭 본 뒤','이야기를 정리하고 생각 하나를 골라 써요.'],['🎭 다음 시간','좋아하는 장면 하나만 짧은 극본으로 써요.']].map(x=>`<div class="box"><p class="q">${x[0]}</p><p class="lead">${x[1]}</p></div>`).join('')}</div>
 <div class="grid2"><div><label class="l" for="num">번호</label>${inp('num','예: 7','inputmode="numeric"')}</div><div><label class="l" for="name">이름</label>${inp('name','이름을 써요')}</div></div>
-<p class="hint">쓴 내용은 이 기기에 저절로 저장돼요.</p>`}
+${gBar()}<p class="hint">쓴 내용은 이 기기에 저절로 저장돼요.${inG()?' 극본은 모둠이 함께, 나머지는 각자 써요.':''}</p>`}
 
 function pBingo(){const L=bl(),on=new Set(L.flat()),n=L.length;return `${head('보는 중','장면 빙고','영화에서 그 장면이 나오면 칸을 눌러요. 친구마다 빙고판이 달라요!')}
 <div class="bingo">${S.ord.map((x,i)=>`<button data-bg="${x}" aria-pressed="${!!S.bg[x]}" class="${S.bg[x]?'sel':''} ${on.has(i)?'line':''}"><span class="em" aria-hidden="true">${BINGO[x][0]}</span>${BINGO[x][1]}</button>`).join('')}</div>
@@ -285,31 +327,49 @@ function pThink(){if(!S.topic)return `${head('생각 나누기','내 생각')}<d
 ${t.qs.map(x=>x.m?`<div><label class="l">${x.q}</label>${chips(x.k,x.o,1)}</div>`:`<div><label class="l">${x.q}</label><div class="chips">${x.o.map((o,i)=>`<button class="tap ${S[x.k]===o?(i===x.a?'ok':'no'):''}" data-pick="${x.k}" data-v="${o}">${o}</button>`).join('')}</div><p class="fb ${S[x.k]===x.o[x.a]?'ok':'no'}" style="font-size:16px" role="status">${S[x.k]?(S[x.k]===x.o[x.a]?'맞아요! '+x.w:'영화 장면을 다시 떠올려 봐요.'):''}</p></div>`).join('')}
 <div class="grid2">${t.t.map(x=>`<div class="box"><label class="l" for="${x.k}">${x.q}</label>${ta(x.k,x.p)}</div>`).join('')}</div>`}
 
-function pScene(){return `${head('극본 쓰기','장면 하나만 골라요','전부 쓰지 않아요. 짧은 장면 하나면 돼요.')}
+function pScene(){return `${head('극본 쓰기','장면 하나만 골라요',inG()?'모둠이 이야기해서 하나만 골라요. 한 명이 고르면 모두 바뀌어요.':'전부 쓰지 않아요. 짧은 장면 하나면 돼요.')}
+${gBar()}
 <div class="pickrow">${SC.map(x=>`<button class="tap ${S.sc===x.k?'sel':''}" data-sc="${x.k}" aria-pressed="${S.sc===x.k}"><span class="em" aria-hidden="true">${x.em}</span>${x.k}<small>${x.s}</small></button>`).join('')}</div>
 <div class="box spot"><p class="q">영화 대사를 외워 쓰지 않아도 돼요. <b>나라면 뭐라고 말했을까?</b> 하고 새로 지어요.</p></div>
 <div class="sum"><div><h3 style="color:var(--c0)">해설</h3><p>때와 곳, 나오는 사람을 알려 줘요.</p></div><div><h3 style="color:var(--c2)">지문</h3><p>( ) 속에 표정, 행동, 말투를 써요.</p></div><div><h3 style="color:var(--c1)">대사</h3><p>인물이 직접 하는 말이에요.</p></div></div>`}
 
-function pWrite(){const s=scn();if(!s)return `${head('극본 쓰기','짧은 극본')}<div class="box spot"><p class="q">먼저 장면을 골라야 해요.</p></div><div class="chips"><button class="tap go" data-go="7">👆 장면 고르러 가기</button></div>`;
- return `${head('극본 쓰기',s.em+' '+s.k,'인물과 지문은 고르고, 대사만 써요. 네 줄이면 충분해요.')}
-<div class="grid2"><div><label class="l" for="when">해설 · 때</label>${inp('when')}</div><div><label class="l" for="where">해설 · 곳</label>${inp('where')}</div></div>
-<div class="box">${S.L.map((l,i)=>`<div class="ln"><select data-l="${i}" data-f="p" aria-label="${i+1}번째 줄 인물">${s.p.map(p=>`<option ${l.p===p?'selected':''}>${p}</option>`).join('')}</select>
-<select data-l="${i}" data-f="j" aria-label="${i+1}번째 줄 지문"><option value="">(지문 고르기)</option>${JI.map(j=>`<option value="${j}" ${l.j===j?'selected':''}>(${j})</option>`).join('')}<option value="*" ${l.j==='*'?'selected':''}>✏️ 직접 쓰기</option></select>
-<div>${l.j==='*'?`<input type="text" data-l="${i}" data-f="jt" value="${esc(l.jt)}" placeholder="지문을 써요" aria-label="${i+1}번째 줄 지문 쓰기" style="margin-bottom:6px">`:''}<input type="text" data-l="${i}" data-f="t" value="${esc(l.t)}" placeholder="${i===0?'첫 대사를 써요':'대사를 써요'}" aria-label="${i+1}번째 줄 대사"></div></div>`).join('')}</div>
+function pWrite(){const s=scn();if(!s)return `${head('극본 쓰기','짧은 극본')}${gBar()}<div class="box spot"><p class="q">먼저 장면을 골라야 해요.</p></div><div class="chips"><button class="tap go" data-go="7">👆 장면 고르러 가기</button></div>`;
+ return `${head('극본 쓰기',s.em+' '+s.k,inG()?'인물을 하나씩 맡아 그 인물의 줄을 써요. 네 줄이면 충분해요.':'인물과 지문은 고르고, 대사만 써요. 네 줄이면 충분해요.')}
+${gBar()}
+<div class="grid2"><div><label class="l" for="when">해설 · 때</label>${inp('when','','data-gk="when"')}</div><div><label class="l" for="where">해설 · 곳</label>${inp('where','','data-gk="where"')}</div></div>
+<div class="box">${S.L.map((l,i)=>`<div class="ln"><select data-l="${i}" data-f="p" data-gk="L${i}_p" aria-label="${i+1}번째 줄 인물">${s.p.map(p=>`<option ${l.p===p?'selected':''}>${p}</option>`).join('')}</select>
+<select data-l="${i}" data-f="j" data-gk="L${i}_j" aria-label="${i+1}번째 줄 지문"><option value="">(지문 고르기)</option>${JI.map(j=>`<option value="${j}" ${l.j===j?'selected':''}>(${j})</option>`).join('')}<option value="*" ${l.j==='*'?'selected':''}>✏️ 직접 쓰기</option></select>
+<div>${l.j==='*'?`<input type="text" data-l="${i}" data-f="jt" data-gk="L${i}_jt" value="${esc(l.jt)}" placeholder="지문을 써요" aria-label="${i+1}번째 줄 지문 쓰기" style="margin-bottom:6px">`:''}<input type="text" data-l="${i}" data-f="t" data-gk="L${i}_t" value="${esc(l.t)}" placeholder="${i===0?'첫 대사를 써요':'대사를 써요'}" aria-label="${i+1}번째 줄 대사"></div></div>`).join('')}</div>
 <div class="chips">${S.L.length<8?'<button class="tap" data-ladd>➕ 한 줄 더</button>':''}${S.L.length>4?'<button class="tap" data-ldel>마지막 줄 빼기</button>':''}</div>`}
 
-function script(){const s=scn(),L=lines();if(!s||!L.length)return '<p class="hint">아직 쓴 대사가 없어요.</p>';
- return `<div class="script"><p class="hs">때: ${esc(S.when)} / 곳: ${esc(S.where)}</p><p class="hs">나오는 인물: ${[...new Set(L.map(l=>l.p))].map(esc).join(', ')}</p>${L.map(l=>`<p><b>${esc(l.p)}</b>: ${jiOf(l)?`<i>(${esc(jiOf(l))})</i> `:''}${esc(l.t)}</p>`).join('')}</div>`}
-function pRead(){return `${head('극본 쓰기','낭독하기','역할을 나누어 읽어요. 한 모둠의 극본을 골라 함께 읽어도 좋아요.')}
-<div class="grid2"><div class="box">${script()}</div><div class="box"><label class="l">낭독은 어땠나요? 별을 눌러요.</label>${RD.map((t,i)=>`<div class="srow"><span>${t}</span><div class="stars">${[1,2,3].map(n=>`<button data-star="${i}" data-v="${n}" class="${n<=(S.read[i]||0)?'on':''}" aria-label="${t}, 별 ${n}개">★</button>`).join('')}</div></div>`).join('')}</div></div>
-${recHTML('rec1','🎤 낭독 녹음 (하고 싶은 사람만)','1분까지 녹음할 수 있어요.')}`}
+function script(hl){const hs=hl&&mine(0)?'hs my':'hs',names=ROLES(),s=scn(),L=lines();if(!s||!L.length)return '<p class="hint">아직 쓴 대사가 없어요.</p>';
+ return `<div class="script"><p class="${hs}">때: ${esc(S.when)} / 곳: ${esc(S.where)}</p><p class="${hs}">나오는 인물: ${[...new Set(L.map(l=>l.p))].map(esc).join(', ')}</p>${L.map(l=>`<p class="${hl&&mine(names.indexOf(l.p))?'my':''}"><b>${esc(l.p)}</b>: ${jiOf(l)?`<i>(${esc(jiOf(l))})</i> `:''}${esc(l.t)}</p>`).join('')}</div>`}
+/* 🎭 역할: 0 해설, 1~3 인물. R = 맡은 사람('번호|이름'), D = 녹음했으면 '1' */
+const ROLES=()=>{const s=scn();return s?['해설',...s.p]:[]};
+const me=()=>{try{const w=(JSON.parse(sessionStorage.getItem('ws:boot:prj-5-2-movie-01-app')||'null')||{}).who;if(w&&!w.preview)return w.num+'|'+w.name}catch(e){}return '0|나'};
+const mine=i=>S.R[i]&&S.R[i]===me();
+const mineKey=()=>S.sc+':'+[0,1,2,3].filter(mine).join('');
+function noRec(){[0,1,2,3].forEach(i=>S['r_'+i]='')}
+const used=(p,i)=>i===0||lines().some(l=>l.p===p);
+function roleHTML(){return `<div class="chips" id="roles">${ROLES().map((p,i)=>{if(!used(p,i)&&!S.R[i])return '';const w=S.R[i],m=mine(i),n=w&&!m?w.split('|')[1]:'';
+ return `<button class="tap ${m?'sel':''}" data-role="${i}" aria-pressed="${!!m}" ${n?'data-who="'+esc(n)+'"':''}>${i?'🎭':'📖'} ${esc(p)}${w?' · '+(m?'나':esc(n)):''}${S.D[i]?' 🎤✓':''}</button>`}).join('')}</div>`}
+function pRole(){const L=lines();
+ if(!scn()||!L.length)return `${head('극본 쓰기','역할 녹음')}${gBar()}<div class="box spot"><p class="q">극본에 대사를 먼저 써야 해요.</p></div><div class="chips"><button class="tap go" data-go="8">👆 극본 쓰러 가기</button></div>`;
+ const my=[0,1,2,3].filter(mine),names=ROLES();
+ return `${head('극본 쓰기','역할 녹음',inG()?'역할을 하나씩 맡아 내 부분만 녹음해요. 사람이 모자라면 둘을 맡아도 돼요.':'맡을 역할을 눌러요. 여러 역할을 맡아 목소리를 바꿔 읽어도 재미있어요.')}
+${gBar()}${roleHTML()}
+<div class="grid2"><div class="box" id="scr" data-mine="${mineKey()}">${script(1)}</div><div style="display:flex;flex-direction:column;gap:10px">${my.length?my.map(i=>recHTML('r_'+i,(i?'🎭 ':'📖 ')+names[i]+' 녹음',i?'색칠된 내 대사만 차례로 읽어요. 지문은 읽지 말고 목소리로 살려요.':'때와 곳, 나오는 인물을 이야기하듯 읽어요.')).join(''):'<div class="box spot"><p class="q">위에서 내 역할을 눌러요. 녹음 단추가 여기에 나와요.</p></div>'}</div></div>`}
+function pRead(){return `${head('극본 쓰기','함께 읽기',inG()?'한자리에 모여 맡은 역할대로 처음부터 끝까지 이어 읽어요.':'처음부터 끝까지 이어 읽어요. 친구와 역할을 나누면 더 좋아요.')}
+${gBar()}
+<div class="grid2"><div class="box" id="scr" data-mine="${mineKey()}">${script()}</div><div class="box"><label class="l">낭독은 어땠나요? 별을 눌러요.</label>${RD.map((t,i)=>`<div class="srow"><span>${t}</span><div class="stars">${[1,2,3].map(n=>`<button data-star="${i}" data-v="${n}" class="${n<=(S.read[i]||0)?'on':''}" aria-label="${t}, 별 ${n}개">★</button>`).join('')}</div></div>`).join('')}</div></div>
+${recHTML('rec1','🎤 다 같이 읽은 것 녹음 (하고 싶으면)','한 사람 기기로 1분까지 녹음해요.')}`}
 
 function pEnd(){const nm=(S.num?S.num+'번 ':'')+(S.name||''),t=S.topic&&T[S.topic];
  const cell=(a,b)=>`<div><h3>${a}</h3><p>${esc(b)||'<span class="hint">비어 있어요</span>'}</p></div>`;
  return `${head('정리','내 학습지',esc(nm))}
 <div class="box"><label class="l" for="one">이 영화를 한 문장으로 말하면?</label>${inp('one','예: 서로 달라도 가족이 될 수 있다는 이야기')}</div>
 <div class="sum">${cell('장면 빙고',bl().length+'줄')}${cell('내 명장면',[S.fav,S.favw].filter(Boolean).join('\n'))}${t?t.t.map(x=>cell(t.em+' '+x.q,S[x.k])).join(''):cell('내 생각','')}</div>
-<div class="box"><label class="l">🎭 내 극본${S.sc?' · '+S.sc:''}</label>${script()}</div>
+<div class="box"><label class="l">🎭 ${inG()?'우리 모둠 극본':'내 극본'}${S.sc?' · '+S.sc:''}</label>${script()}</div>
 ${window.WS&&WS.inFrame?'<div class="box spot"><p class="q">다 썼으면 <b>📤 제출</b> 단추를 눌러요. 고치고 다시 내도 돼요.</p></div>':'<div class="chips"><button class="tap go" id="cp">👆 답 복사하기</button><button class="tap" id="rs">처음부터 새로 쓰기</button></div>'}
 <p class="fb" id="sfb" role="status"></p>`}
 
@@ -318,8 +378,8 @@ let SCOPE='';try{SCOPE=(JSON.parse(sessionStorage.getItem('ws:boot:prj-5-2-movie
 function recHTML(id,q,hint){if(!(window.AUD&&window.WS&&WS.inFrame&&SCOPE))return `<div class="box"><p class="q" style="font-size:18px">${q}</p><p class="hint" style="margin:4px 0 0">녹음은 학습지 저장소에서 열면 할 수 있어요.</p></div>`;
  return `<div class="box">${AUD.audioHTML({id,q,hint,max:60})}<p class="fb no" data-amsg="${id}"></p></div>`}
 function mountRecs(){if(!window.AUD||!SCOPE)return;AUD.setAudioScope(SCOPE);document.querySelectorAll('[data-audio]').forEach(root=>{const id=root.dataset.audio;
- AUD.mountAudio(root,{id,value:S[id]||'',onChange:v=>{S[id]=v;save();mountRecs()},onClear:fn=>ask('녹음을 지울까요?',fn),onMsg:m=>{const f=document.querySelector('[data-amsg="'+id+'"]');if(f)f.textContent=m}})})}
-addEventListener('aud-ready',()=>{if(S.page===9)render(1)});
+ AUD.mountAudio(root,{id,value:S[id]||'',onChange:v=>{S[id]=v;const m=id.match(/^r_(\d)$/);if(m){S.D[+m[1]]=+v>0?'1':'';gPush();if($('roles'))$('roles').outerHTML=roleHTML()}save();mountRecs()},onClear:fn=>ask('녹음을 지울까요?',fn),onMsg:m=>{const f=document.querySelector('[data-amsg="'+id+'"]');if(f)f.textContent=m}})})}
+addEventListener('aud-ready',()=>{if(S.page===9||S.page===10)render(1)});
 
 /* 그리기 */
 function render(keep){
@@ -332,7 +392,8 @@ function render(keep){
  if(!keep){const c=$('band').querySelector('.cur');if(c)$('band').scrollLeft=c.parentElement.parentElement.offsetLeft-$('band').offsetLeft-20;$('next').classList.toggle('nudge',loads++<4)}
  $('prev').disabled=S.page===0;$('next').disabled=S.page===P.length-1;
  $('pg').textContent=(S.page+1)+' / '+P.length;who();
- mountRecs();save();
+ mountRecs();save();gWait=false;gLocks();
+ if(gk&&!(document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.gk===gk)){const k=gk;gk='';if(inG())WS.group.blur(k)}
 }
 function who(){$('who').textContent=(S.num||S.name)?((S.num?S.num+'번 ':'')+S.name):'5-2 · 영화 활동'}
 function go(i){S.page=Math.max(0,Math.min(P.length-1,i));render()}
@@ -340,10 +401,11 @@ $('prev').onclick=()=>go(S.page-1);$('next').onclick=()=>go(S.page+1);
 $('band').onclick=e=>{const b=e.target.closest('[data-step]');if(b)go(+b.dataset.step)};
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowRight')go(S.page+1);if(e.key==='ArrowLeft')go(S.page-1)});
 
-sheet.addEventListener('input',e=>{const d=e.target.dataset;if(d.k){S[d.k]=e.target.value;save();if(d.k==='num'||d.k==='name')who()}
- if(d.l!=null&&e.target.tagName==='INPUT'){S.L[+d.l][d.f]=e.target.value;save()}});
-sheet.addEventListener('change',e=>{const d=e.target.dataset;if(d.l!=null&&e.target.tagName==='SELECT'){const was=S.L[+d.l].j;S.L[+d.l][d.f]=e.target.value;save();if(d.f==='j'&&(was==='*'||e.target.value==='*'))render(1)}});
-function fresh(s){S.sc=s.k;S.when=s.when;S.where=s.where;S.L=[0,1,2,3].map(i=>({p:s.p[i%s.p.length],j:'',jt:'',t:''}))}
+sheet.addEventListener('input',e=>{const d=e.target.dataset;if(d.k){S[d.k]=e.target.value;save();if(d.gk)gType(d.gk);if(d.k==='num'||d.k==='name')who()}
+ if(d.l!=null&&e.target.tagName==='INPUT'){S.L[+d.l][d.f]=e.target.value;save();gType(d.gk)}});
+function gType(k){if(!inG())return;gPush();if(Date.now()-gAt>10000){gAt=Date.now();WS.group.focus(k)}}
+sheet.addEventListener('change',e=>{const d=e.target.dataset;if(d.l!=null&&e.target.tagName==='SELECT'){const was=S.L[+d.l].j;S.L[+d.l][d.f]=e.target.value;save();gPush();if(d.f==='j'&&(was==='*'||e.target.value==='*'))render(1)}});
+function fresh(s){noRec();S.R=['','','',''];S.D=['','','',''];S.sc=s.k;S.when=s.when;S.where=s.where;S.L=[0,1,2,3].map(i=>({p:s.p[i%s.p.length],j:'',jt:'',t:''}))}
 sheet.addEventListener('click',async e=>{
  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.go){go(+d.go);return}
@@ -355,24 +417,28 @@ sheet.addEventListener('click',async e=>{
  if(d.o!=null){const x=+d.o;S.o=S.o.includes(x)?S.o.filter(v=>v!==x):[...S.o,x];if(S.o.length===EV.length&&S.oFirst===null)S.oFirst=S.o.every((v,i)=>v===i);render(1);return}
  if('oreset' in d){S.o=[];render(1);return}
  if(d.topic){S.topic=d.topic;render(1);return}
- if(d.sc){const s=SC.find(x=>x.k===d.sc);if(S.sc===s.k)return;const ch=()=>{fresh(s);render(1)};if(lines().length)ask('장면을 바꾸면 쓰던 극본이 지워져요. 바꿀까요?',ch);else ch();return}
- if('ladd' in d){const s=scn();S.L.push({p:s.p[S.L.length%s.p.length],j:'',jt:'',t:''});render(1);return}
- if('ldel' in d){const del=()=>{S.L.pop();render(1)};if((S.L.at(-1).t||'').trim())ask('마지막 줄에 쓴 대사가 지워져요. 뺄까요?',del);else del();return}
+ if(d.sc){const s=SC.find(x=>x.k===d.sc);if(S.sc===s.k)return;const busy=()=>{const w=inG()&&Object.values(GR.locks)[0];if(w)ask(w+' 친구가 지금 쓰고 있어요. 다 쓴 뒤에 장면을 바꿔요.',()=>{},1);return w};if(busy())return;const ch=()=>{if(busy())return;fresh(s);gPush();render(1)};if(lines().length)ask(inG()?'장면을 바꾸면 모둠이 함께 쓰던 극본이 지워져요. 모둠 친구들과 정했나요?':'장면을 바꾸면 쓰던 극본이 지워져요. 바꿀까요?',ch);else ch();return}
+ if(d.role!=null){const i=+d.role;if(d.who){ask(d.who+' 친구가 맡은 역할이에요. 바꾸려면 그 친구가 눌러서 빼야 해요.',()=>{},1);return}
+  if(window.AUD&&AUD.isRecording()){ask('녹음 중이에요. 녹음을 마친 뒤에 골라요.',()=>{},1);return}
+  const set=()=>{const on=!mine(i);S.R[i]=on?me():'';S['r_'+i]='';S.D[i]='';gPush();render(1)};
+  if(mine(i)&&+S['r_'+i]>0)ask('역할을 빼면 이 역할 녹음은 내지 않아요. 뺄까요?',set);else set();return}
+ if('ladd' in d){const s=scn();S.L.push({p:s.p[S.L.length%s.p.length],j:'',jt:'',t:''});gPush();render(1);return}
+ if('ldel' in d){const w=lineLock(S.L.length-1);if(w){ask(w+' 친구가 지금 그 줄을 쓰고 있어요.',()=>{},1);return}const n=S.L.length,del=()=>{if(S.L.length!==n||lineLock(n-1))return;S.L.pop();gPush();render(1)};if((S.L.at(-1).t||'').trim())ask('마지막 줄에 쓴 대사가 지워져요. 뺄까요?',del);else del();return}
  if(d.star!=null){S.read[d.star]=+d.v;render(1);return}
  if(t.id==='cp'){const a=answers(),txt=FIELDS.filter(f=>a[f.id]).map(f=>f.label+' : '+a[f.id]).join('\n');try{await navigator.clipboard.writeText(txt);msg('복사했어요. 원하는 곳에 붙여 넣어요.','ok')}catch(er){msg('복사가 막혀 있어요. 선생님께 말씀드려요.','no')}}
  if(t.id==='rs')ask('지금까지 쓴 내용을 모두 지우고 처음부터 쓸까요?',()=>{try{localStorage.removeItem(KEY)}catch(er){}location.reload()});
 });
 function msg(t,c){const f=$('sfb');if(f){f.className='fb '+c;f.textContent=t}}
-function ask(t,yes){$('mtext').textContent=t;$('modal').classList.add('show');$('mno').focus();const x=()=>$('modal').classList.remove('show');$('myes').onclick=()=>{x();yes()};$('mno').onclick=x}
+function ask(t,yes,only){$('mtext').textContent=t;$('mno').hidden=!!only;$('myes').textContent=only?'알겠어요':'네';$('modal').classList.add('show');$(only?'myes':'mno').focus();const x=()=>$('modal').classList.remove('show');$('myes').onclick=()=>{x();yes()};$('mno').onclick=x}
 
-const FIELDS=[{"id": "bingo", "label": "장면 빙고", "sec": "보는 중", "optional": false}, {"id": "b_1", "label": "[인물·사건·배경] 로봇 로즈", "sec": "이야기 정리", "optional": false}, {"id": "b_2", "label": "[인물·사건·배경] 사람이 살지 않는 야생의 섬", "sec": "이야기 정리", "optional": false}, {"id": "b_3", "label": "[인물·사건·배경] 로즈가 혼자 남은 알을 지키고 돌본다.", "sec": "이야기 정리", "optional": false}, {"id": "b_4", "label": "[인물·사건·배경] 눈보라가 치는 추운 겨울", "sec": "이야기 정리", "optional": false}, {"id": "b_5", "label": "[인물·사건·배경] 아기 기러기 브라이트빌", "sec": "이야기 정리", "optional": false}, {"id": "b_6", "label": "[인물·사건·배경] 브라이트빌이 기러기 떼와 먼 길을 떠난다.", "sec": "이야기 정리", "optional": false}, {"id": "ord", "label": "사건 순서", "sec": "이야기 정리", "optional": false}, {"id": "fav", "label": "내 명장면", "sec": "이야기 정리", "optional": false}, {"id": "favw", "label": "그 장면이 기억에 남는 까닭", "sec": "이야기 정리", "optional": false}, {"id": "topic", "label": "고른 주제", "sec": "생각 나누기", "optional": false}, {"id": "h1", "label": "[인권] 처음에 동물들은 로즈를 어떻게 대했나요?", "sec": "생각 나누기", "optional": true}, {"id": "h2", "label": "[인권] 왜 그랬을까요?", "sec": "생각 나누기", "optional": true}, {"id": "h3", "label": "[인권] 내가 로즈라면 어떤 마음이었을까요?", "sec": "생각 나누기", "optional": true}, {"id": "h4", "label": "[인권] 우리 반에서 다름을 존중하려면?", "sec": "생각 나누기", "optional": true}, {"id": "e1", "label": "[환경] 섬의 동물들은 겨울을 어떻게 살아남았나요?", "sec": "생각 나누기", "optional": true}, {"id": "e2", "label": "[환경] 로즈는 자연을 어떻게 대했나요?", "sec": "생각 나누기", "optional": true}, {"id": "e3", "label": "[환경] 사람(기술)과 자연이 함께 살려면?", "sec": "생각 나누기", "optional": true}, {"id": "e4", "label": "[환경] 내가 할 수 있는 일", "sec": "생각 나누기", "optional": true}, {"id": "sc", "label": "극본으로 쓴 장면", "sec": "극본 쓰기", "optional": false}, {"id": "script", "label": "내 극본", "sec": "극본 쓰기", "optional": false}, {"id": "read", "label": "낭독 별점", "sec": "극본 쓰기", "optional": false}, {"id": "rec1", "label": "낭독 녹음", "sec": "극본 쓰기", "optional": true, "audio": true}, {"id": "one", "label": "영화 한 문장", "sec": "정리", "optional": false}];
+const FIELDS=[{"id": "bingo", "label": "장면 빙고", "sec": "보는 중", "optional": false}, {"id": "b_1", "label": "[인물·사건·배경] 로봇 로즈", "sec": "이야기 정리", "optional": false}, {"id": "b_2", "label": "[인물·사건·배경] 사람이 살지 않는 야생의 섬", "sec": "이야기 정리", "optional": false}, {"id": "b_3", "label": "[인물·사건·배경] 로즈가 혼자 남은 알을 지키고 돌본다.", "sec": "이야기 정리", "optional": false}, {"id": "b_4", "label": "[인물·사건·배경] 눈보라가 치는 추운 겨울", "sec": "이야기 정리", "optional": false}, {"id": "b_5", "label": "[인물·사건·배경] 아기 기러기 브라이트빌", "sec": "이야기 정리", "optional": false}, {"id": "b_6", "label": "[인물·사건·배경] 브라이트빌이 기러기 떼와 먼 길을 떠난다.", "sec": "이야기 정리", "optional": false}, {"id": "ord", "label": "사건 순서", "sec": "이야기 정리", "optional": false}, {"id": "fav", "label": "내 명장면", "sec": "이야기 정리", "optional": false}, {"id": "favw", "label": "그 장면이 기억에 남는 까닭", "sec": "이야기 정리", "optional": false}, {"id": "topic", "label": "고른 주제", "sec": "생각 나누기", "optional": false}, {"id": "h1", "label": "[인권] 처음에 동물들은 로즈를 어떻게 대했나요?", "sec": "생각 나누기", "optional": true}, {"id": "h2", "label": "[인권] 왜 그랬을까요?", "sec": "생각 나누기", "optional": true}, {"id": "h3", "label": "[인권] 내가 로즈라면 어떤 마음이었을까요?", "sec": "생각 나누기", "optional": true}, {"id": "h4", "label": "[인권] 우리 반에서 다름을 존중하려면?", "sec": "생각 나누기", "optional": true}, {"id": "e1", "label": "[환경] 섬의 동물들은 겨울을 어떻게 살아남았나요?", "sec": "생각 나누기", "optional": true}, {"id": "e2", "label": "[환경] 로즈는 자연을 어떻게 대했나요?", "sec": "생각 나누기", "optional": true}, {"id": "e3", "label": "[환경] 사람(기술)과 자연이 함께 살려면?", "sec": "생각 나누기", "optional": true}, {"id": "e4", "label": "[환경] 내가 할 수 있는 일", "sec": "생각 나누기", "optional": true}, {"id": "sc", "label": "극본으로 쓴 장면", "sec": "극본 쓰기", "optional": false}, {"id": "script", "label": "내 극본", "sec": "극본 쓰기", "optional": false}, {"id": "roles", "label": "맡은 역할", "sec": "극본 쓰기", "optional": true}, {"id": "r_0", "label": "역할 녹음 · 해설", "sec": "극본 쓰기", "optional": true, "audio": true}, {"id": "r_1", "label": "역할 녹음 · 인물 1", "sec": "극본 쓰기", "optional": true, "audio": true}, {"id": "r_2", "label": "역할 녹음 · 인물 2", "sec": "극본 쓰기", "optional": true, "audio": true}, {"id": "r_3", "label": "역할 녹음 · 인물 3", "sec": "극본 쓰기", "optional": true, "audio": true}, {"id": "read", "label": "낭독 별점", "sec": "극본 쓰기", "optional": false}, {"id": "rec1", "label": "다 같이 읽은 녹음", "sec": "극본 쓰기", "optional": true, "audio": true}, {"id": "one", "label": "영화 한 문장", "sec": "정리", "optional": false}];
 function answers(){const mk=(v,a)=>v?v+(v===a?' ✓':' ✗'):'';const o={bingo:bl().length+'줄 (장면 '+Object.values(S.bg).filter(Boolean).length+'/9)'};
  B.forEach((x,i)=>o['b_'+(i+1)]=S.b[i]&&S.b[i].pick===x.a?(S.b[i].first?x.a+' ✓':x.a+' (다시 골라 맞힘)'):'');
  o.ord=S.o.length===EV.length?S.o.map((x,i)=>(i+1)+'. '+EV[x]).join(' / ')+(S.o.every((x,i)=>x===i)?' ✓':' ✗'):'';
  o.fav=S.fav;o.favw=S.favw;o.topic=S.topic?T[S.topic].name:'';
  o.h1=mk(S.h1,T.h.qs[0].o[0]);o.h2=S.h2.join(', ');o.h3=S.h3;o.h4=S.h4;o.e1=mk(S.e1,T.e.qs[0].o[0]);o.e2=S.e2.join(', ');o.e3=S.e3;o.e4=S.e4;
  o.sc=S.sc;o.script=lines().length?['때: '+S.when+' / 곳: '+S.where,...lines().map(l=>l.p+': '+(jiOf(l)?'('+jiOf(l)+') ':'')+l.t)].join('\n'):'';
- o.read=Object.keys(S.read).length?RD.map((t,i)=>t+' '+'★'.repeat(S.read[i]||0)).join(' / '):'';o.rec1=S.rec1||'';o.one=S.one;return o}
+ o.read=Object.keys(S.read).length?RD.map((t,i)=>t+' '+'★'.repeat(S.read[i]||0)).join(' / '):'';o.roles=ROLES().filter((_,i)=>mine(i)).join(', ');[0,1,2,3].forEach(i=>o['r_'+i]=mine(i)?(S['r_'+i]||''):'');o.rec1=S.rec1||'';o.one=S.one;return o}
 if(window.WS&&WS.inFrame)document.body.classList.add('inframe');
 try{if(window.WSAuto)WSAuto.use({form:false,
  progress:()=>{const k=S.topic||'h';const f=[Object.values(S.bg).some(Boolean),S.bi>=B.length,S.o.length===EV.length,S.fav,S.favw,S.topic,S[k+'1'],S[k+'2'].length,S[k+'3'],S[k+'4'],S.sc,lines().length>=4,Object.keys(S.read).length,S.one];return Math.round(f.filter(x=>typeof x==='string'?x.trim():x).length/f.length*100)},
@@ -380,6 +446,7 @@ try{if(window.WSAuto)WSAuto.use({form:false,
  answers,fields:()=>FIELDS})}catch(e){console.warn(e)}
 const h=window.claude&&window.claude.hot;
 if(h&&window.WS&&WS.inFrame){h.snapshot(()=>S);h.ready(d=>{if(d&&d.page!=null)S=Object.assign(S,d);render()})}else render();
+if(window.WS&&WS.inFrame&&WS.group){WS.on('group',gOnMsg);WS.group.ready()}
 }
 </script>
 <script type="module">import * as A from '../../engine/audio.js';window.AUD=A;dispatchEvent(new Event('aud-ready'));</script>
