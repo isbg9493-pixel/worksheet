@@ -61,6 +61,29 @@ function watch() {
   off.forEach(f => f()); docs = {}; groups = {};
   off = [fb.D.onValue(fb.D.ref(fb.db, `groups/${cls}`), s => { groups = s.val() || {}; paint(); }), fb.D.onValue(fb.D.ref(fb.db, `gdocs/${id}/${cls}`), s => { docs = s.val() || {}; paint(); }, e => { $('#main').innerHTML = '<div class="gate">읽지 못했어요. 현황판에서 다시 로그인해 주세요.</div>'; })];
 }
+// 🎭 제출한 녹음 이어 듣기 (2026-12-23, 학습지 json "relaySubs": { who:역할 칸, text:글 칸, clips:[녹음 칸 — 앞의 것부터 찾음], order:[역할 순서] })
+//   반 전체가 한 편을 맡았을 때: 학생마다 제출한 녹음(audio/{학습지}/{반-번호})을 역할 순서대로. 모둠·규칙과 상관없음(선생님만 읽음). 화면에 학생 이름은 없음
+function subsMode(sheet) {
+  const R = sheet.relaySubs, ord = R.order || []; let subs = {}, un = null;
+  const rank = w => { const i = ord.findIndex(o => String(w).split(' + ').includes(o)); return i < 0 ? 999 : i; };   // 여러 역할을 맡은 학생은 첫 역할 자리에
+  const items = () => Object.entries(subs).filter(([s, v]) => v && String(s).startsWith(cls + '-')).map(([s, v]) => {
+    const a = v.answers || {}, c = (R.clips || []).find(k => /녹음/.test(String(a[k] || ''))) || '', m = String(a[c] || '').match(/(\d+)분/), n = String(a[c] || '').match(/(\d+)초/);
+    return { c, w: String(a[R.who] || '역할을 안 고름'), t: String(a[R.text] || ''), s, v: String(v.lastAt || ''), sec: (m ? +m[1] * 60 : 0) + (n ? +n[1] : 0) || 30, ok: !!c, num: +String(s).split('-')[1] || 0 };
+  }).sort((x, y) => rank(x.w) - rank(y.w) || x.num - y.num);
+  const get = async x => { const k = [x.s, x.c, x.v].join('|'); if (!cache.has(k)) { const d = (await fb.D.get(fb.D.ref(fb.db, `audio/${id}/${x.s}/items/${x.c}`))).val(); if (!d || !/^data:audio\//.test(d)) return null; cache.set(k, d); } return cache.get(k); };
+  const rl = createRelay({ label: '이어 듣기', items, load: get, onLine: i => { document.querySelectorAll('.ln').forEach((e, j) => { e.classList.toggle('now', j === i); if (j === i) e.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }); }, onEnd: () => { if (held) draw(); } });
+  function draw() {
+    if (rl.playing()) { held = true; return; } held = false;
+    const L = items(), miss = ord.filter(w => !L.some(x => x.ok && x.w.split(' + ').includes(w)));
+    $('#main').innerHTML = `<div class="card" style="display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center"><div id="rl"></div><div id="mx"></div></div>
+  ${L.length && miss.length ? `<div class="card" style="padding:14px 20px">아직 녹음이 없는 역할: ${miss.map(esc).join(' · ')}</div>` : ''}
+  <div class="card">${L.length ? L.map(x => `<p class="ln ${x.ok ? '' : 'no'}"><b>${esc(x.w)}</b>${esc(x.t)}${x.ok ? '' : '<small>녹음 없음</small>'}</p>`).join('') : '<p style="color:var(--sub)">아직 이 반에서 제출한 학생이 없어요. 학생이 녹음한 뒤 [제출]을 눌러야 여기에 모여요.</p>'}</div>`;
+    rl.attach($('#rl')); mountMix($('#mx'), { items, load: get, name: () => `${title} ${cls}반`, before: () => rl.stop() });
+  }
+  const watchSubs = () => { if (un) un(); subs = {}; un = fb.D.onValue(fb.D.ref(fb.db, `subs/${id}`), s => { subs = s.val() || {}; draw(); }, () => { $('#main').innerHTML = '<div class="gate">읽지 못했어요. 현황판에서 다시 로그인해 주세요.</div>'; }); };
+  $('#cls').onchange = e => { rl.stop(); cls = +e.target.value; draw(); };
+  watchSubs();
+}
 (async () => {
   const gate = h => { $('#main').innerHTML = `<div class="gate">${h}</div>`; };
   if (!validId(id)) return gate('학습지 주소가 올바르지 않아요.');
@@ -70,6 +93,8 @@ function watch() {
   fb = await firebase(); const u = fb && await authReady(fb);
   if (!fb || !isTeacher(u)) return gate(`<p>선생님 구글 로그인이 필요해요.</p><p><a href="teacher.html?id=${encodeURIComponent(id)}">현황판에서 로그인하기</a> 뒤 이 화면을 새로 고침해 주세요.</p>`);
   $('#cls').innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}" ${i + 1 === cls ? 'selected' : ''}>${i + 1}반</option>`).join('');
+  $('#full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { }); };
+  if (sheet.relaySubs) { title = `${sheet.lesson || ''} ${sheet.relay}`.trim(); return subsMode(sheet); }
   $('#cls').onchange = e => { relay.stop(); cls = +e.target.value; gid = ''; watch(); };
   $('#main').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { relay.stop(); gid = b.dataset.g; paint(); } });
   fb.D.onValue(fb.D.ref(fb.db, `state/${id}/rec/share`), s => { share = s.val() === true || !sheet.recMode; paint(); });
@@ -79,7 +104,6 @@ function watch() {
     relay.stop(); cache.clear();
     try { await wipeRecordings(fb, id, !!sheet.recMode); await ask('녹음을 모두 지웠어요.\n서버에 남은 것이 없는지도 확인했어요.', '확인', '닫기'); } catch (x) { await ask('지우지 못했어요: ' + x.message, '확인', '닫기'); }
   });
-  $('#full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => { }); };
   watch();
 })();
 </script>

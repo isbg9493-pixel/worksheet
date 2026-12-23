@@ -1,0 +1,343 @@
+{
+ "id": "kor-5-2-06-910-app",
+ "type": "app",
+ "version": 1,
+ "subject": "국어",
+ "grade": 5,
+ "semester": 2,
+ "unit": "6. 작품을 감상해요",
+ "lesson": "910차시",
+ "pages": "280~291쪽",
+ "title": "「샬럿의 거미줄」 극본 감상하고 낭독하기",
+ "goal": "극본을 감상해 봅시다.",
+ "defaultClass": 1,
+ "src": "apps/kor-5-2-06-910-app/index.html",
+ "std": [
+  "6국05-03",
+  "6국05-04"
+ ],
+ "scores": [
+  {
+   "key": "rev",
+   "label": "구성 요소 떠올리기"
+  },
+  {
+   "key": "w",
+   "label": "낱말 넣기"
+  },
+  {
+   "key": "ord",
+   "label": "사건 순서(처음에)"
+  },
+  {
+   "key": "rel",
+   "label": "인물 관계도"
+  }
+ ],
+ "fields": [
+  {
+   "id": "rev_1",
+   "label": "[구성 요소] 극본에서 인물이 직접 하는 말",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "rev_2",
+   "label": "[구성 요소] 때, 곳, 등장인물, 무대 배경 같은 것을 설명하는 부분",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "rev_3",
+   "label": "[구성 요소] 인물의 표정, 행동, 말투를 괄호 속에 나타낸 부분",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "a3_1",
+   "label": "윌버가 밖으로 돌진한 까닭은 무엇인가요?",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "a3_2",
+   "label": "윌버를 살리려고 다른 동물들이 한 일은 무엇인가요?",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "a3_3",
+   "label": "호머 주커만 씨가 “윌버한텐 아무 일 없을 거야.”라고 말한 까닭은 무엇일까요?",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "w_1",
+   "label": "[낱말] 갑자기 큰 천둥소리가 들리자 몸이 (   ).",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "w_2",
+   "label": "[낱말] 동생이 놀이터에 가자고 나를 (   ).",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "w_3",
+   "label": "[낱말] 아이들이 뛰어노는 소리에 운동장이 (   ).",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "w_4",
+   "label": "[낱말] 달리기 선수가 결승선을 향해 (   ).",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "ord",
+   "label": "사건 순서",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "rel_1",
+   "label": "[관계도 ①] 템플턴 → 샬럿",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "rel_2",
+   "label": "[관계도 ②] 윌버 → 샬럿",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "rel_3",
+   "label": "[관계도 ③] 윌버 → 펀 애러블",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "rel_4",
+   "label": "[관계도 ④] 윌버 → 호머 주커만",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "rel_5",
+   "label": "[관계도 ⑤] 호머 주커만 → 윌버",
+   "sec": "활동1",
+   "optional": false
+  },
+  {
+   "id": "cast",
+   "label": "내 역할",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "line",
+   "label": "내 명대사",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "jimun",
+   "label": "대사 가까이의 지문",
+   "sec": "활동2",
+   "optional": true
+  },
+  {
+   "id": "voice",
+   "label": "목소리",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "face",
+   "label": "표정",
+   "sec": "활동2",
+   "optional": false
+  },
+  {
+   "id": "rec1",
+   "label": "연습 녹음",
+   "sec": "활동2",
+   "optional": true,
+   "audio": true
+  },
+  {
+   "id": "fix",
+   "label": "녹음을 듣고 고칠 점",
+   "sec": "활동2",
+   "optional": true
+  },
+  {
+   "id": "best",
+   "label": "가장 실감 나게 낭독한 역할",
+   "sec": "활동3",
+   "optional": false
+  },
+  {
+   "id": "bestw",
+   "label": "그렇게 생각한 까닭",
+   "sec": "활동3",
+   "optional": true
+  },
+  {
+   "id": "rec2",
+   "label": "우리 반 명대사 녹음",
+   "sec": "활동3",
+   "optional": false,
+   "audio": true
+  },
+  {
+   "id": "feel",
+   "label": "낭독한 소감",
+   "sec": "활동3",
+   "optional": false
+  },
+  {
+   "id": "self",
+   "label": "스스로 돌아보기",
+   "sec": "활동3",
+   "optional": false
+  }
+ ],
+ "relay": "우리 반 명대사 이어 듣기",
+ "relaySubs": {
+  "who": "cast",
+  "text": "line",
+  "clips": [
+   "rec2",
+   "rec1"
+  ],
+  "order": [
+   "샬럿 ① (1장)",
+   "샬럿 ② (3장)",
+   "윌버 ① (1장)",
+   "윌버 ② (3장)",
+   "윌버 ③ (5장)",
+   "러비 ① (1장)",
+   "러비 ② (2·3장)",
+   "호머 주커만 ① (1·2장)",
+   "호머 주커만 ② (5장)",
+   "거위 (2·3장)",
+   "수거위 (2·3장)",
+   "양 (2·3장)",
+   "펀 애러블",
+   "에이버리 애러블",
+   "존 애러블",
+   "마사 애러블",
+   "에디스 주커만",
+   "새끼 양",
+   "템플턴"
+  ]
+ },
+ "boards": [
+  {
+   "id": "cast",
+   "title": "우리 반 배역판",
+   "prompt": "내가 맡은 역할을 눌러요.",
+   "cards": [
+    {
+     "id": "c01",
+     "title": "샬럿 ① (1장)",
+     "svg": ""
+    },
+    {
+     "id": "c02",
+     "title": "샬럿 ② (3장)",
+     "svg": ""
+    },
+    {
+     "id": "c03",
+     "title": "윌버 ① (1장)",
+     "svg": ""
+    },
+    {
+     "id": "c04",
+     "title": "윌버 ② (3장)",
+     "svg": ""
+    },
+    {
+     "id": "c05",
+     "title": "윌버 ③ (5장)",
+     "svg": ""
+    },
+    {
+     "id": "c06",
+     "title": "러비 ① (1장)",
+     "svg": ""
+    },
+    {
+     "id": "c07",
+     "title": "러비 ② (2·3장)",
+     "svg": ""
+    },
+    {
+     "id": "c08",
+     "title": "호머 주커만 ① (1·2장)",
+     "svg": ""
+    },
+    {
+     "id": "c09",
+     "title": "호머 주커만 ② (5장)",
+     "svg": ""
+    },
+    {
+     "id": "c10",
+     "title": "거위 (2·3장)",
+     "svg": ""
+    },
+    {
+     "id": "c11",
+     "title": "수거위 (2·3장)",
+     "svg": ""
+    },
+    {
+     "id": "c12",
+     "title": "양 (2·3장)",
+     "svg": ""
+    },
+    {
+     "id": "c13",
+     "title": "펀 애러블",
+     "svg": ""
+    },
+    {
+     "id": "c14",
+     "title": "에이버리 애러블",
+     "svg": ""
+    },
+    {
+     "id": "c15",
+     "title": "존 애러블",
+     "svg": ""
+    },
+    {
+     "id": "c16",
+     "title": "마사 애러블",
+     "svg": ""
+    },
+    {
+     "id": "c17",
+     "title": "에디스 주커만",
+     "svg": ""
+    },
+    {
+     "id": "c18",
+     "title": "새끼 양",
+     "svg": ""
+    },
+    {
+     "id": "c19",
+     "title": "템플턴",
+     "svg": ""
+    }
+   ]
+  }
+ ]
+}
