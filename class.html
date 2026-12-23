@@ -252,7 +252,7 @@ body.show #showV{display:flex;position:fixed;inset:0;background:#000;align-items
     <div id="moreMenu" role="menu" hidden>
       <div class="mh">화면 모양</div>
       <div class="seg2" role="group" aria-label="화면 모양"><button type="button" data-lay="pc" aria-pressed="true">🖥 PC 화면</button><button type="button" data-lay="remote" aria-pressed="false">📱 리모컨 화면</button></div>
-      <button class="mi" type="button" role="menuitemcheckbox" aria-checked="true" id="ans">✓ 학생 화면에 정답 채우기<span class="v"></span></button>
+      <button class="mi" type="button" role="menuitemcheckbox" aria-checked="false" id="ans">✓ 학생 화면에 정답 채우기<span class="v"></span></button>
       <button class="mi" type="button" role="menuitemcheckbox" aria-checked="true" id="slBtn" hidden>🖼 슬라이드 함께 보기<span class="v"></span></button>
       <button class="mi" type="button" role="menuitemcheckbox" aria-checked="false" id="nmBtn">🙈 학생 이름 가리기<span class="v"></span></button>
       <hr><div class="mh">TV (발표 창)</div>
@@ -276,7 +276,7 @@ import { buildModel } from './engine/blocks.js';
 import { pageOf, goPage } from './engine/follow.js';
 import { unzipSync, strFromU8 } from './vendor/fflate.js';
 const q = new URLSearchParams(location.search), $ = s => document.querySelector(s);
-let id = q.get('id') || readLS('ws:t:classid') || '', cls = +(q.get('cls') || readLS('ws:t:cls') || 1) || 1, withAns = readLS('ws:t:classans') !== false;
+let id = q.get('id') || readLS('ws:t:classid') || '', cls = +(q.get('cls') || readLS('ws:t:cls') || 1) || 1, withAns = readLS('ws:t:ansOn') === true;   // 정답 채우기는 기본 끔(2026-12-23) — 예전 기억(ws:t:classans)은 안 씀
 let fb, sheet, model, subs = {}, live = {}, roster = {}, unsub = [], curTab = '';
 let ghTok = null, ghIndex = null, ghBusy = false;
 let showWin = null;   // 📺 열어 둔 발표 창 — 학습지를 바꾸면 그 창도 같은 학습지로
@@ -322,7 +322,7 @@ document.documentElement.style.setProperty('--fz', fz);
     const l = e.target.closest('[data-lay]'); if (l) { setRemote(l.dataset.lay === 'remote'); return; }
     if (e.target.closest('#tguide,#tboard,#ghBtn,label[for=packIn]')) setTimeout(() => menu(false), 0);
   });
-  $('#ans').onclick = () => { withAns = !withAns; writeLS('ws:t:classans', withAns); paintMenu(); loadFrame(); };
+  $('#ans').onclick = () => { withAns = !withAns; writeLS('ws:t:ansOn', withAns); paintMenu(); loadFrame(); };
   $('#slBtn').onclick = () => { slOn = !slOn; writeLS('ws:t:slides', slOn); layout(); };
   $('#nmBtn').onclick = () => { hidNm = !hidNm; writeLS('ws:t:hidenm', hidNm); paintMenu(); paint(); };
   $('#qrBtn').onclick = () => setTv({ qr: !(tv && tv.qr) });
