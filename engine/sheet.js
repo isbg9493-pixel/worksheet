@@ -14,6 +14,8 @@ import { goPage, pageOf } from './follow.js';
 
 const params = new URLSearchParams(location.search);
 const sheetId = params.get('id');
+// 정답 채운 화면(answers=1)은 수업 모드(선생님 로그인해야 열림) 액자 안에서만. 주소를 그냥 열면 정답 없는 미리보기 (2026-12-23 '애들한테 정답이 보였어요')
+const ansMode = params.get('answers') === '1' && (() => { try { return parent !== window && /\/class\.html$/.test(parent.location.pathname); } catch (e) { return false; } })();
 const TEACHER = { cls: 0, num: 0, name: '선생님', preview: true };
 let sheet, model, who = null, A = {}, dKey = null, submittedAt = null, stamp = null;
 let pendingMe = null;
@@ -128,7 +130,7 @@ function showGate() {
 async function enterAs({ cls, num, name, key, preview }) {
   closeDoor();
   draftLast = '';
-  dKey = preview ? `ws:${sheet.id}:preview${params.get('answers') === '1' ? 'Ans' : ''}` : draftKey(sheet.id, cls, num);
+  dKey = preview ? `ws:${sheet.id}:preview${ansMode ? 'Ans' : ''}` : draftKey(sheet.id, cls, num);
   stopRecording(); stopPlay(); setAudioScope(dKey);
   let d = readLS(dKey);
   // 다른 기기에서 쓰던 답: 서버 임시저장(drafts)이 이 기기 것보다 새로우면 그걸로 이어 씀
@@ -143,7 +145,7 @@ async function enterAs({ cls, num, name, key, preview }) {
     if (!keep) d = null;
   }
   A = d && d.A ? d.A : {};
-  if (preview && params.get('answers') === '1') A = answerKey(sheet);   // 선생님: 정답 채운 학생 화면 (수업 모드·교사용 사진)
+  if (preview && ansMode) A = answerKey(sheet);   // 선생님: 정답 채운 학생 화면 (수업 모드·교사용 사진)
   submittedAt = d ? d.submittedAt || null : null;
   who = { cls, num, name, key: key || null, preview: !!preview };
   model.blocks.forEach(({ b, t }) => t.init && t.init(b, A));

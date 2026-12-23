@@ -276,7 +276,7 @@ import { buildModel } from './engine/blocks.js';
 import { pageOf, goPage } from './engine/follow.js';
 import { unzipSync, strFromU8 } from './vendor/fflate.js';
 const q = new URLSearchParams(location.search), $ = s => document.querySelector(s);
-let id = q.get('id') || readLS('ws:t:classid') || '', cls = +(q.get('cls') || readLS('ws:t:cls') || 1) || 1, withAns = readLS('ws:t:ansOn') === true;   // 정답 채우기는 기본 끔(2026-12-23) — 예전 기억(ws:t:classans)은 안 씀
+let id = q.get('id') || readLS('ws:t:classid') || '', cls = +(q.get('cls') || readLS('ws:t:cls') || 1) || 1, withAns = false;   // 정답 채우기는 늘 끔으로 시작하고 기억하지 않음(2026-12-23 — TV·미러링으로 학생에게 보일 수 있어서)
 let fb, sheet, model, subs = {}, live = {}, roster = {}, unsub = [], curTab = '';
 let ghTok = null, ghIndex = null, ghBusy = false;
 let showWin = null;   // 📺 열어 둔 발표 창 — 학습지를 바꾸면 그 창도 같은 학습지로
@@ -322,7 +322,7 @@ document.documentElement.style.setProperty('--fz', fz);
     const l = e.target.closest('[data-lay]'); if (l) { setRemote(l.dataset.lay === 'remote'); return; }
     if (e.target.closest('#tguide,#tboard,#ghBtn,label[for=packIn]')) setTimeout(() => menu(false), 0);
   });
-  $('#ans').onclick = () => { withAns = !withAns; writeLS('ws:t:ansOn', withAns); paintMenu(); loadFrame(); };
+  $('#ans').onclick = () => { if (!withAns && !confirm('이 창의 학생 화면에 정답을 채울까요?\n이 화면이 TV나 미러링으로 나가고 있으면 학생들에게 정답이 보여요.')) return; withAns = !withAns; paintMenu(); loadFrame(); };
   $('#slBtn').onclick = () => { slOn = !slOn; writeLS('ws:t:slides', slOn); layout(); };
   $('#nmBtn').onclick = () => { hidNm = !hidNm; writeLS('ws:t:hidenm', hidNm); paintMenu(); paint(); };
   $('#qrBtn').onclick = () => setTv({ qr: !(tv && tv.qr) });
@@ -775,7 +775,8 @@ function setPage(p, send, pull) {   // pull = 지금 단계 칩을 다시 누름
 function loadFrame() {
   const f = $('#fr'); if (!f || !sheet) return;
   f.src = `sheet.html?id=${encodeURIComponent(id)}&preview=1${withAns && sheet.type !== 'app' ? '&answers=1' : ''}`;
-  $('#fnote').textContent = sheet.type === 'app' ? '학생 화면 (웹앱 · 선생님 미리보기 · 제출 안 됨 · 정답은 📘 교사용에서)' : `학생 화면 (선생님 미리보기 · 제출 안 됨${withAns ? ' · 정답 채움' : ''})`;
+  $('#fnote').style.cssText = withAns && sheet.type !== 'app' ? 'color:#fff;background:#b35c00;border-radius:8px;padding:2px 10px;font-weight:700' : '';
+  $('#fnote').textContent = sheet.type === 'app' ? '학생 화면 (웹앱 · 선생님 미리보기 · 제출 안 됨 · 정답은 📘 교사용에서)' : `학생 화면 (선생님 미리보기 · 제출 안 됨${withAns ? ' · ⚠️ 정답이 보여요' : ''})`;
   const fr = f.closest('.frame'); if (fr) fr.classList.add('ld');   // 다 열릴 때까지 '여는 중…'
   fresh = true;
   f.onload = () => { curP = -1; setTimeout(() => fr && fr.classList.remove('ld'), 250); try { const d = f.contentDocument; d.addEventListener('click', e => { if (e.isTrusted) touchAt = Date.now(); setTimeout(syncTab, 80); }); d.addEventListener('keydown', e => { if (e.isTrusted) touchAt = Date.now(); onKey(e); }); const hook = () => { const a = d.getElementById('appFrame'); if (a && !a.dataset.hooked) { a.dataset.hooked = '1'; const on = () => { try { const ad = a.contentDocument; if (ad.__wsHook) return; ad.__wsHook = true; ad.addEventListener('click', e => { if (e.isTrusted) touchAt = Date.now(); setTimeout(syncTab, 120); }); ad.addEventListener('keydown', e => { if (e.isTrusted) touchAt = Date.now(); onKey(e); }); } catch (e) { } }; a.addEventListener('load', on); on(); } }; hook(); setTimeout(hook, 800); setTimeout(hook, 2500); syncTab(); } catch (e) { } };   // 학생 화면을 누른 뒤에도 리모컨·키보드가 되게
